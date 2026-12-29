@@ -37,6 +37,7 @@ jobs:
         working-directory: ios
         run: |
           set +e
+          defaults write com.apple.dt.Xcode IDEBuildingContinueBuildingAfterErrors -bool YES
           xcodebuild -project Laadvrij.xcodeproj -scheme "${{ matrix.scheme }}" -destination "${{ matrix.destination }}" -configuration Debug \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build > "$RUNNER_TEMP/build.log" 2>&1
           status=$?

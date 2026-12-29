@@ -99,17 +99,7 @@ struct PaalScherm: View {
                 if let n = staat.nabij[plek.id], !n.isEmpty {
                     Text("Vrij in de buurt").font(.headline).padding(.top, 6)
                     ForEach(n) { p in
-                        Button { navigeer(p.plek) } label: {
-                            HStack(spacing: 10) {
-                                Bol(vrij: p.vrij)
-                                VStack(alignment: .leading) {
-                                    Text(p.naam).font(.headline).lineLimit(1)
-                                    Text(afstand(meters(plek.lat, plek.lon, p.lat, p.lon))).font(.footnote).foregroundStyle(.secondary)
-                                }
-                                Spacer(minLength: 0)
-                            }
-                        }
-                        .accessibilityHint("Begint met navigeren")
+                        rij(p)
                     }
                 }
             }
@@ -117,12 +107,28 @@ struct PaalScherm: View {
         }
         .navigationTitle(plek.naam)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { Task { await staat.ververs(plek) } } label: { Image(systemName: "arrow.clockwise") }
-                    .disabled(staat.laden).accessibilityLabel("Vernieuwen")
+            ToolbarItem(placement: .topBarTrailing) { ververs }
+        }
+        .sensoryFeedback(.success, trigger: paal?.isVrij) { (oud: Bool?, nieuw: Bool?) -> Bool in oud == false && nieuw == true }
+    }
+
+    private func rij(_ p: Paal) -> some View {
+        let ver: String = afstand(meters(plek.lat, plek.lon, p.lat, p.lon))
+        return Button { navigeer(p.plek) } label: {
+            HStack(spacing: 10) {
+                Bol(vrij: p.vrij)
+                VStack(alignment: .leading) {
+                    Text(p.naam).font(.headline).lineLimit(1)
+                    Text(ver).font(.footnote).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
             }
         }
-        .sensoryFeedback(.success, trigger: paal?.isVrij) { oud, nieuw in oud == false && nieuw == true }
+        .accessibilityHint("Begint met navigeren")
+    }
+    private var ververs: some View {
+        Button { Task { await staat.ververs(plek) } } label: { Image(systemName: "arrow.clockwise") }
+            .disabled(staat.laden).accessibilityLabel("Vernieuwen")
     }
 
     private var kop: String {

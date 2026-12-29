@@ -88,9 +88,17 @@ struct KaartScherm: View {
     /// Vanaf wijkniveau elke paal apart, daarboven samengevoegd in een raster.
     private func groepen(_ p: [Pin]) -> [Groep] {
         guard let s = staat.regio?.span.latitudeDelta, s > 0.022 else { return p.map { Groep(id: $0.paal.id, plek: .init(latitude: $0.paal.lat, longitude: $0.paal.lon), pinnen: [$0], prijsstand: staat.prijzen) } }
-        let c = pow(2, (log2(s / 9)).rounded())
-        return Dictionary(grouping: p) { "\(Int(($0.paal.lat / c).rounded(.down)))_\(Int(($0.paal.lon / (c * 1.6)).rounded(.down)))" }.map { k, l in
-            Groep(id: l.count == 1 ? l[0].paal.id : k, plek: .init(latitude: l.reduce(0) { $0 + $1.paal.lat } / Double(l.count), longitude: l.reduce(0) { $0 + $1.paal.lon } / Double(l.count)), pinnen: l, prijsstand: staat.prijzen)
+        let cel: Double = pow(2, log2(s / 9).rounded())
+        var vakken: [String: [Pin]] = [:]
+        for x in p {
+            let rij = Int((x.paal.lat / cel).rounded(.down)), kolom = Int((x.paal.lon / (cel * 1.6)).rounded(.down))
+            vakken["\(rij)_\(kolom)", default: []].append(x)
+        }
+        return vakken.map { (k: String, l: [Pin]) -> Groep in
+            let n = Double(l.count)
+            let lat = l.reduce(0.0) { $0 + $1.paal.lat } / n
+            let lon = l.reduce(0.0) { $0 + $1.paal.lon } / n
+            return Groep(id: l.count == 1 ? l[0].paal.id : k, plek: CLLocationCoordinate2D(latitude: lat, longitude: lon), pinnen: l, prijsstand: staat.prijzen)
         }
     }
 
