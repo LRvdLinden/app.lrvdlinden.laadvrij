@@ -355,6 +355,45 @@ for ($i = 0; $i < 60; $i++) lvDrukteLees($locs([$ev('CHARGING', '2027-01-05T17:0
 ok(lvDrukte('NL-AAA-x-1')['uren'][1][18] >= 99 && lvDrukte('NL-BBB-y')['dagen'] === 1, 'oude metingen wegen steeds minder, teller loopt niet over');
 throwsStatus(fn() => lvDrukte('x y'), 400, 'drukte: ongeldige id');
 ok(lvPalenBeheer()['drukte']['palen'] === 2, 'beheeroverzicht drukte');
+
+// --- gids: paalnummers, snelladers en defecte punten
+$con = fn($w, $st = 'IEC_62196_T2_COMBO') => ['max_electric_power' => $w, 'standard' => $st];
+$gz = tempnam($tmp, 'g'); file_put_contents($gz, gzencode(json_encode([
+    ['country_code' => 'NL', 'party_id' => 'UFC', 'id' => '1', 'address' => 'Rijksweg A1', 'operator' => ['name' => 'Fastned'], 'coordinates' => ['latitude' => '52.18538', 'longitude' => '5.89106'], 'evses' => [
+        ['evse_id' => 'NL*UFC*E900193*1', 'physical_reference' => '900193*1', 'status' => 'AVAILABLE', 'connectors' => [$con(150000), $con(50000, 'CHADEMO')]],
+        ['evse_id' => 'NL*UFC*E900193*2', 'physical_reference' => '2', 'status' => 'OUTOFORDER', 'connectors' => [$con(300000)]], ['evse_id' => 'NL*UFC*E900199*9', 'status' => 'REMOVED', 'connectors' => [$con(300000)]]]],
+    ['country_code' => 'NL', 'party_id' => 'NUO', 'id' => '2', 'address' => 'Lindelaan 12', 'owner' => ['name' => 'Gemeente'], 'coordinates' => ['latitude' => '52.2', 'longitude' => '5.9'], 'evses' => [
+        ['evse_id' => 'NL*NUO*EEVO*GDH15*1', 'physical_reference' => 'LC7265', 'status' => 'CHARGING', 'connectors' => [$con(null)]]]],
+    ['country_code' => 'BE', 'party_id' => 'X', 'id' => '3', 'coordinates' => ['latitude' => '50.1', 'longitude' => '4.9'], 'evses' => [['evse_id' => 'BE*X*E1234', 'status' => 'AVAILABLE', 'connectors' => [$con(150000)]]]]])));
+throwsStatus(fn() => lvPaalZoek('LC7265'), 503, 'paalnummer: gids nog leeg');
+lvDrukteLees($gz, $di + 8 * 86400, new LvGids(true));
+$s = json_decode(lvGidsMeta('snelladers')['v'], true)['palen'];
+ok(count($s) === 1 && $s[0] === ['NL-UFC-1', 'Rijksweg A1', 'Fastned', 52.18538, 5.89106, 300, ['ccs' => 300, 'chademo' => 50], 2, 1], 'snelladers: alleen Nederland en vanaf 50 kW, verwijderde punten tellen niet');
+$vind = fn($c) => array_column(lvPaalZoek($c)['palen'], 'id');
+ok($vind('lc 72-65') === ['NL-NUO-2'] && $vind('NL*NUO*EEVO*GDH15') === ['NL-NUO-2'], 'paalnummer met spaties en zonder aansluiting');
+ok($vind('https://qr.example.com/s?evse=NL%2AUFC%2AE900193%2A2') === ['NL-UFC-1'] && $vind('https://laad.nl/p/900193*1') === ['NL-UFC-1'], 'QR-code met link');
+ok($vind('NL*UFC*E900193*1*1') === ['NL-UFC-1'] && $vind('E900199') === [] && $vind('hallo daar') === [], 'te lang nummer, verwijderd punt en onzin');
+throwsStatus(fn() => lvPaalZoek(' '), 400, 'leeg paalnummer');
+
+// --- route
+$vragen = 0; $GLOBALS['LV_HTTP_MOCK'] = function ($m, $u) use (&$vragen) { $vragen++;
+    return ['status' => 200, 'error' => null, 'body' => json_encode(['code' => 'Ok', 'routes' => [['distance' => 125384.4, 'duration' => 6136.2, 'geometry' => 'abc'], ['distance' => 1, 'duration' => 2, 'geometry' => 'd']]])]; };
+$r = lvRoute('52.21119,5.96991', '51.9244,4.4777'); lvRoute('52.2112,5.9699', '51.92441,4.47771');
+ok($r['routes'][0] === ['m' => 125384, 's' => 6136, 'lijn' => 'abc'] && count($r['routes']) === 2 && $vragen === 1, 'route met alternatief, tweede keer uit de cache');
+throwsStatus(fn() => lvRoute('52.2,5.9', '48.85,2.35'), 400, 'route buiten Nederland'); throwsStatus(fn() => lvRoute('x', '51.9,4.4'), 400, 'route zonder plek');
+
+// --- storingen
+$st = fn($soort, $i, $paal = 'NL-NUO-2') => lvStoring(['paal' => $paal, 'soort' => $soort, 'install' => str_repeat((string)$i, 8) . '-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'naam' => 'Lindelaan 12', 'lat' => 52.2, 'lon' => 5.9]);
+$st('scherm', 1); $st('laadt_niet', 1); $r = $st('kabel', 2);
+ok($r['n'] === 2, 'twee toestellen, één melding per toestel per paal');
+ok(!str_contains(json_encode(lvAll('SELECT * FROM storingen')), 'aaaa-4aaa'), 'installatienummer niet bewaard');
+db()->exec('UPDATE storingen SET at = at - 60'); ok($st('werkt', 3)['n'] === 0, 'werkt weer: oude meldingen vervallen');
+$d = (array)lvStoringen('NL-UFC-1,NL-NUO-2')['storingen']; ok($d['NL-UFC-1']['defect'] === 1 && !isset($d['NL-NUO-2']), 'defect volgens de aanbieder');
+throwsStatus(fn() => $st('brand!', 4), 400, 'onbekende soort storing'); throwsStatus(fn() => lvStoring(['paal' => 'NL-NUO-2', 'soort' => 'kabel', 'lat' => 52, 'lon' => 5]), 400, 'storing zonder toestel');
+$b = lvReisBeheer(); ok(count($b['storingen']) === 3 && $b['snelladers'] === 1 && $b['routesVandaag'] === 1, 'beheeroverzicht storingen');
+ok(count(lvStoringWis($b['storingen'][0])['storingen']) === 2, 'storing wissen');
+for ($i = 0; $i < 20; $i++) try { $st('kabel', 5); } catch (HttpError) {}
+throwsStatus(fn() => $st('kabel', 6), 429, 'niet eindeloos melden');
 $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
 
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";

@@ -64,7 +64,7 @@ function lvDruktePct(array $loc, int $nu): ?int {
 }
 
 /** Leest het bestand en telt één meting per paal op. */
-function lvDrukteLees(string $gz, ?int $nu = null): array {
+function lvDrukteLees(string $gz, ?int $nu = null, ?LvGids $gids = null): array {
     $nu ??= lvNow(); $cel = lvDrukteCel($nu); $dag = lvDay($nu); $db = lvDrukteDb();
     $nrs = []; $volgend = 0;
     foreach ($db->query('SELECT id, nr FROM paal', PDO::FETCH_NUM) as [$id, $nr]) { $nrs[$id] = $nr; $volgend = max($volgend, $nr + 1); }
@@ -72,6 +72,7 @@ function lvDrukteLees(string $gz, ?int $nu = null): array {
     $pct = '';                       // één byte per paal: 0..100, 255 = geen meting
     $nieuw = [];
     foreach (lvJsonObjecten($gz) as $l) {
+        $gids?->neem($l);                // paalnummers, snelladers en defecte punten lezen mee (reis.php)
         $p = lvDruktePct($l, $nu);
         if ($p === null) continue;
         $id = ($l['country_code'] ?? '') . '-' . ($l['party_id'] ?? '') . '-' . ($l['id'] ?? '');   // gelijk aan de id in de GeoJSON
@@ -84,6 +85,7 @@ function lvDrukteLees(string $gz, ?int $nu = null): array {
     $n = strlen($pct) - substr_count($pct, "\xff");
     if ($n < 1000 && !isset($GLOBALS['LV_TEST_CONFIG'])) return ['error' => "Locatiebestand onvolledig ($n)"];
 
+    $gids?->klaar();
     $db->beginTransaction();
     $in = $db->prepare('INSERT INTO paal (id, nr, sinds) VALUES (?, ?, ?)');
     foreach ($nieuw as $id) $in->execute([$id, $nrs[$id], $nu]);
@@ -125,7 +127,7 @@ function lvDrukteTick(bool $force = false): array {
         curl_setopt_array($ch, [CURLOPT_FILE => $f, CURLOPT_TIMEOUT => 120, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_FAILONERROR => true, CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_USERAGENT => 'Laadvrij-beheer/1.0 (+https://laadvrij.lrvdlinden.app)']);
         $ok = curl_exec($ch); curl_close($ch); fclose($f);
-        $uit = $ok ? lvDrukteLees($tmp) : ['error' => 'Locatiebestand van NDW niet opgehaald'];
+        $uit = $ok ? lvDrukteLees($tmp, null, new LvGids()) : ['error' => 'Locatiebestand van NDW niet opgehaald'];
     } catch (Throwable $e) {
         error_log('[laadvrij drukte] ' . $e->getMessage()); $uit = ['error' => 'Meting mislukt'];
     } finally { @unlink($tmp); }

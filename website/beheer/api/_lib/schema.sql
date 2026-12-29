@@ -71,3 +71,7 @@ CREATE TABLE IF NOT EXISTS paal_status (paal VARCHAR(120) NOT NULL PRIMARY KEY, 
 CREATE TABLE IF NOT EXISTS paal_meldingen (day CHAR(10) NOT NULL, soort VARCHAR(10) NOT NULL, ok INT NOT NULL DEFAULT 0, fout INT NOT NULL DEFAULT 0,
   PRIMARY KEY (day, soort));
 CREATE TABLE IF NOT EXISTS tarieven (id VARCHAR(120) NOT NULL PRIMARY KEY, data TEXT NOT NULL, gezien BIGINT NOT NULL);
+
+-- Gemelde storingen: hooguit één melding per toestel per paal, na 30 dagen gewist. 'melder' is een niet-herleidbare code.
+CREATE TABLE IF NOT EXISTS storingen (paal VARCHAR(120) NOT NULL, melder VARCHAR(32) NOT NULL, soort VARCHAR(16) NOT NULL, naam VARCHAR(80) NOT NULL,
+  lat DOUBLE PRECISION NOT NULL, lon DOUBLE PRECISION NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (paal, melder));

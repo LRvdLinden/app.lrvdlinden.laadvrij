@@ -27,6 +27,7 @@ require_once __DIR__ . '/setup.php';
 require_once __DIR__ . '/stats.php';
 require_once __DIR__ . '/palen.php';
 require_once __DIR__ . '/drukte.php';
+require_once __DIR__ . '/reis.php';
 
 const LV_TRACK_EVENTS = ['download_click', 'android_click', 'store_click', 'testflight_click', 'pageview'];
 

@@ -327,7 +327,8 @@ async function viewAndroid() {
 
 async function viewPalen() {
   const tijd = (s) => new Date(s * 1000).toLocaleString(EN ? "en-GB" : "nl-NL", { dateStyle: "medium", timeStyle: "short" });
-  const p = await api("GET", "/beheer/palen");
+  const [p, r] = await Promise.all([api("GET", "/beheer/palen"), api("GET", "/beheer/storingen")]);
+  const soort = { laadt_niet: ["Laadt niet", "Does not charge"], scherm: ["Scherm of lampje stuk", "Screen or light broken"], kabel: ["Kabel of stekker stuk", "Cable or plug broken"], pas: ["Laadpas werkt niet", "Card not accepted"], geblokkeerd: ["Plek geblokkeerd", "Spot blocked"], werkt: ["Werkt weer", "Works again"] };
   const ago = p.laatsteAt ? Math.round((Date.now() / 1000 - p.laatsteAt) / 60) : null;
   const goed = ago !== null && ago <= 3;
   const days = {}; p.meldingen.forEach((m) => { days[m.day] = m; });
@@ -347,7 +348,17 @@ async function viewPalen() {
       <dt>${t("Meet sinds")}</dt><dd>${p.drukte.sinds ? tijd(p.drukte.sinds) : (EN ? "not started yet" : "nog niet begonnen")}</dd>
       <dt>${t("Palen met metingen")}</dt><dd>${num(p.drukte.palen)} · ${num(p.drukte.mb)} MB</dd>
       <dt>${t("Laatste meting")}</dt><dd>${p.drukte.laatste ? `${tijd(p.drukte.laatsteAt)} · ${num(p.drukte.laatste.palen)} ${EN ? "charge points" : "palen"} · ${num(p.drukte.laatste.seconden)} s` : "–"}</dd>
-      <dt>${t("Fouten")}</dt><dd>${num(p.drukte.fouten)}${p.drukte.fout ? ` · ${esc(p.drukte.fout)} (${tijd(p.drukte.foutAt)})` : ""}</dd></dl></div>`;
+      <dt>${t("Fouten")}</dt><dd>${num(p.drukte.fouten)}${p.drukte.fout ? ` · ${esc(p.drukte.fout)} (${tijd(p.drukte.foutAt)})` : ""}</dd></dl></div>
+    <div class="card"><h2>${EN ? "Route planner and charge point numbers" : "Routeplanner en paalnummers"}</h2><dl class="kv">
+      <dt>${EN ? "Charge points with a number" : "Palen met een nummer"}</dt><dd>${num(r.palen)}${r.palenAt ? ` · ${tijd(r.palenAt)}` : ""}</dd>
+      <dt>${EN ? "Fast chargers" : "Snelladers"}</dt><dd>${num(r.snelladers)}${r.snelladersAt ? ` · ${tijd(r.snelladersAt)}` : ""}</dd>
+      <dt>${EN ? "Android routes today" : "Android-routes vandaag"}</dt><dd>${num(r.routesVandaag)} ${EN ? "of" : "van"} ${num(r.routesMax)}</dd></dl></div>
+    <div class="card"><h2>${EN ? "Reported faults" : "Gemelde storingen"}<small>${EN ? "Shown in the app for 72 hours, deleted after 30 days" : "72 uur zichtbaar in de app, na 30 dagen gewist"}</small></h2>
+      ${r.storingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Charge point" : "Paal"}</th><th>${EN ? "Report" : "Melding"}</th><th></th></tr></thead><tbody>${r.storingen.map((x, i) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc(x.naam)}</a></td><td>${esc((soort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</td><td><button class="btn" type="button" data-wis="${i}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>`;
+  $("view").querySelectorAll("[data-wis]").forEach((k) => k.addEventListener("click", async () => {
+    const x = r.storingen[+k.dataset.wis]; k.disabled = true;
+    await api("POST", "/beheer/storingen/wis", { paal: x.paal, melder: x.melder }); viewPalen();
+  }));
 }
 
 // ------------------------------------------------------------------ website

@@ -32,7 +32,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/storing', '/storingen'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -40,7 +40,7 @@ header('Access-Control-Allow-Headers: content-type, authorization');
 header('X-Robots-Tag: noindex');
 if ($method === 'OPTIONS') { lvRespond(204, null, ['Access-Control-Max-Age: 86400']); exit; }
 
-$tick = false;
+$tick = false; $gids = false;
 $forward = null; // [pad, body]: na het antwoord doorsturen naar stats.lrvdlinden.app (zie _lib/stats.php)
 try {
     $route = "$method $path";
@@ -63,6 +63,19 @@ try {
         case $route === 'GET /tarieven':
             http_response_code(200); header('content-type: application/json; charset=utf-8'); header('cache-control: public, max-age=900');
             echo lvJson(lvTarieven((string)($_GET['ids'] ?? ''))); break;
+        case $route === 'GET /paal':
+            $gids = !(int)lvGidsMeta('gids')['at']; lvRespond(200, lvPaalZoek((string)($_GET['code'] ?? ''))); break;
+        case $route === 'GET /snelladers':
+            $s = lvGidsMeta('snelladers'); $gids = !$s['at'];
+            http_response_code(200); header('content-type: application/json; charset=utf-8'); header($gids ? 'cache-control: no-store' : 'cache-control: public, max-age=300'); header('vary: accept-encoding');
+            $uit = $s['v'] ?: '{"bijgewerkt":0,"palen":[]}';
+            if (str_contains((string)($_SERVER['HTTP_ACCEPT_ENCODING'] ?? ''), 'gzip') && !ini_get('zlib.output_compression')) { header('content-encoding: gzip'); $uit = gzencode($uit); }
+            echo $uit; break;
+        case $route === 'GET /route':
+            $r = lvRoute($_GET['van'] ?? null, $_GET['naar'] ?? null);
+            lvRespond(200, $r); break;
+        case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;
+        case $route === 'GET /storingen': lvRespond(200, lvStoringen((string)($_GET['ids'] ?? ''))); break;
         case $route === 'GET /health': lvRespond(200, lvHealth()); break;
         case $route === 'POST /setup': lvRespond(200, lvSetup(lvBody())); break;
         case $route === 'POST /ci/notify': lvRespond(200, lvCiNotify(lvBody())); break;
@@ -100,6 +113,8 @@ try {
                 case 'POST /beheer/reviews/delete': lvRespond(200, lvReviewDelete(lvBody())); break;
                 case 'GET /beheer/testflight': lvRespond(200, lvTestflight(isset($_GET['force']))); break;
                 case 'GET /beheer/palen': lvRespond(200, lvPalenBeheer()); break;
+                case 'GET /beheer/storingen': lvRespond(200, lvReisBeheer()); break;
+                case 'POST /beheer/storingen/wis': lvRespond(200, lvStoringWis(lvBody())); break;
                 case 'GET /beheer/website': lvRespond(200, lvWebsiteStats((int)($_GET['days'] ?? 30))); break;
                 case 'POST /beheer/push/register': lvRespond(200, lvAdminRegister(lvBody())); break;
                 case 'GET /beheer/push/notices': lvRespond(200, ['notices' => lvAdminNotices(), 'kinds' => LV_ADMIN_KINDS]); break;
@@ -124,5 +139,9 @@ try {
 if ($forward) {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     lvStatsForward($forward[0], $forward[1]);
+}
+if ($gids) {                             // eerste keer: de gids na het antwoord vullen, ook als de cronjob nog niet loopt
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    ignore_user_abort(true); @set_time_limit(180); lvDrukteTick();
 }
 if ($tick && setting('CRON_SECRET') === '') lvMaybeTick();

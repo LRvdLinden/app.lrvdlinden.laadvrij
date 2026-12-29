@@ -22,7 +22,7 @@ zolang er geen App Store-id is). Weekdot-eigen onderdelen (Homey-wekker, WeekBeh
 ## API (onder https://laadvrij.lrvdlinden.app/beheer/api)
 Openbaar: `POST /apple/register {token, platform: ios|ipados, env: production|sandbox, version, build, locale, enabled?}`,
 `GET /android/latest` (versionName, versionCode, url, notes{nl,en}; 404 zolang er geen versie is), `POST /ping`, `POST /track`,
-`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=`, `GET /drukte?id=` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
+`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=`, `GET /drukte?id=`, `GET /paal?code=`, `GET /snelladers`, `GET /route?van=&naar=`, `POST /storing`, `GET /storingen?ids=` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
 
 Beheer (Bearer-token van `POST /beheer/login {user,password}`): zoals Weekdot (`overview`, `android`, `apple`, `apple/check`,
 `apple/test`, `feedback`, `reviews`, `testflight`, `report`, `export`, `push/register` voor LRbeheer). Extra:
@@ -48,6 +48,17 @@ alleen apparaten met een oudere build/versie krijgen de melding.
    In het dashboard onder *Laadpalen* staat wanneer er voor het laatst is gekeken.
    Dezelfde cronjob meet elk half uur de drukte (zie hieronder).
 5. *Beheer-tick* (elke 15 min, OIDC) loopt vanzelf zodra dit op main staat en doet alleen App Store Connect en de rest.
+
+## Paalnummers, snelladers, routes en storingen (`_lib/reis.php`)
+- De meting van elk half uur leest ook de **gids**: alle EVSE-nummers en paalnummers (één keer per dag), de snelladers vanaf
+  50 kW en de punten die de aanbieder als defect meldt. Opslag: `gids.sqlite` in de privémap, ongeveer 25 MB.
+- `GET /paal?code=` zoekt een gescande QR-code of een getypt nummer op. `GET /snelladers` is de lijst voor de routeplanner.
+- `GET /route` vraagt autoroutes op bij routing.openstreetmap.de (FOSSGIS, vrijwilligers): hooguit 1 per seconde, 3000 per dag,
+  een dag in de cache, punten afgerond op 100 m. Alleen de Android-app gebruikt dit; iPhone en iPad rekenen met Apple Kaarten.
+  Bronvermelding met link naar openstreetmap.org/fixthemap is verplicht.
+- `POST /storing`: vaste keuzes, één melding per toestel per paal, 20 per dag per IP. 72 uur zichtbaar, na 30 dagen gewist.
+  Wissen kan in het beheer bij Laadpalen. Het installatienummer wordt niet bewaard.
+- Alle tabellen worden vanzelf aangemaakt.
 
 ## Verwachte drukte
 De cronjob leest elk half uur `charging_point_locations_ocpi.json.gz` van opendata.ndw.nu (landelijk, elke minuut ververst,
