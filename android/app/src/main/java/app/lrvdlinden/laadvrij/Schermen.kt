@@ -72,6 +72,7 @@ import java.time.Year
                 IconButton({ staat.open(f) }) { Icon(Icons.Outlined.Map, "Toon op de kaart", tint = K.accent) }
             }
             StandKaart(p, staat.fout)
+            StoringRegel(staat.storing[f.id])
             val wacht = s.wacht?.plek?.id == f.id
             when {
                 wacht -> Knop("Stop met wachten", Modifier.fillMaxWidth(), Icons.Outlined.NotificationsActive, stil = true) { WachtService.stop(c) }
@@ -82,7 +83,7 @@ import java.time.Year
             if (p != null && !p.isVrij) staat.nabij.takeIf { s.favorieten.first().id == f.id }?.filter { it.isVrij && it.id != f.id }?.minByOrNull { meters(f.lat, f.lon, it.lat, it.lon) }?.let { t ->
                 Vlak { PaalRij(t, "Wel vrij, ${afstand(meters(f.lat, f.lon, t.lat, t.lon))} verderop") { staat.open(t.plek()) } }
             }
-            LaunchedEffect(f.id) { staat.laadDrukte(f.id) }
+            LaunchedEffect(f.id) { staat.laadDrukte(f.id); staat.laadStoring(f.id) }
             if (p != null) { Cijfers(p, staat.perKwh(p)); DrukteKaart(staat.drukte[f.id], p); Kosten(p, staat.prijs(p), s.passen) }
             if (s.recent.any { it.id != f.id }) Lijst("Recent bekeken", s.recent.filter { it.id != f.id }.take(4), staat)
         }
@@ -188,6 +189,10 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
     var passen by remember { mutableStateOf(false) }
     Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.CreditCard, if (s.passen.isEmpty()) "Voeg je laadpas toe" else s.passen.joinToString(", ") { it.naam }, if (s.passen.isEmpty()) "Zie per paal wat jij betaalt" else "De goedkoopste telt mee in de prijzen") { passen = true } }
     if (passen) PassenBlad(staat, s) { passen = false }
+    Groot("Mijn auto", maat = 22)
+    var auto by remember { mutableStateOf(false) }
+    Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.DirectionsCar, s.auto?.titel ?: "Kies je auto", s.auto?.let { "${getal(it.kWh)} kWh, ongeveer ${it.bereik.toInt()} km bereik" } ?: "Voor laadtijden en de routeplanner") { auto = true } }
+    if (auto) AutoBlad(staat, s) { auto = false }
     Groot("Weergave", maat = 22)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { listOf("system" to "Automatisch", "light" to "Licht", "dark" to "Donker").forEach { (w, t) -> Pil(t, s.weergave == w, Modifier.weight(1f)) { staat.opslag.wijzig { it.copy(weergave = w) } } } }
     Groot("Over Laadvrij", maat = 22)
@@ -195,15 +200,16 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
         Regel(Icons.Outlined.PrivacyTip, "Privacyverklaring") { web("${Net.SITE}/privacy/") }
         Regel(Icons.AutoMirrored.Outlined.HelpOutline, "Support") { web("${Net.SITE}/support/") }
         Regel(Icons.Outlined.AutoAwesome, "Wat is nieuw") { nieuw = true }
+        Regel(Icons.Outlined.DirectionsCar, "Autogegevens: Open EV Data", "github.com/KilowattApp/open-ev-data") { web("https://github.com/KilowattApp/open-ev-data") }
         Regel(Icons.Outlined.WavingHand, "Toon het welkomstscherm") { staat.opslag.wijzig { it.copy(welkomKlaar = false) } }
     }
-    Klein("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart: PDOK, Kadaster.")
+    Klein("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart: PDOK, Kadaster. Routes: © OpenStreetMap-bijdragers, via FOSSGIS.")
     Groot("Ontdekken", maat = 22); MeerApps { web("https://lrvdlinden.app") }
     Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally) {
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(15.dp)).background(Paars)) { Image(androidx.compose.ui.res.painterResource(R.drawable.ic_voor), null, Modifier.fillMaxSize().scale96()) }
         Spacer(Modifier.height(5.dp)); Klein("Versie: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); Klein("© ${Year.now().value} Laadvrij")
     }
-    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Versie 1.0.0 is de eerste versie van Laadvrij. Je ziet of je vaste laadpaal vrij is, krijgt een melding als er een plek vrijkomt en vindt op de kaart andere palen met hun prijs.") })
+    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Plan een route met laadstops die passen bij jouw auto. Open een paal met de QR-code of het paalnummer, filter op aanbieder en meld een storing aan andere gebruikers.", Modifier.verticalScroll(rememberScrollState())) })
 }
 private fun Modifier.scale96() = this.then(androidx.compose.ui.Modifier.requiredSize(96.dp))
 

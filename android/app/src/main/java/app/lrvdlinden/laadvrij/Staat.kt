@@ -60,6 +60,19 @@ class Staat(private val c: Context, val opslag: Opslag) {
         drukteOp[id] = nuSec()
         scope.launch { runCatching { Net.drukte(id) }.onSuccess { drukte[id] = it }.onFailure { drukteOp.remove(id) } }
     }
+    val storing = mutableStateMapOf<String, Storing>()
+    private val storingOp = HashMap<String, Long>()
+    fun laadStoring(id: String) {
+        if (nuSec() - (storingOp[id] ?: 0) < 300) return
+        storingOp[id] = nuSec()
+        scope.launch { runCatching { Net.storing(id) }.onSuccess { if (it == null) storing.remove(id) else storing[id] = it }.onFailure { storingOp.remove(id) } }
+    }
+
+    val reis = ReisStaat(this, scope)
+    val autos by lazy { runCatching { leesAutos(c.assets.open("autos.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList()) }
+    /** Opent de routeplanner met deze paal als bestemming. */
+    fun planNaar(p: Paal) { reis.naar = Adres(p.naam, p.lat, p.lon); reis.uitslag = null; tab = TAB_REIS }
+
     /** Prijs per kWh, met de goedkoopste eigen laadpas als die er is. */
     fun perKwh(p: Paal): Double? = prijsPerKwh(p, prijs(p), opslag.stand.value.passen)
     fun prijs(p: Paal): Tarief? = p.tarieven.mapNotNull { tarief[it] }.minByOrNull { it.kwh }
@@ -91,7 +104,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
     suspend fun tarieven(ids: List<String>) { tarief.putAll(Net.tarieven(ids)) }
     fun toonPrijzen(aan: Boolean) { prijzen = aan; if (aan) scope.launch { tarieven(palen.flatMap { it.tarieven }) } }
 
-    fun kies(p: Paal) { gekozen = p; status[p.id] = p; opslag.bekeken(p.plek()); laadDrukte(p.id); scope.launch { tarieven(p.tarieven) } }
+    fun kies(p: Paal) { gekozen = p; status[p.id] = p; opslag.bekeken(p.plek()); laadDrukte(p.id); laadStoring(p.id); scope.launch { tarieven(p.tarieven) } }
     /** Zet de paal in de bovenste helft, zodat de kaart eronder hem niet bedekt. */
     fun naarPaal(p: Paal, z: Double) { doel = Triple(p.lat - 150 * 156543.0 * Math.cos(Math.toRadians(p.lat)) / Math.pow(2.0, z) / 111_320, p.lon, z) }
     fun open(x: Plek) {

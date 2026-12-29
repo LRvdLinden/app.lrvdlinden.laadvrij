@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="zxing_app_name">Laadvrij</string>
+    <string name="zxing_button_ok">Sluiten</string>
+    <string name="zxing_msg_camera_framework_bug">De camera start niet. Sluit andere apps die de camera gebruiken, of typ het paalnummer in.</string>
+    <string name="zxing_msg_default_status">Richt de camera op de QR-code van de laadpaal</string>
+</resources>

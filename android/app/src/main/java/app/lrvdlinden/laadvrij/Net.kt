@@ -16,6 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
 data class Adres(val naam: String, val lat: Double, val lon: Double)
 data class Versie(val naam: String, val code: Int)
 
+/** De server antwoordt, maar met een fout; tekst is de uitleg die hij meestuurt. */
+class ServerFout(val code: Int, val tekst: String?) : IOException("HTTP $code")
+
 object Net {
     private const val NDW = "https://dotnl.ndw.nu/api/rest/geojson/dynamic-road-status/charge-point-data/v1/features"
     const val SITE = "https://laadvrij.lrvdlinden.app"
@@ -32,7 +35,7 @@ object Net {
                 c.setRequestProperty("Content-Type", "application/json")
                 c.outputStream.use { it.write(body.toByteArray()) }
             }
-            if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
+            if (c.responseCode !in 200..299) throw ServerFout(c.responseCode, runCatching { JSONObject(c.errorStream.bufferedReader().use { it.readText() }).getString("error") }.getOrNull())
             return c.inputStream.bufferedReader().use { it.readText() }
         } finally { c.disconnect() }
     }
@@ -75,6 +78,21 @@ object Net {
             val m = Regex("""POINT\(([\d.]+) ([\d.]+)\)""").find(d.optString("centroide_ll")) ?: return@mapNotNull null
             Adres(d.optString("weergavenaam"), m.groupValues[2].toDouble(), m.groupValues[1].toDouble())
         }
+    }
+
+    suspend fun snelladers(): List<Snellader> = withContext(Dispatchers.IO) { leesSnelladers(vraag("$API/snelladers")) }
+    suspend fun routes(van: Adres, naar: Adres): List<Weg> = withContext(Dispatchers.IO) {
+        fun p(a: Adres) = String.format(Locale.ROOT, "%.3f,%.3f", a.lat, a.lon)      // op 100 meter: genoeg voor de planner
+        leesRoutes(vraag("$API/route?van=${p(van)}&naar=${p(naar)}"))
+    }
+    /** Zoekt de paal bij een gescande QR-code of een getypt paalnummer. */
+    suspend fun paal(code: String): List<Gevonden> = withContext(Dispatchers.IO) {
+        val a = JSONObject(vraag("$API/paal?code=" + URLEncoder.encode(code.take(500), "UTF-8"))).getJSONArray("palen")
+        (0 until a.length()).map(a::getJSONObject).map { Gevonden(Plek(it.getString("id"), it.getString("naam"), it.getDouble("lat"), it.getDouble("lon")), it.optString("aanbieder")) }
+    }
+    suspend fun storing(id: String): Storing? = withContext(Dispatchers.IO) { JSONObject(vraag("$API/storingen?ids=" + URLEncoder.encode(id, "UTF-8"))).optJSONObject("storingen")?.optJSONObject(id)?.let(::leesStoring) }
+    suspend fun meld(p: Plek, soort: StoringSoort, install: String): Storing = withContext(Dispatchers.IO) {
+        leesStoring(JSONObject(vraag("$API/storing", JSONObject().put("paal", p.id).put("naam", p.naam).put("lat", p.lat).put("lon", p.lon).put("soort", soort.code).put("install", install).toString())))
     }
 
     suspend fun laatste(): Versie? = withContext(Dispatchers.IO) {

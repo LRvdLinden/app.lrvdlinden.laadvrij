@@ -37,7 +37,7 @@ class BeeldTest {
         s.palen = listOf(s.status["1"]!!, p("2", "Beukstraat 3", 52.2130, 5.9570, 2, 2), p("3", "Esdoornplein", 52.2118, 5.9522, 1, 2), p("4", "Parkweg 40", 52.2162, 5.9576, 0, 2), p("5", "Marktstraat 8", 52.2108, 5.9561, 2, 4, 22.0, "Allego"))
         s.nabij = s.palen; listOf("1" to .37, "2" to .42, "3" to .35, "4" to .59, "5" to .69).forEach { (i, x) -> s.tarief["t$i"] = Tarief(x, 0.0, i == "5", true) }
         s.drukte["1"] = Drukte(1, 9, uren); s.midden = 52.2140 to 5.9550; s.zoom = 16.0; doe(s)
-        r.setContent { val st = androidx.compose.runtime.remember { a.opslag.stand.value }; LaadvrijThema(st.weergave) { Hoofd(s, st) { m -> androidx.compose.foundation.layout.Box(m) { val g = File(map, "ondergrond.png"); if (g.exists()) Image(BitmapFactory.decodeFile(g.path).asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Canvas(Modifier.fillMaxSize()) { drawRect(androidx.compose.ui.graphics.Color(0xFFECEAF2)) }; KaartBeeld(s, Modifier.fillMaxSize(), kaal = true) } } } }
+        r.setContent { val st = androidx.compose.runtime.remember { a.opslag.stand.value }; LaadvrijThema(st.weergave) { Hoofd(s, st, { m -> androidx.compose.foundation.layout.Box(m.background(androidx.compose.ui.graphics.Color(if (weergave == "dark") 0xFF201838 else 0xFFECEAF2))) { RouteKaart(s.reis, Modifier.fillMaxSize(), kaal = true) } }) { m -> androidx.compose.foundation.layout.Box(m) { val g = File(map, "ondergrond.png"); if (g.exists()) Image(BitmapFactory.decodeFile(g.path).asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Canvas(Modifier.fillMaxSize()) { drawRect(androidx.compose.ui.graphics.Color(0xFFECEAF2)) }; KaartBeeld(s, Modifier.fillMaxSize(), kaal = true) } } } }
         r.waitForIdle(); na(); r.waitForIdle()
         r.runOnUiThread {
             val v = r.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b))
@@ -50,7 +50,7 @@ class BeeldTest {
     @Test fun kaart() = beeld("kaart", 1, 1, doe = { it.gekozen = null })
     @Test fun kaartPaal() = beeld("kaart-paal", 1, 0, doe = { it.gekozen = it.palen[0] }, na = { r.onNodeWithContentDescription("Sluiten").assertExists() })
     @Test fun kaartPrijs() = beeld("kaart-prijs", 1, 1, doe = { it.gekozen = null; it.prijzen = true })
-    @Test fun meldingen() = beeld("meldingen", 2, 1)
+    @Test fun meldingen() = beeld("meldingen", 3, 1)
     private val uren = (0..6).map { d -> (0..23).map { u -> (if (u < 7) 78 - u * 3 else if (u < 16) 52 - (if (u in 10..12) 26 else 8) + d * 2 else 58 + (u - 15) * 6 - (if (u > 21) 12 else 0)).coerceIn(8, 96) } }
     private fun los(naam: String, donker: Boolean, inhoud: @androidx.compose.runtime.Composable () -> Unit) {
         r.setContent { LaadvrijThema(if (donker) "dark" else "light") { androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(K.grond).padding(20.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { inhoud() } } }
@@ -64,6 +64,27 @@ class BeeldTest {
     @Test fun drukteDonker() = drukteBeeld(true)
     @Test fun passenLijst() = los("z-passen", false) { PassenInhoud(passen) {} }
     @Test fun pasFormulier() = los("z-pas", false) { PassenInhoud(passen, passen[1]) {} }
-    @Test fun instellingen() = beeld("instellingen", 3, 1, "dark")
+    @Test fun instellingen() = beeld("instellingen", 4, 1, "dark")
     @Test fun welkom() = beeld("welkom", -1, 1)
+
+    // ---- build 3
+    private val kia = Auto("k", "Kia", "e-Niro 64 kWh", 2020, 64.0, 17.3, 11.0, 77.0, "ccs", listOf(0.0 to 77.0, 50.0 to 77.0, 80.0 to 45.0, 100.0 to 7.0))
+    private fun metAuto(s: Staat) = s.opslag.wijzig { it.copy(auto = kia) }
+    private fun reis(naam: String, w: String = "light", start: Float = 60f, na: () -> Unit = {}, extra: (Staat) -> Unit = {}) = beeld(naam, 2, 1, w, doe = { s -> metAuto(s); val j = org.json.JSONObject(javaClass.classLoader!!.getResource("reis.json")!!.readText())
+        val l = leesSnelladers(j.getJSONObject("laders").toString()); s.reis.van = Adres("Vlissingen", 51.44, 3.57); s.reis.naar = Adres("Groningen, Groningen", 53.21, 6.56); s.reis.start = start; s.reis.laders = l
+        s.reis.uitslag = leesRoutes(org.json.JSONObject().put("routes", j.getJSONArray("z")).toString()).map { ReisKeuze(it, Planner.plan(it.lijn, it.km, it.minuten, l, ReisVraag(kia, start.toDouble(), 15.0, 50, true))) }; extra(s) }, na = na)
+    @Test fun reisVragen() = beeld("r-vragen", 2, 1, doe = { metAuto(it); it.reis.uitslag = null; it.reis.naar = Adres("Groningen, Groningen", 53.21, 6.56) })
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun reisVragenKlein() = beeld("r-vragen-klein", 2, 1, doe = { metAuto(it); it.reis.uitslag = null; it.reis.naar = Adres("Groningen, Groningen", 53.21, 6.56) })
+    @Test fun reisUitslag() = reis("r-uitslag")
+    @Test fun reisDonker() = reis("r-uitslag-donker", "dark", na = { r.onNodeWithText("Open in Google Maps").performScrollTo() })
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun reisKlein() = reis("r-uitslag-klein")
+    @Test fun reisLuktNiet() = reis("r-luktniet", start = 10f)
+    @Test fun paalOpen() = beeld("k-paal-open", 1, 0, doe = { metAuto(it); it.storing["1"] = Storing(2, "kabel", nu, 0); it.gekozen = it.palen[0] }, na = { r.onNodeWithContentDescription("Sluiten").performClick(); r.runOnUiThread { (r.activity.application as LaadvrijApp).staat.let { it.gekozen = it.palen[0] } }; r.waitForIdle()
+        r.onNode(SemanticsMatcher("inklapper") { n -> n.config.firstOrNull { it.key == androidx.compose.ui.semantics.SemanticsActions.OnClick }?.let { (it.value as androidx.compose.ui.semantics.AccessibilityAction<*>).label } == "Meer tonen" }).performClick(); r.waitForIdle(); r.onNodeWithText("Meld een storing").performScrollTo() })
+    @Test fun paalStoring() = beeld("k-paal-storing", 1, 0, "dark", doe = { it.storing["1"] = Storing(2, "kabel", nu, 1); it.gekozen = it.palen[0] })
+    @Test fun autoLijst() = los("z-auto", false) { AutoInhoud((r.activity.application as LaadvrijApp).staat.autos.drop(330), kia) {} }
+    @Test fun autoEigen() = los("z-auto-eigen", true) { AutoInhoud(emptyList(), kia, true) {} }
+    @Test fun storingBlad() = los("z-storing", false) { StoringInhoud("Lindelaan 12", StoringSoort.KABEL) {} }
+    @Test fun codeBlad() = los("z-code", false) { CodeInhoud({}, {}) }
+    @Test fun filterBlad() = los("z-filter", false) { val s = (r.activity.application as LaadvrijApp).staat; s.palen = listOf("Vattenfall", "Vattenfall", "Allego", "Shell Recharge", "Eneco", "Essent | E.ON Drive Public", "TotalEnergies", "E-Flux by Road", "Fastned", "Laadnet").mapIndexed { i, w -> p("$i", "x", 52.0, 5.0, 1, 2, wie = w) }; s.filter = Filter(aanbieders = setOf("Allego")); Filters(s) {}; androidx.compose.runtime.DisposableEffect(Unit) { onDispose { s.filter = Filter() } } }
 }

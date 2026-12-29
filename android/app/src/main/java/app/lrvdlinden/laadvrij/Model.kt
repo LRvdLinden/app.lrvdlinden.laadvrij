@@ -46,11 +46,11 @@ data class Tarief(val kwh: Double, val start: Double, val tijdkosten: Boolean, v
     fun kosten(kWh: Int) = start + kwh * kWh
 }
 
-data class Filter(val alleenVrij: Boolean = false, val stekkers: Set<Stekker> = emptySet(), val minKw: Int = 0) {
-    fun past(p: Paal) = p.aansluitingen.any {
+data class Filter(val alleenVrij: Boolean = false, val stekkers: Set<Stekker> = emptySet(), val minKw: Int = 0, val aanbieders: Set<String> = emptySet()) {
+    fun past(p: Paal) = (aanbieders.isEmpty() || p.aanbieder in aanbieders) && p.aansluitingen.any {
         (!alleenVrij || it.vrij > 0) && (stekkers.isEmpty() || it.stekker in stekkers) && it.kw >= minKw
     }
-    val aantal: Int get() = (if (stekkers.isEmpty()) 0 else 1) + (if (minKw > 0) 1 else 0)
+    val aantal: Int get() = (if (stekkers.isEmpty()) 0 else 1) + (if (minKw > 0) 1 else 0) + (if (aanbieders.isEmpty()) 0 else 1)
 }
 
 enum class Prijsklasse { LAAG, MIDDEN, HOOG }

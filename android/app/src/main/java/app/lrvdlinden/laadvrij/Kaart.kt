@@ -102,16 +102,17 @@ private class PaalLaag(c: android.content.Context, val tik: (Paal?) -> Unit, val
     }
 }
 
+val KAART_DONKER = floatArrayOf(-.62f, 0f, 0f, 0f, 190f, 0f, -.64f, 0f, 0f, 186f, 0f, 0f, -.56f, 0f, 205f, 0f, 0f, 0f, 1f, 0f)
+fun osmKaart(c: android.content.Context): MapView {
+    Configuration.getInstance().apply { userAgentValue = "Laadvrij/${BuildConfig.VERSION_NAME}"; osmdroidBasePath = c.filesDir; osmdroidTileCache = c.cacheDir.resolve("kaart") }
+    return MapView(c).apply { setTileSource(Pdok); isTilesScaledToDpi = true; setMultiTouchControls(true); zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 7.0; maxZoomLevel = 19.5
+        setScrollableAreaLimitDouble(org.osmdroid.util.BoundingBox(54.2, 8.2, 50.2, 2.4)) }
+}
+
 @SuppressLint("ClickableViewAccessibility")
 @Composable fun KaartBeeld(staat: Staat, m: Modifier, kaal: Boolean = false) {
     val c = LocalContext.current; val donker = K.donker
-    val kaart = remember {
-        Configuration.getInstance().apply { userAgentValue = "Laadvrij/${BuildConfig.VERSION_NAME}"; osmdroidBasePath = c.filesDir; osmdroidTileCache = c.cacheDir.resolve("kaart") }
-        MapView(c).apply {
-            setTileSource(Pdok); isTilesScaledToDpi = true; setMultiTouchControls(true); zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER); minZoomLevel = 7.0; maxZoomLevel = 19.5
-            setScrollableAreaLimitDouble(org.osmdroid.util.BoundingBox(54.2, 8.2, 50.2, 2.4)); controller.setZoom(staat.zoom); controller.setCenter(GeoPoint(staat.midden.first, staat.midden.second))
-        }
-    }
+    val kaart = remember { osmKaart(c).apply { controller.setZoom(staat.zoom); controller.setCenter(GeoPoint(staat.midden.first, staat.midden.second)) } }
     val laag = remember { PaalLaag(c, { if (it == null) staat.gekozen = null else { staat.kies(it); staat.naarPaal(it, staat.zoom) } }, { la, lo -> staat.doel = Triple(la, lo, kaart.zoomLevelDouble + 2) }) }
     DisposableEffect(Unit) {
         fun melden() { if (kaal || kaart.width == 0) return; staat.midden = kaart.mapCenter.latitude to kaart.mapCenter.longitude; staat.zoom = kaart.zoomLevelDouble; val b = kaart.boundingBox; staat.kaartBewogen(Kaartvak(b.lonWest, b.latSouth, b.lonEast, b.latNorth)) }
@@ -123,7 +124,7 @@ private class PaalLaag(c: android.content.Context, val tik: (Paal?) -> Unit, val
     LaunchedEffect(staat.doel) { staat.doel?.let { (la, lo, z) -> kaart.controller.animateTo(GeoPoint(la, lo), z.coerceAtMost(18.5), 700L); staat.doel = null } }
     val pinnen = pinnen(staat)
     AndroidView({ kaart }, m) { v ->
-        v.overlayManager.tilesOverlay.setColorFilter(if (donker) ColorMatrixColorFilter(floatArrayOf(-.62f, 0f, 0f, 0f, 190f, 0f, -.64f, 0f, 0f, 186f, 0f, 0f, -.56f, 0f, 205f, 0f, 0f, 0f, 1f, 0f)) else null)
+        v.overlayManager.tilesOverlay.setColorFilter(if (donker) ColorMatrixColorFilter(KAART_DONKER) else null)
         v.overlayManager.tilesOverlay.loadingBackgroundColor = if (donker) 0xFF201838.toInt() else 0xFFECEAF2.toInt()
         if (kaal) { v.overlayManager.tilesOverlay.isEnabled = false; v.setBackgroundColor(0) }
         laag.pinnen = pinnen.map { PaalLaag.Pin(it.p, it.prijs, it.klasse, it.beste) }; laag.gekozen = staat.gekozen?.id; laag.hier = staat.hier; v.invalidate()
@@ -141,7 +142,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun KaartScherm(staat: Staat, s: Stand, kaart: @Composable (Modifier) -> Unit) {
-    var q by remember { mutableStateOf("") }; var adressen by remember { mutableStateOf<List<Adres>?>(null) }; var filters by remember { mutableStateOf(false) }; var lijst by remember { mutableStateOf(false) }
+    var q by remember { mutableStateOf("") }; var adressen by remember { mutableStateOf<List<Adres>?>(null) }; var filters by remember { mutableStateOf(false) }; var lijst by remember { mutableStateOf(false) }; var code by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val vraag = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { staat.locatie(true) }
     LaunchedEffect(q) { if (q.length < 3) adressen = null else { delay(300); adressen = runCatching { Net.zoek(q) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; emptyList() } } }
@@ -156,6 +157,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { adressen?.firstOrNull()?.let(::ga) },
                         decorationBox = { if (q.isEmpty()) Text("Zoek een straat of plaats", color = K.grijs, fontSize = 17.sp); it() })
                     if (q.isNotEmpty()) IconButton({ q = "" }) { Icon(Icons.Outlined.Close, "Wis de zoekopdracht", tint = K.grijs) } else if (staat.laden) CircularProgressIndicator(Modifier.padding(end = 14.dp).size(18.dp), K.accent, 2.dp)
+                    if (q.isEmpty()) IconButton({ code = true }) { Icon(Icons.Outlined.QrCodeScanner, "Paal zoeken met een QR-code of paalnummer", tint = K.accent) }
                 }
                 adressen?.let { l -> if (l.isEmpty()) Klein("Niets gevonden. Probeer straat en plaats.", Modifier.padding(16.dp, 0.dp, 16.dp, 16.dp)) else l.take(5).forEach { a -> Text(a.naam, Modifier.fillMaxWidth().clickable { ga(a) }.padding(16.dp, 12.dp)) } }
             }
@@ -187,7 +189,8 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
             }
         }
     }
-    if (filters) ModalBottomSheet({ filters = false }, containerColor = K.grond) { Filters(staat) { filters = false } }
+    if (filters) ModalBottomSheet({ filters = false }, sheetState = rememberModalBottomSheetState(true), containerColor = K.grond) { Filters(staat) { filters = false } }
+    if (code) CodeBlad(staat) { code = false }
     if (lijst) ModalBottomSheet({ lijst = false }, containerColor = K.grond) {
         val van = staat.hier?.takeIf { h -> staat.vak?.let { h.first in it.zuid..it.noord && h.second in it.west..it.oost } == true } ?: staat.midden
         val rijen = pinnen(staat).map { it.p to meters(van.first, van.second, it.p.lat, it.p.lon) }.sortedWith(compareBy({ if (staat.prijzen) staat.perKwh(it.first) ?: 99.0 else 0.0 }, { it.second }))
@@ -209,6 +212,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
             Text(if (p.isVrij) "Vrij" else "Bezet", color = if (p.isVrij) K.vrijTekst else K.bezetTekst, fontFamily = Bricolage, fontWeight = FontWeight.Bold, fontSize = 22.sp)
             Text(geleden(p.gewijzigd), Modifier.weight(1f), if (p.isVrij) K.tekst else K.bezetKlein, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
+        StoringRegel(staat.storing[p.id])
         Cijfers(p, staat.perKwh(p))
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
             Knop("Navigeren", Modifier.weight(1f), Icons.Outlined.Navigation, stil = !p.isVrij) { Staat.route(c, p.plek()) }
@@ -218,13 +222,15 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
         if (open) {
             Vlak { p.aansluitingen.forEach { a -> Row(Modifier.padding(vertical = 5.dp)) { Column(Modifier.weight(1f)) { Text("${a.stekker.naam}, ${a.kw} kW", fontWeight = FontWeight.Bold); Klein(if (a.kabel) "Kabel zit aan de paal" else "Eigen kabel nodig") }; Text("${a.vrij} van ${a.totaal} vrij", fontWeight = FontWeight.SemiBold) } } }
             DrukteKaart(staat.drukte[p.id], p)
+            LaadtijdKaart(staat, s, p)
             Kosten(p, staat.prijs(p), s.passen)
+            Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.Route, "Plan een route hierheen", "Met laadstops onderweg") { staat.planNaar(p) }; MeldRegel(staat, p) }
         }
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable fun Filters(staat: Staat, klaar: () -> Unit) = Column(Modifier.fillMaxWidth().padding(20.dp, 0.dp, 20.dp, 28.dp), Arrangement.spacedBy(14.dp)) {
+@Composable fun Filters(staat: Staat, klaar: () -> Unit) = Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp, 0.dp, 20.dp, 28.dp), Arrangement.spacedBy(14.dp)) {
     val f = staat.filter
     Groot("Filters", maat = 28)
     Vlak { Schakel("Alleen vrije palen", "Verberg palen waar alles bezet is", f.alleenVrij) { staat.filter = f.copy(alleenVrij = it) } }
@@ -232,5 +238,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf(Stekker.TYPE2, Stekker.CCS, Stekker.CHADEMO).forEach { x -> Pil(x.naam, x in f.stekkers) { staat.filter = f.copy(stekkers = if (x in f.stekkers) f.stekkers - x else f.stekkers + x) } } }
     Text("Minimaal vermogen", fontWeight = FontWeight.Bold)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf(0, 11, 22, 50, 150, 300).forEach { w -> Pil(if (w == 0) "Alles" else "$w kW", f.minKw == w) { staat.filter = f.copy(minKw = w) } } }
+    val namen = remember(staat.palen) { staat.palen.filter { it.aanbieder.isNotEmpty() }.groupingBy { it.aanbieder }.eachCount() }
+    if (namen.isNotEmpty() || f.aanbieders.isNotEmpty()) { Text("Aanbieder", fontWeight = FontWeight.Bold); AanbiederKeuze(namen, f.aanbieders) { staat.filter = f.copy(aanbieders = it) } }
     Row(Modifier.padding(top = 6.dp), Arrangement.spacedBy(10.dp)) { Knop("Wissen", Modifier.weight(1f), stil = true) { staat.filter = Filter() }; Knop("Klaar", Modifier.weight(1f), klik = klaar) }
 }

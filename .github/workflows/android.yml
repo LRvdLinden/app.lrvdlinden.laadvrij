@@ -12,7 +12,7 @@ on:
       notes_nl:
         description: Wat is nieuw
         required: false
-        default: De eerste versie van Laadvrij voor Android.
+        default: Plan een reis met laadstops voor jouw auto, scan de QR-code op een paal, filter op aanbieder en meld een storing.
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]

@@ -17,7 +17,7 @@ struct Auto: Codable, Hashable, Identifiable, Sendable {
     var curve: [[Double]]   // [[percentage, kW]]
 
     enum CodingKeys: String, CodingKey { case id, merk = "m", naam = "n", jaar = "j", kWh = "k", verbruik = "v", ac, dc, stekker = "s", curve = "c" }
-    var titel: String { [merk, naam].filter { !$0.isEmpty }.joined(separator: " ") }
+    var titel: String { naam.lowercased().hasPrefix(merk.lowercased()) && !merk.isEmpty ? naam : [merk, naam].filter { !$0.isEmpty }.joined(separator: " ") }
     /// Bereik in km met een volle accu.
     var bereik: Double { kWh / max(verbruik, 5) * 100 }
 

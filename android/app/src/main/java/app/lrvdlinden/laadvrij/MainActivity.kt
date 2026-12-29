@@ -74,30 +74,32 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); (application as LaadvrijApp).staat.openUri(i.data) }
 }
 
-@Composable fun Hoofd(staat: Staat, s: Stand, kaart: @Composable (Modifier) -> Unit = { KaartBeeld(staat, it) }) {
+@Composable fun Hoofd(staat: Staat, s: Stand, routeKaart: @Composable (Modifier) -> Unit = { RouteKaart(staat.reis, it) }, kaart: @Composable (Modifier) -> Unit = { KaartBeeld(staat, it) }) {
     Box(Modifier.fillMaxSize().background(K.grond)) {
         if (!s.welkomKlaar) Welkom { staat.opslag.wijzig { it.copy(welkomKlaar = true) }; if (s.favorieten.isEmpty()) { staat.tab = 1; staat.locatie(true) } }
         else {
-            BackHandler(staat.tab != 0) { if (staat.tab == 1 && staat.gekozen != null) staat.gekozen = null else staat.tab = 0 }
+            BackHandler(staat.tab != 0) { if (staat.tab == 1 && staat.gekozen != null) staat.gekozen = null else if (staat.tab == TAB_REIS && staat.reis.uitslag != null) staat.reis.uitslag = null else staat.tab = 0 }
             val waas = remember { HazeState() }
-            Box(Modifier.fillMaxSize().haze(waas).background(K.grond)) { when (staat.tab) { 0 -> MijnPaal(staat, s); 1 -> KaartScherm(staat, s, kaart); 2 -> MeldingenScherm(staat, s); else -> InstellingenScherm(staat, s) } }
+            Box(Modifier.fillMaxSize().haze(waas).background(K.grond)) { when (staat.tab) { 0 -> MijnPaal(staat, s); 1 -> KaartScherm(staat, s, kaart); TAB_REIS -> ReisScherm(staat, s, routeKaart); 3 -> MeldingenScherm(staat, s); else -> InstellingenScherm(staat, s) } }
             Balk(staat.tab, waas, Modifier.align(Alignment.BottomCenter)) { staat.tab = it }
         }
     }
 }
 
+const val TAB_REIS = 2
 val BALK_HOOGTE = 88.dp
 /** De zwevende glazen icoonbalk. */
 @Composable fun Balk(tab: Int, waas: HazeState, m: Modifier = Modifier, kies: (Int) -> Unit) {
-    val items = listOf(Icons.Outlined.EvStation to "Mijn paal", Icons.Outlined.Map to "Kaart", Icons.Outlined.Notifications to "Meldingen", Icons.Outlined.Settings to "Instellingen")
-    val k = K; val vorm = RoundedCornerShape(32.dp)
-    Row(m.navigationBarsPadding().padding(horizontal = 18.dp, vertical = 10.dp).widthIn(max = 460.dp).fillMaxWidth().glasRand(k, vorm).hazeChild(waas, HazeStyle(backgroundColor = k.grond, tint = HazeTint(k.vlak.copy(alpha = if (k.donker) .62f else .68f)), blurRadius = 26.dp, noiseFactor = 0f, fallbackTint = HazeTint(k.glas.copy(alpha = .97f)))).padding(6.dp)) {
+    val items = listOf(Icons.Outlined.EvStation to "Mijn paal", Icons.Outlined.Map to "Kaart", Icons.Outlined.Route to "Reis", Icons.Outlined.Notifications to "Meldingen", Icons.Outlined.Settings to "Instellingen")
+    val k = K; val vorm = RoundedCornerShape(32.dp); val smal = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
+    val schaal = androidx.compose.ui.platform.LocalDensity.current.fontScale; val maat = ((if (smal) 10f else 11.5f) * minOf(schaal, if (smal) 1f else 1.1f) / schaal).sp   // vijf namen moeten passen, ook met grote letters
+    Row(m.navigationBarsPadding().padding(horizontal = if (smal) 8.dp else 14.dp, vertical = 10.dp).widthIn(max = 480.dp).fillMaxWidth().glasRand(k, vorm).hazeChild(waas, HazeStyle(backgroundColor = k.grond, tint = HazeTint(k.vlak.copy(alpha = if (k.donker) .62f else .68f)), blurRadius = 26.dp, noiseFactor = 0f, fallbackTint = HazeTint(k.glas.copy(alpha = .97f)))).padding(6.dp)) {
         items.forEachIndexed { i, (icoon, naam) ->
             val aan = i == tab; val kleur = if (aan) (if (K.donker) Limoen else Paars) else K.grijs
             Column(Modifier.weight(1f).clip(RoundedCornerShape(26.dp)).background(if (aan) K.vrijVlak.copy(alpha = .75f) else Color.Transparent).clickable(role = Role.Tab) { kies(i) }.semantics { selected = aan }.padding(vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(icoon, null, Modifier.size(25.dp), kleur)
-                Text(naam, color = kleur, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = if (aan) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1)
+                Text(naam, color = kleur, fontSize = maat, lineHeight = maat * 1.4f, fontWeight = if (aan) FontWeight.Bold else FontWeight.SemiBold, maxLines = 1, softWrap = false)
             }
         }
     }
