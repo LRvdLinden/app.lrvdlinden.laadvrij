@@ -2,7 +2,7 @@
 """Maakt Laadvrij.xcodeproj. Versie en build staan hieronder en gelden voor alle targets.  python3 maak_project.py
 De mappen App, Widget, Watch en Gedeeld zijn gesynchroniseerd (Xcode 16+): nieuwe bestanden komen vanzelf in het project."""
 import hashlib, pathlib
-VERSIE, BUILD = "1.0.0", 1
+VERSIE, BUILD = "1.0.0", 2
 TEAM, BUNDLE = "EU3UY476T6", "app.lrvdlinden.laadvrij"
 HIER = pathlib.Path(__file__).resolve().parent
 objecten = {}
