@@ -9,11 +9,11 @@ F = (W / "website/assets/fonts").as_uri(); ICOON = (W / "website/assets/icon-512
 # opname, kop, regel eronder, achtergrond, tekstkleur, accent
 S = [("vrij-light", "Weet wanneer je paal <em>vrij is</em>", "Je vaste laadpaal in één oogopslag", "#5B2CC9", "#fff", "#CDF24E"),
      ("blad-light", "Bezet? Krijg <em>een seintje</em>", "We kijken elke minuut voor je", "#FFE6D1", "#1C1533", "#9A3F00"),
-     ("prijzen-light", "Vind de <em>goedkoopste</em> paal", "Prijzen per kWh op de kaart", "#CDF24E", "#1C1533", "#5B2CC9"),
+     ("prijzen-light", "Laad waar het <em>goedkoop</em> is", "Prijzen per kWh op de kaart", "#CDF24E", "#1C1533", "#5B2CC9"),
      ("drukte-light", "Zie wanneer het <em>rustig</em> is", "Verwachte drukte per uur", "#E2D8FB", "#1C1533", "#5B2CC9"),
      ("passen-light", "Reken met je <em>eigen laadpas</em>", "Laadvrij zoekt de voordeligste", "#1C1533", "#fff", "#CDF24E"),
      ("kaart-light", "Alle palen op <em>één kaart</em>", "Openbare laadpalen in Nederland", "#5B2CC9", "#fff", "#CDF24E"),
-     ("meldingen-light", "Jij kiest <em>wanneer</em>", "Buiten je tijden blijft het stil", "#E2D8FB", "#1C1533", "#5B2CC9"),
+     ("meldingen-light", "Jij kiest<br><em>zelf wanneer</em>", "Buiten je tijden blijft het stil", "#E2D8FB", "#1C1533", "#5B2CC9"),
      ("bezet-dark", "Ook fijn <em>in het donker</em>", "Licht, donker of automatisch", "#120C24", "#fff", "#CDF24E")]
 CSS = f'''@font-face{{font-family:B;src:url({F}/bricolage.woff2);font-weight:200 800}}@font-face{{font-family:G;src:url({F}/figtree.woff2);font-weight:300 900}}
 *{{box-sizing:border-box}}body{{margin:0;overflow:hidden;position:relative;font-family:G}}h1{{font:700 1em/1.02 B;letter-spacing:-.035em;margin:0;text-wrap:balance}}h1 em{{font-style:normal}}p{{margin:.35em 0 0;font-weight:500;opacity:.86}}

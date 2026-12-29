@@ -1,4 +1,4 @@
-# App Store-pakket Laadvrij 1.0.0 (1)
+# App Store-pakket Laadvrij 1.0.0 (2)
 
 - `metadata/` teksten in het Nederlands en Engels (indeling van fastlane deliver), privacytekst en reviewnotities
 - `app-info.md` algemene gegevens, privacylabels, leeftijd en toegankelijkheid
