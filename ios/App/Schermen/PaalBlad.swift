@@ -34,12 +34,13 @@ struct PaalBlad: View {
             HStack {
                 Text(p.totaal == 0 ? "Onbekend" : p.isVrij ? "Vrij" : "Bezet").font(.groot(23, .title2)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst)
                 Spacer()
-                Text(geleden(p.gewijzigd)).font(.subheadline).foregroundStyle(p.isVrij ? Theme.vrijKlein : Theme.bezetKlein)
+                if let s = staat.storingen[p.id] { Label(s.n > 0 ? "Storing gemeld" : "Deels defect", systemImage: "exclamationmark.triangle.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.bezetTekst) }
+                else { Text(geleden(p.gewijzigd)).font(.subheadline).foregroundStyle(p.isVrij ? Theme.vrijKlein : Theme.bezetKlein) }
             }
             .padding(.horizontal, 15).padding(.vertical, 11).background(p.isVrij ? Theme.vrijVlak : Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).accessibilityElement(children: .combine)
             Cijfers(paal: p, prijs: staat.effectief(p))
             knoppen(p)
-            if let s = staat.storingen[p.id] { StoringRegel(storing: s) }
+            if let s = staat.storingen[p.id] { StoringRegel(storing: s).padding(.top, 14) }
             if let r = staat.reis, r.paal == p.id {
                 Button { detent = .height(Self.laag); staat.toonReis() } label: { Label("Bekijk de route in 3D, \(afstand(r.meters))", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
             }

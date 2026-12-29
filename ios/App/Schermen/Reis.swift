@@ -207,7 +207,6 @@ struct ReisScherm: View {
                 Text("Accu bij vertrek").font(.headline); Spacer()
                 Text("\(Int(reis.start))%").font(.groot(27, .title2)).contentTransition(.numericText())
             }
-            Accubalk(van: 0, tot: reis.start)
             Slider(value: $reis.start, in: 10...100, step: 5) { Text("Accu bij vertrek") }.tint(Theme.accent).sensoryFeedback(.selection, trigger: reis.start)
             if let a = staat.auto {
                 let q = ReisVraag(auto: a, start: reis.start, kou: reis.kou)

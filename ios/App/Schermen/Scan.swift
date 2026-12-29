@@ -22,7 +22,7 @@ struct ScanScherm: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("Of typ het paalnummer").font(.headline)
                         HStack(spacing: 10) {
-                            TextField("Bijvoorbeeld NL*ABC*E1234", text: $nummer).focused($typt).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.search).onSubmit { zoek(nummer) }
+                            TextField("Paalnummer", text: $nummer, prompt: Text(verbatim: "Bijvoorbeeld LC7265")).focused($typt).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.search).onSubmit { zoek(nummer) }
                                 .padding(.horizontal, 14).frame(minHeight: 50).background(Theme.grond, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             Button { zoek(nummer) } label: { if bezig { ProgressView() } else { Text("Zoek").font(.headline) } }
                                 .frame(minWidth: 76, minHeight: 50).foregroundStyle(Theme.opKnop).background(Theme.knop, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
