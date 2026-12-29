@@ -9,7 +9,7 @@ enum Demo {
     static let scherm = UserDefaults.standard.string(forKey: "scherm")
 
     static func paal(_ id: String, _ naam: String, _ lat: Double, _ lon: Double, _ vrij: Int, _ totaal: Int, kw: Int = 11, wie: String = "Vattenfall") -> Paal {
-        Paal(id: id, naam: naam, lat: lat, lon: lon, aanbieder: wie, aansluitingen: [Aansluiting(stekker: .type2, kabel: false, kw: kw, vrij: vrij, totaal: totaal, tarieven: ["t" + id])], gewijzigd: .now - 1500)
+        Paal(id: id, naam: naam, lat: lat, lon: lon, aanbieder: wie, aansluitingen: [Aansluiting(stekker: .type2, kabel: false, kw: kw, vrij: vrij, totaal: totaal, tarieven: ["t" + id])], gewijzigd: .now - 900)
     }
     static func vul(_ s: Staat, bezet: Bool) -> [Paal] {
         let l = [paal("1", "Lindelaan 12", 52.2150, 5.9530, bezet ? 0 : 1, 2), paal("2", "Beukstraat 3", 52.2130, 5.9566, 2, 2), paal("3", "Esdoornplein", 52.2120, 5.9522, 1, 2),

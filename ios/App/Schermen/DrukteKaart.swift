@@ -5,12 +5,18 @@ import SwiftUI
 struct DrukteKaart: View {
     @Environment(Staat.self) private var staat
     let paal: Paal
-    @State private var dag = Drukte.nu().dag
+    @State private var dag = DrukteKaart.tijd.dag
     @State private var gekozen: Int?
 
     private static let dagen: [LocalizedStringKey] = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"]
     private static let voluit: [LocalizedStringKey] = ["Maandag", "Dinsdag", "Woensdag", "Donderdag", "Vrijdag", "Zaterdag", "Zondag"]
-    private var nu: (dag: Int, uur: Int) { Drukte.nu() }
+    private var nu: (dag: Int, uur: Int) { Self.tijd }
+    private static var tijd: (dag: Int, uur: Int) {
+        #if DEBUG
+        if Demo.scherm != nil { return (1, 10) }
+        #endif
+        return Drukte.nu()
+    }
     private var live: Int? { paal.totaal > 0 ? 100 * (paal.totaal - paal.vrij) / paal.totaal : nil }
 
     var body: some View {
@@ -67,8 +73,9 @@ struct DrukteKaart: View {
         Chart {
             ForEach(0..<24, id: \.self) { u in
                 if let p = d.uren[dag][u] {
-                    BarMark(x: .value("Uur", Double(u) + 0.5), y: .value("Bezet", max(p, 3)), width: .ratio(0.72))
-                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 5, topTrailingRadius: 5))
+                    // RectangleMark: een staaf met een vaste breedte in uren (BarMark kent op een doorlopende as geen breedte)
+                    RectangleMark(xStart: .value("Uur", Double(u) + 0.13), xEnd: .value("Uur", Double(u) + 0.87), yStart: .value("Bezet", 0), yEnd: .value("Bezet", max(p, 3)))
+                        .cornerRadius(4)
                         .foregroundStyle(kleur(p))
                         .opacity((gekozen ?? (dag == nu.dag ? nu.uur : u)) == u ? 1 : 0.55)
                         .accessibilityLabel(Text("\(u) uur")).accessibilityValue(Text("\(p) procent bezet"))

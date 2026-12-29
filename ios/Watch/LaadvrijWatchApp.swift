@@ -127,7 +127,7 @@ struct PaalScherm: View {
         .accessibilityHint("Begint met navigeren")
     }
     private var ververs: some View {
-        Button { Task { await staat.ververs(plek) } } label: { Image(systemName: "arrow.clockwise") }
+        Button { Task { await staat.ververs(plek) } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.inkt) }
             .disabled(staat.laden).accessibilityLabel("Vernieuwen")
     }
 

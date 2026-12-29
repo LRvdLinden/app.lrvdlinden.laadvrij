@@ -6,12 +6,13 @@ struct PaalBlad: View {
     static let laag: CGFloat = 332
     @Environment(Staat.self) private var staat
     @Binding var detent: PresentationDetent
+    var paneel = false      // iPad: vast paneel naast de kaart in plaats van een blad
     @State private var rond: MKLookAroundScene?
     @State private var dichtbij: [MKMapItem] = []
 
     var body: some View {
         ScrollView { if let p = staat.gekozen { inhoud(p) } }
-            .scrollDisabled(detent != .large).background(Theme.grond.ignoresSafeArea())
+            .scrollDisabled(!paneel && detent != .large).background(Theme.grond.ignoresSafeArea())
             .task(id: staat.gekozen?.id) { await haal() }
     }
 
@@ -24,9 +25,9 @@ struct PaalBlad: View {
                 }
                 Spacer()
                 let vast = staat.isFavoriet(p.id)
-                Button { staat.wissel(p.plek) } label: { Image(systemName: vast ? "heart.fill" : "heart").font(.title3).frame(width: 44, height: 44).symbolEffect(.bounce, value: vast) }
+                Button { staat.wissel(p.plek) } label: { Image(systemName: vast ? "heart.fill" : "heart").font(.title3).frame(width: 44, height: 44).symbolEffect(.bounce, value: vast).foregroundStyle(Theme.accent) }
                     .accessibilityLabel(vast ? "Geen vaste paal meer" : "Maak dit mijn vaste paal").sensoryFeedback(.success, trigger: vast) { _, n in n }
-                Button { staat.bladOpen = false } label: { Image(systemName: "xmark").font(.headline).foregroundStyle(Theme.grijs).frame(width: 44, height: 44) }.accessibilityLabel("Sluiten")
+                Button { withAnimation { if paneel { staat.sluit() } else { staat.bladOpen = false } } } label: { Image(systemName: "xmark").font(.headline).foregroundStyle(Theme.grijs).frame(width: 44, height: 44) }.accessibilityLabel("Sluiten")
             }
             HStack {
                 Text(p.totaal == 0 ? "Onbekend" : p.isVrij ? "Vrij" : "Bezet").font(.groot(23, .title2)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst)
@@ -37,7 +38,7 @@ struct PaalBlad: View {
             Cijfers(paal: p, prijs: staat.effectief(p))
             knoppen(p)
             if let r = staat.reis, r.paal == p.id {
-                Button { detent = .height(Self.laag); staat.toonReis() } label: { Label("Bekijk de route in 3D, \(afstand(r.meters))", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+                Button { detent = .height(Self.laag); staat.toonReis() } label: { Label("Bekijk de route in 3D, \(afstand(r.meters))", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
             }
             DrukteKaart(paal: p)
             Kosten(paal: p)

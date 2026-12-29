@@ -12,6 +12,8 @@ struct KaartScherm: View {
     @State private var schuin = false
     @State private var detent: PresentationDetent = .height(PaalBlad.laag)
     @FocusState private var typt: Bool
+    @Environment(\.horizontalSizeClass) private var breedte
+    private var breed: Bool { breedte == .regular }
 
     var body: some View {
         @Bindable var staat = staat
@@ -33,7 +35,15 @@ struct KaartScherm: View {
             else if staat.regio == nil { staat.locatie.vraag { naarMij() } }
         }
         .onChange(of: staat.doel == nil) { _, leeg in if !leeg, let d = staat.doel { withAnimation(.easeInOut(duration: 0.7)) { positie = d }; staat.doel = nil } }
-        .sheet(isPresented: $staat.bladOpen, onDismiss: { staat.sluit() }) {
+        .overlay(alignment: .bottomLeading) {
+            if breed, staat.bladOpen {
+                PaalBlad(detent: $detent, paneel: true).frame(width: 390).frame(maxHeight: 760)
+                    .clipShape(RoundedRectangle(cornerRadius: 30, style: .continuous)).shadow(color: .black.opacity(0.2), radius: 20, y: 8)
+                    .padding(20).transition(.move(edge: .leading).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: staat.bladOpen)
+        .sheet(isPresented: Binding(get: { staat.bladOpen && !breed }, set: { staat.bladOpen = $0 }), onDismiss: { if !breed { staat.sluit() } }) {
             PaalBlad(detent: $detent)
                 .presentationDetents([.height(PaalBlad.laag), .large], selection: $detent)
                 .presentationBackgroundInteraction(.enabled(upThrough: .height(PaalBlad.laag)))
@@ -58,7 +68,7 @@ struct KaartScherm: View {
         }
         .mapStyle(satelliet ? .hybrid(elevation: .realistic) : .standard(elevation: .realistic, pointsOfInterest: .excludingAll, showsTraffic: false))
         .mapControls { MapCompass(); MapScaleView() }
-        .safeAreaPadding(.top, 118)
+        .safeAreaPadding(.top, 118).safeAreaPadding(.bottom, 76)
         .onMapCameraChange(frequency: .onEnd) { staat.kaartBewogen($0.region); schuin = $0.camera.pitch > 20 }
         .sensoryFeedback(.selection, trigger: staat.gekozen?.id)
     }

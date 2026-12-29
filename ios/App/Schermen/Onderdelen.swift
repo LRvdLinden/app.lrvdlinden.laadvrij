@@ -4,8 +4,8 @@ struct Knop: ButtonStyle {
     var stil = false
     @Environment(\.isEnabled) private var aan
     func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.headline).multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, minHeight: 54).padding(.horizontal, 12)
+        c.label.font(.headline).lineLimit(1).minimumScaleFactor(0.75)
+            .frame(maxWidth: .infinity, minHeight: 54).padding(.horizontal, 10)
             .foregroundStyle(!aan ? Theme.grijs : stil ? Theme.vrijKlein : Theme.opKnop)
             .background(!aan ? Theme.lijn : stil ? Theme.vrijVlak : Theme.knop, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .scaleEffect(c.isPressed ? 0.97 : 1).animation(.spring(duration: 0.25), value: c.isPressed)
@@ -111,7 +111,7 @@ struct Kosten: View {
             }
             if l.isEmpty { Text("De aanbieder geeft geen tarief door.").font(.subheadline).foregroundStyle(Theme.grijs) }
             Text(uitleg(t)).font(.footnote).foregroundStyle(Theme.grijs)
-            Button(staat.passen.isEmpty ? "Voeg je laadpas toe" : "Laadpassen wijzigen", systemImage: "creditcard") { passen = true }.font(.subheadline.weight(.semibold))
+            Button(staat.passen.isEmpty ? "Voeg je laadpas toe" : "Laadpassen wijzigen", systemImage: "creditcard") { passen = true }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
         }
         .foregroundStyle(Theme.tekst).vak()
         .sensoryFeedback(.selection, trigger: kwh)

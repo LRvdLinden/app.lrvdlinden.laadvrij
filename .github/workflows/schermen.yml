@@ -10,7 +10,7 @@ on:
         default: macos-latest
   push:
     branches: [main]
-    paths: [".github/workflows/schermen.yml", "ios/App/Kern/Demo.swift"]
+    paths: [".github/workflows/schermen.yml"]
 
 permissions:
   contents: write
@@ -48,6 +48,8 @@ jobs:
           neem() { # map, type, runtime, app, bundle, schermen
             local id; id=$(xcrun simctl create "$1" "$2" "$3") || { echo "$1: geen simulator ($2)" >> "$log"; return; }
             mkdir -p "uit/$1"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
+            xcrun simctl spawn "$id" defaults write -g AppleLanguages -array nl; xcrun simctl spawn "$id" defaults write -g AppleLocale nl_NL   # statusbalk ook Nederlands
+            xcrun simctl shutdown "$id"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
             xcrun simctl status_bar "$id" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 2> /dev/null
             xcrun simctl install "$id" "$4"; xcrun simctl privacy "$id" grant location "$5" 2> /dev/null; xcrun simctl location "$id" set 52.2138,5.9545 2> /dev/null
             for s in $6; do
@@ -68,7 +70,7 @@ jobs:
           I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="vrij bezet kaart prijzen blad drukte passen meldingen"
           neem iphone-6.3 "$(type '^iPhone 1[67] Pro \(')" "$I" "$APP" $B "$S"
           neem iphone-6.1 "$(type '^iPhone 1(5|6) \(')" "$I" "$APP" $B "$S"
-          neem ipad-13 "$(type '^iPad (Pro|Air) 13-inch')" "$I" "$APP" $B "$S"
+          neem ipad-13 "$(type '^iPad Pro 13-inch')" "$I" "$APP" $B "$S"
           neem watch "$(type '^Apple Watch Series 1[01] \(46mm\)')" "$O" "$W" $B.watchkitapp "vrij bezet lijst"
           find ~/Library/Logs/DiagnosticReports -name "Laadvrij*" -newer "$RUNNER_TEMP/rt.txt" -exec sh -c 'head -c 6000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \; 2> /dev/null
           cat "$log"; for f in uit/*/*.png; do echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/{print $2}' | xargs)"; done | tee -a "$log"
