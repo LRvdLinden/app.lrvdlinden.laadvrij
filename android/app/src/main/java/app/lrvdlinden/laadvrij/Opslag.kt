@@ -12,7 +12,7 @@ data class Wacht(val plek: Plek, val begonnen: Long)
 data class Stand(
     val favorieten: List<Plek> = emptyList(), val recent: List<Plek> = emptyList(), val wacht: Wacht? = null,
     val voorkeuren: Voorkeuren = Voorkeuren(), val weergave: String = "system", val welkomKlaar: Boolean = false,
-    val nieuweVersie: String? = null,
+    val nieuweVersie: String? = null, val passen: List<Pas> = emptyList(),
 )
 
 /** Alles op het toestel zelf, in SharedPreferences. */
@@ -27,7 +27,7 @@ class Opslag(ctx: Context) {
             .putString("wacht", n.wacht?.let { json(listOf(it.plek)) }).putLong("wacht.van", n.wacht?.begonnen ?: 0)
             .putBoolean("m.vrij", n.voorkeuren.vrij).putBoolean("m.vol", n.voorkeuren.vol).putBoolean("m.tip", n.voorkeuren.tip)
             .putString("m.dagen", n.voorkeuren.dagen).putInt("m.van", n.voorkeuren.van).putInt("m.tot", n.voorkeuren.tot)
-            .putString("weergave", n.weergave).putBoolean("welkom", n.welkomKlaar).putString("nieuw", n.nieuweVersie).apply()
+            .putString("weergave", n.weergave).putBoolean("welkom", n.welkomKlaar).putString("nieuw", n.nieuweVersie).putString("passen", passenJson(n.passen)).apply()
         _stand.value = n
     }
 
@@ -41,7 +41,7 @@ class Opslag(ctx: Context) {
     private fun lees() = Stand(plekken("fav"), plekken("recent"), plekken("wacht").firstOrNull()?.let { Wacht(it, p.getLong("wacht.van", 0)) },
         Voorkeuren(p.getBoolean("m.vrij", false), p.getBoolean("m.vol", false), p.getBoolean("m.tip", true),
             p.getString("m.dagen", null)?.takeIf { it.length == 7 } ?: "1111111", p.getInt("m.van", 0), p.getInt("m.tot", 1440)),
-        p.getString("weergave", null) ?: "system", p.getBoolean("welkom", false), p.getString("nieuw", null))
+        p.getString("weergave", null) ?: "system", p.getBoolean("welkom", false), p.getString("nieuw", null), leesPassen(p.getString("passen", null)))
 
     private fun json(l: List<Plek>) = JSONArray(l.map { JSONObject().put("id", it.id).put("naam", it.naam).put("lat", it.lat).put("lon", it.lon) }).toString()
     private fun plekken(k: String): List<Plek> = runCatching {

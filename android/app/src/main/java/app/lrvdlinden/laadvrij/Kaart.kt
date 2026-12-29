@@ -134,7 +134,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
 @Composable fun pinnen(staat: Staat): List<PinData> {
     val zicht = staat.palen.filter { it.totaal > 0 && staat.filter.past(it) }
     if (!staat.prijzen) return zicht.map { PinData(it, null, null, false) }
-    val prijs = zicht.mapNotNull { p -> staat.prijs(p)?.let { p.id to it.kwh } }.toMap(); val klas = prijsklassen(prijs)
+    val prijs = zicht.mapNotNull { p -> staat.perKwh(p)?.let { p.id to it } }.toMap(); val klas = prijsklassen(prijs)
     val laagst = prijs.values.minOrNull(); val beste = zicht.firstOrNull { it.isVrij && prijs[it.id] == laagst }?.id
     return zicht.map { PinData(it, prijs[it.id]?.let(::euro) ?: "?", klas[it.id], it.id == beste && klas[it.id] == Prijsklasse.LAAG) }
 }
@@ -190,9 +190,9 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
     if (filters) ModalBottomSheet({ filters = false }, containerColor = K.grond) { Filters(staat) { filters = false } }
     if (lijst) ModalBottomSheet({ lijst = false }, containerColor = K.grond) {
         val van = staat.hier?.takeIf { h -> staat.vak?.let { h.first in it.zuid..it.noord && h.second in it.west..it.oost } == true } ?: staat.midden
-        val rijen = pinnen(staat).map { it.p to meters(van.first, van.second, it.p.lat, it.p.lon) }.sortedWith(compareBy({ if (staat.prijzen) staat.prijs(it.first)?.kwh ?: 99.0 else 0.0 }, { it.second }))
+        val rijen = pinnen(staat).map { it.p to meters(van.first, van.second, it.p.lat, it.p.lon) }.sortedWith(compareBy({ if (staat.prijzen) staat.perKwh(it.first) ?: 99.0 else 0.0 }, { it.second }))
         Groot(if (staat.prijzen) "Goedkoopste eerst" else "In de buurt", Modifier.padding(20.dp, 0.dp, 20.dp, 6.dp), maat = 28)
-        LazyColumn(contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 30.dp)) { items(rijen, { it.first.id }) { (p, m) -> PaalRij(p, listOf(standTekst(p.vrij, p.totaal), afstand(m)).joinToString(", "), staat.prijs(p)?.let { euro(it.kwh) }) { lijst = false; staat.kies(p); staat.naarPaal(p, maxOf(staat.zoom, 16.0)) } } }
+        LazyColumn(contentPadding = PaddingValues(20.dp, 0.dp, 20.dp, 30.dp)) { items(rijen, { it.first.id }) { (p, m) -> PaalRij(p, listOf(standTekst(p.vrij, p.totaal), afstand(m)).joinToString(", "), staat.perKwh(p)?.let(::euro)) { lijst = false; staat.kies(p); staat.naarPaal(p, maxOf(staat.zoom, 16.0)) } } }
     }
 }
 
@@ -209,7 +209,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
             Text(if (p.isVrij) "Vrij" else "Bezet", color = if (p.isVrij) K.vrijTekst else K.bezetTekst, fontFamily = Bricolage, fontWeight = FontWeight.Bold, fontSize = 22.sp)
             Text(geleden(p.gewijzigd), Modifier.weight(1f), if (p.isVrij) K.tekst else K.bezetKlein, fontSize = 15.sp, textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
-        Cijfers(p, staat.prijs(p))
+        Cijfers(p, staat.perKwh(p))
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {
             Knop("Navigeren", Modifier.weight(1f), Icons.Outlined.Navigation, stil = !p.isVrij) { Staat.route(c, p.plek()) }
             if (wacht) Knop("Stop", Modifier.weight(1f), Icons.Outlined.NotificationsActive, stil = true) { WachtService.stop(c) }
@@ -217,7 +217,8 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
         }
         if (open) {
             Vlak { p.aansluitingen.forEach { a -> Row(Modifier.padding(vertical = 5.dp)) { Column(Modifier.weight(1f)) { Text("${a.stekker.naam}, ${a.kw} kW", fontWeight = FontWeight.Bold); Klein(if (a.kabel) "Kabel zit aan de paal" else "Eigen kabel nodig") }; Text("${a.vrij} van ${a.totaal} vrij", fontWeight = FontWeight.SemiBold) } } }
-            staat.prijs(p)?.let { Kosten(it, p) }
+            DrukteKaart(staat.drukte[p.id], p)
+            Kosten(p, staat.prijs(p), s.passen)
         }
     }
 }

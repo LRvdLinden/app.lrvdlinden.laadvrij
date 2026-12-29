@@ -74,7 +74,7 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <p style="margin-top:14px;color:var(--grijs);max-width:38ch">Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal.</p>
 <a class="meer" href="https://lrvdlinden.app" style="text-decoration:none">{LR}<span><b>Meer apps van de ontwikkelaar</b><small>Apps voor iPhone, iPad, Apple TV en Homey</small></span></a></div>
 <div><h3>Laadvrij</h3><ul><li><a href="/#live">Live proberen</a></li><li><a href="/#functies">Functies</a></li><li><a href="/#download">Download</a></li><li><a href="/android/">Android installeren</a></li></ul></div>
-<div><h3>Hulp</h3><ul><li><a href="/support/">Support</a></li><li><a href="/#vragen">Veelgestelde vragen</a></li><li><a href="/privacy/">Privacy</a></li><li><button type="button" data-consent-open>Cookie-instellingen</button></li></ul></div></div>
+<div><h3>Hulp</h3><ul><li><a href="/support/">Support</a></li><li><a href="https://lrvdlinden.app/contact">Contact</a></li><li><a href="/#vragen">Veelgestelde vragen</a></li><li><a href="/privacy/">Privacy</a></li><li><button type="button" data-consent-open>Cookie-instellingen</button></li></ul></div></div>
 <p class="eind">© 2026 Laadvrij · PixelForges</p></div></footer>
 </body></html>
 '''
@@ -170,7 +170,7 @@ pagina("support", "Support voor Laadvrij", "Hulp bij Laadvrij: meldingen, veroud
 <h2>Ik krijg geen melding</h2><ul><li>Kijk of meldingen voor Laadvrij aan staan in de instellingen van je telefoon.</li><li>Controleer in het tabblad Meldingen of vandaag en dit tijdstip aan staan.</li><li>Op Android: zet accubesparing voor Laadvrij uit.</li></ul>
 <h2>De app zegt vrij, maar de paal is bezet</h2><p>De aanbieder van de paal geeft de status door. Bij sommige aanbieders loopt die achter. In de app zie je wanneer de status voor het laatst is gewijzigd. Het kan ook zijn dat er een auto staat die niet laadt.</p>
 <h2>Mijn paal staat er niet in</h2><p>Dan levert de aanbieder hem niet aan bij NDW. Zodra dat gebeurt, verschijnt hij vanzelf.</p>
-<h2>Contact</h2><p>Mail naar <a href="mailto:hallo@pixelforges.nl?subject=Laadvrij">hallo@pixelforges.nl</a>. Zet erbij welk toestel je hebt en om welke paal het gaat, dan kunnen we gerichter zoeken.</p></div>''', og="support", ogalt="Support voor Laadvrij: hulp bij meldingen en status.")
+<h2>Contact</h2><p>Stel je vraag via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Zet erbij welk toestel je hebt en om welke paal het gaat, dan kunnen we gerichter zoeken.</p></div>''', og="support", ogalt="Support voor Laadvrij: hulp bij meldingen en status.")
 
 pagina("privacy", "Privacyverklaring van Laadvrij", "Welke gegevens Laadvrij gebruikt, waarvoor, en hoe je ze verwijdert.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 29 december 2026.</p>
 <p>Laadvrij heeft geen accounts, geen reclame en geen tracking. Hieronder staat wat de app en deze site wel gebruiken.</p>
@@ -183,7 +183,7 @@ pagina("privacy", "Privacyverklaring van Laadvrij", "Welke gegevens Laadvrij geb
 <h2>Verwachte drukte</h2><p>We meten elk half uur hoeveel plekken bij openbare laadpalen bezet zijn. Dat zijn openbare gegevens van NDW over palen, niet over mensen of auto’s. Bekijk je de drukte van een paal, dan vraagt de app die op bij onze server. Welke paal je bekeek bewaren we niet.</p>
 <h2 id="cookies">Deze website</h2><p>We gebruiken geen trackingcookies. We tellen paginabezoeken en downloads per dag, zonder cookies en zonder je IP-adres te bewaren. Staat Do Not Track aan, dan tellen we niets. Alleen je keuze in de cookiemelding bewaren we 12 maanden in je browser.</p>
 <p>Gebruik je “Probeer het met je eigen straat”, dan zoeken we het adres op via PDOK, de kaartdienst van de overheid. Onze server haalt daarna de palen op. Het adres bewaren we niet.</p>
-<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Mail naar <a href="mailto:hallo@pixelforges.nl?subject=Privacy%20Laadvrij">hallo@pixelforges.nl</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
+<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
 
 pagina("404", "Pagina niet gevonden | Laadvrij", "Deze pagina bestaat niet.", '<div class="w tekst"><h1>Deze plek is leeg</h1><p>De pagina die je zoekt bestaat niet of is verhuisd.</p><p><a class="knop" href="/">Naar de homepage</a></p></div>', index=False)
 (W / "robots.txt").write_text(f"User-agent: *\nDisallow: /beheer/\nSitemap: {URL}/sitemap.xml\n")

@@ -65,6 +65,8 @@ object Net {
         return ids.mapNotNull { id -> tarieven[id]?.second?.let { id to it } }.toMap()
     }
 
+    suspend fun drukte(id: String): Drukte = withContext(Dispatchers.IO) { leesDrukte(vraag("$API/drukte?id=" + URLEncoder.encode(id, "UTF-8"))) }
+
     suspend fun zoek(q: String): List<Adres> = withContext(Dispatchers.IO) {
         val docs = JSONObject(vraag("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=8&fl=weergavenaam,centroide_ll&fq=type:(adres%20OR%20weg%20OR%20woonplaats%20OR%20postcode)&q=" + URLEncoder.encode(q, "UTF-8")))
             .getJSONObject("response").getJSONArray("docs")

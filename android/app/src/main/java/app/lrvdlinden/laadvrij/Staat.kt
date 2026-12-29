@@ -52,6 +52,16 @@ class Staat(private val c: Context, val opslag: Opslag) {
     var midden = 52.1326 to 5.2913; var zoom = 8.0; var vak: Kaartvak? = null
     private var kaartTaak: Job? = null
 
+    val drukte = mutableStateMapOf<String, Drukte>()
+    private val drukteOp = HashMap<String, Long>()
+    /** Hooguit één keer per half uur per paal; zonder antwoord blijft de uitleg staan. */
+    fun laadDrukte(id: String) {
+        if (nuSec() - (drukteOp[id] ?: 0) < 1800) return
+        drukteOp[id] = nuSec()
+        scope.launch { runCatching { Net.drukte(id) }.onSuccess { drukte[id] = it }.onFailure { drukteOp.remove(id) } }
+    }
+    /** Prijs per kWh, met de goedkoopste eigen laadpas als die er is. */
+    fun perKwh(p: Paal): Double? = prijsPerKwh(p, prijs(p), opslag.stand.value.passen)
     fun prijs(p: Paal): Tarief? = p.tarieven.mapNotNull { tarief[it] }.minByOrNull { it.kwh }
 
     fun ververs() = scope.launch {
@@ -81,7 +91,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
     suspend fun tarieven(ids: List<String>) { tarief.putAll(Net.tarieven(ids)) }
     fun toonPrijzen(aan: Boolean) { prijzen = aan; if (aan) scope.launch { tarieven(palen.flatMap { it.tarieven }) } }
 
-    fun kies(p: Paal) { gekozen = p; status[p.id] = p; opslag.bekeken(p.plek()); scope.launch { tarieven(p.tarieven) } }
+    fun kies(p: Paal) { gekozen = p; status[p.id] = p; opslag.bekeken(p.plek()); laadDrukte(p.id); scope.launch { tarieven(p.tarieven) } }
     /** Zet de paal in de bovenste helft, zodat de kaart eronder hem niet bedekt. */
     fun naarPaal(p: Paal, z: Double) { doel = Triple(p.lat - 150 * 156543.0 * Math.cos(Math.toRadians(p.lat)) / Math.pow(2.0, z) / 111_320, p.lon, z) }
     fun open(x: Plek) {

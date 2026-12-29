@@ -54,7 +54,8 @@ val K: Kleuren @Composable get() = LocalKleuren.current
     val schema = (if (d) darkColorScheme() else lightColorScheme()).copy(primary = k.accent, onPrimary = if (d) Inkt else Color.White, background = k.grond, onBackground = k.tekst,
         surface = k.vlak, onSurface = k.tekst, onSurfaceVariant = k.grijs, surfaceContainerLow = k.grond, outline = k.lijn, surfaceVariant = k.lijn, surfaceContainerHighest = k.lijn)
     CompositionLocalProvider(LocalKleuren provides k) {
-        MaterialTheme(schema) { CompositionLocalProvider(LocalTextStyle provides TextStyle(fontFamily = Figtree, fontSize = 16.sp, lineHeight = 22.sp, color = k.tekst), content = inhoud) }
+        val b = Typography(); val t = b.copy(bodyLarge = b.bodyLarge.copy(fontFamily = Figtree, letterSpacing = 0.sp), bodyMedium = b.bodyMedium.copy(fontFamily = Figtree, letterSpacing = 0.sp), bodySmall = b.bodySmall.copy(fontFamily = Figtree, letterSpacing = 0.sp), labelLarge = b.labelLarge.copy(fontFamily = Figtree, letterSpacing = 0.sp))
+        MaterialTheme(schema, typography = t) { CompositionLocalProvider(LocalTextStyle provides TextStyle(fontFamily = Figtree, fontSize = 16.sp, lineHeight = 22.sp, color = k.tekst), content = inhoud) }
     }
 }
 

@@ -4,7 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -48,6 +51,19 @@ class BeeldTest {
     @Test fun kaartPaal() = beeld("kaart-paal", 1, 0, doe = { it.gekozen = it.palen[0] }, na = { r.onNodeWithContentDescription("Sluiten").assertExists() })
     @Test fun kaartPrijs() = beeld("kaart-prijs", 1, 1, doe = { it.gekozen = null; it.prijzen = true })
     @Test fun meldingen() = beeld("meldingen", 2, 1)
+    private val uren = (0..6).map { d -> (0..23).map { u -> (if (u < 7) 78 - u * 3 else if (u < 16) 52 - (if (u in 10..12) 26 else 8) + d * 2 else 58 + (u - 15) * 6 - (if (u > 21) 12 else 0)).coerceIn(8, 96) } }
+    private fun los(naam: String, donker: Boolean, inhoud: @androidx.compose.runtime.Composable () -> Unit) {
+        r.setContent { LaadvrijThema(if (donker) "dark" else "light") { androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().background(K.grond).padding(20.dp), androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) { inhoud() } } }
+        r.waitForIdle(); r.runOnUiThread { val v = r.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b)); File(System.getenv("LV_BEELD"), "$naam.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+    }
+    private val passen = listOf(Pas("a", "ANWB", true, .36, 0.0), Pas("b", "Shell Recharge", false, .02, .35))
+    private val nuVast = java.time.LocalDateTime.of(2026, 12, 29, 18, 30)
+    private fun drukteBeeld(donker: Boolean) = los(if (donker) "z-drukte-donker" else "z-drukte", donker) {
+        val x = p("1", "Lindelaan 12", 52.0, 5.0, 0, 2); DrukteKaart(Drukte(1, 9, uren), x, nuVast); Kosten(x, Tarief(.37, .10, false, true), passen); DrukteKaart(null, x, nuVast) }
+    @Test fun drukte() = drukteBeeld(false)
+    @Test fun drukteDonker() = drukteBeeld(true)
+    @Test fun passenLijst() = los("z-passen", false) { PassenInhoud(passen) {} }
+    @Test fun pasFormulier() = los("z-pas", false) { PassenInhoud(passen, passen[1]) {} }
     @Test fun instellingen() = beeld("instellingen", 3, 1, "dark")
     @Test fun welkom() = beeld("welkom", -1, 1)
 }

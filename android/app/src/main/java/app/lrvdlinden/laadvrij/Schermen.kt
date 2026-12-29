@@ -82,7 +82,8 @@ import java.time.Year
             if (p != null && !p.isVrij) staat.nabij.takeIf { s.favorieten.first().id == f.id }?.filter { it.isVrij && it.id != f.id }?.minByOrNull { meters(f.lat, f.lon, it.lat, it.lon) }?.let { t ->
                 Vlak { PaalRij(t, "Wel vrij, ${afstand(meters(f.lat, f.lon, t.lat, t.lon))} verderop") { staat.open(t.plek()) } }
             }
-            if (p != null) { Cijfers(p, staat.prijs(p)); staat.prijs(p)?.let { Kosten(it, p) } }
+            LaunchedEffect(f.id) { staat.laadDrukte(f.id) }
+            if (p != null) { Cijfers(p, staat.perKwh(p)); DrukteKaart(staat.drukte[f.id], p); Kosten(p, staat.prijs(p), s.passen) }
             if (s.recent.any { it.id != f.id }) Lijst("Recent bekeken", s.recent.filter { it.id != f.id }.take(4), staat)
         }
     }
@@ -104,16 +105,21 @@ import java.time.Year
     }
 }
 
-@Composable fun Cijfers(p: Paal, t: Tarief?) = Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
+@Composable fun Cijfers(p: Paal, prijs: Double?) = Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) {
     @Composable fun vak(groot: String, klein: String) = Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(18.dp)).background(K.vlak).padding(12.dp, 14.dp)) { Groot(groot, maat = 21, regels = 1); Klein(klein) }
-    vak(if (p.maxKw > 0) "${p.maxKw} kW" else "Onbekend", "vermogen"); vak("${p.vrij} van ${p.totaal}", "vrij"); vak(t?.let { euro(it.kwh) } ?: "Onbekend", if (t == null) "prijs" else "per kWh")
+    vak(if (p.maxKw > 0) "${p.maxKw} kW" else "Onbekend", "vermogen"); vak("${p.vrij} van ${p.totaal}", "vrij"); vak(prijs?.let(::euro) ?: "Onbekend", if (prijs == null) "prijs" else "per kWh")
 }
 
-@Composable fun Kosten(t: Tarief, p: Paal) = Vlak {
-    var kwh by remember { mutableFloatStateOf(30f) }
-    Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("Laadbeurt van ${kwh.toInt()} kWh", fontWeight = FontWeight.Bold); if (p.maxKw > 0) Klein("Minstens " + duur(kwh.toDouble() / p.maxKw)) }; Groot(euro(t.kosten(kwh.toInt())), maat = 26) }
-    Slider(kwh, { kwh = it }, valueRange = 5f..80f, steps = 14, colors = SliderDefaults.colors(thumbColor = K.accent, activeTrackColor = K.accent, inactiveTrackColor = K.lijn, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
-    Klein(listOfNotNull(if (t.start > 0) "Inclusief ${euro(t.start)} starttarief." else null, if (t.tijdkosten) "Er kunnen kosten per minuut bij komen." else null, if (!t.btwBekend) "De aanbieder geeft niet aan of btw is inbegrepen." else null, "Je laadpas kan een andere prijs rekenen.").joinToString(" "))
+@Composable fun Kosten(p: Paal, t: Tarief?, passen: List<Pas>) {
+    var kwh by remember { mutableFloatStateOf(STANDAARD_KWH.toFloat()) }
+    val l = opties(p, t, passen, kwh.toInt()); val beste = l.firstOrNull() ?: return
+    Vlak {
+        Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("Laadbeurt van ${kwh.toInt()} kWh", fontWeight = FontWeight.Bold); if (p.maxKw > 0) Klein("Minstens " + duur(kwh.toDouble() / p.maxKw)) }; Groot(euro(beste.kosten), maat = 26) }
+        Slider(kwh, { kwh = it }, valueRange = 5f..80f, steps = 14, colors = SliderDefaults.colors(thumbColor = K.accent, activeTrackColor = K.accent, inactiveTrackColor = K.lijn, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
+        if (l.any { it.pas != null }) OptieLijst(l)
+        Klein(listOfNotNull(if (t != null && t.start > 0) "Het tarief van de paal is inclusief ${euro(t.start)} starttarief." else null, if (t?.tijdkosten == true) "Er kunnen kosten per minuut bij komen." else null, if (t?.btwBekend == false) "De aanbieder geeft niet aan of btw is inbegrepen." else null,
+            if (passen.isEmpty()) "Je laadpas kan een andere prijs rekenen. Voeg je pas toe bij Instellingen." else if (t == null) "Het tarief van de paal zelf is niet bekend." else null).joinToString(" "))
+    }
 }
 fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; return if (m < 60) "$m minuten" else "${m / 60} uur" + if (m % 60 > 0) " en ${m % 60} minuten" else "" }
 
@@ -178,6 +184,10 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
             IconButton({ staat.opslag.favoriet(f) }) { Icon(Icons.Outlined.Delete, "Verwijder ${f.naam}", tint = K.grijs) }
         } } }
     }
+    Groot("Laadpassen", maat = 22)
+    var passen by remember { mutableStateOf(false) }
+    Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.CreditCard, if (s.passen.isEmpty()) "Voeg je laadpas toe" else s.passen.joinToString(", ") { it.naam }, if (s.passen.isEmpty()) "Zie per paal wat jij betaalt" else "De goedkoopste telt mee in de prijzen") { passen = true } }
+    if (passen) PassenBlad(staat, s) { passen = false }
     Groot("Weergave", maat = 22)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { listOf("system" to "Automatisch", "light" to "Licht", "dark" to "Donker").forEach { (w, t) -> Pil(t, s.weergave == w, Modifier.weight(1f)) { staat.opslag.wijzig { it.copy(weergave = w) } } } }
     Groot("Over Laadvrij", maat = 22)
