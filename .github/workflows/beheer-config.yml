@@ -47,12 +47,16 @@ jobs:
                   "ISSUER_ID_APPSTORE_CONNECT","APPSTORE_CONNECT_P8","VENDOR_APPSTORE_CONNECT","CRON_SECRET","REPORT_EMAIL","APP_STORE_ID"]
           print(json.dumps({k: os.environ[k] for k in keys if os.environ.get(k)}))
           PY
-          code=$(curl -sS -o /tmp/answer.json -w '%{http_code}' -X POST https://laadvrij.lrvdlinden.app/beheer/api/setup \
-            -H "Authorization: Bearer $OIDC" -H 'Content-Type: application/json' --data-binary @/tmp/body.json)
+          # de botcontrole van de hosting antwoordt soms met een HTML-pagina: dan is er niets bewaard en proberen we het zo opnieuw
+          klaar=0
+          for poging in 1 2 3 4 5 6; do
+            code=$(curl -sS -o /tmp/answer.json -w '%{http_code}' -X POST https://laadvrij.lrvdlinden.app/beheer/api/setup \
+              -A "Laadvrij-Beheer-config (GitHub Actions)" -H "Authorization: Bearer $OIDC" -H 'Accept: application/json' -H 'Content-Type: application/json' --data-binary @/tmp/body.json) || code=000
+            if python3 -c 'import json,sys; sys.exit(0 if json.load(open("/tmp/answer.json")).get("ok") else 1)' 2>/dev/null; then klaar=1; break; fi
+            echo "Poging $poging: HTTP $code, $(head -c 160 /tmp/answer.json | tr '\n' ' ')"
+            sleep 20
+          done
           rm -f /tmp/body.json
-          echo "Answer ($code): $(cat /tmp/answer.json)"
-          [ "$code" = "200" ] || { echo "::error::laadvrij.lrvdlinden.app/beheer refused the settings ($code). Is the newest beheer ZIP uploaded?"; exit 1; }
-          # the hosting's bot check can answer 200 with an HTML page: then nothing was saved
-          python3 -c 'import json,sys; d=json.load(open("/tmp/answer.json")); sys.exit(0 if d.get("ok") else 1)' 2>/dev/null \
-            || { echo "::error::No JSON answer from the beheer (bot check of the hosting?). Run this workflow again."; exit 1; }
+          [ "$klaar" = 1 ] || { echo "::error::Het beheer gaf geen geldig antwoord ($code): $(head -c 160 /tmp/answer.json | tr '\n' ' ')"; exit 1; }
+          echo "Antwoord: $(cat /tmp/answer.json)"
           curl -sS https://laadvrij.lrvdlinden.app/beheer/api/health; echo
