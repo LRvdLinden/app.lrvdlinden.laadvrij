@@ -25,6 +25,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Tests   # opnieuw proberen: het downloaden van testonderdelen (Maven) loopt soms vast
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          for poging in 1 2 3; do
+            ./gradlew --no-daemon testDebugUnitTest > "$RUNNER_TEMP/test.log" 2>&1 && { tail -5 "$RUNNER_TEMP/test.log"; exit 0; }
+            grep -E "^e: |FAILED|Exception|status code|Could not" "$RUNNER_TEMP/test.log" | head -8 | sed 's/^/::warning::/'
+            sleep $((poging * 40))
+          done
+          echo "::error::Tests mislukt na 3 pogingen"; exit 1
+
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -53,7 +71,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
           echo "er=true" >> "$GITHUB_OUTPUT"
 
-      - name: Testen en bouwen
+      - name: Bouwen
         working-directory: android
         env:
           ANDROID_KEYSTORE_FILE: ${{ steps.sleutel.outputs.er == 'true' && format('{0}/release.jks', runner.temp) || '' }}
@@ -62,7 +80,12 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon testDebugUnitTest assembleRelease
+          for poging in 1 2 3; do
+            ./gradlew --no-daemon assembleRelease > "$RUNNER_TEMP/bouw.log" 2>&1 && { tail -5 "$RUNNER_TEMP/bouw.log"; exit 0; }
+            grep -E "^e: |What went wrong|> |status code" "$RUNNER_TEMP/bouw.log" | grep -v "> Task" | head -8 | sed 's/^/::warning::/'
+            sleep $((poging * 40))
+          done
+          echo "::error::Bouwen mislukt na 3 pogingen"; exit 1
 
       - name: Handtekening controleren
         if: steps.sleutel.outputs.er == 'true'
