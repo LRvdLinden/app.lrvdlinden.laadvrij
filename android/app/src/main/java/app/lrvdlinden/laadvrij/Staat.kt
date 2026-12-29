@@ -1,0 +1,121 @@
+package app.lrvdlinden.laadvrij
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import androidx.core.os.CancellationSignal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+class LaadvrijApp : Application() {
+    lateinit var opslag: Opslag; private set
+    val staat by lazy { Staat(this, opslag) }
+    override fun onCreate() { super.onCreate(); opslag = Opslag(this); Meldingen.kanalen(this) }
+}
+
+data class Kaartvak(val west: Double, val zuid: Double, val oost: Double, val noord: Double) {
+    val vlak get() = (oost - west) * (noord - zuid)
+}
+
+/** De gedeelde schermstaat van de app (één proces, één venster). */
+class Staat(private val c: Context, val opslag: Opslag) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    var tab by mutableStateOf(0)
+    val status = mutableStateMapOf<String, Paal>()       // vaste palen en alles wat net bekeken is
+    val tarief = mutableStateMapOf<String, Tarief>()
+    var nabij by mutableStateOf<List<Paal>>(emptyList()) // palen rond de eerste favoriet, voor de tip
+    var fout by mutableStateOf<String?>(null)
+    var laden by mutableStateOf(false)
+    var hier by mutableStateOf<Pair<Double, Double>?>(null)
+
+    var palen by mutableStateOf<List<Paal>>(emptyList())
+    var teVer by mutableStateOf(false)
+    var gekozen by mutableStateOf<Paal?>(null)
+    var prijzen by mutableStateOf(false)
+    var filter by mutableStateOf(Filter())
+    var doel by mutableStateOf<Triple<Double, Double, Double>?>(null) // lat, lon, zoom: hierheen moet de kaart
+    var midden = 52.1326 to 5.2913; var zoom = 8.0; var vak: Kaartvak? = null
+    private var kaartTaak: Job? = null
+
+    fun prijs(p: Paal): Tarief? = p.tarieven.mapNotNull { tarief[it] }.minByOrNull { it.kwh }
+
+    fun ververs() = scope.launch {
+        val s = opslag.stand.value; if (s.favorieten.isEmpty()) return@launch
+        laden = true; fout = null
+        s.favorieten.forEachIndexed { i, f ->
+            runCatching { Net.rond(f.lat, f.lon, if (i == 0) 600.0 else 60.0) }
+                .onSuccess { l -> l.firstOrNull { it.id == f.id }?.let { status[f.id] = it }; if (i == 0) { nabij = l; tarieven(l.firstOrNull { it.id == f.id }?.tarieven.orEmpty()) } }
+                .onFailure { if (i == 0) fout = "Geen verbinding met de laadpaaldata. Trek omlaag om het opnieuw te proberen." }
+        }
+        laden = false
+    }
+
+    fun kaartBewogen(v: Kaartvak) {
+        vak = v; kaartTaak?.cancel()
+        teVer = v.vlak > 0.02
+        if (teVer) { palen = emptyList(); return }
+        kaartTaak = scope.launch {
+            delay(350); laden = true
+            runCatching { Net.palen(v.west, v.zuid, v.oost, v.noord) }.onSuccess { palen = it; fout = null; gekozen?.let { g -> it.firstOrNull { p -> p.id == g.id }?.let { n -> gekozen = n } } }
+                .onFailure { if (it !is kotlinx.coroutines.CancellationException) fout = "Geen verbinding met de laadpaaldata." }
+            laden = false
+            if (prijzen) tarieven(palen.flatMap { it.tarieven })
+        }
+    }
+    fun herlaadKaart() { vak?.let(::kaartBewogen) }
+    suspend fun tarieven(ids: List<String>) { tarief.putAll(Net.tarieven(ids)) }
+    fun toonPrijzen(aan: Boolean) { prijzen = aan; if (aan) scope.launch { tarieven(palen.flatMap { it.tarieven }) } }
+
+    fun kies(p: Paal) { gekozen = p; status[p.id] = p; opslag.bekeken(p.plek()); scope.launch { tarieven(p.tarieven) } }
+    /** Zet de paal in de bovenste helft, zodat de kaart eronder hem niet bedekt. */
+    fun naarPaal(p: Paal, z: Double) { doel = Triple(p.lat - 150 * 156543.0 * Math.cos(Math.toRadians(p.lat)) / Math.pow(2.0, z) / 111_320, p.lon, z) }
+    fun open(x: Plek) {
+        tab = 1; doel = Triple(x.lat, x.lon, 16.5)
+        scope.launch {
+            runCatching { Net.rond(x.lat, x.lon, 60.0).firstOrNull { it.id == x.id } }.onSuccess { if (it != null) { kies(it); naarPaal(it, 16.5) } else fout = "Deze paal geeft op dit moment geen status door." }
+                .onFailure { fout = "Geen verbinding met de laadpaaldata." }
+        }
+    }
+    fun openUri(u: Uri?) {
+        if (u?.scheme != "laadvrij") return
+        if (u.host == "update") { naar(c, Uri.parse("${Net.SITE}/android/")); return }
+        val lat = u.getQueryParameter("lat")?.toDoubleOrNull(); val lon = u.getQueryParameter("lon")?.toDoubleOrNull(); val id = u.getQueryParameter("id")
+        if (u.host == "paal" && lat != null && lon != null && id != null) open(Plek(id, u.getQueryParameter("naam") ?: "Laadpaal", lat, lon))
+    }
+
+    fun magLocatie() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any { ContextCompat.checkSelfPermission(c, it) == PackageManager.PERMISSION_GRANTED }
+    @SuppressLint("MissingPermission") fun locatie(ga: Boolean) {
+        if (!magLocatie()) return
+        val m = c.getSystemService(LocationManager::class.java)
+        if (!LocationManagerCompat.isLocationEnabled(m)) { if (ga) fout = "Je locatie staat uit. Zet hem aan in de instellingen van je telefoon."; return }
+        val bronnen = m.getProviders(true)
+        fun zet(l: android.location.Location) { hier = l.latitude to l.longitude; if (ga) doel = Triple(l.latitude, l.longitude, 15.5) }
+        bronnen.mapNotNull { runCatching { m.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.let(::zet)
+        val bron = listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { it in bronnen } ?: return
+        runCatching { LocationManagerCompat.getCurrentLocation(m, bron, null as CancellationSignal?, ContextCompat.getMainExecutor(c)) { l -> if (l != null && (hier == null || !ga)) zet(l) else if (l != null) hier = l.latitude to l.longitude } }
+    }
+
+    companion object {
+        fun naar(c: Context, u: Uri): Boolean = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
+        /** Navigatie in Google Maps, of anders in de kaart-app die er wel is. */
+        fun route(c: Context, p: Plek) {
+            if (!naar(c, Uri.parse("google.navigation:q=${p.lat},${p.lon}&mode=d")) && !naar(c, Uri.parse("geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${Uri.encode(p.naam)})")))
+                naar(c, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}"))
+        }
+    }
+}

@@ -1,0 +1,31 @@
+name: Beheer
+
+# Test het beheer van laadvrij.lrvdlinden.app/beheer (code in website/beheer/, tests in beheer/tests/) bij elke wijziging.
+# Deployt niets: de site uploadt Léon zelf (ZIP met de map web/ = inhoud van website/). De geheimen komen via de workflow
+# "Beheer-config" op de server.
+on:
+  push:
+    branches: [main, "feat-**", "agent/**"]
+    paths: ["beheer/**", "website/beheer/**", ".github/workflows/beheer.yml"]
+  pull_request:
+    paths: ["beheer/**", "website/beheer/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.2", extensions: "pdo_sqlite, openssl, curl" }
+      - name: Syntaxis
+        run: find beheer website/beheer -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Tests
+        run: php beheer/tests/run.php
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Dashboard-JS
+        run: node --check website/beheer/app.js

@@ -1,0 +1,28 @@
+# © 2026 PixelForges. Alle rechten voorbehouden. Eigendom van PixelForges; niet kopiëren, hergebruiken, aanpassen of
+# verspreiden zonder voorafgaande schriftelijke toestemming (https://pixelforges.nl of hallo@pixelforges.nl).
+# © 2026 PixelForges. All rights reserved. Property of PixelForges; do not copy, reuse, modify or distribute without
+# prior written permission (https://pixelforges.nl or hallo@pixelforges.nl).
+#
+# laadvrij.lrvdlinden.app/beheer — dashboard (index.html) en API (/beheer/api/… → api/index.php)
+Options -Indexes
+DirectoryIndex index.html
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /beheer/
+  # Authorization-header doorgeven aan PHP (CGI/FPM)
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+  RewriteRule ^api/cron\.php$ - [F,L]
+  RewriteRule ^api/_ - [F,L]
+  RewriteCond %{REQUEST_URI} !/api/index\.php$
+  RewriteRule ^api(/.*)?$ api/index.php [L,QSA]
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "same-origin"
+  Header always set X-Frame-Options "DENY"
+</IfModule>
+<FilesMatch "\.(sqlite|sql|md)$">
+  Require all denied
+</FilesMatch>

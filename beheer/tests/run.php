@@ -1,0 +1,342 @@
+<?php
+declare(strict_types=1);
+// Tests van de Laadvrij-beheer API:  php beheer/tests/run.php   (geen netwerk: Apple en laadvrij.lrvdlinden.app worden nagebootst)
+$tmp = sys_get_temp_dir() . '/wdb-test-' . getmypid();
+@mkdir($tmp, 0700, true);
+putenv("LAADVRIJ_BEHEER_PRIVATE=$tmp");
+$key = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+openssl_pkey_export($key, $pem);
+$GLOBALS['LV_TEST_CONFIG'] = ['BEHEER_USER' => 'tester', 'BEHEER_PASSWORD' => 'geheim123', 'APN_KEY_ID' => 'APNKEY1234', 'APN_P8_CERT' => str_replace("\n", '\n', $pem),
+    'TEAM_ID' => 'EU3UY476T6', 'KEY_ID_APPSTORE_CONNECT' => 'ASCKEY1234', 'ISSUER_ID_APPSTORE_CONNECT' => '00000000-0000-0000-0000-000000000000',
+    'APPSTORE_CONNECT_P8' => $pem, 'VENDOR_APPSTORE_CONNECT' => '80000000', 'STATS_FORWARD' => '0', 'APP_STORE_ID' => '6800000000'];
+require __DIR__ . '/../../website/beheer/api/_lib/beheer.php';
+
+$fail = 0; $n = 0;
+function ok(bool $c, string $m): void { global $fail, $n; $n++; if (!$c) { $fail++; echo "FOUT: $m\n"; } }
+function throwsStatus(callable $f, int $st, string $m): void { try { $f(); ok(false, "$m (geen fout)"); } catch (HttpError $e) { ok($e->status === $st, "$m (kreeg {$e->status})"); } }
+
+// --- nagebootst internet
+$live = ['IOS' => ['1.0.7', '101'], 'MAC_OS' => ['1.0.7', '101']];
+$apns = []; $android = ['versionName' => '1.0.0', 'versionCode' => 1, 'url' => 'https://laadvrij.lrvdlinden.app/download/laadvrij.apk', 'notes' => ['nl' => 'Eerste', 'en' => 'First']];
+$GLOBALS['LV_HTTP_MOCK'] = function ($method, $url, $headers, $body) use (&$live, &$apns, &$android) {
+    if (str_starts_with($url, LV_ANDROID_JSON)) return ['status' => 200, 'body' => json_encode($android), 'error' => null];
+    if (str_contains($url, '/appStoreVersions')) {
+        preg_match('/platform\]=([A-Z_]+)/', $url, $m); [$v, $b] = $live[$m[1]];
+        return ['status' => 200, 'error' => null, 'body' => json_encode([
+            'data' => [['id' => 'v2', 'attributes' => ['versionString' => '9.9.9', 'appStoreState' => 'WAITING_FOR_REVIEW'], 'relationships' => ['build' => ['data' => ['id' => 'b9']]]],
+                       ['id' => 'v1', 'attributes' => ['versionString' => $v, 'appStoreState' => 'READY_FOR_SALE', 'appVersionState' => 'READY_FOR_DISTRIBUTION'], 'relationships' => ['build' => ['data' => ['id' => 'b1']]]]],
+            'included' => [['type' => 'builds', 'id' => 'b1', 'attributes' => ['version' => $b]], ['type' => 'builds', 'id' => 'b9', 'attributes' => ['version' => '999']]]])];
+    }
+    if (str_contains($url, '/salesReports')) {
+        preg_match('/reportDate%5D=([0-9-]+)/', $url, $m);
+        if ($m[1] !== lvDaysAgo(1) && $m[1] !== lvDaysAgo(2)) return ['status' => 404, 'body' => '', 'error' => null];
+        $tsv = "Provider\tSKU\tTitle\tVersion\tProduct Type Identifier\tUnits\tCountry Code\tApple Identifier\tParent Identifier\tDevice\n"
+             . "APPLE\tapp.lrvdlinden.laadvrij\tLaadvrij\t1.0.7\t1F\t5\tNL\t6800000000\t\tiPhone\n"
+             . "APPLE\tapp.lrvdlinden.laadvrij\tLaadvrij\t1.0.7\t1F\t2\tBE\t6800000000\t\tiPad\n"
+             . "APPLE\tapp.lrvdlinden.laadvrij\tLaadvrij\t1.0.7\tF1\t3\tNL\t6800000000\t\tDesktop\n"
+             . "APPLE\tapp.lrvdlinden.laadvrij\tLaadvrij\t1.0.7\t7F\t9\tNL\t6800000000\t\tiPhone\n"
+             . "APPLE\tother\tAndere app\t2.0\t1F\t50\tNL\t111\t\tiPhone\n";
+        return ['status' => 200, 'body' => gzencode($tsv), 'error' => null];
+    }
+    if (str_contains($url, 'push.apple.com/3/device/')) {
+        $apns[] = ['url' => $url, 'headers' => $headers, 'body' => json_decode($body, true)];
+        return str_contains($url, 'dead') || str_ends_with($url, str_repeat('d', 64)) ? ['status' => 410, 'body' => '{"reason":"Unregistered"}', 'error' => null]
+            : ['status' => 200, 'body' => '', 'error' => null];
+    }
+    if (str_contains($url, 'betaFeedbackScreenshotSubmissions')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => [
+        ['id' => 'fb1', 'attributes' => ['createdDate' => '2026-12-08T08:22:00Z', 'comment' => 'Alerts per calendar please', 'email' => 't@x.uk', 'deviceModel' => 'iPhone16,2',
+            'osVersion' => '26.1', 'appPlatform' => 'IOS', 'screenshots' => [['url' => 'https://example.com/s.png', 'width' => 1, 'height' => 2, 'expirationDate' => '2026-12-20T00:00:00Z']]],
+         'relationships' => ['build' => ['data' => ['id' => 'b1']]]]], 'included' => [['type' => 'builds', 'id' => 'b1', 'attributes' => ['version' => '103']]]])];
+    if (str_contains($url, 'betaFeedbackCrashSubmissions/fbc1/crashLog')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => ['attributes' => ['logText' => 'Thread 0 crashed']]])];
+    if (str_contains($url, 'betaFeedbackCrashSubmissions')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => $GLOBALS['crashes'] ?? []])];
+    if (str_contains($url, '/customerReviewResponses')) { $GLOBALS['replied'][] = [$method, json_decode((string)$body, true)];
+        return $method === 'DELETE' ? ['status' => 204, 'body' => '', 'error' => null] : ['status' => 201, 'error' => null, 'body' => json_encode(['data' => ['id' => 'resp9', 'attributes' => ['state' => 'PENDING_PUBLISH']]])]; }
+    if (str_contains($url, '/customerReviews')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => [
+        ['id' => 'rv1', 'attributes' => ['createdDate' => '2026-12-07T10:00:00Z', 'rating' => 5, 'title' => 'Top', 'body' => 'Mooie app', 'reviewerNickname' => 'a', 'territory' => 'NLD']],
+        ['id' => 'rv2', 'attributes' => ['createdDate' => '2026-12-06T10:00:00Z', 'rating' => 2, 'title' => '=cmd', 'body' => 'Mist iets', 'reviewerNickname' => 'b', 'territory' => 'GBR'],
+         'relationships' => ['response' => ['data' => ['id' => 'resp1']]]]],
+        'included' => [['type' => 'customerReviewResponses', 'id' => 'resp1', 'attributes' => ['responseBody' => 'Dank!', 'state' => 'PUBLISHED', 'lastModifiedDate' => '2026-12-07T11:00:00Z']]]])];
+    if (str_contains($url, 'itunes.apple.com/lookup')) return ['status' => 200, 'error' => null, 'body' => json_encode(['results' => [['averageUserRating' => 4.6, 'userRatingCount' => 12, 'version' => '1.0.7']]])];
+    if (str_contains($url, '/v1/builds?')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => [
+        ['id' => 'b103', 'attributes' => ['version' => '103', 'uploadedDate' => '2026-12-08T09:00:00Z', 'expirationDate' => gmdate('c', time() + 5 * 86400), 'expired' => false, 'processingState' => 'VALID'],
+         'relationships' => ['preReleaseVersion' => ['data' => ['id' => 'p1']], 'buildBetaDetail' => ['data' => ['id' => 'd1']]]]],
+        'included' => [['type' => 'preReleaseVersions', 'id' => 'p1', 'attributes' => ['version' => '1.0.9', 'platform' => 'IOS']],
+                       ['type' => 'buildBetaDetails', 'id' => 'd1', 'attributes' => ['internalBuildState' => 'IN_BETA_TESTING', 'externalBuildState' => 'IN_BETA_TESTING']]]])];
+    if (str_contains($url, '/v1/betaTesters')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => [], 'meta' => ['paging' => ['total' => 42]]])];
+    if (str_contains($url, '/betaGroups')) return ['status' => 200, 'error' => null, 'body' => json_encode(['data' => [['attributes' => ['name' => 'Publiek', 'isInternalGroup' => false,
+        'publicLinkEnabled' => true, 'publicLink' => 'https://testflight.apple.com/join/kaFEvrXd']]]])];
+    return ['status' => 599, 'body' => '', 'error' => "onverwacht: $url"];
+};
+
+// --- track
+$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone)';
+lvTrack(['event' => 'download_click', 'platform' => 'android', 'page' => '/android/', 'lang' => 'nl']);
+lvTrack(['event' => 'download_click', 'platform' => 'android', 'page' => '/android/', 'lang' => 'nl']);
+lvTrack(['event' => 'download_click', 'platform' => 'ios', 'page' => '/<script>', 'lang' => 'de']);
+ok((int)lvOne("SELECT n FROM track_daily WHERE platform = 'android'") === 2, 'track telt op');
+ok(lvOne("SELECT page || lang FROM track_daily WHERE platform = 'ios'") === '/other', 'track schoont pagina en taal op');
+throwsStatus(fn() => lvTrack(['event' => 'x', 'platform' => 'android']), 400, 'track: onbekend event');
+$_SERVER['HTTP_USER_AGENT'] = 'Googlebot';
+lvTrack(['event' => 'download_click', 'platform' => 'android', 'page' => '/android/', 'lang' => 'nl']);
+ok((int)lvOne("SELECT n FROM track_daily WHERE platform = 'android'") === 2, 'track: bots tellen niet');
+
+// --- ping
+$id = '3f2b8c1e-1111-4222-8333-123456789abc';
+$r = lvPing(['install' => $id, 'platform' => 'android', 'versionName' => '1.0.0', 'versionCode' => 1, 'os' => 'Android 15', 'locale' => 'nl-NL']);
+ok($r['ok'] === true && $r['latestVersionCode'] === 1, 'ping geeft ok en de laatste versionCode');
+$first = (int)lvOne('SELECT first_seen FROM installs');
+lvPing(['install' => $id, 'platform' => 'android', 'versionName' => '1.0.1', 'versionCode' => 2]);
+ok((int)lvOne('SELECT COUNT(*) FROM install_days') === 1 && lvOne('SELECT version_name FROM installs') === '1.0.1', 'ping: één per dag, versie bijgewerkt');
+ok((int)lvOne('SELECT first_seen FROM installs') === $first, 'ping: first_seen blijft');
+throwsStatus(fn() => lvPing(['install' => 'abc']), 400, 'ping: ongeldige id');
+
+// --- Android-versie
+ok(lvAndroidLatest()['versionCode'] === 1 && lvAndroidLatest()['source'] === 'laadvrij.lrvdlinden.app', 'android/latest volgt android.json');
+throwsStatus(fn() => lvAndroidSet(['versionName' => '1.1.0', 'versionCode' => 3, 'url' => 'https://evil.example/x.apk']), 400, 'android: alleen laadvrij.lrvdlinden.app-URL');
+lvAndroidSet(['versionName' => '1.1.0', 'versionCode' => 3, 'url' => 'https://laadvrij.lrvdlinden.app/download/laadvrij.apk', 'notes' => ['nl' => 'Nieuw', 'en' => 'New']]);
+$l = lvAndroidLatest();
+ok($l['versionCode'] === 3 && $l['source'] === 'beheer' && $l['notes']['en'] === 'New', 'android: beheer-versie wint');
+$android['versionCode'] = 4; $android['versionName'] = '1.2.0'; lvAndroidRemote(true);
+ok(lvAndroidLatest()['versionCode'] === 4, 'android: hogere android.json wint van beheer');
+foreach (['versionName', 'versionCode', 'url', 'published', 'minSdk', 'notes'] as $k) ok(array_key_exists($k, lvAndroidLatest()), "android/latest heeft $k");
+
+// --- Apple-registratie
+$tok = fn($c) => str_repeat($c, 64);
+lvAppleRegister(['token' => $tok('a'), 'platform' => 'ios', 'env' => 'production', 'version' => '1.0.6', 'build' => '99', 'locale' => 'nl-NL']);
+lvAppleRegister(['token' => $tok('b'), 'platform' => 'ipados', 'env' => 'sandbox', 'version' => '1.0.7', 'build' => '101', 'locale' => 'en-US']);
+lvAppleRegister(['token' => $tok('c'), 'platform' => 'macos', 'env' => 'production', 'version' => '1.0.6', 'build' => '99', 'locale' => 'en-GB']);
+lvAppleRegister(['token' => $tok('d'), 'platform' => 'ios', 'env' => 'production', 'version' => '1.0.6', 'build' => '99', 'locale' => 'nl-BE']);
+throwsStatus(fn() => lvAppleRegister(['token' => 'xyz', 'platform' => 'ios']), 400, 'register: ongeldig token');
+ok((int)lvOne('SELECT COUNT(*) FROM apple_devices') === 4, 'register: 4 apparaten');
+
+// --- App Store-versie en meldingen
+$r = lvAppleCheck(true);
+ok(!empty($r['ios']['baseline']) && !empty($r['macos']['baseline']) && !$apns, 'eerste controle = nulpunt, geen melding');
+$live['IOS'] = ['1.0.8', '102'];
+$r = lvAppleCheck(true);
+ok(($r['ios']['run']['recipients'] ?? -1) === 3 && ($r['macos']['new'] ?? null) === false, 'nieuwe iOS-versie: 3 iPhones/iPads met oudere build, Mac niet');
+$d = lvDrainQueue(5);
+ok($d['sent'] === 3 && count($apns) === 3, 'wachtrij verstuurd');
+ok(!array_filter($apns, fn($a) => str_contains($a['url'], $tok('c'))), 'Mac kreeg geen iOS-melding');
+$nl = array_values(array_filter($apns, fn($a) => str_contains($a['url'], $tok('a'))))[0];
+ok($nl['body']['aps']['alert']['title'] !== '' && $nl['body']['aps']['alert']['title'] === 'Laadvrij ' . '1.0.8' . ' staat klaar'
+    && $nl['body']['aps']['alert']['body'] !== '' && $nl['body']['url'] === 'https://apps.apple.com/app/id6800000000', 'melding met tekstsleutels van de app en App Store-link');
+ok(in_array('apns-topic: app.lrvdlinden.laadvrij', $nl['headers'], true), 'APNs-topic is de bundle-id');
+ok((int)lvOne('SELECT enabled FROM apple_devices WHERE token = ?', [$tok('d')]) === 0, 'dood token (410) wordt uitgezet');
+$apns = [];
+lvAppleCheck(true);
+ok(!$apns && (int)lvOne('SELECT COUNT(*) FROM push_queue') === 0, 'zelfde versie: geen tweede melding');
+kvSet('apple_push_auto', '0');
+$live['MAC_OS'] = ['1.0.8', '102'];
+$r = lvAppleCheck(true);
+ok(!empty($r['macos']['pending']) && !lvDrainQueue(2)['sent'], 'automatisch uit: macOS alleen klaargezet');
+$s = lvAppleSendNow(['platform' => 'macos']);
+ok($s['run']['recipients'] === 1 && $s['drain']['sent'] === 1 && str_contains((string)(end($apns)['body']['aps']['alert']['title'] ?? ''), 'Laadvrij'), 'handmatig versturen naar de Mac');
+$t = lvTestPush(substr($tok('b'), -8));
+ok($t['ok'] && str_contains(end($apns)['url'], 'sandbox'), 'testmelding naar sandbox-apparaat');
+
+// --- downloads uit App Store Connect
+ok(count(lvParseSales("Title\tUnits\n")) === 0, 'sales: zonder kolommen leeg');
+$r = lvSyncSales(true);
+ok($r['fetched'] === 2, 'sales: 2 dagen opgehaald');
+ok((int)lvOne("SELECT SUM(units) FROM asc_sales WHERE kind = 'download'") === 20, 'sales: alleen Laadvrij (2 dagen x 10)');
+ok((int)lvOne("SELECT SUM(units) FROM asc_sales WHERE device = 'Mac'") === 6, 'sales: Mac herkend');
+
+// --- inloggen en dashboard
+throwsStatus(fn() => lvLogin(['user' => 'tester', 'password' => 'fout']), 401, 'login: fout wachtwoord');
+$login = lvLogin(['user' => 'Tester', 'password' => 'geheim123']);
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $login['token'];
+lvRequireAdmin(); ok(true, 'token geldig');
+$_SERVER['HTTP_AUTHORIZATION'] = 'Bearer ' . $login['token'] . 'x';
+throwsStatus(fn() => lvRequireAdmin(), 401, 'gewijzigd token geweigerd');
+$o = lvOverview(30);
+ok($o['totals']['appleDownloads'] === 20 && $o['totals']['androidClicks'] === 2 && $o['totals']['androidActive7'] === 1, 'overview: totalen');
+ok(count($o['perDay']) === 30 && $o['platforms'][0]['platform'] === 'ios' && $o['platforms'][0]['downloads'] === 10, 'overview: per dag en per platform');
+ok($o['androidVersions'][0]['versionName'] === '1.0.1' && $o['appleVersions'][0]['version'] === '1.0.7', 'overview: per versie');
+ok($o['live']['ios']['live']['version'] === '1.0.8' && $o['live']['ios']['live']['build'] === 102, 'overview: live versie');
+$a = lvAppleAdmin();
+ok(count($a['devices']) === 4 && count($a['runs']) >= 3, 'apple-beheer: apparaten en runs');
+ok(!str_contains(lvJson($a), $tok('a')), 'apple-beheer toont geen volledige tokens');
+
+
+// ================================================================== 1.1-uitbreidingen
+// (9) paginaweergaven
+$_SERVER['HTTP_USER_AGENT'] = 'Mozilla/5.0 (iPhone)';
+lvTrack(['event' => 'pageview', 'platform' => 'web', 'page' => '/android/', 'lang' => 'nl', 'ref' => 'https://www.google.nl/search?q=laadvrij']);
+lvTrack(['event' => 'pageview', 'platform' => 'web', 'page' => '/android/', 'lang' => 'nl', 'ref' => 'https://community.homey.app/t/x/1?y=2']);
+lvTrack(['event' => 'pageview', 'platform' => 'web', 'page' => '/', 'lang' => 'en', 'ref' => '']);
+ok((int)lvOne("SELECT SUM(n) FROM page_daily") === 3, 'pageview telt');
+ok(lvOne("SELECT ref FROM page_daily WHERE ref LIKE 'community%'") === 'community.homey.app', 'pageview: alleen host van verwijzer');
+ok(lvRefHost('https://www.google.com/x') === 'google' && lvRefHost('https://t.co/abc') === 'x.com' && lvRefHost('https://laadvrij.lrvdlinden.app/') === '', 'refHost');
+$w = lvWebsiteStats(7);
+ok($w['views'] === 3 && $w['pages'][0]['page'] === '/android/' && $w['pages'][0]['clicks'] === 2, 'website-statistiek met conversie');
+
+// (4) TestFlight-feedback
+$GLOBALS['crashes'] = [];
+$fb = lvSyncFeedback(true);
+ok($fb['new'] === 1 && lvFeedbackList()['open'] === 1, 'feedback opgehaald');
+$GLOBALS['crashes'] = [['id' => 'fbc1', 'attributes' => ['createdDate' => '2026-12-08T09:00:00Z', 'deviceModel' => 'iPad', 'osVersion' => '26.1']]];
+$apnsBefore = count($apns);
+lvAdminRegister(['token' => str_repeat('c', 64), 'topic' => 'app.lrvdlinden.lrbeheer', 'env' => 'production']);
+$fb = lvSyncFeedback(true);
+ok($fb['new'] === 1 && count($apns) === $apnsBefore + 1, 'nieuwe crash geeft melding aan beheerder');
+$last = end($apns);
+ok(in_array('apns-topic: app.lrvdlinden.lrbeheer', $last['headers'], true) && $last['body']['lrenv'] === 'laadvrij' && $last['body']['kind'] === 'feedback', 'beheermelding: topic, lrenv, soort');
+$l = lvFeedbackHandle(['id' => 'fb1', 'handled' => true]);
+ok($l['open'] === 1 && $l['items'][1]['handled'] === true, 'feedback afvinken');
+ok(lvCrashLog('fbc1')['log'] === 'Thread 0 crashed', 'crashlog ophalen');
+
+// (7) per soort uitzetten
+lvAdminRegister(['token' => str_repeat('c', 64), 'topic' => 'app.lrvdlinden.lrbeheer', 'kinds' => ['review' => false]]);
+throwsStatus(fn() => lvAdminRegister(['token' => str_repeat('c', 64), 'topic' => 'com.evil']), 400, 'onbekende app geweigerd');
+
+// (5) reviews
+$n0 = count($apns);
+$rv = lvSyncReviews(true);
+ok($rv['new'] === 2 && count($apns) === $n0, 'reviews opgehaald; eerste keer geen melding');
+$list = lvReviewList();
+ok($list['unanswered'] === 1 && $list['distribution']['5'] === 1 && $list['ratings'][0]['average'] === 4.6, 'reviews: onbeantwoord, verdeling, sterren');
+$list = lvReviewReply(['id' => 'rv1', 'body' => 'Dank je wel!']);
+ok($list['unanswered'] === 0 && $GLOBALS['replied'][0][1]['data']['relationships']['review']['data']['id'] === 'rv1', 'review beantwoorden');
+throwsStatus(fn() => lvReviewReply(['id' => 'rv1', 'body' => '']), 400, 'leeg antwoord geweigerd');
+lvReviewDelete(['id' => 'rv1']);
+ok(lvReviewList()['unanswered'] === 1 && $GLOBALS['replied'][1][0] === 'DELETE', 'antwoord verwijderen');
+
+// (6) TestFlight
+$n0 = count($apns);
+$tf = lvTestflight(true);
+ok($tf['testers'] === 42 && $tf['builds'][0]['version'] === '1.0.9' && $tf['groups'][0]['publicLink'] !== null, 'TestFlight-overzicht');
+ok(count($apns) === $n0 + 1 && lvTestflight(true) && count($apns) === $n0 + 1, 'verloopt-bijna-melding één keer');
+
+// (8) Android minimumversie en notities
+lvAndroidSet(['minVersionCode' => 2, 'urgent' => ['nl' => 'Werk bij', 'en' => 'Please update'], 'notesFor' => ['versionCode' => (int)lvAndroidLatest()['versionCode'], 'nl' => 'Nieuw!', 'en' => '']]);
+$al = lvAndroidLatest();
+ok($al['minVersionCode'] === 2 && $al['urgent']['nl'] === 'Werk bij' && $al['notes']['nl'] === 'Nieuw!' && $al['notes']['en'] !== '', 'android: minimumversie en notities');
+
+// (1)(2)(3) overstap en opruimen
+$ad = lvAdoption();
+ok(isset($ad['ios']['share'], $ad['android']['active']) && $ad['ios']['active'] >= 1, 'overstap per platform');
+db()->prepare('UPDATE apple_devices SET last_seen = ? WHERE enabled = 0')->execute([lvNow() - 40 * 86400]);
+$gone = lvCleanDevices();
+ok($gone >= 1 && lvDelivery()['cleaned'] === $gone, 'uitgeschakelde apparaten opgeruimd en geteld');
+
+// (10) weekoverzicht en export
+$r = lvMaybeWeekReport(true);
+ok(isset($r['sent']) && lvReports()['history'][0]['week'] === $r['sent'], 'weekoverzicht bewaard');
+[$name, $csv] = lvExport('reviews', 30);
+ok(str_starts_with($name, 'laadvrij-reviews-') && str_contains($csv, "'=cmd") && !str_contains($csv, ',=cmd'), 'CSV-export, geen formules');
+[$name, $csv] = lvExport('daily', 30);
+ok(count(explode("\n", trim($csv))) === 31, 'CSV per dag');
+throwsStatus(fn() => lvExport('x', 7), 400, 'onbekende export');
+$o = lvOverview(7);
+ok(isset($o['adoption'], $o['delivery'], $o['website'], $o['counts']['openFeedback']), 'overview bevat de nieuwe onderdelen');
+
+
+// --- handmatige update-melding met eigen versie (Laadvrij: ook zonder App Store Connect)
+lvAppleRegister(['token' => $tok('e'), 'platform' => 'macos', 'env' => 'sandbox', 'version' => '1.0.0', 'build' => '2', 'locale' => 'de-DE']);
+lvAppleRegister(['token' => $tok('f'), 'platform' => 'macos', 'env' => 'production', 'version' => '1.0.1', 'build' => '5']);
+$n0 = count($apns);
+$r = lvAppleSendNow(['platform' => 'macos', 'version' => '1.0.1', 'build' => 5]);
+$mine = array_values(array_filter(array_slice($apns, $n0), fn($a) => str_contains($a['url'], $tok('e'))));
+ok($r['run']['recipients'] >= 1 && $mine && !array_filter(array_slice($apns, $n0), fn($a) => str_contains($a['url'], $tok('f'))), 'handmatig: alleen Macs met oudere build');
+ok($mine && str_contains($mine[0]['url'], 'api.sandbox.push.apple.com') && $mine[0]['body']['aps']['alert']['body'] !== '', 'handmatig: sandbox-host en Mac-tekst');
+throwsStatus(fn() => lvAppleSendNow(['platform' => 'macos', 'version' => 'nieuw']), 400, 'handmatig: ongeldige versie');
+throwsStatus(fn() => lvAppleSendNow(['platform' => 'android']), 400, 'handmatig: alleen ios of macos');
+// zonder App Store-id: App Store Connect-onderdelen worden overgeslagen
+$GLOBALS['LV_TEST_CONFIG']['APP_STORE_ID'] = 'geen-id';
+ok(lvAppId() === '' && isset(lvAppleCheck(true)['skipped']) && isset(lvSyncReviews(true)['skipped']), 'zonder App Store-id: live versie en reviews overgeslagen');
+ok(lvStoreUrl() === 'https://laadvrij.lrvdlinden.app/', 'zonder App Store-id: link naar de website');
+$GLOBALS['LV_TEST_CONFIG']['APP_STORE_ID'] = '6800000000';
+unset($_SERVER['HTTP_AUTHORIZATION'], $_SERVER['REDIRECT_HTTP_AUTHORIZATION']);
+throwsStatus(fn() => lvCiTick(), 401, 'ci/tick zonder token');
+
+// --- schema werkt ook in MySQL-vorm (alleen de SQL-opbouw)
+$GLOBALS['LV_TEST_CONFIG']['DB_DSN'] = 'mysql:host=x';
+ok(str_contains(lvUpsertSql('kv', ['k', 'v'], ['k']), 'ON DUPLICATE KEY UPDATE v = VALUES(v)'), 'MySQL-upsert');
+unset($GLOBALS['LV_TEST_CONFIG']['DB_DSN']);
+
+// --- doorsturen naar stats.lrvdlinden.app
+$GLOBALS['LV_TEST_CONFIG']['STATS_FORWARD'] = '1';
+$statsCalls = [];
+$prevMock = $GLOBALS['LV_HTTP_MOCK'];
+$GLOBALS['LV_HTTP_MOCK'] = function ($method, $url, $headers, $body) use (&$statsCalls, $prevMock) {
+    if (!str_starts_with($url, LV_STATS_API)) return $prevMock($method, $url, $headers, $body);
+    $statsCalls[] = [$url, json_decode((string)$body, true), $headers];
+    if (str_ends_with($url, '/beheer/login')) return ['status' => 200, 'error' => null, 'body' => json_encode(['token' => 'tok'])];
+    return ['status' => 200, 'error' => null, 'body' => '{"ok":true}'];
+};
+lvStatsForward('/ping', ['install' => 'x', 'platform' => 'android']);
+ok(str_ends_with($statsCalls[0][0], '/ping?app=laadvrij') && $statsCalls[0][1]['app'] === 'laadvrij' && $statsCalls[0][1]['install'] === 'x', 'doorsturen met app=laadvrij');
+$statsCalls = [];
+$m = lvStatsMigrate(true);
+$tables = array_values(array_unique(array_map(fn($c) => $c[1]['table'] ?? null, array_filter($statsCalls, fn($c) => str_contains($c[0], '/beheer/import')))));
+ok(isset($m['done']) && kvGet('stats_migrated') !== null && in_array('installs', $tables, true) && in_array('apple_devices', $tables, true), 'bestaande gegevens overgezet');
+ok(in_array('authorization: Bearer tok', end($statsCalls)[2], true), 'overzetten met de beheer-inlog van stats');
+ok(isset(lvStatsMigrate()['skipped']), 'overzetten maar één keer');
+$n0 = count($apns);
+$live['IOS'] = ['2.0.0', '300'];
+$r = lvAppleCheck(true);
+ok(($r['ios']['via'] ?? '') === 'stats' && count($apns) === $n0 && (int)lvOne('SELECT COUNT(*) FROM push_queue') === 0, 'met stats: geen eigen update-melding');
+throwsStatus(fn() => lvAdminRegister(['token' => str_repeat('f', 64), 'topic' => 'app.lrvdlinden.weekbeheer', 'env' => 'production']), 400, 'alleen LRbeheer als beheer-app');
+$n0 = count($apns);
+lvAdminNotify('report', 'x');
+ok(count($apns) === $n0, 'met stats: LRbeheer krijgt zijn meldingen van stats, niet van hier');
+$GLOBALS['LV_HTTP_MOCK'] = $prevMock;
+
+array_map('unlink', glob("$tmp/*")); @rmdir($tmp);
+
+// --- laadpalen: volgen, meldingen, Live Activity en tarieven
+$oudeMock = $GLOBALS['LV_HTTP_MOCK']; $ndw = ['A' => [0, 2], 'B' => [1, 2]]; $push = []; $ndwStatus = 200;
+$GLOBALS['LV_HTTP_MOCK'] = function ($m, $url, $h, $b) use (&$ndw, &$push, &$ndwStatus) {
+    if (str_starts_with($url, LV_NDW)) { $f = [];
+        foreach ($ndw as $id => [$v, $t]) $f[] = ['id' => "NL-$id", 'geometry' => ['coordinates' => [$id === 'A' ? 5.9600 : 5.9630, 52.2100]],
+            'properties' => ['address' => "Straat $id", 'last_updated' => '2026-12-29T17:00:00Z', 'availabilities' => [['available' => $v, 'total' => $t]]]];
+        return ['status' => $ndwStatus, 'body' => json_encode(['features' => $f]), 'error' => null]; }
+    $push[] = ['url' => $url, 'h' => $h, 'b' => json_decode((string)$b, true)];
+    return str_contains($url, str_repeat('e', 64)) ? ['status' => 410, 'body' => '{"reason":"Unregistered"}', 'error' => null] : ['status' => 200, 'body' => '', 'error' => null];
+};
+$T = str_repeat('a', 64); $L = str_repeat('b', 80); $A = ['id' => 'NL-A', 'lat' => 52.21, 'lon' => 5.96, 'naam' => 'Straat A'];
+$sync = fn($x = []) => lvPalenSync($x + ['token' => $T, 'env' => 'production', 'voorkeuren' => ['vrij' => true, 'vol' => true, 'tip' => true, 'dagen' => '1111111', 'van' => 0, 'tot' => 1440], 'favorieten' => [$A]]);
+throwsStatus(fn() => lvPalenSync(['token' => 'x']), 400, 'sync weigert een kapot token');
+ok($sync()['gevolgd'] === 1, 'favoriet gevolgd');
+lvPalenTick(); ok(!$push, 'eerste stand geeft geen melding');
+$ndw['A'] = [1, 2]; lvPalenTick();
+ok(count($push) === 1 && $push[0]['b']['aps']['alert']['title'] === 'Je laadpaal is vrij' && str_contains($push[0]['b']['url'], 'id=NL-A'), 'melding als een plek vrijkomt');
+lvPalenTick(); ok(count($push) === 1, 'geen dubbele melding');
+$ndw['A'] = [0, 2]; lvPalenTick();
+ok(count($push) === 2 && str_contains($push[1]['b']['aps']['alert']['body'], 'Straat B') && str_contains($push[1]['b']['url'], 'NL-B'), 'vol, met tip in de buurt');
+$ndwStatus = 500; $ndw['A'] = [1, 2]; ok(lvPalenTick()['fouten'] === 1 && count($push) === 2, 'storing bij NDW geeft geen melding'); $ndwStatus = 200;
+$ndw['A'] = [0, 2]; lvPalenTick(); $push = [];
+$sync(['wachten' => [$A + ['begonnen' => lvNow() - 60, 'liveToken' => $L]], 'voorkeuren' => ['vrij' => false]]);
+lvPalenTick(); ok(!$push, 'wachten zolang de paal vol is');
+$ndw['A'] = [2, 2]; lvPalenTick();
+$live = array_values(array_filter($push, fn($p) => str_contains($p['url'], $L)));
+ok(count($push) === 2 && count($live) === 1 && $live[0]['b']['aps']['event'] === 'end' && $live[0]['b']['aps']['content-state']['vrij'] === 2, 'wacht: melding en einde van de Live Activity');
+ok(in_array('apns-topic: ' . LV_BUNDLE . '.push-type.liveactivity', $live[0]['h'], true), 'Live Activity op het juiste topic');
+$wb = lvNow() - 60; $sync(['wachten' => [$A + ['begonnen' => (int)lvOne("SELECT begonnen FROM volg WHERE soort = 'wacht'")]]]);
+$push = []; lvPalenTick(); ok(!$push, 'zelfde wacht opnieuw gemeld: niet nog eens');
+$kl = lvPalenSync(['token' => lvOne('SELECT token FROM volg WHERE klaar = 1'), 'wachten' => [$A + ['begonnen' => (int)lvOne("SELECT begonnen FROM volg WHERE soort = 'wacht' AND klaar = 1")]], 'favorieten' => []]);
+ok($kl['klaar'] === [$A['id']], 'app hoort dat het wachten klaar is');
+$sync(); ok((int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'wacht'") === 0, 'weggelaten wacht wordt gewist');
+$E = str_repeat('e', 64); lvPalenSync(['token' => $E, 'wachten' => [$A + ['begonnen' => 5]], 'favorieten' => []]); lvPalenTick();
+ok((int)lvOne('SELECT COUNT(*) FROM volg_apparaten WHERE token = ?', [$E]) === 0, 'dood token opgeruimd');
+$di = strtotime('2026-12-29T18:30:00+01:00');
+ok(lvInVenster(['dagen' => '0100000', 'van' => 1020, 'tot' => 1320], $di) && !lvInVenster(['dagen' => '1000000', 'van' => 1020, 'tot' => 1320], $di), 'tijdvak op dinsdag');
+ok(lvInVenster(['dagen' => '1000000', 'van' => 1320, 'tot' => 360], strtotime('2026-12-29T02:00:00+01:00')), 'tijdvak over middernacht hoort bij de vorige dag');
+lvPalenWeg(['token' => $T]); ok((int)lvOne('SELECT COUNT(*) FROM volg') === 0, 'alles gewist');
+$gz = tempnam($tmp, 't');
+file_put_contents($gz, gzencode(json_encode([
+    ['id' => 'T1', 'currency' => 'EUR', 'x' => 'acc{olade "en\\ quote', 'elements' => [['price_components' => [['type' => 'ENERGY', 'price' => 0.3041, 'vat' => 21.0]], 'restrictions' => ['start_date' => '2026-07-01', 'end_date' => null]]]],
+    ['id' => 'T2', 'currency' => 'EUR', 'elements' => [['price_components' => [['type' => 'ENERGY', 'price' => 0.50, 'vat' => null]], 'restrictions' => ['start_time' => '17:00', 'end_time' => '21:00']],
+        ['price_components' => [['type' => 'ENERGY', 'price' => 0.20, 'vat' => null], ['type' => 'FLAT', 'price' => 0.35, 'vat' => null]], 'restrictions' => null]]],
+])));
+ok(lvTarievenLees($gz)['tarieven'] === 2, 'tarieven streamend gelezen');
+$t = (array)lvTarieven('T1,T2,onbekend')['tarieven'];
+ok(count($t) === 2 && abs($t['T1']['kwh'] - 0.368) < 0.0005 && $t['T1']['btwBekend'], 'prijs inclusief btw');
+$els = json_decode((string)lvOne("SELECT data FROM tarieven WHERE id = 'T2'"), true);
+ok(lvTariefNu($els, $di)['kwh'] === 0.5 && lvTariefNu($els, $di)['start'] === 0.35 && lvTariefNu($els, $di + 5 * 3600)['kwh'] === 0.2, 'avondtarief en daltarief');
+ok(lvPalenBeheer()['tarieven'] === 2, 'beheeroverzicht laadpalen');
+$GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
+
+echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";
+exit($fail ? 1 : 0);

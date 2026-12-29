@@ -1,0 +1,17 @@
+.DS_Store
+xcuserdata/
+*.xcuserstate
+DerivedData/
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/local.properties
+*.jks
+*.keystore
+*.p8
+config.php
+website/beheer/api/_private/*
+!website/beheer/api/_private/.htaccess
+website/download/laadvrij.apk
+__pycache__/

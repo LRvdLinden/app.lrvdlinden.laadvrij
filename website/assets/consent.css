@@ -1,0 +1,56 @@
+/*!
+© 2026 PixelForges. Alle rechten voorbehouden.
+Deze code (geheel of gedeeltelijk) is eigendom van PixelForges en mag niet
+worden gekopieerd, hergebruikt, aangepast of verspreid zonder voorafgaande
+schriftelijke toestemming.
+Toestemming aanvragen: https://pixelforges.nl (contactformulier) of hallo@pixelforges.nl
+
+© 2026 PixelForges. All rights reserved.
+This code (in whole or in part) is the property of PixelForges and may not be
+copied, reused, modified or distributed without prior written permission.
+Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.nl
+*/
+/* Cookiemelding — referentie naar het model van pasr.nl. Vul alleen de variabelen in met de huisstijl van de site. */
+:root {
+  --consent-bg: rgba(17, 24, 51, .94);   /* donkere, licht doorschijnende kaart in de merkkleur-tint */
+  --consent-ink: #fff;
+  --consent-muted: #C9CFE3;
+  --consent-border: rgba(255, 255, 255, .14);
+  --consent-accent: #5B2CC9;             /* primaire merkkleur (knop Accepteren, hover koekje) */
+  --consent-accent-ink: #fff;
+  --consent-font: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --consent-display: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --consent-radius: 22px;
+}
+#site-consent { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 9999; max-width: 560px; margin: 0 auto;
+  max-height: calc(100vh - 32px); overflow-y: auto; background: var(--consent-bg); -webkit-backdrop-filter: saturate(160%) blur(16px);
+  backdrop-filter: saturate(160%) blur(16px); border: 1px solid var(--consent-border); border-radius: var(--consent-radius);
+  padding: 20px 22px; color: var(--consent-ink); font: 15px/1.5 var(--consent-font); text-align: start;
+  box-shadow: 0 24px 60px -10px rgba(0, 0, 0, .45); animation: site-consent-up .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes site-consent-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+#site-consent:focus { outline: none; }
+#site-consent .t { font: 800 18px/1.25 var(--consent-display); margin: 0 0 6px; letter-spacing: -.01em; }
+#site-consent p { margin: 0; color: var(--consent-muted); font-size: 14px; }
+#site-consent a { color: var(--consent-ink); text-decoration: underline; text-underline-offset: 2px; }
+#site-consent .b { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+#site-consent button { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 11px 18px; cursor: pointer; transition: filter .15s, background .15s; }
+#site-consent .y { background: var(--consent-accent); color: var(--consent-accent-ink); }
+#site-consent .y:hover { filter: brightness(1.1); }
+#site-consent .n { background: rgba(255, 255, 255, .12); color: var(--consent-ink); }
+#site-consent .n:hover { background: rgba(255, 255, 255, .2); }
+#site-consent button:focus-visible { outline: 3px solid var(--consent-ink); outline-offset: 2px; }
+#site-cookie-btn { position: fixed; left: 16px; bottom: 16px; z-index: 9998; width: 44px; height: 44px; border-radius: 50%; padding: 0;
+  border: 1px solid rgba(255, 255, 255, .18); background: var(--consent-bg); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--consent-ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 6px 20px rgba(0, 0, 0, .3); transition: transform .2s, background .2s; }
+#site-cookie-btn:hover { transform: scale(1.08); background: var(--consent-accent); }
+#site-cookie-btn:focus-visible { outline: 3px solid var(--consent-accent); outline-offset: 3px; }
+#site-cookie-btn svg { width: 24px; height: 24px; }
+@media (max-width: 560px) { #site-cookie-btn { width: 38px; height: 38px; left: 12px; bottom: 12px; opacity: .9; } #site-cookie-btn svg { width: 20px; height: 20px; } }
+@media (max-width: 420px) {
+  #site-consent { left: 10px; right: 10px; bottom: 10px; padding: 16px; border-radius: 18px; }
+  #site-consent .t { font-size: 16px; } #site-consent p { font-size: 13px; line-height: 1.45; }
+  #site-consent .b { margin-top: 12px; gap: 8px; } #site-consent .b button { flex: 1 1 40%; padding: 10px 10px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-height: 500px) { #site-consent p { font-size: 13px; } #site-consent .b { margin-top: 10px; } }
+@media (prefers-reduced-motion: reduce) { #site-consent { animation: none; } #site-cookie-btn { transition: none; } }
+@media print { #site-consent, #site-cookie-btn { display: none !important; } }
