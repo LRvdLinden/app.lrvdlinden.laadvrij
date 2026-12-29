@@ -1,0 +1,84 @@
+import SwiftUI
+
+@main
+struct LaadvrijApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
+    @State private var staat = Staat.shared
+
+    var body: some Scene {
+        WindowGroup {
+            Hoofd()
+                .environment(staat)
+                .tint(Theme.accent)
+                .preferredColorScheme(weergave.colorScheme)
+        }
+    }
+}
+
+enum AppearanceSetting: String, CaseIterable, Identifiable {
+    case system, light, dark
+    var id: String { rawValue }
+    var label: LocalizedStringKey { switch self { case .system: "Automatisch"; case .light: "Licht"; case .dark: "Donker" } }
+    var colorScheme: ColorScheme? { switch self { case .system: nil; case .light: .light; case .dark: .dark } }
+}
+
+struct Hoofd: View {
+    @Environment(Staat.self) private var staat
+    @Environment(\.scenePhase) private var fase
+    @AppStorage("onboarding.done") private var klaar = false
+    @State private var splash = true
+
+    var body: some View {
+        @Bindable var staat = staat
+        ZStack {
+            TabView(selection: $staat.tab) {
+                MijnPaal().tabItem { Label("Mijn paal", systemImage: "ev.charger") }.tag(Tab.paal)
+                KaartScherm().tabItem { Label("Kaart", systemImage: "map") }.tag(Tab.kaart)
+                MeldingenScherm().tabItem { Label("Meldingen", systemImage: "bell") }.tag(Tab.meldingen)
+                Instellingen().tabItem { Label("Instellingen", systemImage: "gearshape") }.tag(Tab.instellingen)
+            }
+            .sensoryFeedback(.selection, trigger: staat.tab)
+            if !klaar {
+                Welkom { withAnimation { klaar = true }; if staat.favorieten.isEmpty { staat.tab = .kaart } }.transition(.opacity)
+            }
+            if splash { Splash().transition(.opacity) }
+        }
+        .onOpenURL { staat.open(url: $0) }
+        .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen)
+        .task {
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(.easeOut(duration: 0.3)) { splash = false }
+        }
+        .task(id: fase) {
+            guard fase == .active else { staat.locatie.stop(); return }
+            staat.locatie.start()
+            staat.stuur()
+            await staat.blijfVers()
+        }
+    }
+}
+
+/// Sluit aan op het startscherm: de lamp van de paal springt van oranje op limoen.
+private struct Splash: View {
+    @State private var aan = false
+    @Environment(\.accessibilityReduceMotion) private var rustig
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Theme.paars
+            UnevenRoundedRectangle(topLeadingRadius: 40, topTrailingRadius: 40, style: .continuous).fill(.white)
+                .frame(width: 168, height: 420)
+                .overlay(alignment: .top) {
+                    VStack(spacing: 42) {
+                        Capsule().fill(Theme.paars).frame(width: 100, height: 22)
+                        Circle().fill(Theme.paars).frame(width: 104, height: 104)
+                            .overlay(Circle().fill(aan ? Theme.limoen : Theme.oranje).frame(width: 50, height: 50).scaleEffect(aan ? 1 : 0.7))
+                    }.padding(.top, 40)
+                }
+                .offset(y: aan || rustig ? 0 : 60)
+        }
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+        .onAppear { withAnimation(.spring(duration: 0.55, bounce: 0.4)) { aan = true } }
+    }
+}

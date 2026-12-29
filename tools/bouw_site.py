@@ -58,8 +58,8 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
-<link rel="stylesheet" href="/assets/site.css?v=3"><link rel="stylesheet" href="/assets/consent.css?v=3">
-<script src="/assets/site.js?v=3" defer></script><script src="/assets/consent.js?v=3" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=4"><link rel="stylesheet" href="/assets/consent.css?v=4">
+<script src="/assets/site.js?v=4" defer></script><script src="/assets/consent.js?v=4" defer></script>
 {extra}
 </head>
 <body>
@@ -93,10 +93,12 @@ KAART = '''<svg viewBox="0 0 520 270" width="100%" height="100%" preserveAspectR
 <g font-family="Figtree,sans-serif" font-weight="700" font-size="19" text-anchor="middle"><g class="pin" style="--i:0"><path d="M112 118l-11-15h22z" fill="#9A3F00"/><circle cx="112" cy="82" r="22" fill="#FFE6D1" stroke="#9A3F00" stroke-width="4"/><text x="112" y="89" fill="#9A3F00">0</text></g><g class="pin" style="--i:1"><path d="M312 134l-11-15h22z" fill="#5B2CC9"/><circle cx="312" cy="97" r="25" fill="#5B2CC9"/><text x="312" y="104" fill="#fff">2</text></g><g class="pin" style="--i:2"><path d="M424 214l-11-15h22z" fill="#5B2CC9"/><circle cx="424" cy="177" r="25" fill="#5B2CC9"/><text x="424" y="184" fill="#fff">1</text></g></g></svg>'''
 BAND = [("Lindelaan 12: 1 van 2 vrij", 1), ("Stationsplein: bezet", 0), ("Beukstraat 3: 2 van 2 vrij", 1), ("Parkweg 40: bezet", 0), ("Esdoornplein: 1 van 2 vrij", 1), ("Marktstraat 8: 2 van 4 vrij", 1), ("Havenkade: bezet", 0)]
 band = "".join(f'<li{"" if v else " class=b"}><i></i>{t}</li>' for t, v in BAND)
+DRUKTE = [34, 30, 26, 24, 20, 24, 32, 46, 68, 86, 94, 90, 84, 76]  # voorbeeld, 9 tot en met 22 uur
 VRAGEN = [
  ("Wat kost Laadvrij?", "Niets. Laadvrij is gratis, zonder reclame en zonder abonnement."),
  ("Welke laadpalen staan erin?", "De openbare laadpalen in Nederland die hun gegevens aanleveren bij het Nationaal Dataportaal Wegverkeer (NDW). Ook palen van kleinere aanbieders staan erin, zolang zij hun status doorgeven."),
  ("Hoe actueel is de status?", "Dat bepaalt de aanbieder van de paal. De grote aanbieders melden een wijziging meestal binnen een paar minuten, sommige kleine lopen uren of dagen achter. Laadvrij toont daarom altijd wanneer de status voor het laatst is gewijzigd."),
+ ("Waar komt de verwachte drukte vandaan?", "Uit onze eigen metingen. Elk half uur kijken we bij alle openbare palen hoeveel plekken bezet zijn. De grafiek is het gemiddelde per dag en uur. Zijn er nog te weinig metingen, dan laten we dat uur leeg."),
  ("Hoe snel krijg ik de melding?", "Op iPhone en iPad controleert onze server je paal elke minuut. Op Android controleert de app zelf elke minuut zolang je op een plek wacht, en ongeveer elk kwartier voor je vaste paal."),
  ("Kan ik een plek reserveren?", "Nee. Laadvrij vertelt je dat een plek vrij is, maar houdt hem niet voor je vast. Iemand anders kan je voor zijn."),
  ("Kan ik met Laadvrij betalen of het laden starten?", "Nee, dat doe je zoals je gewend bent, met je laadpas of de app van je aanbieder."),
@@ -132,6 +134,8 @@ index = f'''
 <article class="vak r" style="--i:0"><div class="beeld perzik" style="align-content:center"><div class="tip" style="opacity:.75"><b>Je laadpaal is vol</b>Alle plekken bij Lindelaan 12 zijn bezet.</div><div class="tip"><b>Wel vrij: Beukstraat 3</b>410 meter lopen</div></div><div class="t"><h3>Een tip als hij vol is</h3><p>Raakt je paal bezet, dan noemt Laadvrij de dichtstbijzijnde paal binnen 500 meter die nog vrij is.</p></div></article>
 <article class="vak r" style="--i:1"><div class="beeld inkt"><div class="prijs"><span id="prijs">€ 0,37</span><small>per kWh</small></div></div><div class="t"><h3>Het tarief vooraf</h3><p>Zie wat de paal per kWh rekent voordat je erheen loopt, en of er een starttarief is.</p></div></article>
 <article class="vak r" style="--i:2"><div class="beeld"><div class="golf" aria-hidden="true">{"".join(f'<i style="--i:{i}"></i>' for i in range(11))}</div><div class="zin">Is mijn laadpaal vrij?</div></div><div class="t"><h3>Vraag het aan Siri</h3><p>Zeg “Is mijn laadpaal vrij met Laadvrij” en je hoort het antwoord, ook in de auto.</p></div></article>
+<article class="vak breed r" style="--i:0"><div class="beeld"><div class="drukte" role="img" aria-label="Voorbeeld van een staafgrafiek: rond 13 uur is het rustig, rond 19 uur druk"><div class="dkop"><b>Dinsdag</b><span>Voorbeeld</span></div><div class="staven">{"".join(f'<i style="--h:{h}%;--i:{i}"{" class=nu" if i == 9 else ""}></i>' for i, h in enumerate(DRUKTE))}</div><div class="uren"><span>9</span><span>12</span><span>15</span><span>18</span><span>21</span></div></div></div><div class="t"><h3>Verwachte drukte</h3><p>Zie per dag en per uur hoe vol een paal meestal is. We meten dat zelf, elk half uur. Bij een nieuwe paal duurt het even voordat de grafiek gevuld is.</p></div></article>
+<article class="vak breed r" style="--i:1"><div class="beeld perzik"><div class="passen" aria-hidden="true"><div class="pas p1"><span>Laadpas werk</span><b>€ 0,41</b></div><div class="pas p2"><span>Mijn laadpas</span><b>€ 0,36</b><small>per kWh</small></div></div></div><div class="t"><h3>Je eigen laadpassen</h3><p>Zet je laadpassen in de app met het tarief dat jij betaalt. Dan zie je wat een laadbeurt met jouw pas kost, naast de prijs van de paal zelf.</p></div></article>
 </div></div></section>
 
 <section id="vragen" style="padding-top:0"><div class="w" style="max-width:860px"><div class="kop r"><h2>Veelgestelde vragen</h2></div>{"".join(f'<details class="r"><summary>{v}</summary><p>{a}</p></details>' for v, a in VRAGEN)}</div></section>
@@ -170,12 +174,13 @@ pagina("support", "Support voor Laadvrij", "Hulp bij Laadvrij: meldingen, veroud
 
 pagina("privacy", "Privacyverklaring van Laadvrij", "Welke gegevens Laadvrij gebruikt, waarvoor, en hoe je ze verwijdert.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 29 december 2026.</p>
 <p>Laadvrij heeft geen accounts, geen reclame en geen tracking. Hieronder staat wat de app en deze site wel gebruiken.</p>
-<h2>Op je toestel</h2><p>Je vaste palen, de palen die je laatst bekeek en je instellingen staan op je eigen toestel. Op Apple-apparaten worden je palen via je eigen iCloud gelijk gehouden. Daar kunnen wij niet bij.</p>
+<h2>Op je toestel</h2><p>Je vaste palen, de palen die je laatst bekeek, je laadpassen en je instellingen staan op je eigen toestel. Op Apple-apparaten worden je palen en laadpassen via je eigen iCloud gelijk gehouden. Daar kunnen wij niet bij.</p>
 <h2>Je locatie</h2><p>Als je dat toestaat, gebruikt de app je locatie om palen in de buurt en de loopafstand te tonen. Je locatie zelf slaan we niet op. Om palen op te halen vraagt de app een stukje kaart op bij het Nationaal Dataportaal Wegverkeer (NDW). Zij zien daarbij je IP-adres en dat kaartgebied. De kaart, de route en het zoeken in de iPhone-app komen van Apple, die in de Android-app van PDOK, de kaartdienst van de overheid. Ook zij zien welk kaartgebied je opvraagt.</p>
 <h2>Meldingen op iPhone en iPad</h2><p>Zet je meldingen aan, dan bewaart onze server een meldingscode van je toestel, de palen die je volgt en de dagen en tijden die je kiest. Daar staat geen naam, e-mailadres of locatie bij. Zet je de meldingen in de app uit, dan wissen we dit meteen. Toestellen die zich 180 dagen niet melden, wissen we vanzelf. De melding zelf loopt via Apple.</p>
 <p>De app meldt ook zijn versie en soort toestel aan, zodat we je kunnen laten weten dat er een update is.</p>
 <h2>Android</h2><p>Op Android controleert de app je palen zelf, zonder onze server. Eén keer per dag stuurt de app een willekeurig nummer, de appversie, de Android-versie en de taal naar onze server. Zo zien we hoeveel toestellen Laadvrij gebruiken en op welke versie. Dat nummer is niet aan jou te koppelen.</p>
 <h2>Tarieven</h2><p>Om een prijs te tonen vraagt de app onze server naar het tarief van een paal. Dat bewaren we niet.</p>
+<h2>Verwachte drukte</h2><p>We meten elk half uur hoeveel plekken bij openbare laadpalen bezet zijn. Dat zijn openbare gegevens van NDW over palen, niet over mensen of auto’s. Bekijk je de drukte van een paal, dan vraagt de app die op bij onze server. Welke paal je bekeek bewaren we niet.</p>
 <h2 id="cookies">Deze website</h2><p>We gebruiken geen trackingcookies. We tellen paginabezoeken en downloads per dag, zonder cookies en zonder je IP-adres te bewaren. Staat Do Not Track aan, dan tellen we niets. Alleen je keuze in de cookiemelding bewaren we 12 maanden in je browser.</p>
 <p>Gebruik je “Probeer het met je eigen straat”, dan zoeken we het adres op via PDOK, de kaartdienst van de overheid. Onze server haalt daarna de palen op. Het adres bewaren we niet.</p>
 <h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Mail naar <a href="mailto:hallo@pixelforges.nl?subject=Privacy%20Laadvrij">hallo@pixelforges.nl</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")

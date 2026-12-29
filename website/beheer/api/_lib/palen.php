@@ -375,7 +375,7 @@ function lvPalenNabij(mixed $lat, mixed $lon): array {
 
 function lvPalenBeheer(): array {
     $from = lvDaysAgo(29);
-    return ['apparaten' => (int)lvOne('SELECT COUNT(*) FROM volg_apparaten'),
+    return ['drukte' => lvDrukteBeheer(), 'apparaten' => (int)lvOne('SELECT COUNT(*) FROM volg_apparaten'),
         'favorieten' => (int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'favoriet'"),
         'wachtNu' => (int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'wacht' AND klaar = 0"),
         'palen' => (int)lvOne('SELECT COUNT(DISTINCT paal) FROM volg'),

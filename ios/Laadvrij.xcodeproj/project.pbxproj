@@ -1,0 +1,95 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		06B4923A89A6BB4DC838C739 = {isa = PBXBuildFile; fileRef = E7B5F87553AA18FFBCDF301D; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};};
+		42AFC76EF1D5A569F68D7EEB = {isa = PBXBuildFile; fileRef = D3F091E329CDB83EEECE7F4B; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, );};};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		70D489FC707546087B4B4EC4 = {isa = PBXContainerItemProxy; containerPortal = 244210E48437B6556980A702; proxyType = 1; remoteGlobalIDString = 67C5D799B872EED68C851A57; remoteInfo = LaadvrijWidget;};
+		7FC9F82DEB4E36C111034165 = {isa = PBXContainerItemProxy; containerPortal = 244210E48437B6556980A702; proxyType = 1; remoteGlobalIDString = 06E0BA69B2E948E96BE39DEE; remoteInfo = LaadvrijWatch;};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		BF76A9B162F9FE2AFA778A9E = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (42AFC76EF1D5A569F68D7EEB, ); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0;};
+		C14E851DD79B4260DE72354B = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "$(CONTENTS_FOLDER_PATH)/Watch"; dstSubfolderSpec = 16; files = (06B4923A89A6BB4DC838C739, ); name = "Embed Watch Content"; runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		2BD67BD33391BAA69D1F142E = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Laadvrij.app; sourceTree = BUILT_PRODUCTS_DIR;};
+		D3F091E329CDB83EEECE7F4B = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LaadvrijWidget.appex; sourceTree = BUILT_PRODUCTS_DIR;};
+		E7B5F87553AA18FFBCDF301D = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LaadvrijWatch.app; sourceTree = BUILT_PRODUCTS_DIR;};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		4B0F81482C654757D3EB99DD = {isa = PBXFileSystemSynchronizedRootGroup; path = Watch; sourceTree = "<group>";};
+		5D4300ADE914C94CD8C82F99 = {isa = PBXFileSystemSynchronizedRootGroup; path = Widget; sourceTree = "<group>";};
+		782CB4BD116F85210B7CC5C2 = {isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>";};
+		8D3A01E2E2FC3E7AB6F45CAF = {isa = PBXFileSystemSynchronizedRootGroup; path = Gedeeld; sourceTree = "<group>";};
+		AA5541B3944B6A8EBB56A7F1 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>";};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0C7B26FDFC24BB8534E53E2B = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		D8E381F5CD8ABA5B75D887BC = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		F7697DAD29D12A41535EF70A = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CF503F801C4355763ADD8C80 = {isa = PBXGroup; children = (2BD67BD33391BAA69D1F142E, D3F091E329CDB83EEECE7F4B, E7B5F87553AA18FFBCDF301D, ); name = Products; sourceTree = "<group>";};
+		F4263395BC3BA882733E25D6 = {isa = PBXGroup; children = (AA5541B3944B6A8EBB56A7F1, 8D3A01E2E2FC3E7AB6F45CAF, 5D4300ADE914C94CD8C82F99, 4B0F81482C654757D3EB99DD, 782CB4BD116F85210B7CC5C2, CF503F801C4355763ADD8C80, ); sourceTree = "<group>";};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		06E0BA69B2E948E96BE39DEE = {isa = PBXNativeTarget; buildConfigurationList = 115C8B3C01985CE5046885D0; buildPhases = (89B621EB078075D29B54C8CD, 0C7B26FDFC24BB8534E53E2B, A76885C25DC9AC8A1FE52ABA, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (4B0F81482C654757D3EB99DD, 8D3A01E2E2FC3E7AB6F45CAF, ); name = LaadvrijWatch; packageProductDependencies = (); productName = LaadvrijWatch; productReference = E7B5F87553AA18FFBCDF301D; productType = "com.apple.product-type.application";};
+		077C1A99F54B39AD8CB3C6FC = {isa = PBXNativeTarget; buildConfigurationList = B2DD77B9CF4206E5A10E4709; buildPhases = (E564E27C39AE7981889E1671, D8E381F5CD8ABA5B75D887BC, 384FF21B9B2E58E58254B538, BF76A9B162F9FE2AFA778A9E, C14E851DD79B4260DE72354B, ); buildRules = (); dependencies = (6333A235795E0D6EF54D9B90, 26C88FA0A7B470F9F2C764BC, ); fileSystemSynchronizedGroups = (AA5541B3944B6A8EBB56A7F1, 8D3A01E2E2FC3E7AB6F45CAF, ); name = Laadvrij; packageProductDependencies = (); productName = Laadvrij; productReference = 2BD67BD33391BAA69D1F142E; productType = "com.apple.product-type.application";};
+		67C5D799B872EED68C851A57 = {isa = PBXNativeTarget; buildConfigurationList = 41DBF007963CD0F2DD32D63C; buildPhases = (62C2CBA5B23AA6F39435B964, F7697DAD29D12A41535EF70A, CC8D1C0A02E7BB5F5CCE9CE6, ); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (5D4300ADE914C94CD8C82F99, 8D3A01E2E2FC3E7AB6F45CAF, ); name = LaadvrijWidget; packageProductDependencies = (); productName = LaadvrijWidget; productReference = D3F091E329CDB83EEECE7F4B; productType = "com.apple.product-type.app-extension";};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		244210E48437B6556980A702 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1600; LastUpgradeCheck = 1600; TargetAttributes = {077C1A99F54B39AD8CB3C6FC = {CreatedOnToolsVersion = 16.0;}; 67C5D799B872EED68C851A57 = {CreatedOnToolsVersion = 16.0;}; 06E0BA69B2E948E96BE39DEE = {CreatedOnToolsVersion = 16.0;};};}; buildConfigurationList = 2F3E2D76751F903E3F492183; developmentRegion = nl; hasScannedForEncodings = 0; knownRegions = (nl, Base, ); mainGroup = F4263395BC3BA882733E25D6; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = CF503F801C4355763ADD8C80; projectDirPath = ""; projectRoot = ""; targets = (077C1A99F54B39AD8CB3C6FC, 67C5D799B872EED68C851A57, 06E0BA69B2E948E96BE39DEE, );};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		384FF21B9B2E58E58254B538 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		A76885C25DC9AC8A1FE52ABA = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		CC8D1C0A02E7BB5F5CCE9CE6 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		62C2CBA5B23AA6F39435B964 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		89B621EB078075D29B54C8CD = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		E564E27C39AE7981889E1671 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		26C88FA0A7B470F9F2C764BC = {isa = PBXTargetDependency; target = 06E0BA69B2E948E96BE39DEE; targetProxy = 7FC9F82DEB4E36C111034165;};
+		6333A235795E0D6EF54D9B90 = {isa = PBXTargetDependency; target = 67C5D799B872EED68C851A57; targetProxy = 70D489FC707546087B4B4EC4;};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		2EB41E7C330E89C60DC2691A = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij.widget; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/Widget-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", ); TARGETED_DEVICE_FAMILY = "1,2"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; SUPPORTS_MACCATALYST = NO;}; name = Release;};
+		3D8D77C4200D0298341F968B = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_NO_COMMON_BLOCKS = YES; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; WATCHOS_DEPLOYMENT_TARGET = 10.0; SDKROOT = iphoneos; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_TESTABILITY = YES; GCC_OPTIMIZATION_LEVEL = 0; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)"; SWIFT_OPTIMIZATION_LEVEL = "-Onone";}; name = Debug;};
+		40F1112216438751749466E4 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij.widget; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/Widget-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", ); TARGETED_DEVICE_FAMILY = "1,2"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; SUPPORTS_MACCATALYST = NO;}; name = Debug;};
+		830E266566307750303122B3 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij.watchkitapp; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/Watch-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Watch.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); TARGETED_DEVICE_FAMILY = 4; SDKROOT = watchos; WATCHOS_DEPLOYMENT_TARGET = 10.0; SKIP_INSTALL = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";}; name = Debug;};
+		96A77D206A6EFE23BD0C6124 = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; COPY_PHASE_STRIP = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; ENABLE_USER_SCRIPT_SANDBOXING = YES; GCC_NO_COMMON_BLOCKS = YES; LOCALIZATION_PREFERS_STRING_CATALOGS = YES; SWIFT_EMIT_LOC_STRINGS = YES; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; WATCHOS_DEPLOYMENT_TARGET = 10.0; SDKROOT = iphoneos; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; SWIFT_COMPILATION_MODE = wholemodule; VALIDATE_PRODUCT = YES;}; name = Release;};
+		BE43F8349B1C606AE0160F23 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij.watchkitapp; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/Watch-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/Watch.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); TARGETED_DEVICE_FAMILY = 4; SDKROOT = watchos; WATCHOS_DEPLOYMENT_TARGET = 10.0; SKIP_INSTALL = YES; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";}; name = Release;};
+		E05FC4C7E2C739D96B2B78D2 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/App-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/App.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); TARGETED_DEVICE_FAMILY = "1,2"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; ENABLE_PREVIEWS = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"; SUPPORTS_MACCATALYST = NO;}; name = Release;};
+		F060AA1C13647E054A264FC5 = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = EU3UY476T6; MARKETING_VERSION = 1.0.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_BUNDLE_IDENTIFIER = app.lrvdlinden.laadvrij; PRODUCT_NAME = "$(TARGET_NAME)"; GENERATE_INFOPLIST_FILE = YES; INFOPLIST_FILE = "Config/App-Info.plist"; CODE_SIGN_ENTITLEMENTS = Config/App.entitlements; INFOPLIST_KEY_CFBundleDisplayName = Laadvrij; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation"; INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 PixelForges"; LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", ); TARGETED_DEVICE_FAMILY = "1,2"; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor; ENABLE_PREVIEWS = YES; INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait; INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"; SUPPORTS_MACCATALYST = NO;}; name = Debug;};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		115C8B3C01985CE5046885D0 = {isa = XCConfigurationList; buildConfigurations = (830E266566307750303122B3, BE43F8349B1C606AE0160F23, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		2F3E2D76751F903E3F492183 = {isa = XCConfigurationList; buildConfigurations = (3D8D77C4200D0298341F968B, 96A77D206A6EFE23BD0C6124, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		41DBF007963CD0F2DD32D63C = {isa = XCConfigurationList; buildConfigurations = (40F1112216438751749466E4, 2EB41E7C330E89C60DC2691A, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		B2DD77B9CF4206E5A10E4709 = {isa = XCConfigurationList; buildConfigurations = (F060AA1C13647E054A264FC5, E05FC4C7E2C739D96B2B78D2, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+/* End XCConfigurationList section */
+	};
+	rootObject = 244210E48437B6556980A702;
+}

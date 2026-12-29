@@ -22,7 +22,7 @@ zolang er geen App Store-id is). Weekdot-eigen onderdelen (Homey-wekker, WeekBeh
 ## API (onder https://laadvrij.lrvdlinden.app/beheer/api)
 Openbaar: `POST /apple/register {token, platform: ios|ipados, env: production|sandbox, version, build, locale, enabled?}`,
 `GET /android/latest` (versionName, versionCode, url, notes{nl,en}; 404 zolang er geen versie is), `POST /ping`, `POST /track`,
-`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
+`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=`, `GET /drukte?id=` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
 
 Beheer (Bearer-token van `POST /beheer/login {user,password}`): zoals Weekdot (`overview`, `android`, `apple`, `apple/check`,
 `apple/test`, `feedback`, `reviews`, `testflight`, `report`, `export`, `push/register` voor LRbeheer). Extra:
@@ -46,4 +46,16 @@ alleen apparaten met een oudere build/versie krijgen de melding.
    `* * * * * /usr/local/bin/php ~/laadvrij.lrvdlinden.app/beheer/api/cron.php >/dev/null 2>&1`
    (pas het pad aan als je hosting een andere map gebruikt). Zonder deze cronjob komt er geen melding als een paal vrijkomt.
    In het dashboard onder *Laadpalen* staat wanneer er voor het laatst is gekeken.
+   Dezelfde cronjob meet elk half uur de drukte (zie hieronder).
 5. *Beheer-tick* (elke 15 min, OIDC) loopt vanzelf zodra dit op main staat en doet alleen App Store Connect en de rest.
+
+## Verwachte drukte
+De cronjob leest elk half uur `charging_point_locations_ocpi.json.gz` van opendata.ndw.nu (landelijk, elke minuut ververst,
+17 MB) en telt per paal het percentage bezette plekken op bij dag + uur (Nederlandse tijd). `GET /drukte?id=<paal>` geeft
+`{sinds, dagen, uren[7][24]}`, maandag eerst, 0-100 of null. Vrij = AVAILABLE; bezet = CHARGING, OCCUPIED, BLOCKED, RESERVED;
+defect, onbekend, verwijderd en een 'bezet' dat al 72 uur niet wijzigde tellen niet mee. Minder dan 2 metingen voor een uur:
+gemiddelde van de werkdagen of het weekend, anders null. Na 50 metingen per uur wordt gehalveerd, zodat recente weken zwaarder wegen.
+- Opslag: `drukte.sqlite` in de privémap, los van de rest. Eigen slot, dus de meldingen wachten er nooit op.
+- Gemeten op 29 december 2026: 72.732 palen, ongeveer 6 seconden, 18 MB geheugen. Het bestand is 4 MB na de eerste dag en groeit
+  naar ongeveer 42 MB als alle 168 uren gevuld zijn.
+- In het dashboard onder *Laadpalen* staat sinds wanneer er wordt gemeten, de laatste meting en eventuele fouten.

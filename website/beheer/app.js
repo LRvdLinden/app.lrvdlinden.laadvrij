@@ -22,7 +22,7 @@ const T_EN = {
   "Downloads (App Store)": "Downloads (App Store)", "Android-kliks": "Android clicks", "Android actief": "Android active",
   "Apparaten met update-melding": "Devices with update alerts", "Downloads per platform": "Downloads per platform",
   "Laadpalen": "Charge points", "Apparaten die volgen": "Devices following", "Gevolgde palen": "Followed charge points", "Wachten nu": "Waiting now", "Favorieten": "Favourites",
-  "Meldingen per dag": "Notifications per day", "Plek vrij": "Spot free", "Paal vol": "Full", "Mislukt": "Failed", "Controle elke minuut": "Check every minute", "Laatste controle": "Last check", "Tarieven": "Tariffs",
+  "Meldingen per dag": "Notifications per day", "Plek vrij": "Spot free", "Paal vol": "Full", "Mislukt": "Failed", "Controle elke minuut": "Check every minute", "Laatste controle": "Last check", "Tarieven": "Tariffs", "Verwachte drukte": "Expected occupancy", "Meet sinds": "Measuring since", "Laatste meting": "Last measurement", "Palen met metingen": "Charge points measured", "Fouten": "Errors",
   "Downloads per dag": "Downloads per day", "Eerste downloads uit App Store Connect; Android = downloadkliks op laadvrij.lrvdlinden.app":
   "First-time downloads from App Store Connect; Android = download clicks on laadvrij.lrvdlinden.app", "Live in de App Store": "Live in the App Store",
   "Huidige Android-versie": "Current Android version", "Per versie": "Per version", "Versie": "Version", "Downloads": "Downloads",
@@ -326,6 +326,7 @@ async function viewAndroid() {
 // ------------------------------------------------------------------ laadpalen (volgen, push, tarieven)
 
 async function viewPalen() {
+  const tijd = (s) => new Date(s * 1000).toLocaleString(EN ? "en-GB" : "nl-NL", { dateStyle: "medium", timeStyle: "short" });
   const p = await api("GET", "/beheer/palen");
   const ago = p.laatsteAt ? Math.round((Date.now() / 1000 - p.laatsteAt) / 60) : null;
   const goed = ago !== null && ago <= 3;
@@ -341,7 +342,12 @@ async function viewPalen() {
     <div class="card"><h2>${t("Controle elke minuut")}</h2><dl class="kv">
       <dt>${t("Laatste controle")}</dt><dd>${ago === null ? "–" : ago === 0 ? (EN ? "just now" : "zojuist") : `${ago} min`}</dd>
       <dt>NDW</dt><dd>${p.laatste ? `${num(p.laatste.palen || 0)} ${EN ? "charge points" : "palen"}, ${num(p.laatste.fouten || 0)} ${EN ? "errors" : "fouten"}` : "–"}</dd>
-      <dt>${t("Tarieven")}</dt><dd>${num(p.tarieven)}${p.tarievenAt ? ` · ${new Date(p.tarievenAt * 1000).toLocaleString(EN ? "en-GB" : "nl-NL")}` : ""}</dd></dl></div>`;
+      <dt>${t("Tarieven")}</dt><dd>${num(p.tarieven)}${p.tarievenAt ? ` · ${new Date(p.tarievenAt * 1000).toLocaleString(EN ? "en-GB" : "nl-NL")}` : ""}</dd></dl></div>
+    <div class="card"><h2>${t("Verwachte drukte")}<small>${EN ? "Measured every half hour from the national NDW file" : "Elk half uur gemeten uit het landelijke bestand van NDW"}</small></h2><dl class="kv">
+      <dt>${t("Meet sinds")}</dt><dd>${p.drukte.sinds ? tijd(p.drukte.sinds) : (EN ? "not started yet" : "nog niet begonnen")}</dd>
+      <dt>${t("Palen met metingen")}</dt><dd>${num(p.drukte.palen)} · ${num(p.drukte.mb)} MB</dd>
+      <dt>${t("Laatste meting")}</dt><dd>${p.drukte.laatste ? `${tijd(p.drukte.laatsteAt)} · ${num(p.drukte.laatste.palen)} ${EN ? "charge points" : "palen"} · ${num(p.drukte.laatste.seconden)} s` : "–"}</dd>
+      <dt>${t("Fouten")}</dt><dd>${num(p.drukte.fouten)}${p.drukte.fout ? ` · ${esc(p.drukte.fout)} (${tijd(p.drukte.foutAt)})` : ""}</dd></dl></div>`;
 }
 
 // ------------------------------------------------------------------ website

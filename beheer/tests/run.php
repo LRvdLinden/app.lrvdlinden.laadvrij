@@ -336,6 +336,25 @@ ok(count($t) === 2 && abs($t['T1']['kwh'] - 0.368) < 0.0005 && $t['T1']['btwBeke
 $els = json_decode((string)lvOne("SELECT data FROM tarieven WHERE id = 'T2'"), true);
 ok(lvTariefNu($els, $di)['kwh'] === 0.5 && lvTariefNu($els, $di)['start'] === 0.35 && lvTariefNu($els, $di + 5 * 3600)['kwh'] === 0.2, 'avondtarief en daltarief');
 ok(lvPalenBeheer()['tarieven'] === 2, 'beheeroverzicht laadpalen');
+
+// --- verwachte drukte (di 29 dec 2026, 18:30 = vakje 1*24+18)
+$ev = fn($s, $u = '2026-12-29T17:00:00Z') => ['status' => $s, 'last_updated' => $u];
+$locs = fn(array $a, array $b = []) => (function () use ($a, $b, $tmp) { $f = tempnam($tmp, 'd'); file_put_contents($f, gzencode(json_encode([
+    ['country_code' => 'NL', 'party_id' => 'AAA', 'id' => 'x-1', 'evses' => $a], ['country_code' => 'NL', 'party_id' => 'BBB', 'id' => 'y', 'evses' => $b]]))); return $f; })();
+ok(lvDrukteCel($di) === 42 && lvDrukteCel(strtotime('2027-01-03T23:59:00+01:00')) === 167 && lvDrukteCel(strtotime('2026-07-06T00:10:00+02:00')) === 0, 'vakje per dag en uur, ook in de zomertijd');
+ok(lvDrukte('NL-AAA-x-1')['sinds'] === null && lvDrukte('NL-AAA-x-1')['uren'][6][23] === null && count(lvDrukte('NL-AAA-x-1')['uren'][0]) === 24, 'onbekende paal: lege drukte');
+$r = lvDrukteLees($locs([$ev('CHARGING'), $ev('AVAILABLE'), $ev('UNKNOWN'), $ev('REMOVED')], [$ev('OUTOFORDER'), $ev('CHARGING', '2026-12-20T00:00:00Z')]), $di);
+ok($r['palen'] === 1 && $r['nieuw'] === 1, 'defect, onbekend en vastgelopen status tellen niet mee');
+$d = lvDrukte('NL-AAA-x-1'); ok($d['uren'][1][18] === null && $d['dagen'] === 1 && $d['sinds'] === $di, 'één meting is te weinig');
+lvDrukteLees($locs([$ev('BLOCKED'), $ev('RESERVED')], [$ev('AVAILABLE')]), $di + 1500);
+$d = lvDrukte('NL-AAA-x-1'); ok($d['uren'][1][18] === 75 && $d['dagen'] === 1, 'gemiddelde van twee metingen, zelfde dag telt één keer');
+ok($d['uren'][0][18] === 75 && $d['uren'][4][18] === 75 && $d['uren'][5][18] === null && $d['uren'][1][19] === null, 'gat gevuld uit werkdagen, niet uit het weekend');
+lvDrukteLees($locs([$ev('AVAILABLE', '2026-12-30T17:00:00Z')]), $di + 86400); $d = lvDrukte('NL-AAA-x-1');
+ok($d['dagen'] === 2 && $d['uren'][2][18] === 50 && $d['uren'][1][18] === 75, 'tweede dag: één eigen meting telt mee in het werkdaggemiddelde');
+for ($i = 0; $i < 60; $i++) lvDrukteLees($locs([$ev('CHARGING', '2027-01-05T17:00:00Z')]), $di + 7 * 86400);
+ok(lvDrukte('NL-AAA-x-1')['uren'][1][18] >= 99 && lvDrukte('NL-BBB-y')['dagen'] === 1, 'oude metingen wegen steeds minder, teller loopt niet over');
+throwsStatus(fn() => lvDrukte('x y'), 400, 'drukte: ongeldige id');
+ok(lvPalenBeheer()['drukte']['palen'] === 2, 'beheeroverzicht drukte');
 $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
 
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";

@@ -32,7 +32,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -56,6 +56,10 @@ try {
         case $route === 'POST /palen/sync': lvRespond(200, lvPalenSync(lvBody())); break;
         case $route === 'POST /palen/weg': lvRespond(200, lvPalenWeg(lvBody())); break;
         case $route === 'GET /palen': lvRespond(200, lvPalenNabij($_GET['lat'] ?? null, $_GET['lon'] ?? null)); break;
+        case $route === 'GET /drukte':
+            $d = lvDrukte((string)($_GET['id'] ?? ''));
+            http_response_code(200); header('content-type: application/json; charset=utf-8'); header('cache-control: public, max-age=1800');
+            echo lvJson($d); break;
         case $route === 'GET /tarieven':
             http_response_code(200); header('content-type: application/json; charset=utf-8'); header('cache-control: public, max-age=900');
             echo lvJson(lvTarieven((string)($_GET['ids'] ?? ''))); break;
