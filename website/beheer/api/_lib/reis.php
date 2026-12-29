@@ -88,9 +88,10 @@ final class LvGids {
             if ($this->alles) foreach ([$e['evse_id'] ?? null, $e['physical_reference'] ?? null] as $x) if (strlen($c = lvCode(is_string($x) ? $x : null)) >= 4 && strlen($c) <= 60) $codes[$c] = true;
         }
         if ($def) $this->defect[$id] = $def;
+        // Milence is alleen voor vrachtwagens
         $wie = (string)($l['operator']['name'] ?? $l['owner']['name'] ?? '');
         $naam = lvStr($l['address'] ?? null, 80) ?? 'Laadpaal';
-        if ($tot) $this->snel[] = [$id, $naam, $wie, round($lat, 5), round($lon, 5), intdiv($kw, 1000), array_map(fn($w) => intdiv($w, 1000), $st), $tot, $vrij];
+        if ($tot && !str_contains($wie, 'Milence')) $this->snel[] = [$id, $naam, $wie, round($lat, 5), round($lon, 5), intdiv($kw, 1000), array_map(fn($w) => intdiv($w, 1000), $st), $tot, $vrij];
         if ($codes) { $this->zetPlek->execute([$id, $naam, $lat, $lon, $wie]); foreach ($codes as $c => $_) $this->zetCode->execute([(string)$c, $id]); }
     }
     public function klaar(): void {

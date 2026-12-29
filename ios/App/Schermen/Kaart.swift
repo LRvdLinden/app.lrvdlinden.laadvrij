@@ -7,6 +7,7 @@ struct KaartScherm: View {
     @State private var zoek = ""
     @State private var gevonden: [MKMapItem]?
     @State private var filters = false
+    @State private var scan = false
     @State private var lijst = false
     @State private var satelliet = false
     @State private var schuin = false
@@ -50,6 +51,7 @@ struct KaartScherm: View {
                 .presentationContentInteraction(.resizes).presentationCornerRadius(32).presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $filters) { Filters().presentationDetents([.medium, .large]).presentationCornerRadius(32) }
+        .sheet(isPresented: $scan) { ScanScherm() }
         .sheet(isPresented: $lijst) { Lijst(pinnen: pinnen).presentationDetents([.medium, .large]).presentationCornerRadius(32) }
         .task(id: zoek) { await zoekPlek() }
     }
@@ -120,7 +122,10 @@ struct KaartScherm: View {
                 Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent)
                 TextField("Zoek een straat of plaats", text: $zoek).focused($typt).submitLabel(.search).autocorrectionDisabled().textContentType(.fullStreetAddress).onSubmit { if let e = gevonden?.first { ga(e) } }
                 if !zoek.isEmpty { Button { zoek = ""; gevonden = nil } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.grijs).frame(width: 44, height: 44) }.accessibilityLabel("Wis de zoekopdracht") }
-                else if staat.laden { ProgressView() }
+                else {
+                    if staat.laden { ProgressView() }
+                    Button { typt = false; scan = true } label: { Image(systemName: "qrcode.viewfinder").font(.title3).foregroundStyle(Theme.accent).frame(width: 44, height: 44) }.accessibilityLabel("Scan de paal of vul het paalnummer in")
+                }
             }.padding(.leading, 16).padding(.trailing, 8).frame(minHeight: 52)
             if let g = gevonden {
                 if g.isEmpty { Text("Niets gevonden. Probeer straat en plaats.").font(.subheadline).foregroundStyle(Theme.grijs).frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .bottom], 16) }
@@ -236,6 +241,7 @@ struct Lijst: View {
 
 struct Filters: View {
     @Environment(Staat.self) private var staat
+    @State private var telling: [String: Int] = [:]
     @Environment(\.dismiss) private var weg
     var body: some View {
         @Bindable var staat = staat
@@ -247,13 +253,49 @@ struct Filters: View {
                         Toggle(s.naam, isOn: Binding(get: { staat.filter.stekkers.contains(s) }, set: { if $0 { staat.filter.stekkers.insert(s) } else { staat.filter.stekkers.remove(s) } }))
                     }
                 }
+                Section {
+                    NavigationLink { AanbiederKeuze(gekozen: $staat.filter.aanbieders, telling: telling) } label: {
+                        LabeledContent("Aanbieder", value: samenvatting(staat.filter.aanbieders))
+                    }
+                }
                 Section("Minimaal vermogen") {
                     Picker("Minimaal vermogen", selection: $staat.filter.minKw) { Text("Alles").tag(0); ForEach([11, 22, 50, 150, 300], id: \.self) { Text(verbatim: "\($0) kW").tag($0) } }.pickerStyle(.inline).labelsHidden()
                 }
             }
             .tint(Theme.accent).scrollContentBackground(.hidden).background(Theme.grond)
+            .onAppear { telling = Dictionary(grouping: staat.palen.filter { !$0.aanbieder.isEmpty }, by: \.aanbieder).mapValues(\.count) }
             .navigationTitle("Filters").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Wissen") { staat.filter = Filter() } }; ToolbarItem(placement: .confirmationAction) { Button("Klaar") { weg() } } }
         }
+    }
+}
+
+func samenvatting(_ s: Set<String>) -> String { s.isEmpty ? String(localized: "Alle") : s.count == 1 ? s.first! : String(localized: "\(s.count) gekozen") }
+
+/// Kies een of meer aanbieders. Niets gekozen betekent alle aanbieders.
+struct AanbiederKeuze: View {
+    @Binding var gekozen: Set<String>
+    let telling: [String: Int]
+    @State private var zoek = ""
+    var body: some View {
+        let namen = Set(telling.keys).union(gekozen).filter { zoek.isEmpty || $0.localizedCaseInsensitiveContains(zoek) }
+            .sorted { (telling[$0] ?? 0, $1.lowercased()) > (telling[$1] ?? 0, $0.lowercased()) }
+        List {
+            Section {
+                Button { gekozen = [] } label: { rij(String(localized: "Alle aanbieders"), nil, gekozen.isEmpty) }
+                ForEach(namen, id: \.self) { n in
+                    Button { if gekozen.contains(n) { gekozen.remove(n) } else { gekozen.insert(n) } } label: { rij(n, telling[n], gekozen.contains(n)) }
+                }
+            } footer: { Text(namen.isEmpty ? "Zoom in op de kaart om de aanbieders in dat gebied te zien." : "De aantallen gelden voor het gebied dat je nu bekijkt.") }
+        }
+        .searchable(text: $zoek, prompt: "Zoek een aanbieder").scrollContentBackground(.hidden).background(Theme.grond)
+        .navigationTitle("Aanbieder").navigationBarTitleDisplayMode(.inline).sensoryFeedback(.selection, trigger: gekozen)
+    }
+    private func rij(_ t: String, _ n: Int?, _ aan: Bool) -> some View {
+        HStack {
+            Text(t).foregroundStyle(Theme.tekst); Spacer()
+            if let n { Text(n, format: .number).foregroundStyle(Theme.grijs) }
+            Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(Theme.accent).opacity(aan ? 1 : 0)
+        }.contentShape(Rectangle()).accessibilityElement(children: .combine).accessibilityAddTraits(aan ? .isSelected : [])
     }
 }

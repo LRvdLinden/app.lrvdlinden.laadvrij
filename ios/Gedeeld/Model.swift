@@ -77,9 +77,10 @@ struct Filter: Equatable, Sendable {
     var alleenVrij = false
     var stekkers: Set<Stekker> = []
     var minKw = 0
-    var actief: Bool { !stekkers.isEmpty || minKw > 0 }
+    var aanbieders: Set<String> = []
+    var actief: Bool { !stekkers.isEmpty || minKw > 0 || !aanbieders.isEmpty }
     func past(_ p: Paal) -> Bool {
-        p.aansluitingen.contains { (!alleenVrij || $0.vrij > 0) && (stekkers.isEmpty || stekkers.contains($0.stekker)) && $0.kw >= minKw }
+        (aanbieders.isEmpty || aanbieders.contains(p.aanbieder)) && p.aansluitingen.contains { (!alleenVrij || $0.vrij > 0) && (stekkers.isEmpty || stekkers.contains($0.stekker)) && $0.kw >= minKw }
     }
 }
 

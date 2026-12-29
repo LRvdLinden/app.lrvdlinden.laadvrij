@@ -58,7 +58,7 @@ jobs:
                 xcrun simctl ui "$id" appearance "$licht" 2> /dev/null
                 xcrun simctl terminate "$id" "$5" 2> /dev/null
                 pid=$(xcrun simctl launch "$id" "$5" -scherm "$s" -AppleLanguages "(nl)" -AppleLocale nl_NL | awk '{print $2}')
-                sleep $([ "$s" = blad ] && echo 16 || echo 11)
+                sleep $({ [ "$s" = blad ] || [ "$s" = reisplan ]; } && echo 18 || echo 11)
                 kill -0 "$pid" 2> /dev/null && st=draait || st=GECRASHT
                 echo "$1 $s $licht: $st" >> "$log"
                 xcrun simctl io "$id" screenshot "uit/$1/$s-$licht.png" > /dev/null 2>&1
@@ -67,7 +67,7 @@ jobs:
             xcrun simctl shutdown "$id"
           }
           P="$RUNNER_TEMP/dd/Build/Products"; APP="$P/Debug-iphonesimulator/Laadvrij.app"; W="$(find "$P/Debug-watchsimulator" -maxdepth 1 -name '*.app' | head -1)"
-          I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="vrij bezet kaart prijzen blad drukte passen meldingen"
+          I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="vrij bezet kaart prijzen blad drukte passen meldingen reis reisplan auto scan storing filter"
           neem iphone-6.3 "$(type '^iPhone 1[67] Pro \(')" "$I" "$APP" $B "$S"
           neem iphone-6.1 "$(type '^iPhone 1(5|6) \(')" "$I" "$APP" $B "$S"
           neem ipad-13 "$(type '^iPad Pro 13-inch')" "$I" "$APP" $B "$S"

@@ -1,0 +1,12 @@
+App name: Laadvrij: laadpaal melding
+Bundle ID: app.lrvdlinden.laadvrij
+Category: EV Charging
+
+Laadvrij shows whether public charge points in the Netherlands are available right now, using the national open data
+feed of NDW (National Road Traffic Data Portal). In CarPlay the driver can:
+- see up to 12 nearby charge points, available ones first, with free connectors, power and price per kWh;
+- see the live status of their saved charge points;
+- start navigation to a charge point in Apple Maps;
+- ask for a notification when an occupied charge point becomes available.
+
+Templates used: tab bar, point of interest, list, information and alert. There are no ads, accounts, payments or purchases.

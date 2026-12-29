@@ -9,6 +9,8 @@ struct PaalBlad: View {
     var paneel = false      // iPad: vast paneel naast de kaart in plaats van een blad
     @State private var rond: MKLookAroundScene?
     @State private var dichtbij: [MKMapItem] = []
+    @State private var meld = false
+    @State private var autoKiezen = false
 
     var body: some View {
         ScrollView { if let p = staat.gekozen { inhoud(p) } }
@@ -37,14 +39,22 @@ struct PaalBlad: View {
             .padding(.horizontal, 15).padding(.vertical, 11).background(p.isVrij ? Theme.vrijVlak : Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).accessibilityElement(children: .combine)
             Cijfers(paal: p, prijs: staat.effectief(p))
             knoppen(p)
+            if let s = staat.storingen[p.id] { StoringRegel(storing: s) }
             if let r = staat.reis, r.paal == p.id {
                 Button { detent = .height(Self.laag); staat.toonReis() } label: { Label("Bekijk de route in 3D, \(afstand(r.meters))", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
             }
             DrukteKaart(paal: p)
             Kosten(paal: p)
+            Laadtijd(paal: p) { autoKiezen = true }
             aansluitingen(p)
             if let rond { LookAroundPreview(initialScene: rond).frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).accessibilityLabel("Rondkijken bij de paal") }
             if !dichtbij.isEmpty { omgeving(p) }
+            VStack(spacing: 10) {
+                Button { Reisplanner.shared.naar = .init(naam: p.naam, lat: p.lat, lon: p.lon); staat.bladOpen = false; staat.tab = .reis } label: { Label("Plan een route hierheen", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.buttonStyle(Knop(stil: true))
+                Button { meld = true } label: { Label("Meld een storing", systemImage: "exclamationmark.bubble") }.buttonStyle(Knop(stil: true))
+            }
+            .sheet(isPresented: $meld) { StoringMelden(paal: p) }
+            .sheet(isPresented: $autoKiezen) { NavigationStack { AutoKeuze(sluitbaar: true) } }
         }
         .foregroundStyle(Theme.tekst).padding(20).padding(.top, 6).frame(maxWidth: 640).frame(maxWidth: .infinity)
     }

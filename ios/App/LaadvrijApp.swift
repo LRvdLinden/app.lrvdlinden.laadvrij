@@ -40,6 +40,7 @@ struct Hoofd: View {
             TabView(selection: $staat.tab) {
                 MijnPaal().tabItem { Label("Mijn paal", systemImage: "ev.charger") }.tag(Tab.paal)
                 KaartScherm().tabItem { Label("Kaart", systemImage: "map") }.tag(Tab.kaart)
+                ReisScherm().tabItem { Label("Reis", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.tag(Tab.reis)
                 MeldingenScherm().tabItem { Label("Meldingen", systemImage: "bell") }.tag(Tab.meldingen)
                 Instellingen().tabItem { Label("Instellingen", systemImage: "gearshape") }.tag(Tab.instellingen)
             }
@@ -49,6 +50,16 @@ struct Hoofd: View {
             }
             if splash { Splash().transition(.opacity) }
         }
+        #if DEBUG
+        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing"].contains(Demo.scherm ?? "") }, set: { _ in })) {
+            switch Demo.scherm {
+            case "scan": ScanScherm()
+            case "filter": Filters()
+            case "auto": NavigationStack { AutoKeuze(sluitbaar: true) }
+            default: if let p = staat.palen.first { StoringMelden(paal: p) }
+            }
+        }
+        #endif
         .onOpenURL { staat.open(url: $0) }
         .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen)
         .task {

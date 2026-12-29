@@ -6,7 +6,7 @@ import UserNotifications
 import WatchConnectivity
 import WidgetKit
 
-enum Tab: Hashable { case paal, kaart, meldingen, instellingen }
+enum Tab: Hashable { case paal, kaart, reis, meldingen, instellingen }
 
 struct Reis { let paal: String; let lijn: MKPolyline; let minuten: Int; let meters: Double }
 
@@ -24,6 +24,9 @@ final class Staat {
     var status: [String: Paal] = [:]
     var tarieven: [String: Tarief] = [:]
     var drukte: [String: Drukte] = [:]
+    var storingen: [String: Storing] = [:]
+    /// De auto van de gebruiker; blijft op dit toestel.
+    var auto: Auto? = Winkel.lees("auto.mijn") { didSet { Winkel.zet("auto.mijn", auto) } }
     var nabij: [Paal] = []
     var fout: String?
     var laden = false
@@ -65,7 +68,9 @@ final class Staat {
         voorkeuren.vrij = true; voorkeuren.vol = true; voorkeuren.dagen = "1111100"; voorkeuren.van = 17 * 60; voorkeuren.tot = 22 * 60
         if ["prijzen", "passen", "drukte"].contains(d) { prijzen = true }
         passen = d == "passen" ? [Pas(naam: "Mijn laadpas", vast: true, kwh: 0.34), Pas(naam: "Pas van het werk", kwh: 0.03, start: 0.35)] : []
-        tab = ["kaart", "prijzen", "blad"].contains(d) ? .kaart : d == "meldingen" ? .meldingen : .paal
+        if d.hasPrefix("reis") { Demo.reis(self) }
+        if d == "blad" { storingen["1"] = Storing(n: 2, soort: "kabel", at: Int(Date.now.timeIntervalSince1970) - 7200, defect: 0) }
+        tab = d.hasPrefix("reis") ? .reis : ["kaart", "prijzen", "blad", "scan", "filter", "auto", "storing"].contains(d) ? .kaart : d == "meldingen" ? .meldingen : .paal
         teVer = false
         if tab == .kaart { doel = .region(.init(center: .init(latitude: 52.2135, longitude: 5.9540), span: .init(latitudeDelta: 0.0105, longitudeDelta: 0.0105))) }
         if d == "blad" { Task { try? await Task.sleep(for: .seconds(3)); kies(l[0], zoom: 0.0105) } }
@@ -104,6 +109,24 @@ final class Staat {
         if Demo.scherm != nil { return }
         #endif
         if drukte[id] == nil, let d = try? await Net.drukte(id) { drukte[id] = d } }
+
+    // MARK: Storingen
+
+    func haalStoring(_ id: String) async {
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
+        storingen[id] = await Net.storingen([id])[id]
+    }
+    /// Eigen willekeurig nummer, zodat de server iemand per paal maar één keer telt.
+    func meld(_ s: StoringSoort, bij p: Paal) async -> Bool {
+        struct Melding: Encodable { let paal, soort, install, naam: String; let lat, lon: Double }
+        let k = "storing.nummer", nr = Winkel.d.string(forKey: k) ?? UUID().uuidString.lowercased()
+        Winkel.d.set(nr, forKey: k)
+        guard await Net.stuur("storing", Melding(paal: p.id, soort: s.rawValue, install: nr, naam: p.naam, lat: p.lat, lon: p.lon)) else { return false }
+        await haalStoring(p.id)
+        return true
+    }
 
     // MARK: Status
 
@@ -169,6 +192,7 @@ final class Staat {
         let span = zoom ?? min(regio?.span.latitudeDelta ?? 0.006, 0.02)
         doel = .region(.init(center: .init(latitude: p.lat - span * 0.2, longitude: p.lon), span: .init(latitudeDelta: span, longitudeDelta: span)))
         Task { await haalTarieven(p.tarieven) }
+        Task { await haalStoring(p.id) }
         berekenReis(p)
     }
     func sluit() { bladOpen = false; gekozen = nil; reis = nil; reisTaak?.cancel() }
@@ -202,7 +226,7 @@ final class Staat {
             } catch { fout = error.localizedDescription }
         }
     }
-    func open(url: URL) { if let p = Plek(url: url) { open(p) } }
+    func open(url: URL) { if url.scheme == "laadvrij", url.host() == "reis" { tab = .reis } else if let p = Plek(url: url) { open(p) } }
 
     static func navigeer(_ p: Plek, google: Bool = false) {
         if google { UIApplication.shared.open(URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(p.lat),\(p.lon)&travelmode=driving")!); return }

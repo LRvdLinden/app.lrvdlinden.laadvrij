@@ -70,14 +70,17 @@ struct Instellingen: View {
                         ForEach(staat.favorieten) { Label($0.naam, systemImage: "ev.charger") }.onMove { staat.verplaats($0, $1) }.onDelete { staat.verwijder($0) }
                     } header: { HStack { Text("Vaste palen"); Spacer(); EditButton().font(.subheadline).textCase(nil) } } footer: { Text("De bovenste paal staat vooraan, in de widget en bij Siri.") }
                 }
-                Section { NavigationLink { PassenScherm() } label: { Label { HStack { Text("Laadpassen"); Spacer(); Text(staat.passen.count, format: .number).foregroundStyle(.secondary) } } icon: { Image(systemName: "creditcard") } } }
+                Section {
+                    NavigationLink { AutoKeuze() } label: { Label { HStack { Text("Mijn auto"); Spacer(); Text(staat.auto?.titel ?? String(localized: "Kies")).foregroundStyle(.secondary).lineLimit(1) } } icon: { Image(systemName: "car") } }
+                    NavigationLink { PassenScherm() } label: { Label { HStack { Text("Laadpassen"); Spacer(); Text(staat.passen.count, format: .number).foregroundStyle(.secondary) } } icon: { Image(systemName: "creditcard") } }
+                }
                 Section("Weergave") { Picker("Weergave", selection: $weergave) { ForEach(AppearanceSetting.allCases) { Text($0.label).tag($0) } }.pickerStyle(.segmented).labelsHidden() }
                 Section {
                     Link(destination: Laadvrij.site.appending(path: "privacy/")) { Label("Privacyverklaring", systemImage: "hand.raised") }
                     Link(destination: Laadvrij.site.appending(path: "support/")) { Label("Support", systemImage: "questionmark.circle") }
                     Button { nieuw = true } label: { Label("Wat is nieuw", systemImage: "sparkles") }
                     Button { withAnimation { klaar = false } } label: { Label("Toon het welkomstscherm", systemImage: "hand.wave") }
-                } footer: { Text("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart en routes: Apple Kaarten.") }
+                } footer: { Text("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart en routes: Apple Kaarten. Autogegevens: [Open EV Data](https://github.com/KilowattApp/open-ev-data).") }
                 Section { MoreAppsCard().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) } header: { Text(MoreAppsText.current.section) }
                 Section { AppInfoFooter().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
             }
@@ -86,7 +89,7 @@ struct Instellingen: View {
             .sheet(isPresented: $nieuw) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.0").font(.headline)
-                    Text("De eerste versie van Laadvrij. Je ziet of je vaste laadpaal vrij is, krijgt een melding als er een plek vrijkomt, en vindt op de kaart andere palen met hun prijs en verwachte drukte."); Spacer()
+                    Text("De eerste versie van Laadvrij. Je ziet of je vaste laadpaal vrij is, krijgt een melding als er een plek vrijkomt, en vindt op de kaart andere palen met hun prijs en verwachte drukte.\n\nPlan een reis met laadstops voor jouw auto, scan de QR-code op een paal, filter op aanbieder en meld een storing."); Spacer()
                     Button("Sluiten") { nieuw = false }.buttonStyle(Knop())
                 }.padding(24).presentationDetents([.medium]).background(Theme.grond.ignoresSafeArea())
             }

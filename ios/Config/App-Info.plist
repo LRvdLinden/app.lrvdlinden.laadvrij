@@ -19,6 +19,8 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>Met de camera scan je de QR-code of het nummer op een laadpaal. Het beeld blijft op je toestel.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Laadvrij gebruikt je locatie om laadpalen in de buurt en de afstand te tonen. Je locatie blijft op je toestel.</string>
 	<key>NSSupportsLiveActivities</key>
@@ -37,6 +39,25 @@
 		<string>LaunchKleur</string>
 	</dict>
 	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<true/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>CPTemplateApplicationSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>CPTemplateApplicationScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>CarPlay</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).CarPlayScene</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UIApplicationSceneManifest~ipad</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>

@@ -2,7 +2,8 @@
 """Maakt Laadvrij.xcodeproj. Versie en build staan hieronder en gelden voor alle targets.  python3 maak_project.py
 De mappen App, Widget, Watch en Gedeeld zijn gesynchroniseerd (Xcode 16+): nieuwe bestanden komen vanzelf in het project."""
 import hashlib, pathlib
-VERSIE, BUILD = "1.0.0", 2
+VERSIE, BUILD = "1.0.0", 3
+CARPLAY = False   # pas True als Apple het recht heeft gegeven, zie CARPLAY.md
 TEAM, BUNDLE = "EU3UY476T6", "app.lrvdlinden.laadvrij"
 HIER = pathlib.Path(__file__).resolve().parent
 objecten = {}
@@ -88,4 +89,6 @@ for t in ("Laadvrij", "LaadvrijWatch"):
    <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"></ArchiveAction>
 </Scheme>
 ''', encoding="utf-8")
+e = HIER / "Config/App.entitlements"; t = e.read_text(encoding="utf-8"); recht = "\t<key>com.apple.developer.carplay-charging</key>\n\t<true/>\n"
+e.write_text(t.replace(recht, "").replace("<dict>\n", "<dict>\n" + (recht if CARPLAY else ""), 1), encoding="utf-8")
 print(f"Laadvrij {VERSIE} ({BUILD}): {len(objecten)} objecten")
