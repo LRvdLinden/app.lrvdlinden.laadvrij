@@ -46,6 +46,9 @@ final class Staat {
     @ObservationIgnored private let horloge = Horloge()
 
     private init() {
+        #if DEBUG
+        if let d = Demo.scherm { demo(d); return }
+        #endif
         let kvs = NSUbiquitousKeyValueStore.default
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: kvs, queue: .main) { _ in
             Task { @MainActor in Staat.shared.uitCloud() }
@@ -54,6 +57,20 @@ final class Staat {
         if favorieten.isEmpty { uitCloud() } else if Winkel.cloud == nil { Winkel.cloud = favorieten }
         horloge.start()
     }
+
+    #if DEBUG
+    private func demo(_ d: String) {
+        let l = Demo.vul(self, bezet: d == "bezet" || d == "blad")
+        favorieten = [l[0].plek]; recent = []; wacht = nil; nabij = l; palen = l
+        voorkeuren.vrij = true; voorkeuren.vol = true; voorkeuren.dagen = "1111100"; voorkeuren.van = 17 * 60; voorkeuren.tot = 22 * 60
+        if ["prijzen", "passen", "drukte"].contains(d) { prijzen = true }
+        passen = d == "passen" ? [Pas(naam: "Mijn laadpas", vast: true, kwh: 0.34), Pas(naam: "Pas van het werk", kwh: 0.03, start: 0.35)] : []
+        tab = ["kaart", "prijzen", "blad"].contains(d) ? .kaart : d == "meldingen" ? .meldingen : .paal
+        teVer = false
+        if tab == .kaart { doel = .region(.init(center: .init(latitude: 52.2135, longitude: 5.9540), span: .init(latitudeDelta: 0.0105, longitudeDelta: 0.0105))) }
+        if d == "blad" { Task { try? await Task.sleep(for: .seconds(3)); kies(l[0], zoom: 0.0105) } }
+    }
+    #endif
 
     // MARK: Palen kiezen
 
@@ -82,14 +99,25 @@ final class Staat {
     func effectief(_ p: Paal) -> Double? {
         passen.isEmpty ? prijs(p)?.kwh : opties(p, tarief: prijs(p), passen: passen, kWh: 30).first.map { $0.bedrag / 30 }
     }
-    func haalDrukte(_ id: String) async { if drukte[id] == nil, let d = try? await Net.drukte(id) { drukte[id] = d } }
+    func haalDrukte(_ id: String) async {
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
+        if drukte[id] == nil, let d = try? await Net.drukte(id) { drukte[id] = d } }
 
     // MARK: Status
 
     func prijs(_ p: Paal) -> Tarief? { p.tarieven.compactMap { tarieven[$0] }.min { $0.kwh < $1.kwh } }
-    func haalTarieven(_ ids: [String]) async { let t = await Net.tarieven(ids); tarieven.merge(t) { $1 } }
+    func haalTarieven(_ ids: [String]) async {
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
+        let t = await Net.tarieven(ids); tarieven.merge(t) { $1 } }
 
     func ververs() async {
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
         guard !favorieten.isEmpty else { return }
         laden = true; defer { laden = false }
         for (i, f) in favorieten.enumerated() {
@@ -116,6 +144,9 @@ final class Staat {
 
     func kaartBewogen(_ r: MKCoordinateRegion) {
         regio = r; kaartTaak?.cancel()
+        #if DEBUG
+        if Demo.scherm != nil { teVer = false; return }
+        #endif
         teVer = r.span.latitudeDelta * r.span.longitudeDelta > 0.02
         guard !teVer else { palen = []; return }
         kaartTaak = Task {
@@ -230,6 +261,9 @@ final class Staat {
     private struct Klaar: Decodable { let klaar: [String]? }
 
     func stuurNu() async {
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
         guard let token = Push.token else { return }
         let vast = (voorkeuren.vrij || voorkeuren.vol) && !favorieten.isEmpty
         guard vast || wacht != nil else {

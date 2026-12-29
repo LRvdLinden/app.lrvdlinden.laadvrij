@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# © 2026 PixelForges. Alle rechten voorbehouden.
+# Deze code (geheel of gedeeltelijk) is eigendom van PixelForges en mag niet
+# worden gekopieerd, hergebruikt, aangepast of verspreid zonder voorafgaande
+# schriftelijke toestemming.
+# Toestemming aanvragen: https://pixelforges.nl (contactformulier) of hallo@pixelforges.nl
+#
+# © 2026 PixelForges. All rights reserved.
+# This code (in whole or in part) is the property of PixelForges and may not be
+# copied, reused, modified or distributed without prior written permission.
+# Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.nl
 """Maakt de pagina's van laadvrij.lrvdlinden.app in website/ (kop, voet en meta op één plek).  python3 tools/bouw_site.py"""
 import json, pathlib
 W = pathlib.Path(__file__).resolve().parent.parent / "website"
@@ -22,8 +32,13 @@ WINKELS = f'''<div class="winkels"><span class="winkel" role="img" aria-label="A
 <a class="winkel" href="/android/" aria-label="Download voor Android (APK)" data-klik="android_click" data-pf="android"><svg width="164" height="55" viewBox="0 0 246 82" aria-hidden="true"><rect x="1" y="1" width="244" height="80" rx="11" fill="#080808" stroke="#b8b8b8" stroke-width="1.5"/><g transform="translate(10 7) scale(1.3)">{POP}</g><text x="85" y="31" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="14.5">Download voor</text><text x="85" y="62" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.6">Android</text></svg></a></div>'''
 def tel(naam, alt, klas=""): return f'<div class="tel {klas}"><img src="/assets/app/{naam}.webp" width="600" height="1299" alt="{alt}"></div>'
 
+def kruimel(naam, pad):
+    d = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Laadvrij", "item": URL + "/"}, {"@type": "ListItem", "position": 2, "name": naam, "item": f"{URL}/{pad}/"}]}
+    return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
+
 def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="Laadvrij: een melding zodra je laadpaal vrij is."):
     canon = URL + "/" + (pad + "/" if pad else "")
+    canonical = f'<link rel="canonical" href="{canon}">' if index else ""
     html = f'''<!doctype html>
 {EIG}
 <html lang="nl">
@@ -32,8 +47,8 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{titel}</title>
 <meta name="description" content="{oms}">
-<meta name="robots" content="{'index, follow, max-image-preview:large' if index else 'noindex'}">
-<link rel="canonical" href="{canon}">
+<meta name="robots" content="{'index, follow, max-image-preview:large, max-snippet:-1' if index else 'noindex'}">
+{canonical}
 <meta name="author" content="Léon van der Linden">
 <meta name="application-name" content="Laadvrij">
 <meta name="apple-mobile-web-app-title" content="Laadvrij">
@@ -58,8 +73,8 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
-<link rel="stylesheet" href="/assets/site.css?v=4"><link rel="stylesheet" href="/assets/consent.css?v=4">
-<script src="/assets/site.js?v=4" defer></script><script src="/assets/consent.js?v=4" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=5"><link rel="stylesheet" href="/assets/consent.css?v=5">
+<script src="/assets/site.js?v=5" defer></script><script src="/assets/consent.js?v=5" defer></script>
 {extra}
 </head>
 <body>
@@ -144,8 +159,8 @@ index = f'''
 <svg viewBox="130 60 250 452" aria-hidden="true"><path d="M156 512V152a48 48 0 0 1 48-48h104a48 48 0 0 1 48 48v360z" fill="#5B2CC9"/><rect x="196" y="150" width="120" height="26" rx="13" fill="#CDF24E"/><circle cx="256" cy="278" r="62" fill="#1C1533"/><circle cx="256" cy="278" r="30" fill="#CDF24E"/></svg></div></div></section>
 '''
 ld = {"@context": "https://schema.org", "@graph": [
- {"@type": "WebSite", "url": URL + "/", "name": "Laadvrij", "inLanguage": "nl"},
- {"@type": "MobileApplication", "name": "Laadvrij", "url": URL + "/", "applicationCategory": "TravelApplication", "operatingSystem": "iOS 17, Android 8", "inLanguage": "nl", "image": URL + "/assets/icon-512.png",
+ {"@type": "WebSite", "url": URL + "/", "name": "Laadvrij", "inLanguage": "nl", "publisher": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
+ {"@type": "MobileApplication", "name": "Laadvrij", "alternateName": "Laadvrij: laadpaal melding", "url": URL + "/", "applicationCategory": "TravelApplication", "operatingSystem": "iOS 17, Android 8", "inLanguage": "nl", "image": URL + "/assets/icon-512.png",
   "description": "Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}} for v, a in VRAGEN]}]}
 pagina("", "Laadvrij | Melding zodra je openbare laadpaal vrij is", "Zie live of jouw openbare laadpaal vrij is en krijg een melding zodra er een plek vrijkomt. Gratis voor iPhone, iPad, Apple Watch en Android.", index,
@@ -154,7 +169,7 @@ pagina("", "Laadvrij | Melding zodra je openbare laadpaal vrij is", "Zie live of
 AND_LD = {"@context": "https://schema.org", "@graph": [
  {"@type": "MobileApplication", "name": "Laadvrij voor Android", "url": URL + "/android/", "operatingSystem": "Android 8.0 of nieuwer", "applicationCategory": "TravelApplication", "inLanguage": "nl", "image": URL + "/og/android.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Laadvrij", "item": URL + "/"}, {"@type": "ListItem", "position": 2, "name": "Android", "item": URL + "/android/"}]}]}
-pagina("android", "Laadvrij voor Android: gratis APK | Laadvrij", "Download Laadvrij voor Android als gratis APK: zie of je laadpaal vrij is, krijg een melding en vergelijk prijzen. Zonder reclame en zonder account.", f'''<div class="w apagina"><nav class="kruimel" aria-label="Kruimelpad"><a href="/">Laadvrij</a> › <span aria-current="page">Android</span></nav>
+pagina("android", "Laadvrij voor Android: gratis APK downloaden | Laadvrij", "Download Laadvrij voor Android als gratis APK: zie of je laadpaal vrij is, krijg een melding en vergelijk prijzen. Zonder reclame en zonder account.", f'''<div class="w apagina"><nav class="kruimel" aria-label="Kruimelpad"><a href="/">Laadvrij</a> › <span aria-current="page">Android</span></nav>
 <div class="ahero"><div><h1>Laadvrij voor Android <em>je laadpaal, op zak</em></h1><p class="in">Zie of je openbare laadpaal vrij is, krijg een melding zodra er een plek vrijkomt en vind de goedkoopste paal in de buurt. Gratis, zonder reclame en zonder account.</p>
 <a class="knop" data-apk hidden href="/download/laadvrij.apk" download data-klik="download_click" data-pf="android">{ROBOT}Download voor Android (APK)</a><span class="stil" data-geen-apk>De download staat hier binnenkort</span>
 <dl class="feiten"><div><dt>Versie</dt><dd data-f="versie">Binnenkort</dd></div><div><dt>Grootte</dt><dd data-f="grootte">Nog niet bekend</dd></div><div><dt>Gepubliceerd</dt><dd data-f="datum">Nog niet</dd></div><div><dt>Vereist</dt><dd>Android 8.0 of nieuwer</dd></div><div class="vol"><dt>Wat is nieuw</dt><dd data-f="nieuw">De eerste versie van Laadvrij voor Android.</dd></div><div class="vol" data-apk hidden><dt>SHA-256-controlegetal</dt><dd class="sha" data-f="sha"></dd></div></dl></div>
@@ -166,13 +181,13 @@ pagina("android", "Laadvrij voor Android: gratis APK | Laadvrij", "Download Laad
 <p>De app vraagt een paar keer per dag aan laadvrij.lrvdlinden.app welke versie de nieuwste is. Daar gaan geen persoonsgegevens bij mee. Meer lees je in de <a href="/privacy/">privacyverklaring</a>.</p>
 <p class="noot">Vragen of feedback? Kijk bij <a href="/support/">Support</a>.</p></div>''', f'<script type="application/ld+json">{json.dumps(AND_LD, ensure_ascii=False)}</script>', og="android", ogalt="Laadvrij voor Android: gratis APK zonder reclame.")
 
-pagina("support", "Support voor Laadvrij", "Hulp bij Laadvrij: meldingen, verouderde status en contact.", '''<div class="w tekst"><h1>Support</h1>
+pagina("support", "Hulp bij meldingen en laadpaalstatus | Laadvrij", "Krijg je geen melding, klopt de status van je laadpaal niet of ontbreekt een paal op de kaart? Hier lees je wat je kunt doen en hoe je ons bereikt.", '''<div class="w tekst"><h1>Support</h1>
 <h2>Ik krijg geen melding</h2><ul><li>Kijk of meldingen voor Laadvrij aan staan in de instellingen van je telefoon.</li><li>Controleer in het tabblad Meldingen of vandaag en dit tijdstip aan staan.</li><li>Op Android: zet accubesparing voor Laadvrij uit.</li></ul>
 <h2>De app zegt vrij, maar de paal is bezet</h2><p>De aanbieder van de paal geeft de status door. Bij sommige aanbieders loopt die achter. In de app zie je wanneer de status voor het laatst is gewijzigd. Het kan ook zijn dat er een auto staat die niet laadt.</p>
 <h2>Mijn paal staat er niet in</h2><p>Dan levert de aanbieder hem niet aan bij NDW. Zodra dat gebeurt, verschijnt hij vanzelf.</p>
-<h2>Contact</h2><p>Stel je vraag via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Zet erbij welk toestel je hebt en om welke paal het gaat, dan kunnen we gerichter zoeken.</p></div>''', og="support", ogalt="Support voor Laadvrij: hulp bij meldingen en status.")
+<h2>Contact</h2><p>Stel je vraag via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Zet erbij welk toestel je hebt en om welke paal het gaat, dan kunnen we gerichter zoeken.</p></div>''', extra=kruimel("Support", "support"), og="support", ogalt="Support voor Laadvrij: hulp bij meldingen en status.")
 
-pagina("privacy", "Privacyverklaring van Laadvrij", "Welke gegevens Laadvrij gebruikt, waarvoor, en hoe je ze verwijdert.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 29 december 2026.</p>
+pagina("privacy", "Privacy: zonder account of tracking | Laadvrij", "Laadvrij werkt zonder account, reclame en tracking. Lees welke gegevens de app en deze site gebruiken, waarvoor dat nodig is en hoe je ze laat wissen.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 29 december 2026.</p>
 <p>Laadvrij heeft geen accounts, geen reclame en geen tracking. Hieronder staat wat de app en deze site wel gebruiken.</p>
 <h2>Op je toestel</h2><p>Je vaste palen, de palen die je laatst bekeek, je laadpassen en je instellingen staan op je eigen toestel. Op Apple-apparaten worden je palen en laadpassen via je eigen iCloud gelijk gehouden. Daar kunnen wij niet bij.</p>
 <h2>Je locatie</h2><p>Als je dat toestaat, gebruikt de app je locatie om palen in de buurt en de loopafstand te tonen. Je locatie zelf slaan we niet op. Om palen op te halen vraagt de app een stukje kaart op bij het Nationaal Dataportaal Wegverkeer (NDW). Zij zien daarbij je IP-adres en dat kaartgebied. De kaart, de route en het zoeken in de iPhone-app komen van Apple, die in de Android-app van PDOK, de kaartdienst van de overheid. Ook zij zien welk kaartgebied je opvraagt.</p>
@@ -183,7 +198,7 @@ pagina("privacy", "Privacyverklaring van Laadvrij", "Welke gegevens Laadvrij geb
 <h2>Verwachte drukte</h2><p>We meten elk half uur hoeveel plekken bij openbare laadpalen bezet zijn. Dat zijn openbare gegevens van NDW over palen, niet over mensen of auto’s. Bekijk je de drukte van een paal, dan vraagt de app die op bij onze server. Welke paal je bekeek bewaren we niet.</p>
 <h2 id="cookies">Deze website</h2><p>We gebruiken geen trackingcookies. We tellen paginabezoeken en downloads per dag, zonder cookies en zonder je IP-adres te bewaren. Staat Do Not Track aan, dan tellen we niets. Alleen je keuze in de cookiemelding bewaren we 12 maanden in je browser.</p>
 <p>Gebruik je “Probeer het met je eigen straat”, dan zoeken we het adres op via PDOK, de kaartdienst van de overheid. Onze server haalt daarna de palen op. Het adres bewaren we niet.</p>
-<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
+<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', extra=kruimel("Privacy", "privacy"), og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
 
 pagina("404", "Pagina niet gevonden | Laadvrij", "Deze pagina bestaat niet.", '<div class="w tekst"><h1>Deze plek is leeg</h1><p>De pagina die je zoekt bestaat niet of is verhuisd.</p><p><a class="knop" href="/">Naar de homepage</a></p></div>', index=False)
 (W / "robots.txt").write_text(f"User-agent: *\nDisallow: /beheer/\nSitemap: {URL}/sitemap.xml\n")

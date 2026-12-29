@@ -28,6 +28,11 @@ struct Hoofd: View {
     @Environment(\.scenePhase) private var fase
     @AppStorage("onboarding.done") private var klaar = false
     @State private var splash = true
+    #if DEBUG
+    private let demo = Demo.scherm != nil
+    #else
+    private let demo = false
+    #endif
 
     var body: some View {
         @Bindable var staat = staat
@@ -39,7 +44,7 @@ struct Hoofd: View {
                 Instellingen().tabItem { Label("Instellingen", systemImage: "gearshape") }.tag(Tab.instellingen)
             }
             .sensoryFeedback(.selection, trigger: staat.tab)
-            if !klaar {
+            if !klaar && !demo {
                 Welkom { withAnimation { klaar = true }; if staat.favorieten.isEmpty { staat.tab = .kaart } }.transition(.opacity)
             }
             if splash { Splash().transition(.opacity) }
@@ -52,7 +57,7 @@ struct Hoofd: View {
         }
         .task(id: fase) {
             guard fase == .active else { staat.locatie.stop(); return }
-            staat.locatie.start()
+            if !demo { staat.locatie.start() }
             staat.stuur()
             await staat.blijfVers()
         }

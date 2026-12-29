@@ -1,4 +1,14 @@
 #!/usr/bin/env python3
+# © 2026 PixelForges. Alle rechten voorbehouden.
+# Deze code (geheel of gedeeltelijk) is eigendom van PixelForges en mag niet
+# worden gekopieerd, hergebruikt, aangepast of verspreid zonder voorafgaande
+# schriftelijke toestemming.
+# Toestemming aanvragen: https://pixelforges.nl (contactformulier) of hallo@pixelforges.nl
+#
+# © 2026 PixelForges. All rights reserved.
+# This code (in whole or in part) is the property of PixelForges and may not be
+# copied, reused, modified or distributed without prior written permission.
+# Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.nl
 """Maakt de deelafbeeldingen (1200 × 630) per pagina in website/og/.  python3 tools/og.py  (nodig: playwright en Chrome)"""
 import pathlib
 from playwright.sync_api import sync_playwright

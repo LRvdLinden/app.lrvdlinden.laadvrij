@@ -13,6 +13,18 @@ final class WatchStaat {
     @ObservationIgnored private let telefoon = Telefoon()
 
     private init() {
+        #if DEBUG
+        if let d = UserDefaults.standard.string(forKey: "scherm") {   // alleen voor schermafbeeldingen
+            func p(_ id: String, _ n: String, _ la: Double, _ lo: Double, _ v: Int, _ t: Int) -> Paal {
+                Paal(id: id, naam: n, lat: la, lon: lo, aanbieder: "Vattenfall", aansluitingen: [Aansluiting(stekker: .type2, kabel: false, kw: 11, vrij: v, totaal: t, tarieven: [])], gewijzigd: .now - 1500)
+            }
+            let l = [p("1", "Lindelaan 12", 52.2150, 5.9530, d == "bezet" ? 0 : 1, 2), p("2", "Beukstraat 3", 52.2130, 5.9566, 2, 2), p("3", "Esdoornplein", 52.2120, 5.9522, 1, 2)]
+            favorieten = d == "lijst" ? l.map(\.plek) : [l[0].plek]
+            for x in l { status[x.id] = x }
+            nabij["1"] = Array(l.dropFirst())
+            return
+        }
+        #endif
         NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification, object: NSUbiquitousKeyValueStore.default, queue: .main) { _ in
             Task { @MainActor in if let c = Winkel.cloud { WatchStaat.shared.neem(c) } }
         }
@@ -30,6 +42,9 @@ final class WatchStaat {
     func verversAlles() async { for f in favorieten { await ververs(f) } }
 
     func ververs(_ f: Plek) async {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "scherm") != nil { return }
+        #endif
         laden = true; defer { laden = false }
         do {
             let l = try await Net.rond(f.lat, f.lon, straal: 500)

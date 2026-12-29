@@ -14,6 +14,9 @@ struct MijnPaal: View {
             }
             .frame(maxWidth: 640).padding(20).frame(maxWidth: .infinity)
         }
+        #if DEBUG
+        .defaultScrollAnchor(["drukte", "passen"].contains(Demo.scherm ?? "") ? .bottom : .top)
+        #endif
         .background(Theme.grond.ignoresSafeArea())
         .refreshable { await staat.ververs() }
     }
