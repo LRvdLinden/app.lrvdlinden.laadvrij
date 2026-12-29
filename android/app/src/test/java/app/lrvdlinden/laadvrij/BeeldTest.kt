@@ -36,7 +36,7 @@ class BeeldTest {
         s.tab = maxOf(tab, 0); s.hier = 52.2136 to 5.9545; s.status["1"] = p("1", "Lindelaan 12", 52.2150, 5.9530, vrij, 2)
         s.palen = listOf(s.status["1"]!!, p("2", "Beukstraat 3", 52.2130, 5.9570, 2, 2), p("3", "Esdoornplein", 52.2118, 5.9522, 1, 2), p("4", "Parkweg 40", 52.2162, 5.9576, 0, 2), p("5", "Marktstraat 8", 52.2108, 5.9561, 2, 4, 22.0, "Allego"))
         s.nabij = s.palen; listOf("1" to .37, "2" to .42, "3" to .35, "4" to .59, "5" to .69).forEach { (i, x) -> s.tarief["t$i"] = Tarief(x, 0.0, i == "5", true) }
-        s.midden = 52.2140 to 5.9550; s.zoom = 16.0; doe(s)
+        s.drukte["1"] = Drukte(1, 9, uren); s.midden = 52.2140 to 5.9550; s.zoom = 16.0; doe(s)
         r.setContent { val st = androidx.compose.runtime.remember { a.opslag.stand.value }; LaadvrijThema(st.weergave) { Hoofd(s, st) { m -> androidx.compose.foundation.layout.Box(m) { val g = File(map, "ondergrond.png"); if (g.exists()) Image(BitmapFactory.decodeFile(g.path).asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) else Canvas(Modifier.fillMaxSize()) { drawRect(androidx.compose.ui.graphics.Color(0xFFECEAF2)) }; KaartBeeld(s, Modifier.fillMaxSize(), kaal = true) } } } }
         r.waitForIdle(); na(); r.waitForIdle()
         r.runOnUiThread {
