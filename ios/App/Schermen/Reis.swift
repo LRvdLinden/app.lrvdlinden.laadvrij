@@ -99,6 +99,9 @@ final class Reisplanner {
 
     func open(google: Bool) {
         guard let naar, let w = weg else { return }
+        if !google, let eerste = w.plan?.stops.first {      // meerdere stops kan in Apple Kaarten vanaf iOS 18.4
+            if #available(iOS 18.4, *) {} else { Staat.navigeer(Plek(id: eerste.id, naam: eerste.lader.naam, lat: eerste.lader.lat, lon: eerste.lader.lon)); return }
+        }
         let stops = w.plan?.stops.map { "\($0.lader.lat),\($0.lader.lon)" } ?? [], doel = "\(naar.lat),\(naar.lon)"
         var c = URLComponents(string: google ? "https://www.google.com/maps/dir/" : "https://maps.apple.com/directions")!
         if google {
@@ -233,7 +236,7 @@ struct ReisScherm: View {
             ForEach(Array(reis.wegen.enumerated()), id: \.element.id) { i, w in keuze(i, w) }
             if let w = reis.weg { if let p = w.plan { stops(w, p) } else { nietHaalbaar } }
             HStack(spacing: 10) {
-                Button { reis.open(google: false) } label: { Label("Apple Kaarten", systemImage: "map") }.buttonStyle(Knop())
+                Button { reis.open(google: false) } label: { Label(appleTekst, systemImage: "map") }.buttonStyle(Knop())
                 Button { reis.open(google: true) } label: { Label("Google Maps", systemImage: "globe") }.buttonStyle(Knop(stil: true))
             }
             Text("Dit is een schatting. Je echte verbruik hangt af van je snelheid, het weer en wat je meeneemt. We rekenen erop dat je bij elke stop meteen een plek vindt.").font(.footnote).foregroundStyle(Theme.grijs)
@@ -299,6 +302,10 @@ struct ReisScherm: View {
                 meer()
             }.padding(.bottom, laatste ? 0 : 14)
         }.fixedSize(horizontal: false, vertical: true)
+    }
+    private var appleTekst: String {
+        if #available(iOS 18.4, *) { return "Apple Kaarten" }
+        return reis.weg?.plan?.stops.isEmpty == false ? String(localized: "Naar de eerste stop") : "Apple Kaarten"
     }
     private var nietHaalbaar: some View {
         VStack(alignment: .leading, spacing: 6) {

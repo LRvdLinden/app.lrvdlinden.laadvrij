@@ -154,7 +154,7 @@ function lvPunt(mixed $s): array {
     return [$lat, $lon];
 }
 function lvRoute(mixed $van, mixed $naar): array {
-    [$a, $b] = lvPunt($van); [$c, $d] = lvPunt($naar);
+    lvReisOpruimen(); [$a, $b] = lvPunt($van); [$c, $d] = lvPunt($naar);
     $pad = sprintf('%.3F,%.3F;%.3F,%.3F', $b, $a, $d, $c); $k = 'route:' . $pad;
     if (lvNow() - kvAt($k) < 86400 && ($j = kvJson($k))) return $j;
     $dag = 'routes:' . lvDay();
@@ -173,7 +173,6 @@ function lvRoute(mixed $van, mixed $naar): array {
     if (($j['code'] ?? '') !== 'Ok') throw new HttpError(502, 'Geen route gevonden');
     $uit = ['routes' => array_map(fn($x) => ['m' => (int)round($x['distance']), 's' => (int)round($x['duration']), 'lijn' => (string)$x['geometry']], array_slice($j['routes'], 0, 3))];
     kvSet($k, lvJson($uit)); kvSet($dag, (string)((int)kvGet($dag) + 1));
-    db()->prepare("DELETE FROM kv WHERE k LIKE 'route%' AND at < ?")->execute([lvNow() - 86400]);
     return $uit;
 }
 
@@ -181,6 +180,7 @@ function lvRoute(mixed $van, mixed $naar): array {
 
 /** Het installatienummer bewaren we niet: alleen een code per toestel én paal, zodat iemand niet dubbel telt. */
 function lvStoring(array $b): array {
+    lvReisOpruimen();
     $p = lvPaalInvoer(['id' => $b['paal'] ?? ''] + $b);
     $soort = (string)($b['soort'] ?? ''); $inst = strtolower((string)($b['install'] ?? ''));
     if (!$p || !in_array($soort, LV_STORING, true) || !preg_match('/^[0-9a-f\-]{32,36}$/', $inst)) throw new HttpError(400, 'Ongeldige melding');
@@ -189,8 +189,6 @@ function lvStoring(array $b): array {
     kvSet($ip, (string)((int)kvGet($ip) + 1));
     lvUpsert('storingen', ['paal' => $p['paal'], 'melder' => substr(hash('sha256', $inst . '|' . $p['paal']), 0, 32), 'soort' => $soort,
         'naam' => $p['naam'], 'lat' => $p['lat'], 'lon' => $p['lon'], 'at' => lvNow()], ['paal', 'melder']);
-    db()->prepare("DELETE FROM kv WHERE k LIKE 'storing:%' AND at < ?")->execute([lvNow() - 86400]);
-    db()->prepare('DELETE FROM storingen WHERE at < ?')->execute([lvNow() - 30 * 86400]);
     return ['ok' => true] + (array)(lvStoringen($p['paal'])['storingen']->{$p['paal']} ?? ['n' => 0]);
 }
 /** Meldingen van de laatste 72 uur. Meldt iemand 'werkt weer', dan vervallen de meldingen van daarvoor. */
@@ -208,6 +206,14 @@ function lvStoringen(string $ids): array {
     $q = lvGidsDb()->prepare("SELECT id, n FROM defect WHERE id IN ($vraag)"); $q->execute($l);
     foreach ($q as $r) { $uit[$r['id']] ??= ['n' => 0, 'soort' => '', 'at' => 0, 'defect' => 0]; $uit[$r['id']]['defect'] = (int)$r['n']; }
     return ['storingen' => (object)$uit];
+}
+
+/** Vanuit de cron, elk uur: routes en IP-tellingen na een dag weg, storingen na 30 dagen. Zo staat het ook in de privacyverklaring. */
+function lvReisOpruimen(bool $force = false): void {
+    if (!$force && lvNow() - kvAt('reis_opruimen') < 3600) return;
+    db()->prepare("DELETE FROM kv WHERE (k LIKE 'route%' OR k LIKE 'storing:%') AND at < ?")->execute([lvNow() - 86400]);
+    db()->prepare('DELETE FROM storingen WHERE at < ?')->execute([lvNow() - 30 * 86400]);
+    kvSet('reis_opruimen', '1');
 }
 
 // ------------------------------------------------------------------ beheer

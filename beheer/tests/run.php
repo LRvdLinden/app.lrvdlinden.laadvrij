@@ -391,7 +391,9 @@ db()->exec('UPDATE storingen SET at = at - 60'); ok($st('werkt', 3)['n'] === 0, 
 $d = (array)lvStoringen('NL-UFC-1,NL-NUO-2')['storingen']; ok($d['NL-UFC-1']['defect'] === 1 && !isset($d['NL-NUO-2']), 'defect volgens de aanbieder');
 throwsStatus(fn() => $st('brand!', 4), 400, 'onbekende soort storing'); throwsStatus(fn() => lvStoring(['paal' => 'NL-NUO-2', 'soort' => 'kabel', 'lat' => 52, 'lon' => 5]), 400, 'storing zonder toestel');
 $b = lvReisBeheer(); ok(count($b['storingen']) === 3 && $b['snelladers'] === 1 && $b['routesVandaag'] === 1, 'beheeroverzicht storingen');
-ok(count(lvStoringWis($b['storingen'][0])['storingen']) === 2, 'storing wissen');
+db()->exec("UPDATE storingen SET at = at - 31 * 86400 WHERE soort = 'kabel'"); db()->exec("UPDATE kv SET at = at - 90000 WHERE k LIKE 'route:%'"); lvReisOpruimen(true);
+ok(count(lvReisBeheer()['storingen']) === 2 && !lvAll("SELECT k FROM kv WHERE k LIKE 'route:%'"), 'opruimen: storing na 30 dagen, route na een dag'); $b = lvReisBeheer();
+ok(count(lvStoringWis($b['storingen'][0])['storingen']) === 1, 'storing wissen');
 for ($i = 0; $i < 20; $i++) try { $st('kabel', 5); } catch (HttpError) {}
 throwsStatus(fn() => $st('kabel', 6), 429, 'niet eindeloos melden');
 $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
