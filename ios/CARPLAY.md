@@ -23,11 +23,15 @@ Simulator: I/O > External Displays > CarPlay. Kijk daarna in een echte auto, ook
 - Op de kaart alleen laadpalen, hooguit 12. Hooguit 5 sjablonen diep (nu 2).
 - Geef `pushTemplate`, `presentTemplate` en `dismissTemplate` altijd een completion mee, anders crasht de app bij een fout.
 - CarPlay bestaat niet op de iPad; daarom staat de scène niet in `UIApplicationSceneManifest~ipad`.
+- Met het laadrecht mag alleen: informatie, laadpunten op de kaart, zoeken, tabbladen, lijst, raster, spraak, keuzevenster en waarschuwing
+  (Apple, EV charging, nagekeken op 30-12-2026). Toon op de kaart niets anders dan laadpalen. "Naar huis", melden, flitspalen en meerijden horen hier dus niet.
 - Een melding komt alleen op het autoscherm als de server `"category": "laadpaal"` in `aps` meestuurt.
 
 ## Eigen navigatie op CarPlay
 
-De code staat klaar in `App/Kern/CarPlayNavi.swift` (kaart, rijstroken, afslagen, melding bij file), maar Apple laat een app met alleen
+De code staat klaar in `App/Kern/CarPlayNavi.swift`: kaart, rijstroken en afslagen, drie routes met hun kenmerk, thuis, werk, favorieten en recente
+bestemmingen, tussenstops langs de route, melden, "Is dit er nog?", waarschuwingen (file, brug, flitspaal, trajectcontrole met je gemiddelde), pauzeren,
+meerijden en je parkeerplek onthouden. Maar Apple laat een app met alleen
 het laadrecht geen eigen kaart tekenen. Tot die tijd opent "Navigeer" op CarPlay de route in Apple Kaarten. Op de iPhone zelf werkt
 de eigen navigatie wel.
 
