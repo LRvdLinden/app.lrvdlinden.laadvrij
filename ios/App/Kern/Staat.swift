@@ -3,7 +3,6 @@ import CoreLocation
 import MapKit
 import SwiftUI
 import UserNotifications
-import WatchConnectivity
 import WidgetKit
 
 enum Tab: Hashable { case paal, kaart, reis, meldingen, instellingen }
@@ -49,7 +48,6 @@ final class Staat {
     @ObservationIgnored private var stuurTaak: Task<Void, Never>?
 
     let locatie = Locatie()
-    @ObservationIgnored private let horloge = Horloge()
 
     private init() {
         #if DEBUG
@@ -61,7 +59,7 @@ final class Staat {
         }
         kvs.synchronize()
         if favorieten.isEmpty || (groepen.isEmpty && Winkel.cloudGroepen?.isEmpty == false) { uitCloud() } else if Winkel.cloud == nil { Winkel.cloud = favorieten }
-        horloge.start()
+        Horloge.shared.start()
     }
 
     #if DEBUG
@@ -93,7 +91,7 @@ final class Staat {
         favorieten = c; Winkel.favorieten = c; na(); Task { await ververs() }
     }
     private func zetFavorieten(_ n: [Plek]) { favorieten = n; Winkel.favorieten = n; Winkel.cloud = n; na() }
-    private func na() { horloge.stuur(favorieten, groepen); WidgetCenter.shared.reloadAllTimelines(); stuur() }
+    private func na() { Horloge.shared.stuurAlles(); WidgetCenter.shared.reloadAllTimelines(); stuur() }
 
     func isFavoriet(_ id: String) -> Bool { favorieten.contains { $0.id == id } }
     func wissel(_ p: Plek) {
@@ -391,16 +389,4 @@ final class Locatie: NSObject, CLLocationManagerDelegate {
     }
     nonisolated func locationManager(_ x: CLLocationManager, didUpdateLocations l: [CLLocation]) { if let p = l.last { Task { @MainActor in plek = p } } }
     nonisolated func locationManager(_ x: CLLocationManager, didFailWithError e: Error) {}
-}
-
-/// Geeft de vaste palen door aan de Apple Watch, ook zonder iCloud.
-final class Horloge: NSObject, WCSessionDelegate {
-    func start() { if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() } }
-    func stuur(_ f: [Plek], _ g: [PaalGroep]) {
-        guard WCSession.isSupported(), WCSession.default.activationState == .activated, let d = try? JSONEncoder().encode(f), let e = try? JSONEncoder().encode(g) else { return }
-        try? WCSession.default.updateApplicationContext(["favorieten": d, "groepen": e])
-    }
-    func session(_ s: WCSession, activationDidCompleteWith a: WCSessionActivationState, error: Error?) { stuur(Winkel.favorieten, Winkel.groepen) }
-    func sessionDidBecomeInactive(_ s: WCSession) {}
-    func sessionDidDeactivate(_ s: WCSession) { s.activate() }
 }

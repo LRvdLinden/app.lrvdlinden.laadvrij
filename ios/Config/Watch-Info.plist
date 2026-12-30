@@ -4,9 +4,15 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Zo blijft je Watch tijdens een rit afslagen tonen en trillen, ook met je pols omlaag. Je locatie blijft op je Watch.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>BricolageLaadvrij-Bold.ttf</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
 	</array>
 	<key>WKApplication</key>
 	<true/>
@@ -14,5 +20,9 @@
 	<string>app.lrvdlinden.laadvrij</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
 	<true/>
+	<key>WKSupportsLiveActivityLaunchAttributeTypes</key>
+	<array>
+		<string>RitAttributen</string>
+	</array>
 </dict>
 </plist>

@@ -50,6 +50,8 @@ final class NaviInstellingen {
     var teHard = NaviInstellingen.lees("teHard", false) { didSet { zet(teHard, "teHard") } }
     /// Flitspalen en trajectcontroles staan uit tot je de uitleg hebt gelezen en ze zelf aanzet.
     var flits = NaviInstellingen.lees("flits", false) { didSet { zet(flits, "flits") } }
+    /// Trillen op de Apple Watch, voor afslagen, waarschuwingen en aankomst.
+    var horloge = NaviInstellingen.lees("horloge", true) { didSet { zet(horloge, "horloge") } }
     // Meldingen van anderen
     var anderen = NaviInstellingen.lees("anderen", true) { didSet { zet(anderen, "anderen") } }
     var bevestigen = NaviInstellingen.lees("bevestigen", true) { didSet { zet(bevestigen, "bevestigen") } }
