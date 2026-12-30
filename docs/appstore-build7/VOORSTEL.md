@@ -22,16 +22,16 @@ Eén JA geldt voor alle drie de maten, tenzij je iets anders zegt.
 | Nr | Oud | Nieuw | Reden | Nu | JA / NEE |
 | --- | --- | --- | --- | --- | --- |
 | A1 | `01_vrij` | `01_vrij` | "Groep maken" staat nu bovenaan | echte opname | |
-| A2 | geen | `02_navigatie` | navigatie met rijstroken ontbrak | reconstructie | |
-| A3 | `04_prijzen` | `03_prijzen` | nieuwe knop op de kaart, en een plek naar voren | reconstructie | |
-| A4 | `02_blad` | `04_blad` | nieuwe knop op de kaart, en twee plekken naar achteren | reconstructie | |
-| A5 | geen | `05_routes` | drie routes kiezen | reconstructie | |
-| A6 | geen | `06_laadstops` | laadstops onderweg | reconstructie | |
-| A7 | geen | `07_verkeer` | omrijden bij file | reconstructie | |
-| A8 | geen | `08_aankomst` | aankomst met de finishvlag | reconstructie | |
+| A2 | geen | `02_navigatie` | navigatie met rijstroken ontbrak | echte opname | |
+| A3 | `04_prijzen` | `03_prijzen` | nieuwe knop op de kaart, en een plek naar voren | echte opname | |
+| A4 | `02_blad` | `04_blad` | nieuwe knop op de kaart, en twee plekken naar achteren | echte opname | |
+| A5 | geen | `05_routes` | drie routes kiezen | echte opname | |
+| A6 | geen | `06_laadstops` | laadstops onderweg | echte opname | |
+| A7 | geen | `07_verkeer` | omrijden bij file | echte opname | |
+| A8 | geen | `08_aankomst` | aankomst met de finishvlag | echte opname | |
 | A9 | `05_drukte` (iPhone) | `09_drukte` | beeld blijft gelijk, alleen het nummer | ongewijzigd | |
-| A10 | `03_reisplan` (iPad) | `09_reisplan` | knoppen Apple Kaarten en Google Maps zijn nu één knop Navigeren | reconstructie | |
-| A11 | `10_bezet` | `10_bezet` | "Groep maken" erbij. **Op iPhone 6,1 staat nu een licht scherm onder de kop "Ook fijn in het donker"**, dat was fout | reconstructie | |
+| A10 | `03_reisplan` (iPad) | `09_reisplan` | knoppen Apple Kaarten en Google Maps zijn nu één knop Navigeren | echte opname | |
+| A11 | `10_bezet` | `10_bezet` | "Groep maken" erbij. **Op iPhone 6,1 staat nu een licht scherm onder de kop "Ook fijn in het donker"**, dat was fout | echte opname | |
 
 ## B. Beelden die uit de winkel gaan
 
@@ -56,8 +56,8 @@ Apple staat er tien per toestel toe. Voor de vier nieuwe navigatiebeelden vallen
 
 | Nr | Bestand | Wijziging | Nu | JA / NEE |
 | --- | --- | --- | --- | --- |
-| D1 | `header_5244x2950`, `header_3840x1646` | rechter telefoon toont de navigatie, linker het nieuwe Mijn paal. Tekst blijft | reconstructie | |
-| D2 | `search_5244x2950`, `search_3840x2560`, `search_1920x1280` | zelfde wissel. Regel "Zie status, prijs en drukte van openbare laadpalen" wordt "En daarna navigeer je er in de app naartoe" | reconstructie | |
+| D1 | `header_5244x2950`, `header_3840x1646` | rechter telefoon toont de navigatie, linker het nieuwe Mijn paal. Tekst blijft | echte opname | |
+| D2 | `search_5244x2950`, `search_3840x2560`, `search_1920x1280` | zelfde wissel. Regel "Zie status, prijs en drukte van openbare laadpalen" wordt "En daarna navigeer je er in de app naartoe" | echte opname | |
 
 ## E. Teksten
 
