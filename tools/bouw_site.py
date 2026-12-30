@@ -113,9 +113,9 @@ band = "".join(f'<li{"" if v else " class=b"}><i></i>{t}</li>' for t, v in BAND)
 DRUKTE = [34, 30, 26, 24, 20, 24, 32, 46, 68, 86, 94, 90, 84, 76]  # voorbeeld, 9 tot en met 22 uur
 VRAGEN = [
  ("Wat kost Laadvrij?", "Niets. Laadvrij is gratis, zonder reclame en zonder abonnement."),
- ("Welke laadpalen staan erin?", "De openbare laadpalen in Nederland die hun gegevens aanleveren bij het Nationaal Dataportaal Wegverkeer (NDW). Ook palen van kleinere aanbieders staan erin, zolang zij hun status doorgeven."),
+ ("Welke laadpalen staan erin?", "De openbare laadpalen in Nederland die hun gegevens aanleveren bij het Nationaal Dataportaal Wegverkeer (NDW). Ook palen van kleinere aanbieders staan erin, zolang zij hun status doorgeven. Alle grote snellaadnetwerken doen mee. Mis je een paal, dan is dat meestal een lader bij een bedrijf, hotel of parkeergarage waarvan de eigenaar niets doorgeeft."),
  ("Werkt Laadvrij met Homey?", "Ja, met Homey Pro. Je laadpaal wordt een apparaat in Homey, of je zet meerdere palen in je straat samen als één groep. Er zijn Flowkaarten en zes widgets voor je dashboard. De Homey-app installeer je nu nog als testversie."),
- ("Kan ik meerdere palen tegelijk volgen?", "Ja. Zet tot 20 palen in je straat samen in een groep. Je ziet dan in één oogopslag of er ergens plek is, en je krijgt één melding zodra er een plek vrijkomt. Dit zit in versie 1.0.1 van de app."),
+ ("Kan ik meerdere palen tegelijk volgen?", "Ja. Zet tot 20 palen in je straat samen in een groep. Je ziet dan in één oogopslag of er ergens plek is, en je krijgt één melding zodra er een plek vrijkomt."),
  ("Hoe actueel is de status?", "Dat bepaalt de aanbieder van de paal. De grote aanbieders melden een wijziging meestal binnen een paar minuten, sommige kleine lopen uren of dagen achter. Laadvrij toont daarom altijd wanneer de status voor het laatst is gewijzigd."),
  ("Waar komt de verwachte drukte vandaan?", "Uit onze eigen metingen. Elk half uur kijken we bij alle openbare palen hoeveel plekken bezet zijn. De grafiek is het gemiddelde per dag en uur. Zijn er nog te weinig metingen, dan laten we dat uur leeg."),
  ("Hoe snel krijg ik de melding?", "Op iPhone en iPad controleert onze server je paal elke minuut. Op Android controleert de app zelf elke minuut zolang je op een plek wacht, en ongeveer elk kwartier voor je vaste paal."),
@@ -143,7 +143,7 @@ HOMEY = f"""<section id="homey" style="padding-top:0"><div class="w"><div class=
 
 REIS = f"""<section id="reis" style="padding-top:0"><div class="w"><div class="reis r"><div class="rt"><h2>Op reis weet je waar je stopt</h2><p>De routeplanner rekent met jouw auto. Je ziet vooraf bij welke snelladers je stopt, hoelang je daar staat en hoe vol je accu dan is.</p>
 <ul class="lijst"><li class="vink">Kies je auto en hoe vol de accu is bij vertrek</li><li class="vink">Vergelijk tot drie routes op reistijd en laadtijd</li><li class="vink">Zie bij elke stop of er nu plek is</li><li class="vink">Open de route met alle stops in je kaartenapp</li></ul>
-<p class="kp">CarPlay volgt zodra Apple het goedkeurt.</p></div>
+<p class="kp">Op de iPhone werkt Laadvrij ook met CarPlay.</p></div>
 <div class="reisbeeld" id="reisbeeld"><div class="rkop"><b>335 km</b><span>Voorbeeld</span></div>
 <svg viewBox="0 0 520 400" aria-hidden="true"><g class="wegen"><path d="M-10 120C90 150 160 60 300 -10M-10 250C120 240 250 260 530 190M210 410C230 300 200 180 240 -10M400 410C380 280 410 160 380 -10"/></g>
 <path class="spook" d="M52 350C96 286 150 322 192 262S250 190 318 186 402 112 468 52"/><path class="spook" d="M52 350C150 372 268 350 334 284S438 176 468 52"/><path class="spook" d="M52 350C34 268 62 180 132 138S292 116 352 88 432 60 468 52"/>
