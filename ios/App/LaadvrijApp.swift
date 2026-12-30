@@ -83,6 +83,7 @@ struct Hoofd: View {
         #if DEBUG
         .task { DemoRit.start(Demo.scherm) }
         #endif
+        .onChange(of: Rit.shared.bezig) { if Rit.shared.bezig { onderbroken = nil } }
         .onOpenURL { staat.open(url: $0) }
         .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig && !Meerijden.shared.aan && onderbroken == nil && staat.venster == nil)
         .task {

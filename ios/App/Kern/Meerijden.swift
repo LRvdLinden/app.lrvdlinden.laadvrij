@@ -17,6 +17,8 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
     /// Buiten Nederland hebben we alleen verkeer waar dat open data is.
     private(set) var inNl = true
     private(set) var fout: String?
+    /// Weten we wat er om je heen is? Zonder verbinding zeggen we niet dat de weg vrij is.
+    private(set) var bekend = false
     /// Alles om je heen, voor de kaart. `versie` telt op als dat verandert.
     private(set) var rond: [NaviMelding] = []
     private(set) var versie = 0
@@ -24,7 +26,7 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private(set) var fix: CLLocation?
     @ObservationIgnored private let gps = CLLocationManager()
     @ObservationIgnored private var klok: Task<Void, Never>?
-    @ObservationIgnored private var gehaald: (at: Date, plek: CLLocation)?
+    @ObservationIgnored private var gehaald: (at: Date, plek: CLLocation, flits: Bool)?
     @ObservationIgnored private var haalt = false
     @ObservationIgnored private var trajecten: [(flits: NaviFlits, spoor: Spoor)] = []
     @ObservationIgnored private var gezegd: Set<String> = []
@@ -34,7 +36,7 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
 
     func start() {
         guard !aan, !Rit.shared.bezig else { return }
-        aan = true; fout = nil; gezegd = []; naderde = []; rond = []; trajecten = []; gehaald = nil; versie += 1
+        aan = true; fout = nil; gezegd = []; naderde = []; rond = []; trajecten = []; gehaald = nil; fix = nil; plek = nil; bekend = false; inNl = true; versie += 1
         if gps.authorizationStatus == .notDetermined { gps.requestWhenInUseAuthorization() } else { begin() }
         UIApplication.shared.isIdleTimerDisabled = true
         klok = Task { [weak self] in while !Task.isCancelled { await self?.haal(); try? await Task.sleep(for: .seconds(10)) } }
@@ -51,17 +53,18 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
 
     private func haal() async {
         guard aan, !haalt, let p = fix else { return }
-        if let g = gehaald, Date.now.timeIntervalSince(g.at) < 60, p.distance(from: g.plek) < 4000 { return }
+        let f = NaviInstellingen.shared.flits
+        if let g = gehaald, Date.now.timeIntervalSince(g.at) < 60, p.distance(from: g.plek) < 4000, g.flits == f { return }
         haalt = true; defer { haalt = false }
         struct Body: Encodable { let v = 2; let lat, lon: Double, koers: Int?, straal = 15_000, flits: Bool, install: String }
-        let f = NaviInstellingen.shared.flits
         var r = URLRequest(url: Laadvrij.api.appending(path: "navi/rond"), timeoutInterval: 20); r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = try? JSONEncoder().encode(Body(lat: p.coordinate.latitude, lon: p.coordinate.longitude, koers: p.speed > 3 && p.course >= 0 ? Int(p.course) % 360 : nil, flits: f, install: Melder.nummer))
-        guard let d = try? await Net.haal(r), let a = try? JSONDecoder().decode(NaviRond.self, from: d), aan else { return }
-        gehaald = (.now, p); inNl = a.inNl ?? true
+        guard let d = try? await Net.haal(r), let a = try? JSONDecoder().decode(NaviRond.self, from: d), aan else { if gehaald.map({ Date.now.timeIntervalSince($0.at) > 300 }) ?? true { bekend = false }; return }
+        gehaald = (.now, p, f); bekend = true; inNl = a.inNl ?? true
         let fl = f && inNl ? a.flits ?? [] : []
         trajecten = []
         for x in fl where x.soort == "traject" { if let t = x.lijn { let s = Spoor(punten: Spoor.uit(t)); if s.lengte > 200 { trajecten.append((x, s)) } } }
+        if let t = traject, !trajecten.contains(where: { $0.flits.id == t.id }) { traject = nil }
         // een trajectcontrole begint bij het eerste punt van zijn lijn
         let camera = fl.compactMap { x -> NaviMelding? in
             let c = x.lijn.flatMap { Spoor.uit($0).first }
@@ -82,7 +85,7 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
         guard aan, p.horizontalAccuracy >= 0, p.horizontalAccuracy < 200 else { return }
         let eerste = fix == nil; fix = p; plek = p.coordinate; snelheid = max(0, p.speed) * 3.6
         if p.speed > 3, p.course >= 0 { koers = p.course }
-        if eerste || gehaald == nil { Task { await haal() } }
+        if eerste { Task { await haal() } }
         reken()
     }
     /// Wat ligt er voor je, in jouw rijrichting?
@@ -100,12 +103,12 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
         if let (x, d) = eerst, snelheid > 10 {
             if d < 300 { naderde.insert(x.id) }
             let grens = NaviTekst.isFlits(x.soort) ? 600 : max(600, snelheid * 15)
-            if d < grens, d > 80, gezegd.insert(x.id).inserted {
+            if d < grens, d > 80, x.soort != "werk", gezegd.insert(x.id).inserted {
                 Stem.shared.zeg(NaviTekst.isFlits(x.soort) ? NaviTekst.flits(NaviFlits(id: x.id, soort: x.soort, limiet: x.limiet), over: d) : x.soort == "hulpdienst" ? "Let op. \(x.tekst)." : "Let op. Over \(NaviTekst.gesproken(d)), \(NaviTekst.melding(x).kleineLetter).", waarschuwing: true)
             }
         }
         // net voorbij: is het er nog?
-        if i.bevestigen, Melder.shared.vraag == nil, let (x, _) = l.first(where: { naderde.contains($0.0.id) && $0.1 > 80 && $0.1 < 700 && !voor($0.0, $0.1) && Melder.shared.magVragen($0.0.mid) }) { Melder.shared.vraagNa(x.mid, x.soort, x.tekst) }
+        if i.bevestigen, i.anderen, Melder.shared.vraag == nil, let (x, _) = l.first(where: { naderde.contains($0.0.id) && $0.1 > 80 && $0.1 < 700 && !voor($0.0, $0.1) && Melder.shared.magVragen($0.0.mid) }) { Melder.shared.vraagNa(x.mid, x.soort, x.tekst) }
         volgTraject()
     }
     private func volgTraject() {
@@ -119,6 +122,6 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
     }
 
     #if DEBUG
-    func demo(_ l: [NaviMelding], bij c: CLLocationCoordinate2D, koers k: Double, kmu: Double) { aan = true; plek = c; koers = k; snelheid = kmu; zet(l) }
+    func demo(_ l: [NaviMelding], bij c: CLLocationCoordinate2D, koers k: Double, kmu: Double) { aan = true; bekend = true; plek = c; koers = k; snelheid = kmu; zet(l) }
     #endif
 }

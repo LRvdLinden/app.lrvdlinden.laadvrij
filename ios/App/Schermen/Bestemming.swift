@@ -18,7 +18,7 @@ struct Bestemming: View {
     @FocusState private var typt: Bool
     private var rit: Rit { Rit.shared }
     /// Onderweg laten we niemand typen.
-    private var magTypen: Bool { !(rit.fase == .rijden && !rit.gepauzeerd && rit.vervoer != .lopen && rit.snelheid > 8) }
+    private var magTypen: Bool { rit.magTypen }
 
     var body: some View {
         if los { NavigationStack { inhoud.toolbar { ToolbarItem(placement: .cancellationAction) { Button("Sluit") { dicht() } } } } } else { inhoud }

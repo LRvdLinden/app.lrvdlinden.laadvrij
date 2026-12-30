@@ -40,6 +40,7 @@ struct AdresInvoer: View {
     @FocusState private var veld: Veld?
     private enum Veld { case straat, nummer, plaats }
     private struct Vondst: Equatable { let lat: Double; let lon: Double; let regel: String; let zeker: Bool }
+    private var magTypen: Bool { Rit.shared.magTypen }
     private var naam: String { werk ? "Werk" : "Thuis" }
     private var nu: Plek? { werk ? plaatsen.werk : plaatsen.thuis }
     private var nuAdres: String { werk ? plaatsen.werkAdres : plaatsen.thuisAdres }
@@ -51,7 +52,7 @@ struct AdresInvoer: View {
                 TextField("Huisnummer en toevoeging", text: $velden.nummer).focused($veld, equals: .nummer).keyboardType(.numbersAndPunctuation).autocorrectionDisabled().submitLabel(.next).onSubmit { veld = .plaats }
                 TextField("Plaats", text: $velden.plaats).focused($veld, equals: .plaats).textContentType(.addressCity).submitLabel(.search).onSubmit { zoek() }
                 Picker("Land", selection: $velden.land) { ForEach(AdresVelden.landen, id: \.self) { Text(AdresVelden.naam($0)).tag($0) } }
-            } footer: { Text("Dit adres blijft op je toestel. Apple zoekt de plek erbij.") }
+            } footer: { Text(magTypen ? "Dit adres blijft op je toestel. Apple zoekt de plek erbij." : "Invullen kan als je stilstaat.") }.disabled(!magTypen)
             if let g = gevonden { controle(g) } else {
                 Section {
                     Button(action: zoek) { HStack { Text("Adres zoeken").font(.headline); if bezig { Spacer(); ProgressView() } }.frame(maxWidth: .infinity, minHeight: 34, alignment: .leading) }.disabled(!velden.compleet || bezig)

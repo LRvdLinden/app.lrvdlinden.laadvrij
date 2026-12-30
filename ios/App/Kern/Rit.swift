@@ -103,6 +103,11 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var pauzeDuur = 0.0
     @ObservationIgnored private var gereden = 0.0
     @ObservationIgnored private var bewaardAt = Date.distantPast
+    /// De rit waarmee `verder` begon, voor Opnieuw als er dan geen route komt.
+    @ObservationIgnored private var hervatte: BewaardeRit?
+    /// Zoveel halten passen in één vraag aan de server; de rest vragen we op zodra er plek is.
+    private static let maxVia = 10
+    @ObservationIgnored private var nietAlles = false
 
     override init() {
         super.init(); gps.delegate = self; gps.desiredAccuracy = kCLLocationAccuracyBestForNavigation; gps.activityType = .automotiveNavigation; gps.pausesLocationUpdatesAutomatically = false
@@ -142,28 +147,38 @@ final class Rit: NSObject, CLLocationManagerDelegate {
             } catch { if !Task.isCancelled { fase = .fout(Self.geenRoute) } }
         }
     }
+    /// Na een fout: nog eens, met dezelfde stops en hetzelfde vervoer.
+    func opnieuw() {
+        if let b = hervatte { verder(b); return }
+        guard let d = doel else { return }
+        let e = eind; begin(d, vervoer: vervoer, via: eigenStops.map(\.plek)); eind = e
+    }
+    /// Onderweg laten we niemand typen.
+    var magTypen: Bool { Meerijden.shared.aan ? Meerijden.shared.snelheid <= 8 : !(fase == .rijden && !gepauzeerd && vervoer != .lopen && snelheid > 8) }
     private static let geenRoute = "Er is nu geen route te vinden. Controleer je internet en probeer het opnieuw."
     private var vers: Bool { laatsteFix.map { $0.timestamp.timeIntervalSinceNow > -20 && $0.horizontalAccuracy < 150 } ?? false }
     private func startGps() { gps.activityType = vervoer == .auto ? .automotiveNavigation : vervoer == .fiets ? .otherNavigation : .fitness; if gps.authorizationStatus == .notDetermined { gps.requestWhenInUseAuthorization() } else { gps.startUpdatingLocation() } }
     /// Wacht op een verse locatie, en legt anders uit wat er mis is.
     private func wachtOpPlek() async -> CLLocation? {
         startGps()
-        for _ in 0..<40 where !vers && !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(300))
+        var n = 0
+        while n < 40, !vers, !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(300)); if gps.authorizationStatus != .notDetermined { n += 1 }      // de vraag om toestemming mag even duren
             if [.denied, .restricted].contains(gps.authorizationStatus) { fase = .fout("Laadvrij heeft je locatie nodig om te navigeren. Zet die aan bij Instellingen."); return nil }
         }
         guard !Task.isCancelled else { return nil }
-        if laatsteFix == nil { fase = .fout("We kunnen je locatie niet vinden. Probeer het buiten nog eens.") }
-        return laatsteFix
+        // een plek van een vorige rit is geen vertrekpunt
+        guard let p = laatsteFix, p.timestamp.timeIntervalSinceNow > -300 else { fase = .fout("We kunnen je locatie niet vinden. Probeer het buiten nog eens."); return nil }
+        return p
     }
     func start() {
-        guard fase == .kiezen, route != nil else { return }
+        guard fase == .kiezen, !zoekt, route != nil else { return }
         accuNu = Staat.shared.auto == nil || vervoer != .auto ? nil : accu
         if vervoer == .auto, case .stops(let p)? = bereik[keuze], let h = laatsteFix {
             let samen = haltenInBeeld; fase = .zoeken
             haal = Task {
                 guard let a = try? await vraag(h, via: samen), !Task.isCancelled, let r = a.routes.first else { if !Task.isCancelled { fase = .kiezen; Melder.shared.toon("De laadstops konden we niet toevoegen. Probeer het nog eens.") }; return }
-                halten = samen; langs = p.langs.map(\.lader); verkeerIn = a.verkeerIn; neem(r); fase = .kiezen; vertrek()
+                halten = samen; langs = p.langs.map(\.lader); verkeerIn = a.verkeerIn; moetOpnieuw = false; neem(r); fase = .kiezen; vertrek()
             }
             return
         }
@@ -171,6 +186,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     }
     private func vertrek() {
         fase = .rijden; overzicht = false; laatsteVerkeer = .now; laatsteAnders = .now; vertrokken = .now; gereden = 0; pauzeDuur = 0; verslag = nil; geparkeerd = false
+        if let g = Vertrek.gepland, g.doel == doel { Vertrek.vergeet() }      // je bent al weg
         opWeg()
         if let s = huidig, let h = route?.stappen.first { zeg("\(vervoer == .lopen ? "Loop" : vervoer == .fiets ? "Fiets" : "Rijd") \(NaviTekst.gesproken(Double(h.m))) door. \(zin(s)).") }
         volg(); bewaar()
@@ -181,11 +197,15 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     }
     private func rust() { klok?.cancel(); gps.allowsBackgroundLocationUpdates = false; UIApplication.shared.isIdleTimerDisabled = false }
     /// De gebruiker is klaar: ook de bewaarde rit gaat weg.
-    func stop() { Self.bewaard = nil; wis() }
+    func stop() {
+        // lukte verdergaan niet, bijvoorbeeld zonder internet, dan blijft de rit bewaard voor straks
+        if case .fout = fase, hervatte != nil {} else { Self.bewaard = nil }
+        wis()
+    }
     private func wis() {
         haal?.cancel(); planTaak?.cancel(); rust(); bereik = [:]; halten = []; halteOp = []; bij = nil; accuNu = nil; laders = [:]; langs = []; stem.stop(); gps.stopUpdatingLocation()
         fase = .uit; routes = []; route = nil; spoor = nil; voorstel = nil; op = 0; stap = 1; gezegd = []; volGemeld = []; ernaast = 0; vorigTot = .infinity; zoekt = false; straks = nil; paal = nil; appleExtra = 0; laatstePaal = .distantPast; snelheid = 0; versie += 1
-        vervoer = .auto; eind = nil; verslag = nil; geparkeerd = false; gepauzeerd = false; naPauze = false; moetOpnieuw = false; flits = nil; traject = nil; overzicht = false; Melder.shared.vraag = nil
+        vervoer = .auto; eind = nil; verslag = nil; geparkeerd = false; gepauzeerd = false; naPauze = false; moetOpnieuw = false; nietAlles = false; hervatte = nil; flits = nil; traject = nil; overzicht = false; Melder.shared.vraag = nil
     }
 
     // MARK: Pauzeren en later verder
@@ -205,7 +225,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     }
     func pauzeer() {
         guard fase == .rijden, !gepauzeerd else { return }
-        gepauzeerd = true; pauzeSinds = .now; haal?.cancel(); zoekt = false; voorstel = nil; Melder.shared.vraag = nil; snelheid = 0; stem.stop(); rust(); gps.stopUpdatingLocation(); bewaar()
+        gepauzeerd = true; pauzeSinds = .now; if zoekt { moetOpnieuw = true }; haal?.cancel(); zoekt = false; voorstel = nil; flits = nil; traject = nil; Melder.shared.vraag = nil; snelheid = 0; stem.stop(); rust(); gps.stopUpdatingLocation(); bewaar()
     }
     func hervat() {
         guard fase == .rijden, gepauzeerd else { return }
@@ -214,7 +234,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     }
     /// Verder met de rit van voor het afsluiten: dezelfde stops en meteen rijden.
     func verder(_ b: BewaardeRit) {
-        wis(); Meerijden.shared.stop(); doel = b.doel; eind = b.eind; vervoer = b.vervoer; halten = b.halten; paal = Staat.shared.status[b.doel.id]; fase = .zoeken
+        wis(); Meerijden.shared.stop(); hervatte = b; doel = b.doel; eind = b.eind; vervoer = b.vervoer; halten = b.halten; paal = Staat.shared.status[b.doel.id]; fase = .zoeken
         haal = Task {
             guard let hier = await wachtOpPlek() else { return }
             guard let a = try? await vraag(hier), !Task.isCancelled, !a.routes.isEmpty else { if !Task.isCancelled { fase = .fout(Self.geenRoute) }; return }
@@ -226,13 +246,14 @@ final class Rit: NSObject, CLLocationManagerDelegate {
 
     /// Andere stops, voorkeuren of vervoer bij het kiezen: vraag de routes opnieuw en laat de oude zolang staan.
     func vernieuw() {
+        if fase == .rijden { naWijziging(); return }
         guard fase == .kiezen, let h = laatsteFix else { return }
         haal?.cancel(); planTaak?.cancel(); zoekNr += 1; let nr = zoekNr; zoekt = true
         haal = Task {
             defer { if nr == zoekNr { zoekt = false } }
-            guard let a = try? await vraag(h), !a.routes.isEmpty else { if !Task.isCancelled { Melder.shared.toon("Een nieuwe route lukt nu niet. Controleer je internet.") }; return }
+            guard let a = try? await vraag(h), !a.routes.isEmpty else { if !Task.isCancelled { moetOpnieuw = true; Melder.shared.toon("Een nieuwe route lukt nu niet. Controleer je internet.") }; return }
             guard !Task.isCancelled, nr == zoekNr, fase == .kiezen else { return }
-            routes = a.routes; verkeerIn = a.verkeerIn; keuze = 0; plan()
+            moetOpnieuw = false; routes = a.routes; verkeerIn = a.verkeerIn; keuze = 0; plan()
         }
     }
     func kies(_ v: Vervoer) { guard v != vervoer, fase == .kiezen else { return }; vervoer = v; if v != .auto { planTaak?.cancel(); bereik = [:] }; vernieuw() }
@@ -296,14 +317,15 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private func zet(_ i: Int) { guard routes.indices.contains(i) else { return }; neem(routes[i]) }
     private func neem(_ r: NaviRoute) {
         route = r; spoor = Spoor(r); op = 0; stap = min(1, r.stappen.count - 1); vorigTot = .infinity; ernaast = 0; appleExtra = 0
-        gezegd = gezegd.filter { !$0.hasPrefix("s") }; versie += 1; verkeerVersie += 1; if let spoor { halteOp = plekken(halten, r, spoor) }
+        gezegd = gezegd.filter { !$0.hasPrefix("s") }; versie += 1; verkeerVersie += 1; nietAlles = halten.count > Self.maxVia; if let spoor { halteOp = plekken(halten, r, spoor) }
         if let p = laatsteFix { verwerk(p) } else { reken() }
     }
 
     /// Waar de halten op de route liggen: de server zet er een stap bij, anders zoeken we het dichtste punt.
     private func plekken(_ l: [Halte], _ r: NaviRoute, _ s: Spoor) -> [Double] {
         let i = r.stappen.indices.filter { ["stop", "laadstop"].contains(r.stappen[$0].soort) }
-        if i.count >= l.count { return l.indices.map { s.stapOp[i[$0]] } }
+        // staan er meer stappen in, dan ben je de eerste al voorbij; wat niet in de vraag paste ligt voorbij het eind
+        if !i.isEmpty, i.count >= min(l.count, Self.maxVia) { let k = Array(i.suffix(l.count)); return l.indices.map { $0 < k.count ? s.stapOp[k[$0]] : s.lengte } }
         var vorig = 0.0
         return l.map { h in vorig = max(vorig, s.raak(h.plek.punt, koers: nil, vanaf: vorig, venster: .infinity)?.op ?? vorig); return vorig }
     }
@@ -332,9 +354,10 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private func vraag(_ hier: CLLocation, via: [Halte]? = nil) async throws -> NaviAntwoord {
         struct Body: Encodable { let v = 2; let van: [Double], naar: [Double], koers: Int?, via: [Via], vermijd: [String], modus: String, rustig: Bool, flits: Bool, install: String }
         guard let d = doel else { throw CancellationError() }
-        let i = NaviInstellingen.shared, l = (via ?? halten).prefix(10).map { $0.laad == nil ? Via.stop($0.plek) : .laad($0.plek) }
-        return try await stuur("navi", Body(van: [hier.coordinate.latitude, hier.coordinate.longitude], naar: [d.lat, d.lon], koers: hier.speed > 3 && hier.course >= 0 ? Int(hier.course) % 360 : nil, via: Array(l),
+        let i = NaviInstellingen.shared, l = (via ?? halten).prefix(Self.maxVia).map { $0.laad == nil ? Via.stop($0.plek) : .laad($0.plek) }
+        let a: NaviAntwoord = try await stuur("navi", Body(van: [hier.coordinate.latitude, hier.coordinate.longitude], naar: [d.lat, d.lon], koers: hier.speed > 3 && hier.course >= 0 ? Int(hier.course) % 360 : nil, via: Array(l),
             vermijd: vervoer == .auto ? i.vermijd : i.geenVeer ? ["veer"] : [], modus: vervoer.rawValue, rustig: vervoer == .auto && i.rustig, flits: vervoer == .auto && i.flits, install: Melder.nummer))
+        return NaviAntwoord(routes: a.routes.filter { !$0.stappen.isEmpty }, verkeerIn: a.verkeerIn)
     }
     private func stuur<T: Decodable>(_ pad: String, _ b: some Encodable) async throws -> T {
         var r = URLRequest(url: Laadvrij.api.appending(path: pad), timeoutInterval: 40); r.httpMethod = "POST"
@@ -348,7 +371,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
         if Date.now.timeIntervalSince(bewaardAt) > 60 { bewaar() }
         if moetOpnieuw, !zoekt, Date.now.timeIntervalSince(laatsteZoek) > 10 { herbereken(dwing: true) }
         guard vervoer == .auto else { return }
-        if let v = voorstel, let t = v.tot, t < .now { neemVoorstel() }
+        if let v = voorstel, let t = v.tot, t < .now { neemVoorstel(); return }
         if Date.now.timeIntervalSince(laatsteVerkeer) > 120 {
             laatsteVerkeer = .now
             struct Body: Encodable { let v = 2; let lijn: String, wegen: [String], landen: [String], flits: Bool, install: String }
@@ -377,7 +400,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private func zoekSneller() async {
         guard voorstel == nil, let h = laatsteFix, Date.now.timeIntervalSince(laatsteAnders) > 180 else { return }
         laatsteAnders = .now; let n = versie
-        guard let a = try? await vraag(h), n == versie, fase == .rijden, let b = a.routes.first else { return }
+        guard let a = try? await vraag(h), n == versie, fase == .rijden, !gepauzeerd, !zoekt, !moetOpnieuw, let b = a.routes.first else { return }
         let winst = restSeconden - appleExtra - laadSeconden - b.totaal; guard winst >= 180 else { return }
         let min = Int((Double(winst) / 60).rounded()), auto = NaviInstellingen.shared.omrijden
         let via = b.via.isEmpty ? "" : "Via \(b.via). "
@@ -389,6 +412,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
         paal = nu
         guard !nu.isVrij, nu.totaal > 0, voorstel == nil, volGemeld.insert(nu.id).inserted, let l = try? await Net.rond(nu.lat, nu.lon, straal: 1500) else { return }
         let filter = Staat.shared.filter
+        guard fase == .rijden, !gepauzeerd, voorstel == nil else { volGemeld.remove(nu.id); return }
         guard let a = l.first(where: { $0.isVrij && $0.id != nu.id && filter.past($0) && (nu.maxKw < 50 || $0.maxKw >= 50) }) else { zeg("Je laadpaal is nu vol."); return }
         voorstel = Voorstel(soort: .vol, kop: "\(nu.naam) is nu vol", tekst: "\(a.naam) heeft \(a.vrij) van \(a.totaal) plekken vrij, \(NaviTekst.afstand(meters(nu.lat, nu.lon, a.lat, a.lon))) verderop.", ja: "Rijd erheen", nee: "Blijf bij \(nu.naam)", paal: a)
         zeg("Je laadpaal is nu vol. In de buurt is nog plek bij \(a.naam).")
@@ -405,14 +429,16 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private func herbereken(dwing: Bool = false) {
         guard dwing || !zoekt, let h = laatsteFix else { return }
         if dwing { haal?.cancel() }
-        zoekNr += 1; let nr = zoekNr; zoekt = true; laatsteZoek = .now; moetOpnieuw = false
+        // een voorstel van voor deze wijziging kent je nieuwe stops niet
+        if voorstel?.route != nil { voorstel = nil } else if dwing, voorstel?.halten != nil { voorstel = nil; volGemeld = [] }
+        zoekNr += 1; let nr = zoekNr, moet = dwing || moetOpnieuw; zoekt = true; laatsteZoek = .now; moetOpnieuw = false
         haal = Task {
             defer { if nr == zoekNr { zoekt = false } }
             let a = try? await vraag(h)
             guard !Task.isCancelled, nr == zoekNr, fase == .rijden else { return }
-            guard let a, let r = a.routes.first else { moetOpnieuw = dwing; laatsteZoek = .now; return }
+            guard let a, let r = a.routes.first else { moetOpnieuw = moet; laatsteZoek = .now; return }
             verkeerIn = a.verkeerIn; neem(r); laatsteVerkeer = .now
-            if let s = huidig { zeg("Over \(NaviTekst.gesproken(totStap)), \(straksZin(s)).") }
+            if fase == .rijden, let s = huidig { zeg("Over \(NaviTekst.gesproken(totStap)), \(straksZin(s)).") }
         }
     }
 
@@ -458,7 +484,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private func bewaakAccu() async {
         guard voorstel == nil, bijStop == nil, let a = accuNu, let n = accuStraks, n < (stops.isEmpty ? 7 : 4), let r = route, let s = spoor, let q = reisvraag(a), gezegd.insert("accu\(versie)").inserted else { return }
         var rest = r; rest = NaviRoute(m: Int(restMeters), s: restSeconden, lijn: Spoor.lijn(s.stuk(op, s.lengte)), stappen: [], limiet: [], wegen: r.wegen, landen: r.landen, via: r.via, verkeer: [], vertraging: 0)
-        guard case .stops(let p) = await reken(rest, q), fase == .rijden, voorstel == nil, let e = p.stops.first else { return }
+        guard case .stops(let p) = await reken(rest, q), fase == .rijden, !gepauzeerd, voorstel == nil, let e = p.stops.first else { return }
         langs = p.langs.map(\.lader)
         let eigen = halten.indices.filter { halten[$0].laad == nil && halteOp.indices.contains($0) }
         let nieuw = Self.voegSamen(eigen.map { halten[$0] }, eigen.map { halteOp[$0] }, p.stops, vanaf: op)
@@ -471,7 +497,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
         let l = langs.filter { $0.id != s.id && $0.vrij != 0 && Double($0.kW(auto.stekker)) >= Double(s.lader.kW(auto.stekker)) * 0.5 && meters($0.lat, $0.lon, s.lader.lat, s.lader.lon) < 20_000 }.sorted { meters($0.lat, $0.lon, s.lader.lat, s.lader.lon) < meters($1.lat, $1.lon, s.lader.lat, s.lader.lon) }
         for x in l.prefix(4) {
             if x.vrij >= 0, let p = try? await Net.paal(Plek(id: x.id, naam: x.naam, lat: x.lat, lon: x.lon)), !p.isVrij { continue }
-            guard fase == .rijden, voorstel == nil else { return }
+            guard fase == .rijden, !gepauzeerd, voorstel == nil else { return }
             guard let i = halten.firstIndex(where: { $0.laad?.id == s.id }) else { return }
             var n = halten; n[i] = Halte(Laadstop(lader: x, km: s.km, van: s.van, tot: s.tot, minuten: auto.laadtijd(van: s.van, tot: s.tot, kW: Double(x.kW(auto.stekker)))))
             voorstel = Voorstel(soort: .laden, kop: "\(s.lader.naam) is nu vol", tekst: "Laad bij \(x.naam), \(x.aanbieder), \(x.kW(auto.stekker)) kW.", ja: "Rijd erheen", nee: "Blijf bij \(s.lader.naam)", halten: n)
@@ -545,6 +571,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
                 zeg("Je bent bij de laadstop. Laad tot \(Int(s.tot.rounded(.up))) procent. Dat duurt ongeveer \(Int(s.minuten.rounded(.up))) minuten.")
             } else { zeg("Je bent bij je tussenstop, \(h.plek.naam).") }
         } else if let h = halten.first, h.laad == nil, let o = halteOp.first, op > o + 100 { halten.removeFirst(); halteOp = Array(halteOp.dropFirst()); bewaar() }     // langsgereden telt ook
+        if nietAlles, halten.count <= Self.maxVia { nietAlles = false; herbereken(dwing: true) }
         if let h = bij, ver(h) > (vervoer == .auto ? 250 : 80) { bij = nil }
     }
     private func aangekomen() {
@@ -623,6 +650,7 @@ extension String { var kleineLetter: String { prefix(1).lowercased() + dropFirst
 final class Stem: NSObject {
     static let shared = Stem()
     private let s = AVSpeechSynthesizer()
+    private var sinds = Date.distantPast
     private lazy var taal = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "nl-NL" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "nl-NL")
     override init() { super.init(); s.delegate = self }
     /// Een waarschuwing klinkt ook als je alleen waarschuwingen wilt horen.
@@ -635,7 +663,9 @@ final class Stem: NSObject {
         let a = AVAudioSession.sharedInstance()
         try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]); try? a.setActive(true)
         let u = AVSpeechUtterance(string: t); u.voice = taal; u.volume = i.volume.sterkte; u.prefersAssistiveTechnologySettings = false
-        if s.isSpeaking { s.stopSpeaking(at: .word) }
+        // twee zinnen op hetzelfde moment komen na elkaar, anders valt een flitspaal of afslag weg
+        if s.isSpeaking, Date.now.timeIntervalSince(sinds) > 1 { s.stopSpeaking(at: .word) }
+        sinds = .now
         s.speak(u)
     }
     func stop() { s.stopSpeaking(at: .immediate); klaar() }

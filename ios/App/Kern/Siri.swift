@@ -98,8 +98,8 @@ extension MeldSoort: AppEnum {
         throw SiriFout.tekst(String(localized: "De route laat op zich wachten. Kijk in Laadvrij of hij er al is."))
     }
     static func plek() async -> CLLocation? {
-        let l = Staat.shared.locatie; l.start()
-        for _ in 0..<20 where l.plek == nil { try? await Task.sleep(for: .milliseconds(300)) }
+        let l = Staat.shared.locatie; l.stop(); l.start()      // opnieuw aanzetten geeft meteen een verse plek
+        for _ in 0..<20 where (l.plek?.timestamp.timeIntervalSinceNow ?? -.infinity) < -60 { try? await Task.sleep(for: .milliseconds(300)) }
         return l.plek
     }
     static func zoek(_ t: String) async -> [Plek] {
@@ -177,6 +177,11 @@ struct RitOpdrachtIntent: AppIntent, ForegroundContinuableIntent {
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
         let r = Rit.shared
+        // heeft iOS de app tijdens de pauze gesloten, dan gaat de bewaarde rit verder
+        if opdracht == .hervat, !r.bezig, let b = Rit.bewaard {
+            if UIApplication.shared.applicationState != .active { try await requestToContinueInForeground("Ik open Laadvrij, dan gaan we verder.") }
+            r.verder(b); return .result(dialog: "We gaan verder.")
+        }
         guard r.bezig else { throw SiriFout.geenRit }
         switch opdracht {
         case .stop: await SnelStart.doe(.stop); return .result(dialog: "De navigatie is gestopt.")
@@ -238,6 +243,7 @@ struct MeerijdenIntent: AppIntent {
     static let openAppWhenRun = true
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
+        if Rit.shared.fase == .rijden { return .result(dialog: "Je rit loopt al. Daarin waarschuw ik je ook.") }
         if Rit.shared.bezig { Rit.shared.stop() }
         Meerijden.shared.start()
         return .result(dialog: "Ik rijd met je mee.")

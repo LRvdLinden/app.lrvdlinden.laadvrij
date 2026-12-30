@@ -69,6 +69,7 @@ final class NaviInstellingen {
         case "ongeval", "pech", "obstakel", "zicht", "glad": return ongevallen
         case "werk": return wegwerk
         case "brug": return bruggen
+        case "flitspaal", "roodlicht", "traject", "flitser": return flits      // bij Meerijden staan ze tussen het verkeer
         default: return true        // kruis, dicht en hulpdienst altijd
         }
     }

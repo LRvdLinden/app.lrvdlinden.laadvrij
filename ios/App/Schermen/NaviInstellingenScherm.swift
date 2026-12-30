@@ -122,7 +122,7 @@ struct RoutesBeheren: View {
     var body: some View {
         List {
             ForEach(plaatsen.routes) { r in
-                Button { naam = r.naam; hernoem = r } label: { VStack(alignment: .leading, spacing: 2) { Text(r.naam).font(.headline).foregroundStyle(Theme.tekst); Text(r.omschrijving).font(.subheadline).foregroundStyle(Theme.grijs) } }.accessibilityHint("Tik om de naam te wijzigen")
+                Button { naam = r.naam; hernoem = r } label: { VStack(alignment: .leading, spacing: 2) { Text(r.naam).font(.headline).foregroundStyle(Theme.tekst); Text(r.omschrijving).font(.subheadline).foregroundStyle(Theme.grijs) } }.accessibilityHint("Tik om de naam te wijzigen").disabled(!Rit.shared.magTypen)
             }.onDelete { plaatsen.routes.remove(atOffsets: $0) }.onMove { plaatsen.routes.move(fromOffsets: $0, toOffset: $1) }
         }
         .overlay { if plaatsen.routes.isEmpty { ContentUnavailableView("Nog geen routes", systemImage: "bookmark", description: Text("Kies een route en tik op Bewaar. Je stops gaan mee.")) } }

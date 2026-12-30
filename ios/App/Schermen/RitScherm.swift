@@ -140,7 +140,7 @@ struct RitScherm: View {
         VStack(alignment: .leading, spacing: 14) {
             switch rit.fase {
             case .zoeken: HStack(spacing: 14) { ProgressView(); Text("Route zoeken").font(.headline); Spacer(); sluit }
-            case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
+            case .fout(let t): Text(t).font(.headline); HStack { if rit.doel != nil { Button("Opnieuw") { rit.opnieuw() }.buttonStyle(Knop()) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
             case .kiezen:
                 // zo hoog als nodig, maar er blijft kaart over; de startknop staat altijd in beeld
                 ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen }.meet { keuzehoogte = $0 } }.defaultScrollAnchor(beginOnder ? .bottom : .top).scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize).frame(height: min(keuzehoogte, breed ? 560 : max(250, hoogte * 0.5)))

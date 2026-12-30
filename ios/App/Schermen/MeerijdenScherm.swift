@@ -49,7 +49,7 @@ struct MeerijdenScherm: View {
                 Spacer(minLength: 0); if let l = x.limiet { SnelheidBord(limiet: l) }
             } else {
                 Image(systemName: m.fout == nil ? "steeringwheel" : "location.slash.fill").font(.system(size: 30, weight: .semibold)).foregroundStyle(Theme.limoen).frame(width: 52, height: 52)
-                VStack(alignment: .leading, spacing: 2) { Text(m.fout == nil ? "Meerijden" : "Geen locatie").font(.groot(26, .title)); Text(m.fout ?? (m.plek == nil ? "Je locatie zoeken" : "Niets bijzonders op je weg")).font(.headline).foregroundStyle(.white.opacity(0.85)) }
+                VStack(alignment: .leading, spacing: 2) { Text(m.fout == nil ? "Meerijden" : "Geen locatie").font(.groot(26, .title)); Text(m.fout ?? (m.plek == nil ? "Je locatie zoeken" : !m.inNl ? "Buiten Nederland hebben we hier geen gegevens" : !m.bekend ? "Verkeer ophalen" : "Niets bijzonders op je weg")).font(.headline).foregroundStyle(.white.opacity(0.85)) }
                 Spacer(minLength: 0)
             }
         }
@@ -60,7 +60,7 @@ struct MeerijdenScherm: View {
             if let v = Melder.shared.vraag { VraagKaart(vraag: v) }
             else {
                 HStack(spacing: 12) { Button { blad = .bestemming } label: { Label("Bestemming", systemImage: "location.north.fill") }.buttonStyle(Knop()); Button("Stop") { m.stop() }.buttonStyle(Knop(stil: true)) }
-                if !m.inNl { Text("Buiten Nederland zijn er geen meldingen van gebruikers en geen flitspalen.").font(.footnote).foregroundStyle(Theme.grijs) }
+                if !m.inNl { Text("Meerijden waarschuwt alleen in Nederland. Voor een route kun je wel een bestemming kiezen.").font(.footnote).foregroundStyle(Theme.grijs) }
             }
         }
         .foregroundStyle(Theme.tekst).padding(18).frame(maxWidth: .infinity, alignment: .leading)
