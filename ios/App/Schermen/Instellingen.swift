@@ -101,8 +101,8 @@ struct Instellingen: View {
             .sheet(item: $bewerk) { GroepBewerken(groep: $0, rond: $0.palen.first) }
             .sheet(isPresented: $nieuw) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.0").font(.headline)
-                    ScrollView { Text("Kies je vaste laadpaal en krijg een melding zodra er een plek vrij is.\n\nOp de kaart zie je welke palen vrij zijn, wat laden kost en wanneer het er druk is.\n\nZet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nGa je verder weg? De reisplanner zoekt snelladers langs je route die bij je auto passen.\n\nMet CarPlay zie je op het scherm van je auto laadpalen in de buurt en je vaste palen en groepen. Kies een paal om erheen te rijden.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
+                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.1.0").font(.headline)
+                    ScrollView { Text("Je navigeert nu in Laadvrij zelf, naar een paal of naar elk ander adres. Een stem vertelt waar je heen moet en je ziet welke rijstrook en afslag je nodig hebt.\n\nStaat er een file op je route? Dan zoeken we een snellere weg. Files, ongevallen en wegwerk zie je live in Nederland en Duitsland.\n\nVul bij vertrek in hoe vol je accu is. Haal je het niet in één keer, dan plannen we laadstops die bij je auto passen.\n\nRaakt je laadpaal onderweg vol, dan stellen we een vrije paal in de buurt voor.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
                     Button("Sluiten") { nieuw = false }.buttonStyle(Knop())
                 }.padding(24).presentationDetents([.medium, .large]).background(Theme.grond.ignoresSafeArea())
             }

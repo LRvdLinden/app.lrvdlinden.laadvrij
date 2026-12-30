@@ -44,9 +44,10 @@ class RitKaart(private val c: Context, private val rit: Rit, private val donker:
     fun stop() { view.onPause(); view.onStop(); view.onDestroy(); kaart = null; stijl = null }
 
     private fun lagen(s: Style) {
+        s.layers.filter { it.id.startsWith("poi") }.forEach { it.setProperties(visibility("none")) }      // winkels en prullenbakken leiden af tijdens het rijden
         listOf("anders", "route", "file", "bocht", "punten", "auto").forEach { s.addSource(GeoJsonSource(it)) }
         for (n in listOf("file", "ongeval", "pech", "obstakel", "werk", "dicht", "kruis")) c.resources.getIdentifier("verkeer_$n", "drawable", c.packageName).takeIf { it != 0 }?.let { s.addImage("v_$n", Bitmap.createScaledBitmap(BitmapFactory.decodeResource(c.resources, it, BitmapFactory.Options().apply { inScaled = false }), (40 * dpi).toInt(), (40 * dpi).toInt(), true)) }
-        s.addImage("auto", autoBeeld((62 * dpi).toInt())); s.addImage("doel", doelBeeld((46 * dpi).toInt()))
+        s.addImage("auto", autoBeeld((72 * dpi).toInt())); s.addImage("doel", doelBeeld((46 * dpi).toInt()))
         val rond = arrayOf(lineCap("round"), lineJoin("round"))
         val paars = if (donker) "#CDF24E" else "#5B2CC9"
         val boven = s.layers.firstOrNull { it is SymbolLayer }?.id      // onder de plaatsnamen
