@@ -12,5 +12,5 @@
 - Elke uitgave: Android `versionCode` (`android/version.properties`) en iOS-build (`ios/maak_project.py`) omhoog.
 - Navigatie: server `navi.php`, iOS `Kern/Navi.swift`+`Rit.swift`, Android `Navi.kt`+`Rit.kt` (zelfde regels, houd ze gelijk). Android Auto: `AutoDienst.kt`.
   CarPlay-navigatie wacht op Apple, zie `ios/CARPLAY.md`. Voorbeeldritten: workflows *Schermen* en *Schermen Android*.
-- Versies (Léon, 30-12-2026): Apple 1.0.0 (build 6) is mét navigatie, alles gaat in één keer live. Android 1.1.0, want 1.0.1 was al uit.
-  De tak `apple-1.0.0` is de terugvaloptie zonder navigatie (build 5).
+- Versies (Léon, 30-12-2026): alles is 1.0.0 build 7, op Apple én Android (versionCode 7). Afspraken voor deze uitgave: `docs/navigatie-build7.md`.
+  Terugvaltakken voor Apple: `apple-1.0.0-navigatie` (build 6) en `apple-1.0.0` (build 5, zonder navigatie).
