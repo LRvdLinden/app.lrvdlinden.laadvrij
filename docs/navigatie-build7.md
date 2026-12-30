@@ -33,7 +33,7 @@ ROUTE = wat er al was (`m,s,lijn,stappen,limiet,wegen,landen,via,verkeer,vertrag
   Eén melding of stem per toestel per incident. Verloopt vanzelf: flitser 90 min, file 30, ongeval 60, pech 45, obstakel/zicht/glad 60; elke bevestiging verlengt. Weg bij af >= bij + 2, of als de melder zelf nee zegt.
   429 bij te veel meldingen (30 per dag per internetadres, 1 per 20 s per toestel).
 
-`GET /parkeren?lat&lon&straal=1500` → {"garages":[{id,naam,lat,lon,m,plekken?,vrij?,open?,at?}]} (vrij alleen als live bekend)
+`POST /parkeren` {"lat","lon","straal":1500} (POST, zodat je plek niet in het logboek van de host komt) → {"garages":[{id,naam,lat,lon,m,plekken?,vrij?,open?,at?}]} (vrij alleen als live bekend)
 `POST /navi/langs` {"lijn","soort":"koffie"|"toilet"|"supermarkt"|"eten"|"snellader"} → {"plekken":[{naam,lat,lon,op,m}]} hooguit 20, op volgorde van de route. iPhone gebruikt hiervoor MKLocalSearch; Android dit adres.
 
 ## 2. Wat de gebruiker krijgt (iPhone en Android gelijk, zelfde woorden)
@@ -78,5 +78,5 @@ Android-varianten: live ritmelding (Android 16: ProgressStyle, anders een gewone
 ## 3. Regels
 - iPhone en Android rekenen gelijk; verschillen kort in de code uitleggen. Bestaande namen en stijl volgen (compact, Nederlandse namen).
 - Geen flitsgegevens buiten Nederland, nooit "alcoholcontrole". Onderweg geen vrije tekst laten typen.
-- Privacy: we bewaren van een melding alleen soort, plek, richting, tijd en een niet-herleidbare code; na 24 uur gewist. Ritten, thuis, werk en parkeerplek staan alleen op het toestel.
+- Privacy: we bewaren van een melding alleen soort, plek, richting, tijd en een niet-herleidbare code; binnen 24 uur gewist. Ritten, thuis, werk en parkeerplek staan alleen op het toestel.
 - Elke agent wijzigt alleen zijn eigen mappen en commit alleen die (`git add <pad>`, `git commit`, `git pull --rebase --autostash origin main`, `git push origin HEAD:main`). Commits in het Nederlands. Geen geheimen.
