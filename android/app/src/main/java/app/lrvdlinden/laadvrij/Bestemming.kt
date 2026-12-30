@@ -35,9 +35,9 @@ import androidx.compose.ui.zIndex
 import kotlinx.coroutines.delay
 
 val MODI: List<Triple<String, String, ImageVector>> = listOf(Triple("auto", "Auto", Icons.Outlined.DirectionsCar), Triple("fiets", "Fiets", Icons.AutoMirrored.Outlined.DirectionsBike), Triple("lopen", "Lopen", Icons.AutoMirrored.Outlined.DirectionsWalk))
-@Composable fun ModusKeuze(nu: String, kies: (String) -> Unit) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { MODI.forEach { (w, t, icoon) -> val aan = nu == w; val kleur = if (aan) (if (K.donker) Inkt else Color.White) else K.tekst
-    Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(14.dp)).background(if (aan) (if (K.donker) Limoen else Paars) else K.vlak).clickable(role = Role.RadioButton) { kies(w) }.semantics { selected = aan }.padding(horizontal = 4.dp), Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
-        Icon(icoon, null, Modifier.size(20.dp), kleur); Text(t, color = kleur, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false) } } }
+@Composable fun ModusKeuze(nu: String, vlak: Color = K.vlak, kies: (String) -> Unit) = Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { MODI.forEach { (w, t, icoon) -> val aan = nu == w; val kleur = if (aan) (if (K.donker) Inkt else Color.White) else K.tekst
+    Row(Modifier.weight(1f).heightIn(min = 46.dp).clip(RoundedCornerShape(14.dp)).background(if (aan) (if (K.donker) Limoen else Paars) else vlak).clickable(role = Role.RadioButton) { kies(w) }.semantics { selected = aan }.padding(horizontal = 4.dp), Arrangement.spacedBy(5.dp, Alignment.CenterHorizontally), Alignment.CenterVertically) {
+        if (androidx.compose.ui.platform.LocalDensity.current.fontScale < 1.3f) Icon(icoon, null, Modifier.size(20.dp), kleur); Text(t, color = kleur, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 1, softWrap = false) } } }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun Blad(weg: () -> Unit, inhoud: @Composable ColumnScope.() -> Unit) = ModalBottomSheet(weg, sheetState = rememberModalBottomSheetState(true), containerColor = K.grond) { BladInhoud(inhoud) }
@@ -96,7 +96,7 @@ val MODI: List<Triple<String, String, ImageVector>> = listOf(Triple("auto", "Aut
         Row(Modifier.fillMaxWidth().zIndex(if (sleep == i) 1f else 0f).graphicsLayer { translationY = if (sleep == nu) dy else 0f }.then(if (sleep == i) Modifier.shadow(12.dp, RoundedCornerShape(18.dp)) else Modifier).onSizeChanged { hoog = it.height }.background(K.vlak, RoundedCornerShape(18.dp))
             .semantics { customActions = listOfNotNull(if (i > 0) CustomAccessibilityAction("Omhoog") { actie(i, i - 1) } else null, if (i < l.size - 1) CustomAccessibilityAction("Omlaag") { actie(i, i + 1) } else null) }.padding(start = 12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             Box(Modifier.size(30.dp).background(Paars, CircleShape), Alignment.Center) { Text("${i + 1}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-            Text(x.naam, Modifier.weight(1f).padding(vertical = 12.dp), fontWeight = FontWeight.SemiBold, maxLines = 2)
+            Text(x.naam, Modifier.weight(1f).padding(vertical = 12.dp), fontWeight = FontWeight.SemiBold, maxLines = 3)
             IconButton({ l = l - x; zet(l) }) { Icon(Icons.Outlined.Close, "Verwijder ${x.naam}", tint = K.grijs) }
             Box(Modifier.size(48.dp).pointerInput(Unit) { detectVerticalDragGestures({ sleep = nu; dy = 0f }, { sleep = -1; zet(l) }, { sleep = -1; zet(l) }) { e, d -> e.consume(); dy += d; val stap = hoog + 8.dp.toPx()
                 if (dy > stap / 2 && nu < l.size - 1) { l = Stops.schuif(l, nu, nu + 1); sleep = nu + 1; dy -= stap } else if (dy < -stap / 2 && nu > 0) { l = Stops.schuif(l, nu, nu - 1); sleep = nu - 1; dy += stap } } }, Alignment.Center) { Icon(Icons.Outlined.DragHandle, null, tint = K.grijs) }
@@ -109,7 +109,7 @@ val MODI: List<Triple<String, String, ImageVector>> = listOf(Triple("auto", "Aut
 
 @Composable fun ColumnScope.MeldInhoud(meld: (String) -> Unit) {
     Groot("Wat zie je?", maat = 28)
-    Rit.MELDINGEN.chunked(2).forEach { rij -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) { rij.forEach { (w, t) ->
+    Rit.MELDINGEN.chunked(if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.25f) 1 else 2).forEach { rij -> Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) { rij.forEach { (w, t) ->
         Row(Modifier.weight(1f).fillMaxHeight().heightIn(min = 82.dp).clip(RoundedCornerShape(22.dp)).background(K.vlak).clickable(role = Role.Button) { meld(w) }.padding(12.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(beeldVan(w)), null, Modifier.size(48.dp)); Text(t, fontWeight = FontWeight.Bold, fontSize = 17.sp) } } } }
     Klein("Meld alleen als het veilig kan. Een flitser is een snelheidscontrole.")

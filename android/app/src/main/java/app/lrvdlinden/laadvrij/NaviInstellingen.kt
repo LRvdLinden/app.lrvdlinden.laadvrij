@@ -40,9 +40,9 @@ const val FLITS_UITLEG = "Werkt alleen in Nederland. In Duitsland, Frankrijk en 
     Box(Modifier.fillMaxSize().background(K.grond)) { Pagina {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { GlasKnop(Icons.AutoMirrored.Outlined.ArrowBack, "Terug", klik = weg); Groot("Navigatie", maat = 32) }
         Groot("Jouw icoon", maat = 22)
-        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { NaviKeuzes.ICONEN.forEach { (w, t) -> val aan = k.icoon == w; val v = RoundedCornerShape(20.dp)
+        NaviKeuzes.ICONEN.chunked(if (LocalDensity.current.fontScale > 1.25f) 2 else 4).forEach { rij -> Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { rij.forEach { (w, t) -> val aan = k.icoon == w; val v = RoundedCornerShape(20.dp)
             Column(Modifier.weight(1f).clip(v).background(if (aan) K.vrijVlak else K.vlak).border(2.dp, if (aan) K.accent else Color.Transparent, v).clickable(role = Role.RadioButton) { zet(k.copy(icoon = w)) }.semantics { selected = aan }.padding(vertical = 12.dp), Arrangement.spacedBy(6.dp), Alignment.CenterHorizontally) {
-                IcoonBeeld(w, 52.dp); Text(t, color = if (aan) K.vrijTekst else K.tekst, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, softWrap = false) } } }
+                IcoonBeeld(w, 52.dp); Text(t, color = if (aan) K.vrijTekst else K.tekst, fontWeight = FontWeight.Bold, fontSize = 14.sp, maxLines = 1, softWrap = false) } } } }
         Groot("Routes", maat = 22)
         Vlak {
             Schakel("Snelwegen vermijden", "Over gewone wegen, meestal langzamer", k.snelweg) { zet(k.copy(snelweg = it)) }
