@@ -1,4 +1,4 @@
-import Foundation
+import CoreLocation
 
 /// Een route die je met een naam bewaart.
 struct BewaardeRoute: Codable, Hashable, Identifiable, Sendable {
@@ -41,6 +41,7 @@ final class Plaatsen {
 }
 
 extension Plek {
+    var punt: CLLocationCoordinate2D { .init(latitude: lat, longitude: lon) }
     static let thuisId = "thuis", werkId = "werk", autoId = "auto"
     /// Een adres of bedrijf. Het nummer volgt uit de plek, zodat dezelfde plek maar één keer in een lijst staat.
     static func adres(_ naam: String, _ lat: Double, _ lon: Double) -> Plek { Plek(id: String(format: "adres:%.5f,%.5f", lat, lon), naam: naam, lat: lat, lon: lon) }

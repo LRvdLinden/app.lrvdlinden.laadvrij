@@ -5,7 +5,7 @@ import SwiftUI
 @MainActor
 final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate {
     private final class Lijn: MKPolyline { var soort = "" }
-    private final class Punt: MKPointAnnotation { var soort = "" }
+    private final class Punt: MKPointAnnotation { var soort = "", nummer = 0 }
     let kaart = MKMapView()
     /// Ruimte die panelen innemen, zodat de auto en de hele route zichtbaar blijven.
     var rand = UIEdgeInsets(top: 230, left: 40, bottom: 200, right: 40) { didSet { if rand != oldValue { overzichtGezet = false; werkBij() } } }
@@ -14,8 +14,10 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     private let rit = Rit.shared, auto = Punt(), autoBeeld = AutoBeeld()
     private var versie = -1, verkeerVersie = -1, bochtStap = -1, keuze = -1, overzichtGezet = false, actief = true
 
-    private var stopAantal = 0
-    private var aantalStops: Int { if rit.fase == .kiezen, case .stops(let p)? = rit.bereik[rit.keuze] { p.stops.count + 100 * (Int(p.stops.first?.km ?? 0)) } else { rit.stops.count } }
+    private var halten: [String] = [], stijl = "", lichten: [Double] = [], meeVersie = -1, icoon: RitIcoon?
+    private var haltenNu: [String] { rit.haltenInBeeld.map(\.id) }
+    /// Alles uit de instellingen dat bepaalt wat er getekend wordt.
+    private var stijlNu: String { let i = NaviInstellingen.shared; return [i.files, i.ongevallen, i.wegwerk, i.bruggen, i.flits, i.anderen].map { $0 ? "1" : "0" }.joined() }
 
     init() {
         super.init(frame: .zero)
@@ -29,7 +31,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     override func willMove(toWindow w: UIWindow?) { super.willMove(toWindow: w); actief = w != nil; if actief { overzichtGezet = false; volg() } }
     override func layoutSubviews() { super.layoutSubviews(); if rit.fase == .kiezen || rit.overzicht { overzichtGezet = false; werkBij() } }
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith o: UIGestureRecognizer) -> Bool { true }
-    @objc private func schuif(_ g: UIGestureRecognizer) { if g.state == .began, rit.fase == .rijden { los = true } }
+    @objc private func schuif(_ g: UIGestureRecognizer) { if g.state == .began, rit.fase == .rijden || rit.fase == .uit { los = true } }
     func terug() { los = false; rit.overzicht = false; werkBij() }
 
     private func volg() {
@@ -38,22 +40,44 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     }
 
     private func werkBij() {
-        let r = rit
-        if versie != r.versie || verkeerVersie != r.verkeerVersie || keuze != r.keuze || stopAantal != aantalStops { stopAantal = aantalStops; versie = r.versie; verkeerVersie = r.verkeerVersie; keuze = r.keuze; bochtStap = -1; overzichtGezet = false; teken() }
+        let r = rit, i = NaviInstellingen.shared, h = haltenNu, st = stijlNu
+        if icoon != i.icoon { icoon = i.icoon; autoBeeld.icoon = i.icoon }
+        if r.fase == .uit, Meerijden.shared.aan { rijMee(st); return }
+        meeVersie = -1
+        if versie != r.versie || verkeerVersie != r.verkeerVersie || keuze != r.keuze || halten != h || stijl != st { halten = h; stijl = st; versie = r.versie; verkeerVersie = r.verkeerVersie; keuze = r.keuze; bochtStap = -1; overzichtGezet = false; teken() }
+        if lichten != r.lichten { lichten = r.lichten; tekenLichten() }
         if r.fase == .rijden, bochtStap != r.stap { bochtStap = r.stap; tekenBocht() }
         guard let p = r.plek else { if r.fase == .kiezen { toonAlles() }; return }
         if auto.title == nil { auto.title = "Jij"; auto.coordinate = p; kaart.addAnnotation(auto) }
         if r.fase == .kiezen || r.overzicht { auto.coordinate = p; autoBeeld.transform = CGAffineTransform(rotationAngle: (r.koers - kaart.camera.heading) * .pi / 180); toonAlles(); return }
         overzichtGezet = false
         let snel = r.snelheid, dichtbij = r.totStap < 350 && snel < 75
-        let ver: Double = snel > 85 ? 950 : snel > 55 ? 700 : dichtbij ? 380 : 520
-        let hoek = r.koers * .pi / 180, voor = ver * 0.24 / 111_195
+        volg(p, koers: r.koers, ver: r.vervoer == .lopen ? 280 : snel > 85 ? 950 : snel > 55 ? 700 : dichtbij ? 380 : 520)
+    }
+    /// Kaart achter je aan, met je rijrichting of het noorden boven, schuin of plat.
+    private func volg(_ p: CLLocationCoordinate2D, koers k: Double, ver: Double) {
+        let i = NaviInstellingen.shared, hoek = k * .pi / 180, voor = i.noordBoven ? 0 : ver * (i.schuin ? 0.24 : 0.16) / 111_195, afstand = i.schuin ? ver : ver * 1.5
         let mid = CLLocationCoordinate2D(latitude: p.latitude + voor * cos(hoek), longitude: p.longitude + voor * sin(hoek) / cos(p.latitude * .pi / 180))
         UIView.animate(withDuration: 1, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction]) { [self] in
             auto.coordinate = p
-            if los { autoBeeld.transform = CGAffineTransform(rotationAngle: (r.koers - kaart.camera.heading) * .pi / 180) }
-            else { autoBeeld.transform = .identity; kaart.camera = MKMapCamera(lookingAtCenter: mid, fromDistance: ver, pitch: 62, heading: r.koers) }
+            if los { autoBeeld.transform = CGAffineTransform(rotationAngle: (k - kaart.camera.heading) * .pi / 180) }
+            else {
+                autoBeeld.transform = i.noordBoven ? CGAffineTransform(rotationAngle: hoek) : .identity
+                kaart.camera = MKMapCamera(lookingAtCenter: mid, fromDistance: afstand, pitch: i.schuin ? 62 : 0, heading: i.noordBoven ? 0 : k)
+            }
         }
+    }
+    /// Meerijden: geen route, wel alles wat er om je heen speelt.
+    private func rijMee(_ st: String) {
+        let m = Meerijden.shared
+        if meeVersie != m.versie || stijl != st {
+            meeVersie = m.versie; stijl = st; versie = -1
+            kaart.removeOverlays(kaart.overlays); kaart.removeAnnotations(kaart.annotations.filter { ($0 as? Punt)?.soort != "auto" })
+            for x in m.rond where NaviInstellingen.shared.toont(x) { punt(x.soort, NaviTekst.melding(x), .init(latitude: x.lat, longitude: x.lon)) }
+        }
+        guard let p = m.plek else { return }
+        if auto.title == nil { auto.title = "Jij"; auto.coordinate = p; kaart.addAnnotation(auto) }
+        volg(p, koers: m.koers, ver: m.snelheid > 85 ? 1500 : 1000)
     }
     private func toonAlles() {
         guard !overzichtGezet, bounds.width > 0, let s = rit.spoor else { return }; overzichtGezet = true
@@ -63,6 +87,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     }
 
     private func lijn(_ p: [CLLocationCoordinate2D], _ soort: String) { guard p.count > 1 else { return }; let l = Lijn(coordinates: p, count: p.count); l.soort = soort; kaart.addOverlay(l, level: .aboveRoads) }
+    @discardableResult private func punt(_ soort: String, _ titel: String, _ c: CLLocationCoordinate2D, nummer: Int = 0) -> Punt { let a = Punt(); a.soort = soort; a.nummer = nummer; a.title = titel; a.coordinate = c; kaart.addAnnotation(a); return a }
     private func teken() {
         kaart.removeOverlays(kaart.overlays); kaart.removeAnnotations(kaart.annotations.filter { ($0 as? Punt)?.soort != "auto" })
         guard let s = rit.spoor, let r = rit.route else { return }
@@ -70,16 +95,29 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         lijn(s.punten, "rand"); lijn(s.punten, "route")
         for x in r.verkeer {
             if x.soort == "file", let l = x.lengte { lijn(s.stuk(Double(x.op), Double(x.op + l)), (x.kmu ?? 40) < 25 ? "stil" : "langzaam") }
-            guard x.soort != "snelheid" else { continue }
-            let a = Punt(); a.soort = x.soort; a.title = NaviTekst.melding(x); a.coordinate = x.soort == "file" ? s.plek(Double(x.op)) : .init(latitude: x.lat, longitude: x.lon); kaart.addAnnotation(a)
+            guard x.soort != "snelheid", NaviInstellingen.shared.toont(x) else { continue }
+            punt(x.soort, NaviTekst.melding(x), x.soort == "file" ? s.plek(Double(x.op)) : .init(latitude: x.lat, longitude: x.lon))
         }
-        let tussen: [Laadstop] = if rit.fase == .kiezen, case .stops(let p)? = rit.bereik[rit.keuze] { p.stops } else { rit.stops }
-        for x in tussen { let a = Punt(); a.soort = "doel"; a.title = x.lader.naam; a.coordinate = .init(latitude: x.lader.lat, longitude: x.lader.lon); kaart.addAnnotation(a) }
-        if let d = rit.doel { let a = Punt(); a.soort = "doel"; a.title = d.naam; a.coordinate = .init(latitude: d.lat, longitude: d.lon); kaart.addAnnotation(a) }
+        if NaviInstellingen.shared.flits, rit.vervoer == .auto {
+            for x in r.flits where NaviInstellingen.shared.anderen || x.soort != "flitser" {
+                if x.soort == "traject", let l = x.lengte { lijn(s.stuk(Double(x.op), Double(x.op + l)), "traject") }
+                punt(x.soort, NaviTekst.standaard(x.soort), s.plek(Double(x.op)))
+            }
+        }
+        var n = 0
+        for x in rit.haltenInBeeld { if x.laad == nil { n += 1 }; punt(x.laad == nil ? "stop" : "laadstop", x.plek.naam, x.plek.punt, nummer: n) }
+        if let d = rit.doel { punt("finish", d.naam, d.punt) }
+        lichten = []
+    }
+    /// Klein lichtje bij de eerstvolgende twee kruispunten.
+    private func tekenLichten() {
+        kaart.removeAnnotations(kaart.annotations.filter { ($0 as? Punt)?.soort == "licht" })
+        guard rit.fase == .rijden, let s = rit.spoor else { return }
+        for m in lichten { punt("licht", "Verkeerslichten", s.plek(m)) }
     }
     private func tekenBocht() {
         kaart.removeOverlays(kaart.overlays.filter { ($0 as? Lijn)?.soort == "bocht" })
-        guard let s = rit.spoor, let h = rit.huidig, h.soort != "aankomst", h.soort != "laadstop", s.stapOp.indices.contains(rit.stap) else { return }
+        guard let s = rit.spoor, let h = rit.huidig, !["aankomst", "laadstop", "stop"].contains(h.soort), s.stapOp.indices.contains(rit.stap) else { return }
         let m = s.stapOp[rit.stap]; lijn(s.stuk(max(0, m - 45), min(s.lengte, m + 45)), "bocht")
     }
 
@@ -93,6 +131,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         case "langzaam": r.strokeColor = UIColor(Theme.oranje); r.lineWidth = 11
         case "stil": r.strokeColor = UIColor(red: 0.76, green: 0.15, blue: 0.11, alpha: 1); r.lineWidth = 11
         case "bocht": r.strokeColor = donker ? UIColor(Theme.paars) : UIColor(Theme.limoen); r.lineWidth = 6
+        case "traject": r.strokeColor = donker ? UIColor(Theme.inkt) : .white; r.lineWidth = 4; r.lineDashPattern = [2, 12]
         default: r.strokeColor = donker ? UIColor(Theme.limoen) : UIColor(Theme.paars); r.lineWidth = 11
         }
         return r
@@ -100,22 +139,26 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     func mapView(_ v: MKMapView, viewFor a: MKAnnotation) -> MKAnnotationView? {
         guard let p = a as? Punt else { return nil }
         if p.soort == "auto" { let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); x.frame = CGRect(x: 0, y: 0, width: 64, height: 64); autoBeeld.frame = x.bounds; x.addSubview(autoBeeld); x.displayPriority = .required; x.zPriority = .max; return x }
-        if p.soort == "doel" { let x = MKMarkerAnnotationView(annotation: a, reuseIdentifier: nil); x.glyphImage = UIImage(systemName: "bolt.fill"); x.markerTintColor = UIColor(Theme.inkt); x.glyphTintColor = UIColor(Theme.limoen); x.displayPriority = .required; return x }
+        func eigen(_ i: UIImage, _ voor: MKFeatureDisplayPriority = .required) -> MKAnnotationView { let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); x.image = i; x.displayPriority = voor; x.canShowCallout = true; return x }
+        switch p.soort {
+        case "finish":
+            let m = CGSize(width: 58, height: 62), x = eigen(RitTekening.beeld(m) { RitTekening.vlag($0) }); x.zPriority = .defaultSelected
+            x.centerOffset = CGPoint(x: m.width * 0.34, y: -m.height * 0.45); return x        // de voet van de stok staat op de bestemming
+        case "stop": return eigen(RitTekening.stop(p.nummer))
+        case "laadstop": return eigen(RitTekening.laadstop)
+        case "licht": return eigen(RitTekening.licht, .defaultHigh)
+        default: break
+        }
         let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); let b = UIImageView(image: UIImage(named: "verkeer_" + p.soort)); b.frame = CGRect(x: 0, y: 0, width: 38, height: 38); x.frame = b.bounds; x.addSubview(b); x.displayPriority = p.soort == "werk" ? .defaultLow : .defaultHigh; x.canShowCallout = true; return x
     }
 }
 
-/// De pijl die jou voorstelt: inktblauw met een limoen hart.
+/// Het icoon dat jou voorstelt; welk dat is kies je bij Instellingen > Navigatie.
 private final class AutoBeeld: UIView {
+    var icoon = RitIcoon.pijl { didSet { setNeedsDisplay() } }
     override init(frame: CGRect) { super.init(frame: frame); backgroundColor = .clear; isUserInteractionEnabled = false; layer.shadowOpacity = 0.35; layer.shadowRadius = 5; layer.shadowOffset = CGSize(width: 0, height: 4) }
     required init?(coder: NSCoder) { nil }
-    override func draw(_ r: CGRect) {
-        let w = r.width, h = r.height
-        func pijl(_ i: CGFloat) -> UIBezierPath { let p = UIBezierPath(); p.move(to: CGPoint(x: w / 2, y: h * 0.06 + i)); p.addLine(to: CGPoint(x: w * 0.88 - i, y: h * 0.86 - i * 0.6)); p.addLine(to: CGPoint(x: w / 2, y: h * 0.68 - i * 0.3)); p.addLine(to: CGPoint(x: w * 0.12 + i, y: h * 0.86 - i * 0.6)); p.close(); p.lineJoinStyle = .round; return p }
-        UIColor.white.setFill(); UIColor.white.setStroke(); let a = pijl(4); a.lineWidth = 7; a.stroke(); a.fill()
-        UIColor(Theme.inkt).setFill(); pijl(6).fill()
-        UIColor(Theme.limoen).setFill(); let k = UIBezierPath(); k.move(to: CGPoint(x: w / 2, y: h * 0.33)); k.addLine(to: CGPoint(x: w * 0.62, y: h * 0.6)); k.addLine(to: CGPoint(x: w / 2, y: h * 0.545)); k.addLine(to: CGPoint(x: w * 0.38, y: h * 0.6)); k.close(); k.fill()
-    }
+    override func draw(_ r: CGRect) { RitTekening.icoon(icoon, r) }
 }
 
 struct RitKaart: UIViewRepresentable {
@@ -179,7 +222,8 @@ struct StapPijl: View {
             case "rotonde":
                 Circle().stroke(kleur.opacity(0.35), lineWidth: maat * 0.115).frame(width: maat * 0.42, height: maat * 0.42).offset(y: -maat * 0.04)
                 RotondePijl(pijl: stap.pijl).stroke(accent, style: dik)
-            case "aankomst", "laadstop": Image(systemName: "bolt.fill").font(.system(size: maat * 0.62)).foregroundStyle(accent)
+            case "aankomst", "stop": Image(systemName: stap.soort == "stop" ? "mappin.circle.fill" : "flag.checkered").font(.system(size: maat * 0.58, weight: .semibold)).foregroundStyle(accent)
+            case "laadstop": Image(systemName: "bolt.fill").font(.system(size: maat * 0.62)).foregroundStyle(accent)
             case "afrit":
                 Capsule().fill(kleur.opacity(0.4)).frame(width: maat * 0.115, height: maat * 0.78).offset(x: maat * (stap.pijl.contains("links") ? 0.16 : -0.16))
                 Pijl(soort: stap.pijl).stroke(accent, style: dik)

@@ -28,6 +28,7 @@ struct Hoofd: View {
     @Environment(\.scenePhase) private var fase
     @AppStorage("onboarding.done") private var klaar = false
     @State private var splash = true
+    @State private var onderbroken: BewaardeRit?
     #if DEBUG
     private let demo = Demo.scherm != nil
     #else
@@ -48,13 +49,17 @@ struct Hoofd: View {
             if !klaar && !demo {
                 Welkom { withAnimation { klaar = true }; if staat.favorieten.isEmpty { staat.tab = .kaart } }.transition(.opacity)
             }
+            if Meerijden.shared.aan { MeerijdenScherm().transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(1) }
             if Rit.shared.bezig { RitScherm().transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(1) }
+            if !Rit.shared.bezig, !Meerijden.shared.aan { VStack { Spacer(); BerichtBalk() }.padding(.bottom, 70).zIndex(2) }
             if splash { Splash().transition(.opacity) }
         }
         #if DEBUG
-        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing", "groepmaken"].contains(Demo.scherm ?? "") }, set: { _ in })) {
+        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing", "groepmaken", "naviinst", "naviinst2"].contains(Demo.scherm ?? "") }, set: { _ in })) {
             switch Demo.scherm {
             case "scan": ScanScherm()
+            case "naviinst": NavigationStack { NaviInstellingenScherm(sluitbaar: true) }
+            case "naviinst2": NavigationStack { NaviInstellingenScherm(sluitbaar: true).defaultScrollAnchor(.bottom) }
             case "filter": Filters()
             case "groepmaken": if let g = staat.groepen.first { GroepBewerken(groep: g, rond: g.palen.first) }
             case "auto": NavigationStack { AutoKeuze(sluitbaar: true) }
@@ -62,15 +67,26 @@ struct Hoofd: View {
             }
         }
         #endif
-        .animation(.spring(duration: 0.45), value: Rit.shared.bezig)
+        .animation(.spring(duration: 0.45), value: Rit.shared.bezig).animation(.spring(duration: 0.45), value: Meerijden.shared.aan)
+        .sheet(item: $staat.venster) { v in
+            switch v {
+            case .bestemming: Bestemming()
+            case .melden: MeldScherm().presentationDetents([.large]).presentationCornerRadius(32)
+            }
+        }
+        .alert("Verder met je rit?", isPresented: Binding(get: { onderbroken != nil }, set: { if !$0 { onderbroken = nil } }), presenting: onderbroken) { b in
+            Button("Verder") { Rit.shared.verder(b) }
+            Button("Stop de rit", role: .cancel) { Rit.bewaard = nil }
+        } message: { b in Text("Je was onderweg naar \(b.doel.naam).") }
         #if DEBUG
         .task { DemoRit.start(Demo.scherm) }
         #endif
         .onOpenURL { staat.open(url: $0) }
-        .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig)
+        .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig && !Meerijden.shared.aan && onderbroken == nil && staat.venster == nil)
         .task {
             try? await Task.sleep(for: .milliseconds(900))
             withAnimation(.easeOut(duration: 0.3)) { splash = false }
+            if !demo, klaar, !Rit.shared.bezig, !Meerijden.shared.aan { onderbroken = Rit.bewaard }
         }
         .task(id: fase) {
             guard fase == .active else { staat.locatie.stop(); return }

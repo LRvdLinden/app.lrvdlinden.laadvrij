@@ -97,7 +97,7 @@ final class Reisplanner {
     #endif
 
     /// Rijden met deze bestemming, vanaf waar je nu bent. De navigatie plant de stops opnieuw met het verkeer van nu.
-    func rijd() { if let naar { Staat.shared.rijd(Plek(id: "adres", naam: naar.naam, lat: naar.lat, lon: naar.lon)) } }
+    func rijd() { if let naar { Staat.shared.rijd(Plek.adres(naar.naam, naar.lat, naar.lon)) } }
 }
 
 func punten(_ p: MKPolyline) -> [Punt] {
