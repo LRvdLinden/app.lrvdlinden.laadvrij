@@ -21,6 +21,8 @@ function lvRespond(int $status, mixed $data = null, array $headers = []): void {
     foreach ($headers as $h) header($h);
     if ($status !== 204) { header('content-type: application/json; charset=utf-8'); echo lvJson($data); }
 }
+/** Het antwoord is compleet: de app hoeft niet te wachten op wat we daarna nog doen. */
+function lvKlaar(): void { if (function_exists('fastcgi_finish_request')) fastcgi_finish_request(); elseif (function_exists('litespeed_finish_request')) litespeed_finish_request(); }
 function lvBody(): array {
     $raw = (string)file_get_contents('php://input', false, null, 0, 65536);
     if ($raw === '') return $_POST ?: [];
@@ -148,17 +150,17 @@ try {
     lvRespond(500, ['error' => str_contains($e->getMessage(), 'SQLSTATE') ? 'Databasefout' : 'Serverfout']);
 }
 if ($forward) {
-    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    lvKlaar();
     lvStatsForward($forward[0], $forward[1]);
 }
 if ($verkeer) {   // er rijdt iemand: het verkeer alvast verversen voor de volgende vraag
-    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    lvKlaar();
     ignore_user_abort(true); @set_time_limit(90); lvVerkeerVers();
 }
 if ($gids || ($public && $method === 'GET')) {   // de gids de eerste keer vullen; en bijspringen als de cronjob stilstaat
     $oud = lvNow() - max(kvAt('drukte'), kvAt('drukte_poging')) > 35 * 60;
     if ($gids || $oud || lvNow() - kvAt('palen_tick') > 180) {
-        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        lvKlaar();
         ignore_user_abort(true); @set_time_limit(180);
         $slot = fopen(sys_get_temp_dir() . '/laadvrij-cron-' . md5(__DIR__) . '.lock', 'c');   // zelfde slot als cron.php: nooit dubbel
         if ($slot && flock($slot, LOCK_EX | LOCK_NB)) {

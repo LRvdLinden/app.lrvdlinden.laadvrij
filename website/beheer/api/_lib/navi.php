@@ -68,6 +68,14 @@ function lvLijnIn(array $p): string {
     return $s;
 }
 
+/** De lijn die een app meestuurt. Langer dan 10.000 km is geen rit: zonder grens zou een verzonnen zigzag de server minutenlang bezighouden. */
+function lvLijnInvoer(array $b): array {
+    $s = $b['lijn'] ?? null; if (!is_string($s) || strlen($s) < 4 || strlen($s) > 60000) throw new HttpError(400, 'Ongeldige route');
+    $p = lvLijnUit($s); $m = 0.0; if (count($p) < 2) throw new HttpError(400, 'Ongeldige route');
+    foreach ($p as $i => [$a, $o]) if (abs($a) > 85 || abs($o) > 180 || $i && ($m += lvAfstand($p[$i - 1][0], $p[$i - 1][1], $a, $o)) > 1e7) throw new HttpError(400, 'Ongeldige route');
+    return $p;
+}
+
 /** Zoekt snel waar een punt op een route ligt. */
 final class LvSpoor {
     public array $p; public array $af = [0.0]; private array $vak = [];
@@ -214,15 +222,16 @@ function lvLeesFiles(string $gz): array {
 }
 
 /** Haalt het verkeer hooguit elke anderhalve minuut op, en alleen als er iemand rijdt. */
-function lvVerkeerVers(int $maxOud = 90): void {
+function lvVerkeerVers(int $maxOud = 90, int $sec = 25): void {
     if (lvNow() - (int)lvGidsMeta('verkeer')['at'] < $maxOud) return;
     $slot = fopen(sys_get_temp_dir() . '/laadvrij-verkeer-' . md5(__DIR__) . '.lock', 'c');
     if (!$slot || !flock($slot, LOCK_EX | LOCK_NB)) return;
     try {
-        $haal = function (string $f): string { $r = lvHttp('GET', LV_NDW_OPEN . $f . '.xml.gz', [LV_UA], null, 25); return $r['status'] === 200 ? $r['body'] : ''; };
         $oud = json_decode((string)lvGidsMeta('verkeer')['v'], true) ?: []; $nu = lvNow(); $l = [];
-        foreach (['beeld' => 'actueel_beeld', 'matrix' => 'Matrixsignaalinformatie', 'files' => 'snelheden_en_intensiteiten_meetgegevens', 'bruggen' => 'planningsfeed_brugopeningen'] as $k => $f) {
-            $gz = $haal($f); $d = null;
+        $bron = array_map(fn($f) => LV_NDW_OPEN . $f . '.xml.gz', ['beeld' => 'actueel_beeld', 'matrix' => 'Matrixsignaalinformatie', 'files' => 'snelheden_en_intensiteiten_meetgegevens', 'bruggen' => 'planningsfeed_brugopeningen']);
+        foreach (lvHttpSamen($bron, $sec) as $k => $r) {
+            // een storingspagina met status 200 is geen leeg verkeersbeeld
+            $gz = $r['status'] === 200 && str_starts_with($r['body'], "\x1f\x8b") ? $r['body'] : ''; $d = null;
             if ($gz !== '') $d = $k === 'files' ? lvLeesFiles($gz) : match ($k) { 'beeld' => lvLeesBeeld((string)@gzdecode($gz), $nu), 'bruggen' => lvLeesBruggen((string)@gzdecode($gz), $nu), default => lvLeesMatrix((string)@gzdecode($gz)) };
             // valt een bestand even weg, dan houden we het vorige hooguit 10 minuten vast
             if ($d === null && $nu - (int)($oud[$k . 'At'] ?? 0) < 600) { $l[$k] = $oud[$k] ?? []; $l[$k . 'At'] = $oud[$k . 'At']; } else { $l[$k] = $d ?? []; $l[$k . 'At'] = $d === null ? 0 : $nu; }
@@ -231,7 +240,7 @@ function lvVerkeerVers(int $maxOud = 90): void {
     } finally { flock($slot, LOCK_UN); fclose($slot); }
 }
 function lvVerkeerNl(): array {
-    $r = lvGidsMeta('verkeer'); if (lvNow() - (int)$r['at'] > 900) { lvVerkeerVers(); $r = lvGidsMeta('verkeer'); }
+    $r = lvGidsMeta('verkeer'); if (lvNow() - (int)$r['at'] > 900) { lvVerkeerVers(90, 8); $r = lvGidsMeta('verkeer'); }
     if (lvNow() - (int)$r['at'] > 900) return [];
     $j = json_decode((string)$r['v'], true) ?: []; return array_merge($j['files'] ?? [], array_values(array_filter($j['beeld'] ?? [], fn($x) => !in_array($x['soort'], LV_SOORT_V2, true))), $j['matrix'] ?? []);
 }
@@ -239,17 +248,17 @@ function lvVerkeerNl(): array {
 // ------------------------------------------------------------------ verkeer in Duitsland
 
 function lvVerkeerDe(array $wegen): array {
-    $uit = [];
+    $uit = $vraag = $vers = [];
     foreach (array_slice($wegen, 0, 8) as $w) {
         $k = 'route_de:' . $w;
         if (lvNow() - kvAt($k) < 240 && ($j = kvJson($k)) !== null) { $uit = array_merge($uit, $j); continue; }
-        $l = [];
-        foreach (['warning', 'closure'] as $dienst) {
-            $r = lvHttp('GET', LV_AUTOBAHN . $w . '/services/' . $dienst, [LV_UA], null, 8);
-            foreach (($r['status'] === 200 ? json_decode($r['body'], true) : [])[$dienst] ?? [] as $x) if ($v = lvLeesAutobahn($x, $w)) $l[] = $v;
-        }
-        kvSet($k, lvJson($l)); $uit = array_merge($uit, $l);
+        $vers[$w] = []; foreach (['warning', 'closure'] as $dienst) $vraag["$w|$dienst"] = LV_AUTOBAHN . $w . '/services/' . $dienst;
     }
+    // alles tegelijk: na elkaar liep dit bij een storing op tot ruim twee minuten
+    foreach ($vraag ? lvHttpSamen($vraag, 6) : [] as $k => $r) {
+        [$w, $dienst] = explode('|', $k); foreach (($r['status'] === 200 ? json_decode($r['body'], true) : [])[$dienst] ?? [] as $x) if ($v = lvLeesAutobahn($x, $w)) $vers[$w][] = $v;
+    }
+    foreach ($vers as $w => $l) { kvSet('route_de:' . $w, lvJson($l)); $uit = array_merge($uit, $l); }
     return $uit;
 }
 function lvLeesAutobahn(array $x, string $weg): ?array {
@@ -305,9 +314,7 @@ function lvVerkeerVoor(array $landen, array $wegen): array {
 }
 function lvNaviVerkeer(array $b): array {
     if (lvV2($b)) return lvNaviVerkeer2($b);
-    $s = $b['lijn'] ?? null; if (!is_string($s) || strlen($s) < 4 || strlen($s) > 60000) throw new HttpError(400, 'Ongeldige route');
-    $lijn = fn($x) => array_values(array_filter(is_array($x) ? $x : [], 'is_string'));
-    $p = lvLijnUit($s); if (count($p) < 2) throw new HttpError(400, 'Ongeldige route');
+    $p = lvLijnInvoer($b); $lijn = fn($x) => array_values(array_filter(is_array($x) ? $x : [], 'is_string'));
     [$l, $in] = lvVerkeerVoor($lijn($b['landen'] ?? []), array_slice($lijn($b['wegen'] ?? []), 0, 40));
     return lvOpRoute(new LvSpoor($p), $l) + ['verkeerIn' => $in];
 }
@@ -409,18 +416,19 @@ function lvBenen(array $l): array {
     usort($l, fn($a, $b) => $b['distance'] <=> $a['distance']); $uit['summary'] = $l[0]['summary'] ?? '';
     return $uit;
 }
-function lvValhalla(array $vraag, ?int &$status = null): array {
+/** De app wacht hooguit 40 seconden: na een trage fout proberen we het daarom niet nog eens. */
+function lvValhalla(array $vraag, ?int &$status = null, int $sec = 20): array {
     $dag = 'routes_navi:' . lvDay(); if ((int)kvGet($dag) >= LV_NAVI_DAG) throw new HttpError(503, 'De navigatie is vandaag te druk. Probeer het later opnieuw.');
     $url = setting('VALHALLA_URL') ?: LV_VALHALLA; if (setting('VALHALLA_KEY') !== '') $url .= (str_contains($url, '?') ? '&' : '?') . 'api_key=' . rawurlencode(setting('VALHALLA_KEY'));
-    $doe = fn() => lvHttp('POST', $url, ['content-type: application/json', LV_UA], lvJson($vraag), 20);
-    $r = $doe(); if ($r['status'] === 0 || $r['status'] === 429 || $r['status'] >= 500) { usleep(1_100_000); $r = $doe(); }
+    $doe = fn() => lvHttp('POST', $url, ['content-type: application/json', LV_UA], lvJson($vraag), $sec); $t = microtime(true);
+    $r = $doe(); if (($r['status'] === 0 || $r['status'] === 429 || $r['status'] >= 500) && microtime(true) - $t < 5) { usleep(1_100_000); $r = $doe(); }
     kvSet($dag, (string)((int)kvGet($dag) + 1));
     $status = $r['status']; $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
     return ($j['code'] ?? '') === 'Ok' ? array_slice($j['routes'], 0, 3) : [];
 }
 function lvNavi(array $b): array {
     if (lvV2($b)) return lvNavi2($b);
-    [$a, $c] = lvNaviPunt($b['van'] ?? null); [$d, $e] = lvNaviPunt($b['naar'] ?? null);
+    $t = microtime(true); [$a, $c] = lvNaviPunt($b['van'] ?? null); [$d, $e] = lvNaviPunt($b['naar'] ?? null);
     $van = ['lat' => $a, 'lon' => $c]; if (is_numeric($b['koers'] ?? null)) $van += ['heading' => ((int)$b['koers'] % 360 + 360) % 360, 'heading_tolerance' => 50];
     $tus = array_map(function ($p) { [$x, $y] = lvNaviPunt($p); return ['lat' => $x, 'lon' => $y, 'type' => 'break', 'radius' => 60]; }, array_slice(array_values((array)($b['via'] ?? [])), 0, 10));
     $v = ['locations' => [$van, ...$tus, ['lat' => $d, 'lon' => $e]], 'costing' => 'auto', 'units' => 'kilometers', 'language' => 'nl-NL', 'format' => 'osrm', 'turn_lanes' => true, 'banner_instructions' => false, 'voice_instructions' => false,
@@ -432,12 +440,12 @@ function lvNavi(array $b): array {
     $beter = fn($x, $y) => $x['_t'] <=> $y['_t'];
     $l = array_map($met, $l); usort($l, $beter);
     // staat ook de beste route vast? Dan nog één keer vragen, om de files en afsluitingen heen
-    if ($l[0]['_t'] - $l[0]['s'] >= 240) {
+    if ($l[0]['_t'] - $l[0]['s'] >= 240 && microtime(true) - $t < 10) {
         $om = [];
         foreach ($l[0]['verkeer'] as $x) if ($x['soort'] === 'dicht' || ($x['vertraging'] ?? 0) >= 120) {
             [$y, $z] = lvPlekOp($l[0], $x['op'] + ($x['lengte'] ?? 0) / 2); $om[] = [[$z - .0012, $y - .0007], [$z + .0012, $y - .0007], [$z + .0012, $y + .0007], [$z - .0012, $y + .0007], [$z - .0012, $y - .0007]]; if (count($om) >= 8) break;
         }
-        foreach (lvValhalla($v + ['exclude_polygons' => $om]) as $r) { $n = $met(lvNaviLees($r)); if ($n['_t'] < $l[0]['_t'] - 60) $l[] = $n; }
+        foreach (lvValhalla($v + ['exclude_polygons' => $om], $st, 10) as $r) { $n = $met(lvNaviLees($r)); if ($n['_t'] < $l[0]['_t'] - 60) $l[] = $n; }
         usort($l, $beter);
     }
     return ['routes' => array_map(fn($r) => array_filter($r, fn($k) => $k[0] !== '_', ARRAY_FILTER_USE_KEY), array_slice($l, 0, 3)), 'verkeerIn' => $in];
@@ -451,8 +459,7 @@ function lvPlekOp(array $r, float $m): array {
 
 /** Snelladers binnen 3 km van de route. Nederland met de stand van nu, andere landen uit openbare registers (tools/laders_eu.py): daar is 'vrij' -1, onbekend. */
 function lvNaviLaders(array $b): array {
-    $s = $b['lijn'] ?? null; if (!is_string($s) || strlen($s) < 4 || strlen($s) > 60000) throw new HttpError(400, 'Ongeldige route');
-    $ruw = lvLijnUit($s); if (count($ruw) < 2) throw new HttpError(400, 'Ongeldige route');
+    $ruw = lvLijnInvoer($b);
     $st = ($b['stekker'] ?? '') === 'chademo' ? 'chademo' : 'ccs'; $kw = max(50, min(350, (int)($b['kw'] ?? 50)));
     // vakken van ongeveer 3 km langs de route: zo vallen bijna alle laders meteen af
     $vak = []; $cel = fn(float $a, float $o) => (int)floor($a * 36) * 100_000 + (int)floor($o * 22);

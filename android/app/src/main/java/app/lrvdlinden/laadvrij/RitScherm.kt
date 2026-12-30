@@ -122,10 +122,11 @@ fun reisDuur(rit: Rit): Int { val r = rit.routes.getOrNull(rit.keuze) ?: return 
                 s.stroken?.takeIf { g.totStap < 2500 }?.let { StrokenBalk(it) }
             }
         }
-        val na = g.daarna
+        // op een liggende telefoon past er onder de rijstroken niets meer
+        val na = g.daarna; val hoog = LocalConfiguration.current.screenHeightDp; val vol = hoog < 480 && !rit.zoekt && (kruis != null || g.huidig.stroken != null && g.totStap < 2500)
         g.traject?.let { TrajectBalk(it, g.gemiddeld, (g.op - it.op) / maxOf(1, it.lengte)) }
         if (f != null) FlitsKaart(f, f.op - g.op)
-        else if ((g.traject != null || rit.bevestig != null) && LocalConfiguration.current.screenHeightDp < 680) {}      // past er niet meer bij
+        else if (vol || (g.traject != null || rit.bevestig != null) && hoog < 680) {}      // past er niet meer bij
         else if (na != null && g.totStap < 600 && g.huidig.m < 400 && na.soort != "aankomst") Hap { Text("Daarna", color = K.grijs, fontWeight = FontWeight.SemiBold, fontSize = 15.sp); StapPijl(na, Modifier.size(24.dp), K.tekst, K.accent); Text(na.kop, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1) }
         else if (x != null && kruis == null) Hap { Image(painterResource(beeldVan(x.soort)), null, Modifier.size(30.dp)); Text(NaviTekst.melding(x) + if (x.op > g.op && x.soort != "hulpdienst") ", over ${NaviTekst.afstand(x.op - g.op)}" else "", fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 2) }
     }
@@ -223,7 +224,7 @@ fun DrawScopeStap(s: NaviStap, c: androidx.compose.ui.graphics.drawscope.DrawSco
         Fase.ZOEKEN -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) { CircularProgressIndicator(Modifier.size(26.dp), K.accent, 3.dp); Text("Route zoeken", Modifier.weight(1f), fontWeight = FontWeight.Bold); Sluit(rit) }
         Fase.FOUT -> { Text(rit.fout, fontWeight = FontWeight.SemiBold); Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { Knop("Opnieuw", Modifier.weight(1f)) { if (staat.magLocatie()) rit.opnieuw() else opnieuw.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }; Knop("Sluit", Modifier.weight(1f), stil = true) { rit.stop() } } }
         Fase.KIEZEN -> Kiezen(staat, s, rit, blad)
-        Fase.MEERIJDEN -> { rit.tik; Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Column(Modifier.weight(1f)) { Groot("Meerijden", maat = 28); Klein(if (rit.mee?.rond?.inNl == false) "Buiten Nederland zijn er geen meldingen van gebruikers en geen flitspalen." else if (rit.mee?.straks == null && rit.mee?.flits == null) "Niets bijzonders op je weg" else "Let op je weg") }; RondeKnop(Icons.Outlined.Search, "Kies een bestemming") { staat.naviZoek = true }; StopKnop(rit) } }
+        Fase.MEERIJDEN -> { rit.tik; Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Column(Modifier.weight(1f)) { Groot("Meerijden", maat = 28); Klein(rit.mee?.regel.orEmpty()) }; RondeKnop(Icons.Outlined.Search, "Kies een bestemming") { staat.naviZoek = true }; StopKnop(rit) } }
         Fase.RIJDEN -> { val x = rit.voorstel; if (x != null) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) { Groot(x.kop, maat = 26); Text(x.tekst, color = K.grijs) }
                 var nog by remember(x) { mutableLongStateOf(x.tot - System.currentTimeMillis()) }; LaunchedEffect(x) { while (x.tot > 0) { nog = x.tot - System.currentTimeMillis(); delay(500) } }

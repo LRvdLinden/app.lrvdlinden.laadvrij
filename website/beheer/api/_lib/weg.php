@@ -54,12 +54,6 @@ function lvInNl(float $la, float $lo): bool {
     }
     return false;
 }
-function lvLijnInvoer(array $b): array {
-    $s = $b['lijn'] ?? null; if (!is_string($s) || strlen($s) < 4 || strlen($s) > 60000) throw new HttpError(400, 'Ongeldige route');
-    $p = lvLijnUit($s); if (count($p) < 2) throw new HttpError(400, 'Ongeldige route');
-    foreach ($p as [$a, $o]) if (abs($a) > 85 || abs($o) > 180) throw new HttpError(400, 'Ongeldige route');
-    return $p;
-}
 function lvKader(array $p, float $rand = .002): array { $a = array_column($p, 0); $o = array_column($p, 1); return [min($a) - $rand, max($a) + $rand, min($o) - $rand * 1.6, max($o) + $rand * 1.6]; }
 function lvInKader(array $k, float $a, float $o): bool { return $a >= $k[0] && $a <= $k[1] && $o >= $k[2] && $o <= $k[3]; }
 
@@ -100,7 +94,8 @@ function lvWegToestel(array $b): string {
 function lvWegWie(string $inst, string $mid): string { return substr(hash('sha256', $inst . '|' . $mid . '|' . lvPrivateDir()), 0, 32); }
 /** Teller van vandaag. De dag staat in de naam: na middernacht is hij ongeldig en wordt hij gewist, dus nooit ouder dan 24 uur. */
 function lvWegTel(string $soort, string $x): string { return "melding$soort:" . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . $x . '|' . lvPrivateDir()), 0, 24); }
-function lvWegAdres(): string { return (string)($_SERVER['REMOTE_ADDR'] ?? ''); }
+/** Van IPv6 alleen het netwerk (de eerste 64 bits): één aansluiting heeft miljarden adressen en zou anders elke grens omzeilen. */
+function lvWegAdres(): string { $a = (string)($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a); return is_string($b) && strlen($b) === 16 && !str_starts_with($b, str_repeat("\0", 10) . "\xff\xff") ? bin2hex(substr($b, 0, 8)) : $a; }
 function lvWegRem(string $soort, int $max): void {
     $k = lvWegTel($soort, lvWegAdres()); $n = (int)kvGet($k);
     if ($n >= $max) throw new HttpError(429, 'Je hebt vandaag al veel meldingen gedaan');
@@ -135,8 +130,8 @@ function lvWegStem(string $mid, string $inst, bool $ja): void {
     $wie = lvWegWie($inst, $mid);
     if (hash_equals((string)$x['melder'], $wie)) { if (!$ja) db()->prepare('UPDATE wegmeldingen SET weg = 1 WHERE mid = ?')->execute([$mid]); return; }
     if (lvOne('SELECT ja FROM wegstemmen WHERE mid = ? AND wie = ?', [$mid, $wie]) !== false) return;
-    // van één internetadres tellen hooguit drie stemmen per melding: genoeg voor een auto vol, te weinig om te sturen
-    $k = lvWegTel('adres', $mid . '|' . lvWegAdres()); $n = (int)kvGet($k); if ($n >= 3) return; kvSet($k, (string)($n + 1));
+    // van één internetadres tellen hooguit twee stemmen per melding: met drie keer nee zou één iemand elke verse melding kunnen wissen
+    $k = lvWegTel('adres', $mid . '|' . lvWegAdres()); $n = (int)kvGet($k); if ($n >= 2) return; kvSet($k, (string)($n + 1));
     lvUpsert('wegstemmen', ['mid' => $mid, 'wie' => $wie, 'ja' => $ja ? 1 : 0, 'at' => lvNow()], ['mid', 'wie']);
     if ($ja) db()->prepare('UPDATE wegmeldingen SET bij = bij + 1, laatst = ?, tot = ? WHERE mid = ?')->execute([lvNow(), lvNow() + LV_MELDING[$x['soort']][0] * 60, $mid]);
     else { db()->prepare('UPDATE wegmeldingen SET af = af + 1 WHERE mid = ?')->execute([$mid]); db()->prepare('UPDATE wegmeldingen SET weg = 1 WHERE mid = ? AND af >= bij + 2')->execute([$mid]); }
@@ -250,7 +245,7 @@ function lvVia2(mixed $via): array {
 }
 function lvNavi2(array $b): array {
     [$a, $c] = lvNaviPunt($b['van'] ?? null); [$d, $e] = lvNaviPunt($b['naar'] ?? null); $via = lvVia2($b['via'] ?? null);
-    $modus = in_array($b['modus'] ?? null, ['fiets', 'lopen'], true) ? $b['modus'] : 'auto'; $auto = $modus === 'auto'; $rustig = $auto && !empty($b['rustig']); $flits = $auto && ($b['flits'] ?? false) === true;
+    $t = microtime(true); $modus = in_array($b['modus'] ?? null, ['fiets', 'lopen'], true) ? $b['modus'] : 'auto'; $auto = $modus === 'auto'; $rustig = $auto && !empty($b['rustig']); $flits = $auto && ($b['flits'] ?? false) === true;
     $mijd = array_values(array_intersect($auto ? ['snelweg', 'tol', 'veer'] : ['veer'], array_filter(is_array($b['vermijd'] ?? null) ? $b['vermijd'] : [], 'is_string')));
     $van = ['lat' => $a, 'lon' => $c]; if ($auto && is_numeric($b['koers'] ?? null)) $van += ['heading' => ((int)$b['koers'] % 360 + 360) % 360, 'heading_tolerance' => 50];
     $cost = ['auto' => 'auto', 'fiets' => 'bicycle', 'lopen' => 'pedestrian'][$modus];
@@ -261,19 +256,19 @@ function lvNavi2(array $b): array {
     };
     $alt = $via ? [] : ['alternates' => 2]; $hard = true; $over = 1;                    // hooguit één extra verzoek per vraag: de routeserver is van vrijwilligers
     $ruw = lvValhalla($vraag(true, $alt), $st);
-    if (!$ruw && $mijd && $st === 400) { $hard = false; $over = 0; $ruw = lvValhalla($vraag(false, $alt)); }   // helemaal zonder lukt niet: dan zo min mogelijk
+    if (!$ruw && $mijd && $st === 400) { $hard = false; $over = 0; $ruw = lvValhalla($vraag(false, $alt), $st, 12); }   // helemaal zonder lukt niet: dan zo min mogelijk
     if (!$ruw) throw new HttpError(502, 'Geen route gevonden');
     $lees = fn(array $r) => lvNaviLees($r, $via); $l = array_map($lees, $ruw); $vk = []; $in = [];
     if ($auto) [$vk, $in] = lvVerkeerVoor2(array_values(array_unique(array_merge(...array_column($l, 'landen')))), array_values(array_unique(array_merge(...array_column($l, 'wegen')))));
     $met = function (array $r) use ($vk): array { $r['_s'] = new LvSpoor($r['_p']); $o = lvOpRoute($r['_s'], $vk); $r += $o; $r['_t'] = $r['s'] + $r['vertraging'] + (array_filter($o['verkeer'], fn($x) => $x['soort'] === 'dicht') ? 3600 : 0); return $r; };
     $orden = function (array $l): array { usort($l, fn($x, $y) => $x['_t'] <=> $y['_t']); return lvVerschillend($l); };
-    $l = $orden(array_map($met, $l)); $om = [];
+    $l = $orden(array_map($met, $l)); $om = []; if (microtime(true) - $t > 10) $over = 0;   // duurde het al lang, dan liever deze route dan geen antwoord
     if ($over && $auto && $l[0]['_t'] - $l[0]['s'] >= 240) {                          // ook de beste route staat vast: om de files en afsluitingen heen
         foreach ($l[0]['verkeer'] as $x) if ($x['soort'] === 'dicht' || ($x['vertraging'] ?? 0) >= 120) { [$y, $z] = lvPlekPrecies($l[0], $x['op'] + ($x['lengte'] ?? 0) / 2); $om[] = lvBlok($y, $z, 80); if (count($om) >= 8) break; }
     } elseif ($over && !$via && count($l) < 3 && $l[0]['m'] > 2500) {                 // te weinig keus: nog een route die halverwege ergens anders rijdt
         $g = min(1100 / count($l), max(120, $l[0]['m'] * .03)); foreach ($l as $r) { [$y, $z] = lvPlekPrecies($r, $r['m'] / 2); $om[] = lvBlok($y, $z, $g); }
     }
-    if ($om) $l = $orden(array_merge($l, array_map(fn($r) => $met($lees($r)), lvValhalla($vraag($hard, ['exclude_polygons' => $om])))));
+    if ($om) $l = $orden(array_merge($l, array_map(fn($r) => $met($lees($r)), lvValhalla($vraag($hard, ['exclude_polygons' => $om]), $st, 10))));
     $l = array_slice($l, 0, 3); $kort = min(array_column($l, 'm')); $snelst = array_filter($l, fn($r) => $r['snelweg']);
     foreach ($l as &$r) {
         $anders = array_filter($l, fn($x) => $x['m'] !== $r['m']);
@@ -293,7 +288,7 @@ function lvNaviRond(array $b): array {
     if (!lvInNl($la, $lo)) return ['inNl' => false, 'verkeer' => [], 'flits' => []];
     $y = $r / 111_195; $x = $y / cos(deg2rad($la)); $k = [$la - $y, $la + $y, $lo - $x, $lo + $x]; $vk = $fl = [];
     $bij = function (float $a, float $o) use ($k, $la, $lo, $r): ?float { if (!lvInKader($k, $a, $o)) return null; $m = lvAfstand($la, $lo, $a, $o); return $m <= $r ? $m : null; };
-    foreach (lvVerrijk(array_merge(lvVerkeerNl(), lvVerkeerExtra())) as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
+    $nl = lvVerkeerNl(); foreach (lvVerrijk(array_merge($nl, lvVerkeerExtra())) as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
     if (($b['flits'] ?? false) === true) {
         foreach (lvVast('flits')['l'] ?? [] as $f) {
             $lijn = $f[6] ?? null; $q = array_filter(array_map(fn($p) => $bij($p[0], $p[1]), $lijn ?? [[$f[2], $f[3]]]), fn($m) => $m !== null); if (!$q) continue; $lang = 0;
@@ -303,18 +298,19 @@ function lvNaviRond(array $b): array {
         foreach (lvMeldingen() as $m) if ($m['soort'] === 'flitser' && ($q = $bij($m['lat'], $m['lon'])) !== null) $fl[] = [$q, ['id' => $m['mid']] + $m];
     }
     $dicht = function (array $l): array { usort($l, fn($p, $q) => $p[0] <=> $q[0]); return array_slice(array_column($l, 1), 0, 150); };
-    return ['inNl' => true, 'verkeer' => $dicht($vk), 'flits' => $dicht($fl)];
+    return ['inNl' => true, 'verkeerIn' => $nl ? ['NL'] : [], 'verkeer' => $dicht($vk), 'flits' => $dicht($fl)];
 }
 
 // ------------------------------------------------------------------ parkeren
 
-/** Een paar korte verzoeken tegelijk. @return array<string,array{status:int,body:string}> */
+/** Een paar verzoeken tegelijk. Een half antwoord telt niet: dat geeft status 0. @return array<string,array{status:int,body:string}> */
 function lvHttpSamen(array $urls, int $sec): array {
     $uit = []; if (isset($GLOBALS['LV_HTTP_MOCK'])) { foreach ($urls as $k => $u) $uit[$k] = lvHttp('GET', $u, [LV_UA], null, $sec); return $uit; }
     $mh = curl_multi_init(); $l = [];
-    foreach ($urls as $k => $u) { $l[$k] = curl_init($u); curl_setopt_array($l[$k], [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $sec, CURLOPT_CONNECTTIMEOUT => 2, CURLOPT_HTTPHEADER => [LV_UA]]); curl_multi_add_handle($mh, $l[$k]); }
+    foreach ($urls as $k => $u) { $l[$k] = curl_init($u); curl_setopt_array($l[$k], [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $sec, CURLOPT_CONNECTTIMEOUT => $sec > 5 ? 5 : 2, CURLOPT_HTTPHEADER => [LV_UA]]); curl_multi_add_handle($mh, $l[$k]); }
     do { $s = curl_multi_exec($mh, $bezig); if ($bezig) curl_multi_select($mh, .5); } while ($bezig && $s === CURLM_OK);
-    foreach ($l as $k => $h) { $uit[$k] = ['status' => (int)curl_getinfo($h, CURLINFO_HTTP_CODE), 'body' => (string)curl_multi_getcontent($h)]; curl_multi_remove_handle($mh, $h); }
+    $mis = []; while ($i = curl_multi_info_read($mh)) if ($i['result'] !== CURLE_OK) $mis[] = $i['handle'];
+    foreach ($l as $k => $h) { $uit[$k] = ['status' => in_array($h, $mis, true) ? 0 : (int)curl_getinfo($h, CURLINFO_HTTP_CODE), 'body' => (string)curl_multi_getcontent($h)]; curl_multi_remove_handle($mh, $h); }
     curl_multi_close($mh); return $uit;
 }
 /** De bezetting bewaren we per garage, niet per vraag: waar je bent staat nergens. */
@@ -354,8 +350,9 @@ function lvNaviLangs(array $b): array {
 function lvLangsBuiten(string $soort, array $p): ?array {
     $dag = 'langsdag:' . lvDay(); if ((int)kvGet($dag) >= LV_LANGS_DAG) return null;
     kvSet($dag, (string)((int)kvGet($dag) + 1)); $lijn = implode(',', array_map(fn($q) => sprintf('%.3F,%.3F', $q[0], $q[1]), $p));
+    // twee servers van hooguit 12 seconden: de app wacht er 30
     $filter = str_replace('nwr', 'nwr(around:700,' . $lijn . ')', LV_LANGS[$soort][1]); $j = null;
-    foreach (LV_OVERPASS as $url) { $r = lvHttp('POST', $url, ['content-type: application/x-www-form-urlencoded', LV_UA], 'data=' . rawurlencode("[out:json][timeout:20];$filter;out tags center 400;"), 25); $j = $r['status'] === 200 ? json_decode($r['body'], true)['elements'] ?? null : null; if (is_array($j)) break; }
+    foreach (LV_OVERPASS as $url) { $r = lvHttp('POST', $url, ['content-type: application/x-www-form-urlencoded', LV_UA], 'data=' . rawurlencode("[out:json][timeout:10];$filter;out tags center 400;"), 12); $j = $r['status'] === 200 ? json_decode($r['body'], true)['elements'] ?? null : null; if (is_array($j)) break; }
     if (!is_array($j)) return null; $uit = [];
     foreach ($j as $e) { $q = $e['center'] ?? $e; $n = lvStr($e['tags']['name'] ?? $e['tags']['brand'] ?? ($soort === 'toilet' ? 'Openbaar toilet' : null), 60); if ($n && isset($q['lat'], $q['lon'])) $uit[] = [round((float)$q['lat'], 5), round((float)$q['lon'], 5), $n]; }
     return $uit;
