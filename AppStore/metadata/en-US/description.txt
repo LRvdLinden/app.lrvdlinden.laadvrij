@@ -1,6 +1,6 @@
-Stop walking to your charger for nothing. Laadvrij shows whether your public charge point is free and sends a notification as soon as a spot opens up. Going further? Laadvrij plans your charging stops.
+Stop walking to your charger for nothing. Laadvrij shows whether your public charge point is free and sends a notification as soon as a spot opens up. Then it navigates you there in the app, with charging stops along the way if you need them.
 
-The app is available in Dutch and covers public charge points in the Netherlands only.
+The app is available in Dutch and shows live charge point status in the Netherlands only. Voice guidance is in Dutch.
 
 YOUR REGULAR CHARGER
 • See at a glance if a spot is free, and when that last changed
@@ -14,16 +14,23 @@ EVERYTHING ON THE MAP
 • Filter by free spots, connector, power and operator
 • Scan the QR code on a charger, or type its number, to see its status and price right away
 • Switch to prices and see the cheapest free charger in view
-• View the route in 3D and navigate with Apple Maps or Google Maps
 • Find food, coffee and shops within walking distance
 • Report a fault and see what others reported about a charger
+
+NAVIGATION IN THE APP
+• Drive to a charger or any other address, also outside the Netherlands
+• Follow the voice and see in time which lane and exit you need
+• See traffic jams, accidents, breakdowns and roadworks live in the Netherlands and Germany
+• Laadvrij looks for a faster route when there is a jam
+• Enter your battery level and see if you will make it, or where to charge
+• If your charger fills up on the way, you get a free one nearby as a suggestion
 
 ON A TRIP
 • Pick your car from more than 700 models, or enter it yourself
 • Compare up to three routes by travel time, charging time and stops
-• See your battery level on arrival at each stop, how long you charge and if a spot is free now
+• See your battery level on arrival at each stop and how long you charge. In the Netherlands you also see if a spot is free now
 • Set your battery level at departure, minimum power and preferred operator
-• Open the route in Apple Maps or Google Maps
+• Start the route with all stops in the app
 
 PRICES AND BUSY TIMES
 • See the price per kWh, when the operator publishes it
@@ -34,16 +41,19 @@ PRICES AND BUSY TIMES
 WITHOUT OPENING THE APP
 • Widgets for your Home Screen and Lock Screen
 • An app for Apple Watch
+• Nearby chargers on CarPlay. The route opens there in Apple Maps
 • Siri and Shortcuts, in Dutch
 
 GOOD TO KNOW
 • Status comes from the open data of the Dutch National Road Traffic Data Portal (NDW). How quickly a change arrives depends on the operator
-• The route planner gives an estimate and only knows fast chargers in the Netherlands. Your real consumption depends on your speed and the weather
+• The range is an estimate. Your real consumption depends on your speed and the weather
+• Fast chargers along the route are included for the Netherlands and twenty other European countries. We only know if they are free in the Netherlands
+• Road signs always come first. Navigating with the screen off uses your location and extra battery
 • A fault report is visible to other users and is not sent to the operator
 • Laadvrij does not reserve a spot. You charge and pay with your own card or app
 • Laadvrij is an independent app and is not affiliated with NDW or any charge point operator
 
 PRIVACY
-No account, no ads, no tracking. Your chargers and charge cards stay on your device and in your own iCloud. If you turn on notifications, our server only stores a notification token, the chargers you follow and the times you chose. Turn everything off and we delete that. Your car and your trip stay on your device. We keep a fault report for 30 days, without details that can be traced back to you.
+No account, no ads, no tracking. Your chargers and charge cards stay on your device and in your own iCloud. If you turn on notifications, our server only stores a notification token, the chargers you follow and the times you chose. Turn everything off and we delete that. Your car and battery level stay on your device. When you navigate, your start and destination go to our server to fetch the route. We do not store them. We keep a fault report for 30 days, without details that can be traced back to you.
 
 More apps from the developer: https://lrvdlinden.app
