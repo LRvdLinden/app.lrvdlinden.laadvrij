@@ -12,7 +12,7 @@ on:
       notes_nl:
         description: Wat is nieuw
         required: false
-        default: Navigeer nu in Laadvrij zelf: met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto.
+        default: "Navigeer nu in Laadvrij zelf: met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto."
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
