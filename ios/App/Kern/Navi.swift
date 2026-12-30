@@ -31,7 +31,7 @@ struct NaviRoute: Hashable, Sendable {
 }
 struct NaviAntwoord: Decodable, Sendable { let routes: [NaviRoute]; let verkeerIn: [String] }
 struct NaviVerkeer: Decodable, Sendable { let verkeer: [NaviMelding]; let vertraging: Int; let verkeerIn: [String]; var flits: [NaviFlits]?; var lichten: [Int]? }
-struct NaviRond: Decodable, Sendable { var inNl: Bool?; let verkeer: [NaviMelding]; var flits: [NaviFlits]? }
+struct NaviRond: Decodable, Sendable { var inNl: Bool?; var verkeerIn: [String]?; let verkeer: [NaviMelding]; var flits: [NaviFlits]? }
 
 // Nieuwe velden mogen ontbreken of anders zijn: dan blijft de rest van de route bruikbaar, ook met een oudere server.
 private struct Vak: CodingKey { let stringValue: String; var intValue: Int? { nil }; init(_ s: String) { stringValue = s }; init?(stringValue s: String) { stringValue = s }; init?(intValue: Int) { nil } }

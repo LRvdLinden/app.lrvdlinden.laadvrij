@@ -91,9 +91,20 @@ function lvWegToestel(array $b): string {
     return $i;
 }
 /** Code per toestel én melding: twee meldingen van dezelfde telefoon zijn niet aan elkaar te koppelen. */
-function lvWegWie(string $inst, string $mid): string { return substr(hash('sha256', $inst . '|' . $mid . '|' . lvPrivateDir()), 0, 32); }
+/** Willekeurig geheim van deze server, zodat niemand een code terug kan rekenen naar een toestel of internetadres. */
+function lvZout(): string {
+    static $z = null; if ($z !== null) return $z;
+    $f = lvPrivateDir() . '/zout'; $z = is_file($f) ? trim((string)@file_get_contents($f)) : '';
+    if (strlen($z) < 32) {
+        $h = @fopen($f, 'x'); $nieuw = bin2hex(random_bytes(32));
+        if ($h) { fwrite($h, $nieuw); fclose($h); @chmod($f, 0600); $z = $nieuw; } else { usleep(50000); $z = trim((string)@file_get_contents($f)); }
+        if (strlen($z) < 32) $z = lvPrivateDir();
+    }
+    return $z;
+}
+function lvWegWie(string $inst, string $mid): string { return substr(hash('sha256', $inst . '|' . $mid . '|' . lvZout()), 0, 32); }
 /** Teller van vandaag. De dag staat in de naam: na middernacht is hij ongeldig en wordt hij gewist, dus nooit ouder dan 24 uur. */
-function lvWegTel(string $soort, string $x): string { return "melding$soort:" . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . $x . '|' . lvPrivateDir()), 0, 24); }
+function lvWegTel(string $soort, string $x): string { return "melding$soort:" . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . $x . '|' . lvZout()), 0, 24); }
 /** Van IPv6 alleen het netwerk (de eerste 64 bits): één aansluiting heeft miljarden adressen en zou anders elke grens omzeilen. */
 function lvWegAdres(): string { $a = (string)($_SERVER['REMOTE_ADDR'] ?? ''); $b = @inet_pton($a); return is_string($b) && strlen($b) === 16 && !str_starts_with($b, str_repeat("\0", 10) . "\xff\xff") ? bin2hex(substr($b, 0, 8)) : $a; }
 function lvWegRem(string $soort, int $max): void {

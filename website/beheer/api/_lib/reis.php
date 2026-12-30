@@ -191,7 +191,7 @@ function lvStoring(array $b): array {
     $p = lvPaalInvoer(['id' => $b['paal'] ?? ''] + $b);
     $soort = (string)($b['soort'] ?? ''); $inst = strtolower((string)($b['install'] ?? ''));
     if (!$p || !in_array($soort, LV_STORING, true) || !preg_match('/^[0-9a-f\-]{32,36}$/', $inst)) throw new HttpError(400, 'Ongeldige melding');
-    $ip = 'storing:' . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . lvPrivateDir()), 0, 24);
+    $ip = 'storing:' . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . lvZout()), 0, 24);
     if ((int)kvGet($ip) >= 20) throw new HttpError(429, 'Je hebt vandaag al veel meldingen gedaan');
     kvSet($ip, (string)((int)kvGet($ip) + 1));
     lvUpsert('storingen', ['paal' => $p['paal'], 'melder' => substr(hash('sha256', $inst . '|' . $p['paal']), 0, 32), 'soort' => $soort,

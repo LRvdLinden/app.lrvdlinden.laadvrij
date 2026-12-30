@@ -571,6 +571,8 @@ final class Rit: NSObject, CLLocationManagerDelegate {
                 zeg("Je bent bij de laadstop. Laad tot \(Int(s.tot.rounded(.up))) procent. Dat duurt ongeveer \(Int(s.minuten.rounded(.up))) minuten.")
             } else { zeg("Je bent bij je tussenstop, \(h.plek.naam).") }
         } else if let h = halten.first, h.laad == nil, let o = halteOp.first, op > o + 100 { halten.removeFirst(); halteOp = Array(halteOp.dropFirst()); bewaar() }     // langsgereden telt ook
+        // een laadstop waar je ruim een kilometer voorbij bent wilde je niet: anders stuurt een nieuwe route je terug
+        else if let h = halten.first, h.laad != nil, let o = halteOp.first, op > o + 1000 { halten.removeFirst(); halteOp = Array(halteOp.dropFirst()); bewaar(); zeg("\(h.plek.naam) overgeslagen.") }
         if nietAlles, halten.count <= Self.maxVia { nietAlles = false; herbereken(dwing: true) }
         if let h = bij, ver(h) > (vervoer == .auto ? 250 : 80) { bij = nil }
     }

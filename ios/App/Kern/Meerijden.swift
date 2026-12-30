@@ -60,7 +60,7 @@ final class Meerijden: NSObject, CLLocationManagerDelegate {
         var r = URLRequest(url: Laadvrij.api.appending(path: "navi/rond"), timeoutInterval: 20); r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = try? JSONEncoder().encode(Body(lat: p.coordinate.latitude, lon: p.coordinate.longitude, koers: p.speed > 3 && p.course >= 0 ? Int(p.course) % 360 : nil, flits: f, install: Melder.nummer))
         guard let d = try? await Net.haal(r), let a = try? JSONDecoder().decode(NaviRond.self, from: d), aan else { if gehaald.map({ Date.now.timeIntervalSince($0.at) > 300 }) ?? true { bekend = false }; return }
-        gehaald = (.now, p, f); bekend = true; inNl = a.inNl ?? true
+        gehaald = (.now, p, f); bekend = a.verkeerIn.map { !$0.isEmpty } ?? true; inNl = a.inNl ?? true
         let fl = f && inNl ? a.flits ?? [] : []
         trajecten = []
         for x in fl where x.soort == "traject" { if let t = x.lijn { let s = Spoor(punten: Spoor.uit(t)); if s.lengte > 200 { trajecten.append((x, s)) } } }
