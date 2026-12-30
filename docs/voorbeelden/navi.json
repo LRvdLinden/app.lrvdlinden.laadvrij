@@ -1,0 +1,926 @@
+{
+    "routes": [
+        {
+            "m": 70793,
+            "s": 4428,
+            "lijn": "_ot}H{~lc@?jAY?U?O??tA?v@?`AGdB?NAP?D@L@VD~@NrBHj@BH@F?FDXFV@F@@J\\fAzCj@xAN`@BPH|ALtB?TAJ?Dq@~BCFGZAZANBJBFJZD^NfBXhCVpBt@lEJd@H\\DP|@jDFVLd@H\\ROPMDCrGqAn@KtJyALCXGJ~@d@xCZ|A\\tALd@Lb@\\fA\\n@lCrHXz@hChHNd@Vv@L^Zx@Zt@|@nBb@x@~@dBHPP\\NZz@|AdArBHPPXJLNVh@n@`@ZTPXRXRVNh@\\PJ`@LpAf@TFzB`ApBzAx@|@TV@@~@hAdA|AvAbDx@jCNl@d@fB~@hDbA~DlB`Iv@pCBZDRNj@Rn@Rr@XvAFXDNJj@Ln@Lj@Jd@pAtFnAjFxDtOzC~LBJPp@Nn@j@zBzA~F`@`BpD|N|@fDV|@^lA`AjCfAdCz@bBx@xAXb@r@fAl@v@l@v@FFRTLNVV`A~@bA|@bAr@j@\\z@h@jB|@^NGv@CNQrBKdAKdAIv@AXA\\?T@V@RBXBb@RlAx@~EHn@F`@Hz@Dp@@\\@\\?f@?t@ClACjDeBvXyAfWu@`NmAvUwAnY{Ab\\k@tMqAhZgBpf@gB~j@y@~Xa@fLk@bMY~Dc@pF[~C_@nDc@jDuA~JaCtMmCtLeAxD_AxCgBnFcAtCmAtCeAbCaAtBqAjC}\\nn@_@r@cCtEyBnEy@jBmBnEoAhDeA`DyAzE_AtDaAlEq@hDo@pDo@lEk@nEi@zEe@pGc@lHObEGxBGxCC|D?bGDvEJzFN~DN`DXrE`@xEj@zFl@hFxCvT`A`IrA|Lj@vFv@~Ij@tHj@pIbA|OlB|Zp@dLZdFtCvf@r@bMt@zLlB`^tBp`@pA~VlChi@RdEnBla@~Dh}@jBvc@fCrn@~Alb@n@hQp@jQn@bPz@xOPlCRpC^`Ff@hFXxCl@|Fn@jFj@nEx@`GXlBXnBXdB^xBp@rDl@fDl@zClAdGnAxFdBbI~DnQlR|z@fFjUpRl{@lApFfA~EdBvHjCdLrDlP~H|]hAlF`B~Hx@nE^tBp@jEt@`Ft@hGf@|Eh@zFp@|Ix@bLp@jKz@tN`@xGd@fJr@dN`@zIjApZx@rUj@vTZnLVrKPhKDjC@d@FrELxJHhHDnED~GLtSDxP@hFB~DDdGBlDDjDBfCF`FF`FHrDNnIBh@BbBNxFT~HRvGVdHRpF\\tIXvFNxC^hHh@|JZ`F`ArNrBjYhFts@xAjS\\|El@~IZlFVvEXnFPrENbEJbDFtCL`GHlED|CHxGJ`JPvTBrF@zD?jECrDCfDGhDKnFMrEK~DgKneDm@pRaAj[{@fX{DroA_C~t@M~DQtEOnCKxAMrAGt@MpAQvAO`AWfB]lBiAhDk@tBaA~CaAtCsBtF{FzO_AfCe@pA}AfEmDtJy@tBu@hBwB`FaBnD{AxCi@bA{AnCcBtCw@b@MHQDQBQAQCMEKIOMKQIOGQISEWIm@?a@?a@D[Hg@H[LWPUTUXKVAV@PDZPl@j@nAzAtBdC|@hAb@`@Z\\VZlArAr@n@p@j@pAx@zAxAn@j@p@h@r@f@r@b@n@^tAp@lDrAt@VzGlCb@LlXtJpIhC`HjBjAZhGbBxEdBLHJHHLFHDJFPDPBR@P@RARARCRERIPKRORQPcA|@qD|CA@IDCBON[TS`@T|@J`@Pj@`@zAXnA^vAHZLl@BDJb@Lr@RdAJt@R~AHl@ZbDFd@PxBlAjMNhBNbBFx@DVFf@D^D^@J@BDb@Jh@RxBHtARlAn@bH@JNvAH`ABTPhBF~@@p@L`CH~ADbA@TFf@ODE@E@c@@cBKqBF_@DMDYJQNEDMHCGEGGCG?E@EFEFAHAJ@H@JDFDFH@FAFEFRBHNh@L^fAhDjAvDT~@\\zAt@~DZlBDT@@F`@Ln@PbAZpAXbA^|@r@~Ar@bAv@jA`@j@Z`@HLx@nAv@tAy@bAWPuAb@KBmAn@m@Zg@Py@l@u@X_@N[Be@HUHGBGFCBGUEMAKCD}@x@XjADHDJFFPTRRRNd@^XRJHTDN@N?f@Gp@OzAk@PIBr@?r@Bb@@TD`AJrBD~@@J@HBb@@\\P?\\@J?J?~@A`@Cl@GbAWhBaALKHGDERUL^@@DF^p@DDR^VVFFFFFHf@bApAfCh@fAFNNNNRv@h@j@`@VTPXh@rANQd@u@hBmDrAoCl@oADIz@oBN[BG@CFIHOPYFQ@ADI@CtDgHpJcR|CuGjC}FpAeCr@oAnA_B~@iAnBuBhAkA`A{@f@g@DCFENIRGR?H@N@XLLFNHHBJ?H@LANA\\O`BaALGd@W`@Sb@QfJsCd@MLGl@Qt@[x@[fAa@|Ag@b@KTCTDF@DBDDHLJVXh@LVXl@Xl@Zv@HRJ\\Lb@HRLf@J`@HXr@zB^xBPfANfARzARbBXlCTlCT~CNdCd@dIb@zHv@vLd@vFX~C^hE^hDbArIRxApA~JdBxMdEd\\fEb]tDj[lBhPdFbd@ZpCd@tD`AbHx@tFr@lEtAzHx@fE~@nEp@|Cp@xC|@vDdA`Ep@bCxEhPXhAdBhGhCdKl@`CrBrI`AnEz@fEj@bD^|Bf@bD\\nCd@~D\\dDV~CVlDRhDN~CNvDRbFJvEDpAH|Cb@dUJrEFjCHlCPlFPvEXjG\\jGZlF\\~E^bFlAhN`A|JhAvJbCzQxDzXxD`YrKnw@XnBzCzTvCdT~DrYrDlXj@hE\\zC^nD\\tD^zEXvEVzELhDJpCPtHp@|Wl@rWV|JzC|oAh@nTJjCJrBN|BVjCP|ATlBV`BVzAZ|A\\zAXjAXhAX|@Vz@d@rAp@jBp@|Av@|Av@zA~@zAxAtBvAdBbAhAxEdFfCtCrBfCp@~@Z`@l@`AlBfD~BlF~A|En@~Bh@~Bd@`C\\lBT~AR~Ah@zFRzCLnDHdEPfOHlP@pF?pEC~I?pAA|@AzCKxLWnOOlJM~JClPZz]^nMNpDVhFv@dNRlC\\dE^nEb@jEt@fHhAbJf@jDb@hCbBrIfBhI`BpGf@nBLd@DPDJwAtAoB~As@h@g@\\MHq@d@iA`@e@LSD]HyC~@eAb@cH~BQHMFa@Ps@V]DsBp@oA`@SFQA]M]UMMQCQAQFOLILGPERCZAZ@RH\\HTHLJH\\d@NVFRJf@@Tn@~DDLBNHPDNBNBR@T?Z?^GdGAr@?R?VA|@A^AZ?H?j@?T?rBD~@NlIFjDL~G@v@@L@jAAR?J?DDjBB|@?L?F@L@R@H@D@D@T?D@B?L?HBNDTB~AFnCFhC@THdDBrAB`A@L?TBf@@^?B@F?NB\\?D@RB^?P?DARG`BKlAARAVIbBEv@?^?H@T@H@N?N@rC?T@hA?Z?F?FBlB@f@BTBTH`@Rv@^z@h@`AHL|AhCLLFFHDJBHBF?@?D?@?FADAAU?S@U@OD{@BYTgD@MD]F_@H[BIDIDIBIBKBI@GLMTq@BC@EHWFSBADAVIHCJENEf@Ov@Wx@QjBEPfA@JZdBf@S",
+            "stappen": [
+                {
+                    "soort": "vertrek",
+                    "pijl": "recht",
+                    "kop": "Vertrek",
+                    "sub": "",
+                    "zin": "Vertrek",
+                    "weg": "",
+                    "i": 0,
+                    "m": 26,
+                    "s": 5
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "",
+                    "zin": "Sla rechtsaf",
+                    "weg": "",
+                    "i": 1,
+                    "m": 36,
+                    "s": 39
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Molenstraat-Centrum",
+                    "zin": "Sla linksaf naar Molenstraat-Centrum",
+                    "weg": "",
+                    "i": 4,
+                    "m": 552,
+                    "s": 77
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Prins Willem-Alexanderlaan",
+                    "zin": "Sla linksaf naar Prins Willem-Alexanderlaan",
+                    "weg": "",
+                    "i": 38,
+                    "m": 371,
+                    "s": 49
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Koning Stadhouderlaan",
+                    "zin": "Sla linksaf naar Koning Stadhouderlaan",
+                    "weg": "",
+                    "i": 53,
+                    "m": 444,
+                    "s": 55,
+                    "stroken": [
+                        {
+                            "p": [
+                                "licht_links"
+                            ],
+                            "g": true,
+                            "k": "licht_links"
+                        },
+                        {
+                            "p": [
+                                "licht_links"
+                            ],
+                            "g": true,
+                            "k": "licht_links"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Europaweg",
+                    "zin": "Sla rechtsaf naar Europaweg",
+                    "weg": "",
+                    "i": 61,
+                    "m": 3931,
+                    "s": 395
+                },
+                {
+                    "soort": "afrit",
+                    "pijl": "licht_rechts",
+                    "kop": "Neem afslag 19",
+                    "sub": "Amersfoort",
+                    "zin": "Neem afslag 19, richting Amersfoort",
+                    "weg": "A1",
+                    "bord": "A1",
+                    "afrit": "19",
+                    "i": 160,
+                    "m": 33608,
+                    "s": 1256,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": true,
+                            "k": "rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_rechts",
+                    "kop": "Houd rechts aan",
+                    "sub": "Zwolle, Amersfoort",
+                    "zin": "Houd rechts aan, richting Zwolle en Amersfoort",
+                    "weg": "A1",
+                    "bord": "A28",
+                    "i": 402,
+                    "m": 247,
+                    "s": 11,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": true,
+                            "k": "licht_rechts"
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": true,
+                            "k": "licht_rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_links",
+                    "kop": "Houd links aan",
+                    "sub": "Zwolle, Amersfoort",
+                    "zin": "Houd links aan, richting Zwolle en Amersfoort",
+                    "weg": "A1",
+                    "bord": "A28",
+                    "i": 406,
+                    "m": 678,
+                    "s": 29,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_links",
+                    "kop": "Houd links aan",
+                    "sub": "A1",
+                    "zin": "Houd links aan, de A1",
+                    "weg": "A1",
+                    "i": 412,
+                    "m": 534,
+                    "s": 23,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_rechts",
+                    "kop": "Houd rechts aan",
+                    "sub": "Amersfoort, Utrecht",
+                    "zin": "Houd rechts aan, richting Amersfoort en Utrecht",
+                    "weg": "A1",
+                    "bord": "A28",
+                    "i": 420,
+                    "m": 540,
+                    "s": 22,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": true,
+                            "k": "licht_rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_links",
+                    "kop": "Houd links aan",
+                    "sub": "Amersfoort, Utrecht",
+                    "zin": "Houd links aan, richting Amersfoort en Utrecht",
+                    "weg": "A28",
+                    "bord": "A28",
+                    "i": 452,
+                    "m": 1833,
+                    "s": 71,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afrit",
+                    "pijl": "licht_rechts",
+                    "kop": "Neem afslag 8",
+                    "sub": "Amersfoort, Hoevelaken",
+                    "zin": "Neem afslag 8, richting Amersfoort en Hoevelaken",
+                    "weg": "A28",
+                    "afrit": "8",
+                    "i": 475,
+                    "m": 474,
+                    "s": 39,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": true,
+                            "k": "licht_rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Hogeweg",
+                    "zin": "Sla linksaf naar Hogeweg",
+                    "weg": "",
+                    "i": 502,
+                    "m": 1245,
+                    "s": 148,
+                    "stroken": [
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": true,
+                            "k": "links"
+                        },
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": true,
+                            "k": "links"
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Flierbeeksingel",
+                    "zin": "Sla rechtsaf naar Flierbeeksingel",
+                    "weg": "",
+                    "i": 548,
+                    "m": 220,
+                    "s": 33,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": true,
+                            "k": "rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "rotonde",
+                    "pijl": "rechts",
+                    "kop": "Neem de derde afslag",
+                    "sub": "Kamp",
+                    "zin": "Op de rotonde: neem de derde afslag",
+                    "weg": "",
+                    "rotonde": 3,
+                    "i": 560,
+                    "m": 841,
+                    "s": 293
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Lieve Vrouwestraat",
+                    "zin": "Sla rechtsaf naar Lieve Vrouwestraat",
+                    "weg": "",
+                    "i": 602,
+                    "m": 157,
+                    "s": 64
+                },
+                {
+                    "soort": "stop",
+                    "kop": "Tussenstop",
+                    "sub": "Amersfoort Centrum",
+                    "zin": "Je bent bij je tussenstop",
+                    "pijl": "recht",
+                    "weg": "",
+                    "i": 607,
+                    "m": 198,
+                    "s": 51
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Breestraat",
+                    "zin": "Sla rechtsaf naar Breestraat",
+                    "weg": "",
+                    "i": 618,
+                    "m": 19,
+                    "s": 6
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Nieuweweg",
+                    "zin": "Sla linksaf naar Nieuweweg",
+                    "weg": "",
+                    "i": 621,
+                    "m": 42,
+                    "s": 17
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "'t Zand",
+                    "zin": "Sla linksaf naar 't Zand",
+                    "weg": "",
+                    "i": 623,
+                    "m": 274,
+                    "s": 76
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Molenstraat",
+                    "zin": "Sla rechtsaf naar Molenstraat",
+                    "weg": "",
+                    "i": 640,
+                    "m": 173,
+                    "s": 45
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Stadsring",
+                    "zin": "Sla linksaf naar Stadsring",
+                    "weg": "",
+                    "i": 651,
+                    "m": 256,
+                    "s": 38,
+                    "stroken": [
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": true,
+                            "k": "links"
+                        },
+                        {
+                            "p": [
+                                "links",
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "links"
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Utrechtsepoort",
+                    "zin": "Sla rechtsaf naar Utrechtsepoort",
+                    "weg": "",
+                    "i": 664,
+                    "m": 382,
+                    "s": 51
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Kersenbaan",
+                    "zin": "Sla linksaf naar Kersenbaan",
+                    "weg": "",
+                    "i": 685,
+                    "m": 2149,
+                    "s": 252,
+                    "stroken": [
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": true,
+                            "k": "links"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afrit",
+                    "pijl": "licht_rechts",
+                    "kop": "Neem afslag 6",
+                    "sub": "Utrecht, Soest",
+                    "zin": "Neem afslag 6, richting Utrecht en Soest",
+                    "weg": "A28",
+                    "afrit": "6",
+                    "i": 745,
+                    "m": 14227,
+                    "s": 546,
+                    "stroken": [
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": true,
+                            "k": "rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_links",
+                    "kop": "Houd links aan",
+                    "sub": "Rijnsweerd",
+                    "zin": "Houd links aan, richting Rijnsweerd",
+                    "weg": "A28",
+                    "i": 894,
+                    "m": 4012,
+                    "s": 156,
+                    "stroken": [
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "recht"
+                            ],
+                            "g": true,
+                            "k": "recht"
+                        },
+                        {
+                            "p": [
+                                "licht_rechts"
+                            ],
+                            "g": false
+                        }
+                    ]
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Rijnsweerd, Wittevrouwen",
+                    "zin": "Sla rechtsaf, richting Rijnsweerd en Wittevrouwen",
+                    "weg": "",
+                    "i": 938,
+                    "m": 870,
+                    "s": 95,
+                    "stroken": [
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "links"
+                            ],
+                            "g": false
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": true,
+                            "k": "rechts"
+                        },
+                        {
+                            "p": [
+                                "rechts"
+                            ],
+                            "g": true,
+                            "k": "rechts"
+                        }
+                    ]
+                },
+                {
+                    "soort": "rotonde",
+                    "pijl": "recht",
+                    "kop": "Neem de derde afslag",
+                    "sub": "Biltstraat",
+                    "zin": "Op de rotonde: neem de derde afslag",
+                    "weg": "",
+                    "rotonde": 3,
+                    "i": 962,
+                    "m": 1937,
+                    "s": 344
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "links",
+                    "kop": "Sla linksaf",
+                    "sub": "Lange Jansstraat",
+                    "zin": "Sla linksaf naar Lange Jansstraat",
+                    "weg": "",
+                    "i": 1089,
+                    "m": 184,
+                    "s": 52
+                },
+                {
+                    "soort": "aanhouden",
+                    "pijl": "licht_rechts",
+                    "kop": "Houd rechts aan",
+                    "sub": "Janskerkhof",
+                    "zin": "Houd rechts aan, de Janskerkhof",
+                    "weg": "",
+                    "i": 1107,
+                    "m": 53,
+                    "s": 14
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "licht_rechts",
+                    "kop": "Sla flauw rechtsaf",
+                    "sub": "Korte Jansstraat",
+                    "zin": "Sla flauw rechtsaf naar Korte Jansstraat",
+                    "weg": "",
+                    "i": 1113,
+                    "m": 188,
+                    "s": 49
+                },
+                {
+                    "soort": "afslaan",
+                    "pijl": "rechts",
+                    "kop": "Sla rechtsaf",
+                    "sub": "Domplein",
+                    "zin": "Sla rechtsaf naar Domplein",
+                    "weg": "",
+                    "i": 1123,
+                    "m": 92,
+                    "s": 29
+                },
+                {
+                    "soort": "aankomst",
+                    "pijl": "rechts",
+                    "kop": "Je bent er",
+                    "sub": "",
+                    "zin": "Je bent er",
+                    "weg": "",
+                    "i": 1127,
+                    "m": 0,
+                    "s": 0
+                }
+            ],
+            "limiet": [
+                [
+                    0,
+                    20
+                ],
+                [
+                    4,
+                    30
+                ],
+                [
+                    48,
+                    50
+                ],
+                [
+                    129,
+                    80
+                ],
+                [
+                    163,
+                    130
+                ],
+                [
+                    185,
+                    100
+                ],
+                [
+                    496,
+                    50
+                ],
+                [
+                    548,
+                    30
+                ],
+                [
+                    590,
+                    0
+                ],
+                [
+                    605,
+                    30
+                ],
+                [
+                    646,
+                    50
+                ],
+                [
+                    732,
+                    60
+                ],
+                [
+                    746,
+                    80
+                ],
+                [
+                    752,
+                    130
+                ],
+                [
+                    764,
+                    100
+                ],
+                [
+                    867,
+                    90
+                ],
+                [
+                    890,
+                    100
+                ],
+                [
+                    929,
+                    70
+                ],
+                [
+                    933,
+                    50
+                ],
+                [
+                    938,
+                    80
+                ],
+                [
+                    939,
+                    70
+                ],
+                [
+                    943,
+                    50
+                ],
+                [
+                    948,
+                    70
+                ],
+                [
+                    957,
+                    50
+                ],
+                [
+                    1000,
+                    30
+                ],
+                [
+                    1003,
+                    50
+                ],
+                [
+                    1011,
+                    30
+                ],
+                [
+                    1022,
+                    50
+                ],
+                [
+                    1039,
+                    30
+                ]
+            ],
+            "wegen": [
+                "A1",
+                "E 30",
+                "A28"
+            ],
+            "landen": [
+                "NL"
+            ],
+            "via": "Europaweg, A1",
+            "verkeer": [
+                {
+                    "op": 30500,
+                    "id": "m13",
+                    "soort": "pech",
+                    "tekst": "Stilstaand voertuig",
+                    "n": 2,
+                    "gebruiker": true,
+                    "mid": "m13",
+                    "at": 1798649992
+                },
+                {
+                    "op": 61227,
+                    "id": "739c582ccb",
+                    "soort": "pech",
+                    "tekst": "Stilstaand voertuig",
+                    "lat": 52.10361,
+                    "lon": 5.23046
+                },
+                {
+                    "op": 71000,
+                    "id": "b1",
+                    "soort": "brug",
+                    "tekst": "Brug gaat zo open"
+                }
+            ],
+            "vertraging": 0,
+            "kenmerk": "",
+            "tol": false,
+            "veer": false,
+            "snelweg": true,
+            "lichten": [
+                410,
+                1220,
+                45210
+            ],
+            "flits": [
+                {
+                    "id": "r1",
+                    "soort": "flitspaal",
+                    "op": 2300,
+                    "limiet": 50
+                },
+                {
+                    "id": "r2",
+                    "soort": "roodlicht",
+                    "op": 45210
+                },
+                {
+                    "id": "r3",
+                    "soort": "traject",
+                    "op": 60000,
+                    "lengte": 3120,
+                    "limiet": 100
+                },
+                {
+                    "id": "m12",
+                    "soort": "flitser",
+                    "op": 38000,
+                    "n": 3,
+                    "at": 1798649392,
+                    "mid": "m12"
+                }
+            ]
+        }
+    ],
+    "verkeerIn": [
+        "NL"
+    ]
+}

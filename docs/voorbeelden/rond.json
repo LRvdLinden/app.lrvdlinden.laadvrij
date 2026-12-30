@@ -1,0 +1,57 @@
+{
+    "inNl": true,
+    "verkeer": [
+        {
+            "id": "a1",
+            "soort": "ongeval",
+            "tekst": "Ongeval",
+            "lat": 52.18,
+            "lon": 5.9,
+            "koers": 90,
+            "n": 2,
+            "mid": "m14",
+            "at": 1798649692
+        },
+        {
+            "id": "m13",
+            "soort": "pech",
+            "tekst": "Stilstaand voertuig",
+            "lat": 52.2,
+            "lon": 5.93,
+            "n": 1,
+            "gebruiker": true,
+            "mid": "m13",
+            "at": 1798649992
+        }
+    ],
+    "flits": [
+        {
+            "id": "r1",
+            "soort": "flitspaal",
+            "lat": 52.21,
+            "lon": 5.96,
+            "koers": 180,
+            "limiet": 50
+        },
+        {
+            "id": "r3",
+            "soort": "traject",
+            "lat": 52.05508,
+            "lon": 5.13198,
+            "koers": 280,
+            "limiet": 100,
+            "lijn": "_p~iF~ps|U_ulLnnqC",
+            "lengte": 3120
+        },
+        {
+            "id": "m12",
+            "soort": "flitser",
+            "lat": 52.19,
+            "lon": 5.95,
+            "koers": 270,
+            "n": 3,
+            "at": 1798649392,
+            "mid": "m12"
+        }
+    ]
+}

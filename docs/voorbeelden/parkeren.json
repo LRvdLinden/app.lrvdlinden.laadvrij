@@ -1,0 +1,23 @@
+{
+    "garages": [
+        {
+            "id": "x",
+            "naam": "Garage Marktplein",
+            "lat": 52.2137,
+            "lon": 5.9634,
+            "m": 320,
+            "plekken": 400,
+            "vrij": 120,
+            "open": true,
+            "at": 1798650292
+        },
+        {
+            "id": "y",
+            "naam": "P+R Station Apeldoorn",
+            "lat": 52.209,
+            "lon": 5.969,
+            "m": 640,
+            "plekken": 200
+        }
+    ]
+}
