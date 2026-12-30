@@ -112,7 +112,7 @@ function lvNaviTel(string $wat, array $b, callable $f): mixed {
 
 /** goed, traag, fout of onbekend. De tarieven halen we maar één keer per dag op: die blijven langer staan. */
 function lvBronStatus(string $id, array $r, int $nu): string {
-    if ($id === 'cron') { $oud = $nu - (int)$r['gezien']; return !$r['gezien'] ? 'onbekend' : ($oud > LV_WACHT_NA ? 'fout' : ($oud > 180 || (int)$r['ms'] > LV_BRONNEN[$id][1] ? 'traag' : 'goed')); }
+    if ($id === 'cron') { $oud = $nu - (int)$r['gezien']; return !$r['gezien'] ? (kvAt('palen_tick') ? 'fout' : 'onbekend') : ($oud > LV_WACHT_NA ? 'fout' : ($oud > 180 || (int)$r['ms'] > LV_BRONNEN[$id][1] ? 'traag' : 'goed')); }
     if (!$r['gezien'] || ($id === 'tarieven' ? $nu - (int)$r['gezien'] > 30 * 3600 : lvDay((int)$r['gezien']) !== lvDay($nu))) return 'onbekend';
     if ((int)$r['reeks'] >= LV_BRON_FOUTEN) return 'fout';
     return (int)$r['ms'] > LV_BRONNEN[$id][1] ? 'traag' : 'goed';
@@ -124,7 +124,7 @@ function lvBronRijen(): array {
     foreach (LV_BRONNEN as $id => $_) {
         $r = $l[$id] ?? $leeg;
         if ($id === 'cron') { $r['gezien'] = $r['goed_at'] = kvAt('cron_tick');   // niet palen_tick: die wordt ook bijgewerkt als een verzoek van een app bijspringt
-            if ($r['gezien'] && $nu - $r['gezien'] > LV_WACHT_NA) { $r['fout_at'] = $r['gezien'] + LV_WACHT_NA; $r['fout'] = 'Staat stil'; } }
+            if ($r['gezien'] && $nu - $r['gezien'] > LV_WACHT_NA) { $r['fout_at'] = $r['gezien'] + LV_WACHT_NA; $r['fout'] = 'Staat stil'; } elseif (!$r['gezien'] && kvAt('palen_tick')) $r['fout'] = 'Cronjob nog nooit gezien'; }
         $uit[$id] = $r + ['status' => lvBronStatus($id, $r, $nu)];
     }
     return $uit;
@@ -161,7 +161,7 @@ function lvBronWacht(): array {
         $stuur = function (string $kop, string $tekst) use (&$n, &$gestuurd, $dag): void { $n++; $gestuurd++; kvSet('wacht_teller', lvJson(['dag' => $dag, 'n' => $n])); lvAdminNotify('error', $kop, $tekst, 'bronnen', true); };
         foreach (lvBronRijen() as $id => $r) {
             if (isset($open[$id])) { if ($id === 'cron' ? kvAt('cron_tick') > $open[$id]['at'] : (int)$r['reeks'] === 0) $weer[$id] = $open[$id]; }
-            elseif ($r['status'] === 'fout' && ($id === 'cron' || $r['fout_sinds'] && $nu - (int)$r['fout_sinds'] >= LV_WACHT_NA)) $nieuw[$id] = $r;
+            elseif ($r['status'] === 'fout' && ($id === 'cron' && $r['gezien'] || $r['fout_sinds'] && $nu - (int)$r['fout_sinds'] >= LV_WACHT_NA)) $nieuw[$id] = $r;
         }
         foreach ($weer as $id => $_) unset($open[$id]);
         if ($weer && $n < LV_WACHT_DAG) { $namen = array_map(fn($id) => LV_BRONNEN[$id][0], array_keys($weer)); $stuur(lvEnLijst($namen) . (count($namen) > 1 ? ' werken weer' : ' werkt weer'), 'De storing duurde ongeveer ' . lvDuur($nu - min(array_column($weer, 'sinds'))) . '.'); }

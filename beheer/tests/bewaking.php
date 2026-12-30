@@ -54,6 +54,7 @@ db()->exec("DELETE FROM kv WHERE k <> 'schema'");
     ok(!lvWachtWeb(), 'loopt de cron, dan doet een verzoek niets'); $push = []; kvDel('wacht_teller'); kvDel('wacht_open');
     db()->prepare("UPDATE kv SET at = ? WHERE k = 'cron_tick'")->execute([time() - 1500]); kvSet('palen_tick', '{}');
     ok($bron('cron')['status'] === 'fout', 'bijspringen verbergt een stille cron niet'); ok(lvWachtWeb() && count($push) === 1, 'een verzoek stuurt de melding'); ok(!lvWachtWeb() && count($push) === 1, 'en niet meteen nog eens');
+    kvDel('cron_tick'); $push = []; kvDel('wacht_open'); kvDel('wacht_teller'); lvBronWacht(); ok($bron('cron')['status'] === 'fout' && $bron('cron')['fout'] === 'Cronjob nog nooit gezien' && !$push, 'een cronjob die nooit liep is rood, zonder pushmelding');
     kvSet('cron_tick', '1'); lvBronWacht(); kvDel('wacht_teller'); $push = [];
     ok(lvBronnenZet(['waarschuwen' => false])['waarschuwen'] === false, 'waarschuwen uit'); $kapot('routes', 900); $push = []; lvBronWacht(); ok(!$push, 'uit is uit'); lvBronnenZet(['waarschuwen' => true]); lvBronWacht(); ok(count($push) === 1, 'weer aan: wat nog stuk is komt alsnog'); throwsStatus(fn() => lvBronnenZet([]), 400, 'waarschuwen zonder keuze');
     lvAdminNotify('error', 'x'); ok(count($push) === 1, 'andere fouten gaan nog steeds via stats');
