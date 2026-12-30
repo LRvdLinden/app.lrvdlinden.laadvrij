@@ -51,6 +51,7 @@ object Meldingen {
         m.createNotificationChannels(listOf(
             NotificationChannel("vrij", "Plek komt vrij", NotificationManager.IMPORTANCE_HIGH),
             NotificationChannel("vol", "Paal raakt vol", NotificationManager.IMPORTANCE_DEFAULT),
+            NotificationChannel("navi", "Navigatie", NotificationManager.IMPORTANCE_LOW),
             NotificationChannel("wacht", "Wachten op een plek", NotificationManager.IMPORTANCE_LOW),
             NotificationChannel("update", "Nieuwe versie", NotificationManager.IMPORTANCE_LOW)))
     }

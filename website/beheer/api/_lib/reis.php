@@ -157,7 +157,7 @@ function lvPaalZoek(string $tekst): array {
 function lvPunt(mixed $s): array {
     if (!is_string($s) || !preg_match('/^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/', $s, $m)) throw new HttpError(400, 'Ongeldige plek');
     $lat = round((float)$m[1], 3); $lon = round((float)$m[2], 3);        // op 100 meter: genoeg voor de planner, en je adres gaat niet mee
-    if ($lat < 50.5 || $lat > 53.8 || $lon < 3.0 || $lon > 7.5) throw new HttpError(400, 'De routeplanner werkt alleen in Nederland');
+    if ($lat < 35 || $lat > 72 || $lon < -12 || $lon > 32) throw new HttpError(400, 'De routeplanner werkt alleen in Europa');
     return [$lat, $lon];
 }
 function lvRoute(mixed $van, mixed $naar): array {

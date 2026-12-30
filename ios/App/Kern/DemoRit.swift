@@ -7,7 +7,7 @@ import Foundation
         guard let s, s.hasPrefix("navi"), let a = try? JSONDecoder().decode(NaviAntwoord.self, from: Data(json.utf8)) else { return }
         let paal = Demo.paal("9", "Kamp", 52.1561, 5.3878, 4, 6)
         // schermnaam → plek op de route in meters
-        let op: [String: Double] = ["navistad": 5250, "navi": 11300, "navikruis": 17500, "navifile": 29000, "navirijstrook": 38700, "naviafslag": 42700, "navirotonde": 44750, "navivol": 43300]
+        let op: [String: Double] = ["navistad": 5250, "navi": 11300, "navikruis": 17500, "navifile": 29000, "navirijstrook": 38700, "naviafslag": 42700, "navirotonde": 44640, "navivol": 43300]
         Rit.shared.demo(a.routes, doel: paal.plek, paal: s == "navivol" ? Demo.paal("9", "Kamp", 52.1561, 5.3878, 0, 6) : paal, op: op[s] ?? 0, rijden: s != "navikeuze" && s != "naviladen", kmu: ["navistad": 48, "navirotonde": 28, "navivol": 47, "navifile": 62][s] ?? 96)
         if s == "navifile", let r = a.routes.last { Rit.shared.demoVoorstel(.init(soort: .sneller, kop: "6 minuten sneller", tekst: "Via \(r.via). We rijden zo om, tenzij je blijft.", ja: "Rijd om", nee: "Blijf op deze route", route: r, tot: .now.addingTimeInterval(600))) }
         if s == "navivol" { Rit.shared.demoVoorstel(.init(soort: .vol, kop: "Kamp is nu vol", tekst: "Stadsring heeft 3 van 4 plekken vrij, 650 m verderop.", ja: "Rijd erheen", nee: "Blijf bij Kamp", paal: Demo.paal("8", "Stadsring", 52.155, 5.38, 3, 4))) }

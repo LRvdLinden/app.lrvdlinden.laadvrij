@@ -330,7 +330,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
             let k = "s\(stap).\(n)"; guard gezegd.insert(k).inserted else { continue }
             if n == mom.count - 1 { zeg(s.zin + "."); break }
             let baan = n == 1 ? s.stroken.flatMap(NaviTekst.stroken) : nil
-            if totStap > (n + 1 < mom.count ? mom[n + 1] * 1.15 : 0) { zeg("Over \(NaviTekst.gesproken(totStap)), \(s.zin.kleineLetter)." + (baan.map { " \($0)." } ?? "")) }
+            if totStap > (n + 1 < mom.count ? mom[n + 1] * (vorigTot == .infinity ? 1.9 : 1.15) : 0) { zeg("Over \(NaviTekst.gesproken(totStap)), \(s.zin.kleineLetter)." + (baan.map { " \($0)." } ?? "")) }
             break
         }
         vorigTot = totStap

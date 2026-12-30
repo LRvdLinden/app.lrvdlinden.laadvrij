@@ -43,7 +43,4 @@ class PlannerTest {
     @Test fun storing() { assertEquals("2 meldingen: Kabel of stekker is stuk", Storing(2, "kabel", 1, 0).tekst()); assertEquals("1 laadpunt is defect volgens de aanbieder", Storing(0, "", 0, 1).tekst()); assertNull(Storing(0, "", 0, 0).tekst()) }
     @Test fun aanbiederFilter() { fun p(w: String) = Paal("1", "x", 52.0, 5.0, w, listOf(Aansluiting("IEC_62196_T2", false, 11000.0, 1, 1, emptyList())), 0)
         val f = Filter(aanbieders = setOf("Allego")); assertTrue(f.past(p("Allego"))); assertFalse(f.past(p("Eneco"))); assertEquals(1, f.aantal) }
-    @Test fun googleMaps() { val s = app.staat; val r = s.reis; r.naar = Adres("Groningen", 53.21, 6.56); r.van = Adres("Vlissingen", 51.44, 3.57); val w = wegen("z")[0]
-        r.uitslag = listOf(ReisKeuze(w, Planner.plan(w.lijn, w.km, w.minuten, laders, ReisVraag(auto("Tesla", "Model 3 RWD"), 60.0, kou = true)))); val u = r.maps()
-        assertEquals("53.21000,6.56000", u.getQueryParameter("destination")); assertEquals("51.44000,3.57000", u.getQueryParameter("origin")); assertTrue(u.getQueryParameter("waypoints")!!.matches(Regex("[\\d.]+,[\\d.]+"))); r.uitslag = null; r.naar = null; r.van = null }
 }

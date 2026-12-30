@@ -71,6 +71,9 @@ class Staat(private val c: Context, val opslag: Opslag) {
     }
 
     val reis = ReisStaat(this, scope)
+    val rit by lazy { Rit(c, this, scope) }
+    /** Navigeren gaat altijd in Laadvrij zelf. */
+    fun rijd(p: Plek) { gekozen = null; rit.begin(p) }
     val autos by lazy { runCatching { leesAutos(c.assets.open("autos.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList()) }
     /** Opent de routeplanner met deze paal als bestemming. */
     fun planNaar(p: Paal) { reis.naar = Adres(p.naam, p.lat, p.lon); reis.uitslag = null; tab = TAB_REIS }
@@ -146,10 +149,5 @@ class Staat(private val c: Context, val opslag: Opslag) {
 
     companion object {
         fun naar(c: Context, u: Uri): Boolean = runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
-        /** Navigatie in Google Maps, of anders in de kaart-app die er wel is. */
-        fun route(c: Context, p: Plek) {
-            if (!naar(c, Uri.parse("google.navigation:q=${p.lat},${p.lon}&mode=d")) && !naar(c, Uri.parse("geo:${p.lat},${p.lon}?q=${p.lat},${p.lon}(${Uri.encode(p.naam)})")))
-                naar(c, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}"))
-        }
     }
 }

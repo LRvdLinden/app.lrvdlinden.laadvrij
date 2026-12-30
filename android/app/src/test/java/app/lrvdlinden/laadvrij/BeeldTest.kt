@@ -89,7 +89,7 @@ class BeeldTest {
     @Test fun reisVragen() = beeld("r-vragen", 2, 1, doe = { metAuto(it); it.reis.uitslag = null; it.reis.naar = Adres("Groningen, Groningen", 53.21, 6.56) })
     @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun reisVragenKlein() = beeld("r-vragen-klein", 2, 1, doe = { metAuto(it); it.reis.uitslag = null; it.reis.naar = Adres("Groningen, Groningen", 53.21, 6.56) })
     @Test fun reisUitslag() = reis("r-uitslag")
-    @Test fun reisDonker() = reis("r-uitslag-donker", "dark", na = { r.onNodeWithText("Open in Google Maps").performScrollTo() })
+    @Test fun reisDonker() = reis("r-uitslag-donker", "dark", na = { r.onNodeWithText("Navigeren").performScrollTo() })
     @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun reisKlein() = reis("r-uitslag-klein")
     @Test fun reisLuktNiet() = reis("r-luktniet", start = 10f)
     @Test fun paalOpen() = beeld("k-paal-open", 1, 0, doe = { metAuto(it); it.storing["1"] = Storing(2, "kabel", nu, 0); it.gekozen = it.palen[0] }, na = { r.onNodeWithContentDescription("Sluiten").performClick(); r.runOnUiThread { (r.activity.application as LaadvrijApp).staat.let { it.gekozen = it.palen[0] } }; r.waitForIdle()
@@ -100,4 +100,20 @@ class BeeldTest {
     @Test fun storingBlad() = los("z-storing", false) { StoringInhoud("Lindelaan 12", StoringSoort.KABEL) {} }
     @Test fun codeBlad() = los("z-code", false) { CodeInhoud({}, {}) }
     @Test fun filterBlad() = los("z-filter", false) { val s = (r.activity.application as LaadvrijApp).staat; s.palen = listOf("Vattenfall", "Vattenfall", "Allego", "Shell Recharge", "Eneco", "Essent | E.ON Drive Public", "TotalEnergies", "E-Flux by Road", "Fastned", "Laadnet").mapIndexed { i, w -> p("$i", "x", 52.0, 5.0, 1, 2, wie = w) }; s.filter = Filter(aanbieders = setOf("Allego")); Filters(s) {}; androidx.compose.runtime.DisposableEffect(Unit) { onDispose { s.filter = Filter() } } }
+
+    // ---- navigatie
+    private fun rit(naam: String, scherm: String, donker: Boolean = false, na: () -> Unit = {}) {
+        val a = r.activity.application as LaadvrijApp; DemoRit.zet(a, scherm)
+        r.setContent { LaadvrijThema(if (donker) "dark" else "light") { RitScherm(a.staat, a.opslag.stand.value) { m, _, _, _ -> androidx.compose.foundation.layout.Box(m.background(androidx.compose.ui.graphics.Color(if (donker) 0xFF201838 else 0xFFDFE6D8))) } } }
+        r.mainClock.autoAdvance = false; r.mainClock.advanceTimeBy(1200); na(); r.runOnUiThread { val v = r.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b)); File(System.getenv("LV_BEELD"), "$naam.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+    @Test fun navi1() = rit("n-keuze", "keuze")
+    @Test fun navi2() = rit("n-laden", "laden")
+    @Test fun navi3() = rit("n-navi", "navi")
+    @Test fun navi4() = rit("n-kruis", "kruis", true)
+    @Test fun navi5() = rit("n-file", "file")
+    @Test fun navi6() = rit("n-rijstrook", "rijstrook")
+    @Test fun navi7() = rit("n-afslag", "afslag", true)
+    @Test fun navi8() = rit("n-rotonde", "rotonde")
+    @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun navi9() = rit("n-liggend", "rijstrook")
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun naviKlein() = rit("n-klein", "laden")
 }

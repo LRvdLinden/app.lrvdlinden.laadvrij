@@ -83,7 +83,7 @@ import java.time.Year
             val wacht = s.wacht?.plek?.id == f.id
             when {
                 wacht -> Knop("Stop met wachten", Modifier.fillMaxWidth(), Icons.Outlined.NotificationsActive, stil = true) { WachtService.stop(c) }
-                p?.isVrij == true -> Knop("Navigeren", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { Staat.route(c, f) }
+                p?.isVrij == true -> Knop("Navigeren", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { staat.rijd(f) }
                 else -> Knop("Waarschuw mij als hij vrijkomt", Modifier.fillMaxWidth(), Icons.Outlined.Notifications, aan = p != null) { vraagMelding { WachtService.start(c, f) } }
             }
             if (wacht) Klein("Laadvrij kijkt elke minuut, tot er een plek vrij is of 8 uur voorbij zijn. Je ziet het in je meldingen.")
@@ -206,6 +206,8 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
     var auto by remember { mutableStateOf(false) }
     Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.DirectionsCar, s.auto?.titel ?: "Kies je auto", s.auto?.let { "${getal(it.kWh)} kWh, ongeveer ${it.bereik.toInt()} km bereik" } ?: "Voor laadtijden en de routeplanner") { auto = true } }
     if (auto) AutoBlad(staat, s) { auto = false }
+    Groot("Navigatie", maat = 22)
+    Vlak { Schakel("Zelf omrijden bij file", "Als een andere route minstens 3 minuten scheelt", staat.rit.omrijden) { staat.rit.wisselOmrijden() } }
     Groot("Weergave", maat = 22)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { listOf("system" to "Automatisch", "light" to "Licht", "dark" to "Donker").forEach { (w, t) -> Pil(t, s.weergave == w, Modifier.weight(1f)) { staat.opslag.wijzig { it.copy(weergave = w) } } } }
     Groot("Over Laadvrij", maat = 22)

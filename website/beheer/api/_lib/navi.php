@@ -371,7 +371,7 @@ function lvNaviLees(array $r): array {
     $uur = (int)(new DateTimeImmutable('@' . lvNow()))->setTimezone(new DateTimeZone('Europe/Amsterdam'))->format('G'); $dag = $uur >= 6 && $uur < 19; $hier = '';
     $lim = []; $vorig = null;
     foreach ($been['annotation']['maxspeed'] ?? [] as $i => $x) { $hier = $land[$i] ?? $hier; $v = !empty($x['none']) ? 999 : (int)round(($x['speed'] ?? 0) * (($x['unit'] ?? '') === 'mph' ? 1.609 : 1)); if ($v !== $vorig) { $lim[] = [$i, $v]; $vorig = $v; } }
-    return ['m' => (int)round($r['distance']), 's' => (int)round($r['duration']), 'lijn' => lvLijnIn($p), 'stappen' => $stap, 'limiet' => $lim, 'wegen' => array_map('strval', array_keys($wegen)), 'landen' => array_values(array_unique(array_map(fn($x) => (string)$x['iso_3166_1'], $been['admins'] ?? []))),
+    return ['m' => (int)round($r['distance']), 's' => (int)round($r['duration']), 'lijn' => lvLijnIn($p), 'stappen' => $stap, 'limiet' => $lim, 'wegen' => array_map('strval', array_keys($wegen)), 'landen' => array_values(array_unique(array_filter(array_map(fn($x) => (string)($x['iso_3166_1'] ?? ''), $been['admins'] ?? [])))),
         'via' => (string)($been['summary'] ?? ''), '_p' => $p];
 }
 /** Plakt de stukken tussen laadstops aan elkaar; nummers van punten en landen tellen per stuk. */

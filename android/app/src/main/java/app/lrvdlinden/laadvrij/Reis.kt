@@ -89,7 +89,8 @@ class ReisStaat(private val staat: Staat, private val scope: CoroutineScope) {
                 else {
                     val wegen = Net.routes(a, b)
                     val q = ReisVraag(auto, start.toDouble(), aankomst.toDouble(), minKW, kou, aanbieders)
-                    val l = withContext(Dispatchers.Default) { wegen.map { ReisKeuze(it, Planner.plan(it.lijn, it.km, it.minuten, laders, q)) }.sortedBy { it.plan?.totaal ?: (1e6 + it.weg.minuten) } }
+                    val langs = wegen.associateWith { w -> runCatching { Net.naviLaders(uitgedund(w.lijn), auto.stekker) }.getOrDefault(emptyList()) }      // met de laders over de grens
+                    val l = withContext(Dispatchers.Default) { wegen.map { ReisKeuze(it, Planner.plan(it.lijn, it.km, it.minuten, langs[it].orEmpty().ifEmpty { laders }, q)) }.sortedBy { it.plan?.totaal ?: (1e6 + it.weg.minuten) } }
                     live.clear(); nr = 0; uitslag = l; ververs(auto)
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -107,12 +108,6 @@ class ReisStaat(private val staat: Staat, private val scope: CoroutineScope) {
             }
         }
     }
-    /** Google Maps met alle stops; zonder vertrekpunt begint hij waar je bent. */
-    fun maps(): Uri { val b = naar!!; fun p(la: Double, lo: Double) = String.format(Locale.ROOT, "%.5f,%.5f", la, lo)
-        val u = Uri.parse("https://www.google.com/maps/dir/").buildUpon().appendQueryParameter("api", "1").appendQueryParameter("destination", p(b.lat, b.lon)).appendQueryParameter("travelmode", "driving")
-        van?.let { u.appendQueryParameter("origin", p(it.lat, it.lon)) }
-        uitslag?.getOrNull(nr)?.plan?.stops?.take(9)?.takeIf { it.isNotEmpty() }?.let { l -> u.appendQueryParameter("waypoints", l.joinToString("|") { p(it.lader.lat, it.lader.lon) }) }
-        return u.build() }
 }
 
 @Composable fun ReisScherm(staat: Staat, s: Stand, kaart: @Composable (Modifier) -> Unit) { if (staat.reis.uitslag == null) ReisVragen(staat, s) else ReisUitslag(staat, kaart) }
@@ -196,7 +191,7 @@ class ReisStaat(private val staat: Staat, private val scope: CoroutineScope) {
                 if (p.stops.isEmpty()) Klein("Je haalt het zonder te laden. Je komt aan met ongeveer ${p.over.toInt()}%.")
                 p.stops.forEachIndexed { i, x -> StopKaart(i + 1, x, r.live[x.lader.id]) { staat.open(x.lader.plek()) } }
                 if (p.stops.isNotEmpty()) Klein("Je komt aan met ongeveer ${p.over.toInt()}%.")
-                Knop("Open in Google Maps", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { Staat.naar(c, r.maps()) }
+                Knop("Navigeren", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { r.naar?.let { staat.rijd(Plek("adres", it.naam, it.lat, it.lon)) } }
                 val anders = p.langs.filter { x -> p.stops.none { it.lader.id == x.lader.id } }
                 if (anders.isNotEmpty()) { if (!meer) Knop("Andere snelladers langs de route (${anders.size})", Modifier.fillMaxWidth(), stil = true) { meer = true }
                     else { Text("Andere snelladers langs de route", fontWeight = FontWeight.Bold); Vlak(ruimte = 6.dp) { anders.take(150).forEach { x -> Regel(Icons.Outlined.EvStation, x.lader.naam, "Na ${x.km.toInt()} km, ${x.lader.aanbieder.ifEmpty { "onbekende aanbieder" }}, ${maxOf(x.lader.ccs, x.lader.chademo)} kW") { staat.open(x.lader.plek()) } } } } }
@@ -222,7 +217,7 @@ class ReisStaat(private val staat: Staat, private val scope: CoroutineScope) {
             Column(Modifier.weight(1f)) { Text(x.lader.naam, fontWeight = FontWeight.Bold); Klein(listOf(x.lader.aanbieder, "${maxOf(x.lader.ccs, x.lader.chademo)} kW", "na ${x.km.toInt()} km").filter { it.isNotEmpty() }.joinToString(", ")) }
         }
         AccuBalk(x.van.toFloat(), x.tot.toFloat())
-        Row { Text("${x.van.toInt()} naar ${x.tot.toInt()}% in ${tijd(x.minuten)}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text("$vrij van $tot vrij", color = if (vrij > 0) K.vrijTekst else K.bezetTekst, fontWeight = FontWeight.Bold) }
+        Row { Text("${x.van.toInt()} naar ${x.tot.toInt()}% in ${tijd(x.minuten)}", Modifier.weight(1f), fontWeight = FontWeight.SemiBold); Text(if (vrij < 0) "$tot laadpunten" else "$vrij van $tot vrij", color = if (vrij != 0) K.vrijTekst else K.bezetTekst, fontWeight = FontWeight.Bold) }
     }
 }
 @Composable private fun AccuBalk(van: Float, tot: Float) = Box(Modifier.fillMaxWidth().height(12.dp).clip(CircleShape).background(K.lijn)) {

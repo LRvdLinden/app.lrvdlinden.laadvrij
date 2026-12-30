@@ -124,7 +124,7 @@ fun euroMinuut(v: Double): String = "€\u00A0" + String.format(NL, "%.3f", v).r
     if (s.wacht?.groep?.id == g.id) {
         Knop("Stop met wachten", Modifier.fillMaxWidth(), Icons.Outlined.NotificationsActive, stil = true) { WachtService.stop(c) }
         Klein("Laadvrij kijkt elke minuut, tot er een plek vrij is of 8 uur voorbij zijn. Je ziet het in je meldingen.")
-    } else if (vrij.isNotEmpty()) Knop("Navigeer naar ${vrij[0].naam}", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { Staat.route(c, vrij[0]) }
+    } else if (vrij.isNotEmpty()) Knop("Navigeer naar ${vrij[0].naam}", Modifier.fillMaxWidth(), Icons.Outlined.Navigation) { staat.rijd(vrij[0]) }
     else Knop("Waarschuw mij zodra er één vrij is", Modifier.fillMaxWidth(), Icons.Outlined.Notifications, aan = som != null) { vraag { WachtService.start(c, g.plek, g) } }
     Vlak { l.forEach { x -> val p = staat.status[x.id]
         if (p != null) PaalRij(p, listOfNotNull(standTekst(p.vrij, p.totaal), staat.perKwh(p)?.let { "${euro(it)} per kWh" }).joinToString(", ")) { staat.open(x) } else Regel(Icons.Outlined.EvStation, x.naam, "Geen stand") { staat.open(x) } } }

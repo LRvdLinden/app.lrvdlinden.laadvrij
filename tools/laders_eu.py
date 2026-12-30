@@ -41,7 +41,10 @@ print("FR", len(punten) - n)
 for land in "BE LU CH AT DK IT CZ SE NO ES PL PT GB SI HR HU SK LI".split():
     q = f'[out:json][timeout:280];area["ISO3166-1"="{land}"][admin_level=2]->.a;nwr(area.a)["amenity"="charging_station"]["socket:type2_combo"];out center tags;'
     for host in ("https://overpass-api.de/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter", "https://overpass.private.coffee/api/interpreter"):
-        try: l = json.loads(haal(f"osm_{land}.json", host, urllib.parse.urlencode({"data": q}).encode()).read_text())["elements"]; break
+        try:
+            l = json.loads(haal(f"osm_{land}.json", host, urllib.parse.urlencode({"data": q}).encode()).read_text())["elements"]
+            if l: break
+            (W / f"osm_{land}.json").unlink()      # tijd op bij de server: leeg antwoord
         except Exception as e: l = []; (W / f"osm_{land}.json").unlink(missing_ok=True); time.sleep(3)
     n = len(punten)
     for e in l:

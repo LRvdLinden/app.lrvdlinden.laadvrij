@@ -74,7 +74,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); (application as LaadvrijApp).staat.openUri(i.data) }
 }
 
-@Composable fun Hoofd(staat: Staat, s: Stand, routeKaart: @Composable (Modifier) -> Unit = { RouteKaart(staat.reis, it) }, kaart: @Composable (Modifier) -> Unit = { KaartBeeld(staat, it) }) {
+@Composable fun Hoofd(staat: Staat, s: Stand, routeKaart: @Composable (Modifier) -> Unit = { RouteKaart(staat.reis, it) }, ritKaart: (@Composable (Modifier, IntArray, Int, (Boolean) -> Unit) -> Unit)? = null, kaart: @Composable (Modifier) -> Unit = { KaartBeeld(staat, it) }) {
     Box(Modifier.fillMaxSize().background(K.grond)) {
         if (!s.welkomKlaar) Welkom { staat.opslag.wijzig { it.copy(welkomKlaar = true) }; if (s.favorieten.isEmpty()) { staat.tab = 1; staat.locatie(true) } }
         else {
@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
             val waas = remember { HazeState() }
             Box(Modifier.fillMaxSize().haze(waas).background(K.grond)) { when (staat.tab) { 0 -> MijnPaal(staat, s); 1 -> KaartScherm(staat, s, kaart); TAB_REIS -> ReisScherm(staat, s, routeKaart); 3 -> MeldingenScherm(staat, s); else -> InstellingenScherm(staat, s) } }
             Balk(staat.tab, waas, Modifier.align(Alignment.BottomCenter)) { staat.tab = it }
+            if (staat.rit.bezig) { if (ritKaart != null) RitScherm(staat, s, ritKaart) else RitScherm(staat, s) }
         }
     }
 }

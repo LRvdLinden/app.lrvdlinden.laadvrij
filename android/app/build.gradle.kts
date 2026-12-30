@@ -20,6 +20,7 @@ android {
         versionCode = versie.getProperty("versionCode").trim().toInt()
         versionName = versie.getProperty("versionName").trim()
         resourceConfigurations += listOf("nl")
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
     signingConfigs {
         if (sleutel != null) create("release") {
@@ -30,6 +31,7 @@ android {
         }
     }
     buildTypes {
+        debug { ndk { abiFilters += "x86_64" } }      // voor de emulator
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -56,9 +58,13 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("dev.chrisbanes.haze:haze:1.1.1")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation("org.maplibre.gl:android-sdk:11.8.5")
+    implementation("androidx.car.app:app:1.4.0")
+    implementation("androidx.car.app:app-projected:1.4.0")
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.car.app:app-testing:1.4.0")
     testImplementation("androidx.compose.ui:ui-test-junit4")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }

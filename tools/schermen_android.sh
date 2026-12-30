@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Hoort bij .github/workflows/schermen-android.yml
+P=app.lrvdlinden.laadvrij; mkdir -p uit; adb install -r -g android/app/build/outputs/apk/debug/app-debug.apk
+adb logcat -c
+neem() { adb shell am force-stop $P; adb shell am start -n $P/.DemoRitActivity --es scherm "$1" "${@:3}" > /dev/null; sleep "${WACHT:-16}"; adb exec-out screencap -p > "uit/$2.png"; adb shell pidof $P > /dev/null || echo "$2: app gestopt" | tee -a uit/verslag.txt; }
+WACHT=30 neem navi navi
+for s in keuze laden stad kruis file rijstrook afslag rotonde vol heel; do neem $s $s; done
+neem rijstrook rijstrook-donker --ez donker true
+adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
+neem rijstrook liggend; neem rijstrook auto --ez auto true; neem heel auto-heel --ez auto true
+adb logcat -d | grep -E "AndroidRuntime|Mbgl|FATAL" | tail -60 > uit/log.txt
+exit 0

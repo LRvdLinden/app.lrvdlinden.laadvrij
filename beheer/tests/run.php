@@ -407,7 +407,7 @@ $vragen = 0; $GLOBALS['LV_HTTP_MOCK'] = function ($m, $u) use (&$vragen) { $vrag
     return ['status' => 200, 'error' => null, 'body' => json_encode(['code' => 'Ok', 'routes' => [['distance' => 125384.4, 'duration' => 6136.2, 'geometry' => 'abc'], ['distance' => 1, 'duration' => 2, 'geometry' => 'd']]])]; };
 $r = lvRoute('52.21119,5.96991', '51.9244,4.4777'); lvRoute('52.2112,5.9699', '51.92441,4.47771');
 ok($r['routes'][0] === ['m' => 125384, 's' => 6136, 'lijn' => 'abc'] && count($r['routes']) === 2 && $vragen === 1, 'route met alternatief, tweede keer uit de cache');
-throwsStatus(fn() => lvRoute('52.2,5.9', '48.85,2.35'), 400, 'route buiten Nederland'); throwsStatus(fn() => lvRoute('x', '51.9,4.4'), 400, 'route zonder plek');
+throwsStatus(fn() => lvRoute('52.2,5.9', '40.7,-74.0'), 400, 'route buiten Europa'); throwsStatus(fn() => lvRoute('x', '51.9,4.4'), 400, 'route zonder plek');
 
 // --- navigatie
 $l = [[52.0, 5.0], [52.01, 5.0], [52.02, 5.001], [52.02, 5.05]];

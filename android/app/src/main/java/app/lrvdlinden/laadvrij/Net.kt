@@ -12,6 +12,7 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import org.json.JSONArray
 
 data class Adres(val naam: String, val lat: Double, val lon: Double)
 data class Versie(val naam: String, val code: Int)
@@ -25,10 +26,10 @@ object Net {
     private const val API = "$SITE/beheer/api"
     private val tarieven = ConcurrentHashMap<String, Pair<Long, Tarief?>>()
 
-    private fun vraag(url: String, body: String? = null): String {
+    private fun vraag(url: String, body: String? = null, wacht: Int = 15_000): String {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.connectTimeout = 10_000; c.readTimeout = 15_000
+            c.connectTimeout = 10_000; c.readTimeout = wacht
             c.setRequestProperty("User-Agent", "Laadvrij/${BuildConfig.VERSION_NAME} (Android)")
             if (body != null) {
                 c.requestMethod = "POST"; c.doOutput = true
@@ -86,6 +87,16 @@ object Net {
         fun p(a: Adres) = String.format(Locale.ROOT, "%.3f,%.3f", a.lat, a.lon)      // op 100 meter: genoeg voor de planner
         leesRoutes(vraag("$API/route?van=${p(van)}&naar=${p(naar)}"))
     }
+    private fun plek(p: Punt) = JSONArray(listOf(p.lat, p.lon))
+    suspend fun navi(van: Punt, naar: Punt, koers: Int?, via: List<Punt>): NaviAntwoord = withContext(Dispatchers.IO) {
+        leesNavi(vraag("$API/navi", JSONObject().put("van", plek(van)).put("naar", plek(naar)).put("via", JSONArray(via.map(::plek))).apply { if (koers != null) put("koers", koers) }.toString(), 40_000)).also { if (it.routes.isEmpty()) throw IOException("leeg") }
+    }
+    suspend fun naviVerkeer(lijn: List<Punt>, wegen: List<String>, landen: List<String>, bij: Int): Pair<List<NaviMelding>, List<String>> = withContext(Dispatchers.IO) {
+        val o = JSONObject(vraag("$API/navi/verkeer", JSONObject().put("lijn", vercijfer(lijn)).put("wegen", JSONArray(wegen)).put("landen", JSONArray(landen)).toString(), 30_000))
+        leesMeldingen(o.optJSONArray("verkeer"), bij) to (o.optJSONArray("verkeerIn")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList())
+    }
+    /** Snelladers langs een route, ook in het buitenland. Daar is de stand onbekend (vrij is -1). */
+    suspend fun naviLaders(lijn: List<Punt>, stekker: String): List<Snellader> = withContext(Dispatchers.IO) { leesSnelladers(vraag("$API/navi/laders", JSONObject().put("lijn", vercijfer(lijn)).put("stekker", stekker).put("kw", 50).toString(), 30_000)) }
     /** Zoekt de paal bij een gescande QR-code of een getypt paalnummer. */
     suspend fun paal(code: String): List<Gevonden> = withContext(Dispatchers.IO) {
         val a = JSONObject(vraag("$API/paal?code=" + URLEncoder.encode(code.take(500), "UTF-8"))).getJSONArray("palen")
