@@ -1,4 +1,5 @@
 import ActivityKit
+import Observation
 import UIKit
 
 /// Houdt de Live Activity gelijk met de rit. Werkt zonder server: tijdens het rijden draait de app door op de locatie.
