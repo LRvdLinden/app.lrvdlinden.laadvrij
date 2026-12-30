@@ -58,7 +58,6 @@ struct MeldingenScherm: View {
 
 struct Instellingen: View {
     @Environment(Staat.self) private var staat
-    @AppStorage("navi.app") private var navi = "laadvrij"
     @AppStorage("navi.omrijden") private var omrijden = true
     @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
     @AppStorage("onboarding.done") private var klaar = true
@@ -85,9 +84,8 @@ struct Instellingen: View {
                     NavigationLink { PassenScherm() } label: { Label { HStack { Text("Laadpassen"); Spacer(); Text(staat.passen.count, format: .number).foregroundStyle(.secondary) } } icon: { Image(systemName: "creditcard") } }
                 }
                 Section {
-                    Picker("Navigeren met", selection: $navi) { Text("Laadvrij").tag("laadvrij"); Text("Apple Kaarten").tag("apple"); Text("Google Maps").tag("google") }
-                    if navi == "laadvrij" { Toggle("Zelf omrijden bij file", isOn: $omrijden) }
-                } header: { Text("Navigatie") } footer: { if navi == "laadvrij" { Text("Scheelt een andere route minstens 3 minuten, dan rijden we na 20 seconden om. Je kunt altijd op je route blijven.") } }
+                    Toggle("Zelf omrijden bij file", isOn: $omrijden)
+                } header: { Text("Navigatie") } footer: { Text("Scheelt een andere route minstens 3 minuten, dan rijden we na 20 seconden om. Je kunt altijd op je route blijven.") }
                 Section("Weergave") { Picker("Weergave", selection: $weergave) { ForEach(AppearanceSetting.allCases) { Text($0.label).tag($0) } }.pickerStyle(.segmented).labelsHidden() }
                 Section {
                     Link(destination: Laadvrij.site.appending(path: "privacy/")) { Label("Privacyverklaring", systemImage: "hand.raised") }

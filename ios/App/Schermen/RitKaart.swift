@@ -14,6 +14,9 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     private let rit = Rit.shared, auto = Punt(), autoBeeld = AutoBeeld()
     private var versie = -1, verkeerVersie = -1, bochtStap = -1, keuze = -1, overzichtGezet = false, actief = true
 
+    private var stopAantal = 0
+    private var aantalStops: Int { if rit.fase == .kiezen, case .stops(let p)? = rit.bereik[rit.keuze] { p.stops.count + 100 * (Int(p.stops.first?.km ?? 0)) } else { rit.stops.count } }
+
     init() {
         super.init(frame: .zero)
         kaart.delegate = self; kaart.showsCompass = false; kaart.showsUserLocation = false; kaart.isRotateEnabled = true; kaart.pointOfInterestFilter = .init(including: [.evCharger, .gasStation, .parking])
@@ -36,7 +39,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
 
     private func werkBij() {
         let r = rit
-        if versie != r.versie || verkeerVersie != r.verkeerVersie || keuze != r.keuze { versie = r.versie; verkeerVersie = r.verkeerVersie; keuze = r.keuze; bochtStap = -1; overzichtGezet = false; teken() }
+        if versie != r.versie || verkeerVersie != r.verkeerVersie || keuze != r.keuze || stopAantal != aantalStops { stopAantal = aantalStops; versie = r.versie; verkeerVersie = r.verkeerVersie; keuze = r.keuze; bochtStap = -1; overzichtGezet = false; teken() }
         if r.fase == .rijden, bochtStap != r.stap { bochtStap = r.stap; tekenBocht() }
         guard let p = r.plek else { if r.fase == .kiezen { toonAlles() }; return }
         if auto.title == nil { auto.title = "Jij"; auto.coordinate = p; kaart.addAnnotation(auto) }
@@ -70,11 +73,13 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
             guard x.soort != "snelheid" else { continue }
             let a = Punt(); a.soort = x.soort; a.title = NaviTekst.melding(x); a.coordinate = x.soort == "file" ? s.plek(Double(x.op)) : .init(latitude: x.lat, longitude: x.lon); kaart.addAnnotation(a)
         }
+        let tussen: [Laadstop] = if rit.fase == .kiezen, case .stops(let p)? = rit.bereik[rit.keuze] { p.stops } else { rit.stops }
+        for x in tussen { let a = Punt(); a.soort = "doel"; a.title = x.lader.naam; a.coordinate = .init(latitude: x.lader.lat, longitude: x.lader.lon); kaart.addAnnotation(a) }
         if let d = rit.doel { let a = Punt(); a.soort = "doel"; a.title = d.naam; a.coordinate = .init(latitude: d.lat, longitude: d.lon); kaart.addAnnotation(a) }
     }
     private func tekenBocht() {
         kaart.removeOverlays(kaart.overlays.filter { ($0 as? Lijn)?.soort == "bocht" })
-        guard let s = rit.spoor, let h = rit.huidig, h.soort != "aankomst", s.stapOp.indices.contains(rit.stap) else { return }
+        guard let s = rit.spoor, let h = rit.huidig, h.soort != "aankomst", h.soort != "laadstop", s.stapOp.indices.contains(rit.stap) else { return }
         let m = s.stapOp[rit.stap]; lijn(s.stuk(max(0, m - 45), min(s.lengte, m + 45)), "bocht")
     }
 
@@ -174,7 +179,7 @@ struct StapPijl: View {
             case "rotonde":
                 Circle().stroke(kleur.opacity(0.35), lineWidth: maat * 0.115).frame(width: maat * 0.42, height: maat * 0.42).offset(y: -maat * 0.04)
                 RotondePijl(pijl: stap.pijl).stroke(accent, style: dik)
-            case "aankomst": Image(systemName: "bolt.fill").font(.system(size: maat * 0.62)).foregroundStyle(accent)
+            case "aankomst", "laadstop": Image(systemName: "bolt.fill").font(.system(size: maat * 0.62)).foregroundStyle(accent)
             case "afrit":
                 Capsule().fill(kleur.opacity(0.4)).frame(width: maat * 0.115, height: maat * 0.78).offset(x: maat * (stap.pijl.contains("links") ? 0.16 : -0.16))
                 Pijl(soort: stap.pijl).stroke(accent, style: dik)

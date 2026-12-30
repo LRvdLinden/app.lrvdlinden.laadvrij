@@ -7,6 +7,7 @@ struct RitScherm: View {
     @Environment(\.horizontalSizeClass) private var breedte
     @State private var los = false
     @State private var terug = 0
+    @State private var autoKiezen = false
     @State private var boven: CGFloat = 200
     @State private var onder: CGFloat = 200
     private let rit = Rit.shared
@@ -27,6 +28,7 @@ struct RitScherm: View {
         .animation(.spring(duration: 0.4), value: rit.fase).animation(.spring(duration: 0.4), value: rit.voorstel?.id).animation(.easeInOut(duration: 0.25), value: rit.stap)
         .sensoryFeedback(.selection, trigger: rit.stap).sensoryFeedback(.warning, trigger: rit.voorstel?.id)
         .persistentSystemOverlays(.hidden)
+        .sheet(isPresented: $autoKiezen, onDismiss: { rit.plan() }) { NavigationStack { AutoKeuze(sluitbaar: true) } }
     }
     private var breed: Bool { breedte == .regular }
 
@@ -97,8 +99,8 @@ struct RitScherm: View {
         VStack(alignment: .leading, spacing: 14) {
             switch rit.fase {
             case .zoeken: HStack(spacing: 14) { ProgressView(); Text("Route zoeken").font(.headline); Spacer(); sluit }
-            case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()); Button("Apple Kaarten") { Staat.navigeer(d); rit.stop() }.buttonStyle(Knop(stil: true)) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
-            case .kiezen: kiezen
+            case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
+            case .kiezen: ViewThatFits(in: .vertical) { VStack(alignment: .leading, spacing: 14) { kiezen }; ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen } }.scrollIndicators(.hidden) }.frame(maxHeight: 560)
             case .rijden: if let v = rit.voorstel { voorstel(v) } else { voet }
             case .er: er
             case .uit: EmptyView()
@@ -120,12 +122,41 @@ struct RitScherm: View {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) { Text(r.via.isEmpty ? "Route \(i + 1)" : "Via \(r.via)").font(.headline).multilineTextAlignment(.leading); Text(onderschrift(r, eerste: i == 0)).font(.subheadline).foregroundStyle(aan ? Theme.vrijKlein : Theme.grijs).multilineTextAlignment(.leading) }
                     Spacer()
-                    VStack(alignment: .trailing, spacing: 2) { Text(NaviScherm.duur(r.totaal)).font(.groot(23, .title3)).foregroundStyle(aan ? Theme.vrijTekst : Theme.tekst); Text(NaviTekst.afstand(Double(r.m))).font(.subheadline).foregroundStyle(aan ? Theme.vrijKlein : Theme.grijs) }
+                    VStack(alignment: .trailing, spacing: 2) { Text(NaviScherm.duur(tijd(r, i))).font(.groot(23, .title3)).foregroundStyle(aan ? Theme.vrijTekst : Theme.tekst); Text(NaviTekst.afstand(Double(r.m))).font(.subheadline).foregroundStyle(aan ? Theme.vrijKlein : Theme.grijs) }
                 }.padding(14).background(aan ? Theme.vrijVlak : Theme.grond, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             }.buttonStyle(.plain).accessibilityAddTraits(aan ? .isSelected : [])
         }
+        accublok
         if let t = zonderVerkeer { Text(t).font(.footnote).foregroundStyle(Theme.grijs) }
         Button("Start navigatie") { rit.start() }.buttonStyle(Knop())
+    }
+    private func tijd(_ r: NaviRoute, _ i: Int) -> Int { if case .stops(let p)? = rit.bereik[i] { r.totaal + Int(p.laden * 60) + p.stops.count * 300 } else { r.totaal } }
+    @ViewBuilder private var accublok: some View {
+        if let a = staat.auto, a.kWh > 0 {
+            @Bindable var rit = rit
+            let q = ReisVraag(auto: a, start: rit.accu, kou: Reisplanner.shared.kou)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) { Text("Accu nu").font(.headline); Spacer(); Text("\(Int(rit.accu))%").font(.groot(23, .title3)).contentTransition(.numericText()) }
+                Slider(value: $rit.accu, in: 5...100, step: 5) { Text("Accu nu") }.tint(Theme.accent).sensoryFeedback(.selection, trigger: rit.accu)
+                Button { autoKiezen = true } label: { Text("\(a.titel), daarmee kom je ongeveer \(Int(rit.accu * q.kmPerProcent / 5) * 5) km ver").font(.subheadline).foregroundStyle(Theme.grijs).multilineTextAlignment(.leading) }.buttonStyle(.plain).accessibilityHint("Kies een andere auto")
+                switch rit.bereik[rit.keuze] {
+                case .stops(let p)?:
+                    ForEach(p.stops) { s in
+                        HStack(spacing: 10) {
+                            Image(systemName: "bolt.fill").foregroundStyle(Theme.inkt).frame(width: 34, height: 34).background(Theme.limoen, in: Circle())
+                            VStack(alignment: .leading, spacing: 1) { Text(s.lader.naam).font(.subheadline.weight(.semibold)).lineLimit(1); Text("\(s.lader.aanbieder.isEmpty ? "" : s.lader.aanbieder + ", ")na \(Int(s.km)) km, van \(Int(s.van))% naar \(Int(s.tot.rounded(.up)))%").font(.footnote).foregroundStyle(Theme.grijs).lineLimit(2) }
+                            Spacer(); Text("\(Int(s.minuten.rounded(.up))) min").font(.subheadline.weight(.bold))
+                        }.accessibilityElement(children: .combine)
+                    }
+                case .niet?: Text("Met deze accu is er geen reeks snelladers die uitkomt. Laad eerst bij en probeer het opnieuw.").font(.subheadline).foregroundStyle(Theme.bezetTekst)
+                case .geenGegevens?: Text("De snelladers zijn nu niet op te halen. Je kunt wel gewoon rijden.").font(.subheadline).foregroundStyle(Theme.bezetTekst)
+                case .rekent?: HStack(spacing: 8) { ProgressView(); Text("Laadstops zoeken").font(.subheadline).foregroundStyle(Theme.grijs) }
+                default: EmptyView()
+                }
+            }.padding(14).background(Theme.grond, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        } else {
+            Button { autoKiezen = true } label: { Label("Kies je auto, dan plannen we laadstops", systemImage: "car.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.vrijTekst).frame(maxWidth: .infinity, alignment: .leading).padding(14).background(Theme.grond, in: RoundedRectangle(cornerRadius: 20, style: .continuous)) }.buttonStyle(.plain)
+        }
     }
     private func onderschrift(_ r: NaviRoute, eerste: Bool) -> String {
         let file = r.verkeer.filter { $0.soort == "file" }.count, ong = r.verkeer.contains { $0.soort == "ongeval" }, dicht = r.verkeer.contains { $0.soort == "dicht" }
@@ -133,6 +164,7 @@ struct RitScherm: View {
         if dicht { d.append("weg afgesloten") }
         if r.vertraging >= 60 { d.append("\(r.vertraging / 60) min file") } else if file == 0 { d.append("geen files") }
         if ong { d.append("ongeval") }
+        if let i = rit.routes.firstIndex(of: r) { switch rit.bereik[i] { case .stops(let p)?: d.append("\(p.stops.count == 1 ? "1 laadstop" : "\(p.stops.count) laadstops"), \(Int(p.laden.rounded(.up))) min laden"); case .haalt(let x)?: d.append("nog \(Int(x))% bij aankomst"); case .niet?: d.append("niet haalbaar met deze accu"); default: break } }
         let t = d.joined(separator: ", "); return t.prefix(1).uppercased() + t.dropFirst()
     }
     private var zonderVerkeer: String? {
@@ -150,9 +182,13 @@ struct RitScherm: View {
                 Spacer()
                 Button("Stop") { rit.stop() }.font(.headline).foregroundStyle(Theme.bezetTekst).padding(.horizontal, 22).frame(minHeight: 50).background(Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).buttonStyle(.plain)
             }.accessibilityElement(children: .contain)
-            if let p = rit.paal { HStack(spacing: 9) { Image(systemName: "bolt.fill"); Text(standTekst(p.vrij, p.totaal)); Spacer() }.font(.callout.weight(.bold)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst).padding(.horizontal, 14).padding(.vertical, 11).background(p.isVrij ? Theme.vrijVlak : Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+            if let s = rit.bijStop { rij("bolt.fill", "Laad tot \(Int(s.tot.rounded(.up)))%, ongeveer \(Int(s.minuten.rounded(.up))) min") }
+            else if let s = rit.stops.first { rij("bolt.fill", "Laadstop: \(s.lader.naam)" + (rit.accuStraks.map { ", aankomst met \(max(0, Int($0)))%" } ?? "")) }
+            else if let a = rit.accuStraks, rit.paal == nil { rij("battery.50percent", "Nog ongeveer \(max(0, Int(a)))% bij aankomst") }
+            else if let p = rit.paal { HStack(spacing: 9) { Image(systemName: "bolt.fill"); Text(standTekst(p.vrij, p.totaal)); Spacer() }.font(.callout.weight(.bold)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst).padding(.horizontal, 14).padding(.vertical, 11).background(p.isVrij ? Theme.vrijVlak : Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) }
         }
     }
+    private func rij(_ icoon: String, _ t: String) -> some View { HStack(spacing: 9) { Image(systemName: icoon); Text(t).lineLimit(2); Spacer(minLength: 0) }.font(.callout.weight(.bold)).foregroundStyle(Theme.vrijTekst).padding(.horizontal, 14).padding(.vertical, 11).background(Theme.vrijVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) }
     @ViewBuilder private func voorstel(_ v: Rit.Voorstel) -> some View {
         VStack(alignment: .leading, spacing: 4) { Text(v.kop).font(.groot(26, .title2)); Text(v.tekst).foregroundStyle(Theme.grijs) }.accessibilityElement(children: .combine)
         Button { rit.neemVoorstel() } label: {

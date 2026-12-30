@@ -63,15 +63,12 @@ struct PaalBlad: View {
 
     private func knoppen(_ p: Paal) -> some View {
         HStack(spacing: 10) {
-            Menu {
-                Button("Laadvrij", systemImage: "location.north.fill") { staat.rijd(p.plek) }
-                Button("Apple Kaarten", systemImage: "map") { Staat.navigeer(p.plek) }
-                Button("Google Maps", systemImage: "globe") { Staat.navigeer(p.plek, google: true) }
-            } label: {
+            Button { staat.rijd(p.plek) } label: {
                 Label(staat.reis.map { $0.paal == p.id ? String(localized: "Ga, \($0.minuten) min") : String(localized: "Navigeren") } ?? String(localized: "Navigeren"), systemImage: "location.north.fill")
                     .font(.headline).frame(maxWidth: .infinity, minHeight: 54).foregroundStyle(p.isVrij ? Theme.opKnop : Theme.vrijKlein)
                     .background(p.isVrij ? Theme.knop : Theme.vrijVlak, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            } primaryAction: { staat.rijd(p.plek) }
+            }
+            .buttonStyle(.plain)
             if staat.wacht?.plek.id == p.id { Button { Task { await staat.stopWacht() } } label: { Label("Stop", systemImage: "bell.slash") }.buttonStyle(Knop(stil: true)) }
             else if !p.isVrij { Button { Task { await staat.wachtOp(p) } } label: { Label("Waarschuw mij", systemImage: "bell") }.buttonStyle(Knop()) }
         }

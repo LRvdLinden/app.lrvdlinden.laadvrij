@@ -165,6 +165,14 @@ extension Net {
         guard let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let l = j["palen"] as? [[Any]] else { return [] }
         return l.compactMap(Snellader.init(rij:))
     }
+    /// Snelladers langs een route, ook in het buitenland. Daar is de stand onbekend (vrij is -1).
+    static func laders(langs p: [Punt], stekker: String) async throws -> [Snellader] {
+        struct Body: Encodable { let lijn: String, stekker: String, kw: Int }
+        var r = URLRequest(url: Laadvrij.api.appending(path: "navi/laders"), timeoutInterval: 30); r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        r.httpBody = try JSONEncoder().encode(Body(lijn: Spoor.lijn(p.map { .init(latitude: $0.lat, longitude: $0.lon) }), stekker: stekker, kw: 50))
+        guard let j = try JSONSerialization.jsonObject(with: await haal(r)) as? [String: Any], let l = j["palen"] as? [[Any]] else { return [] }
+        return l.compactMap(Snellader.init(rij:))
+    }
     /// Zoekt de paal bij een gescande QR-code of een getypt paalnummer.
     static func paal(code: String) async throws -> [Gevonden] {
         struct Uit: Decodable { let palen: [Gevonden] }

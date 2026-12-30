@@ -263,10 +263,8 @@ final class Staat {
     }
     func open(url: URL) { if url.scheme == "laadvrij", url.host() == "reis" { tab = .reis } else if let p = Plek(url: url) { if p.id.hasPrefix(PaalGroep.voor) { mijn = p.id; tab = .paal } else { open(p) } } }
 
-    /// Navigeren in Laadvrij zelf. Wie liever Apple Kaarten of Google Maps gebruikt, kiest dat bij Instellingen.
-    func rijd(_ p: Plek) {
-        switch UserDefaults.standard.string(forKey: "navi.app") { case "apple": Self.navigeer(p); case "google": Self.navigeer(p, google: true); default: sluit(); Rit.shared.begin(p) }
-    }
+    /// Navigeren gaat altijd in Laadvrij zelf.
+    func rijd(_ p: Plek) { sluit(); Rit.shared.begin(p) }
 
     static func navigeer(_ p: Plek, google: Bool = false) {
         if google { UIApplication.shared.open(URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(p.lat),\(p.lon)&travelmode=driving")!); return }

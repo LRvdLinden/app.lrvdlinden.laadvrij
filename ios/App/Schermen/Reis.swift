@@ -74,8 +74,9 @@ final class Reisplanner {
         }
     }
     private nonisolated func reken(_ p: MKPolyline, _ km: Double, _ min: Double, _ q: ReisVraag) async -> Reisplan? {
-        let l = await laders
-        return Planner.plan(punten(p), km: km, minuten: min, laders: l, vraag: q)
+        let d = Rit.dun(punten(p)); var l = await laders
+        if let x = try? await Net.laders(langs: d, stekker: q.auto.stekker), !x.isEmpty { l = x }        // met de laders over de grens
+        return Planner.plan(d, km: km, minuten: min, laders: l, vraag: q)
     }
     /// De stand van dit moment bij de laadstops, rechtstreeks van NDW.
     func ververs() async {
@@ -95,25 +96,8 @@ final class Reisplanner {
     func demo(laders l: [Snellader]) { laders = l; gehaald = .now }
     #endif
 
-    // MARK: Openen in een navigatie-app
-
-    func open(google: Bool) {
-        guard let naar, let w = weg else { return }
-        if !google, let eerste = w.plan?.stops.first {      // meerdere stops kan in Apple Kaarten vanaf iOS 18.4
-            if #available(iOS 18.4, *) {} else { Staat.navigeer(Plek(id: eerste.id, naam: eerste.lader.naam, lat: eerste.lader.lat, lon: eerste.lader.lon)); return }
-        }
-        let stops = w.plan?.stops.map { "\($0.lader.lat),\($0.lader.lon)" } ?? [], doel = "\(naar.lat),\(naar.lon)"
-        var c = URLComponents(string: google ? "https://www.google.com/maps/dir/" : "https://maps.apple.com/directions")!
-        if google {
-            c.queryItems = [.init(name: "api", value: "1"), .init(name: "destination", value: doel), .init(name: "travelmode", value: "driving")]
-            if let van { c.queryItems!.append(.init(name: "origin", value: "\(van.lat),\(van.lon)")) }
-            if !stops.isEmpty { c.queryItems!.append(.init(name: "waypoints", value: stops.joined(separator: "|"))) }
-        } else {
-            c.queryItems = [.init(name: "destination", value: doel), .init(name: "mode", value: "driving")] + stops.map { .init(name: "waypoint", value: $0) }
-            if let van { c.queryItems!.append(.init(name: "source", value: "\(van.lat),\(van.lon)")) }
-        }
-        if let u = c.url { UIApplication.shared.open(u) }
-    }
+    /// Rijden met deze bestemming, vanaf waar je nu bent. De navigatie plant de stops opnieuw met het verkeer van nu.
+    func rijd() { if let naar { Staat.shared.rijd(Plek(id: "adres", naam: naar.naam, lat: naar.lat, lon: naar.lon)) } }
 }
 
 func punten(_ p: MKPolyline) -> [Punt] {
@@ -241,10 +225,7 @@ struct ReisScherm: View {
             ReisKaart(wegen: reis.wegen, gekozen: $reis.gekozen).frame(height: 300).clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
             ForEach(Array(reis.wegen.enumerated()), id: \.element.id) { i, w in keuze(i, w) }
             if let w = reis.weg { if let p = w.plan { stops(w, p) } else { nietHaalbaar } }
-            HStack(spacing: 10) {
-                Button { reis.open(google: false) } label: { Label(appleTekst, systemImage: "map") }.buttonStyle(Knop())
-                Button { reis.open(google: true) } label: { Label("Google Maps", systemImage: "globe") }.buttonStyle(Knop(stil: true))
-            }
+            Button { reis.rijd() } label: { Label("Navigeren", systemImage: "location.north.fill") }.buttonStyle(Knop())
             Text("Dit is een schatting. Je echte verbruik hangt af van je snelheid, het weer en wat je meeneemt. We rekenen erop dat je bij elke stop meteen een plek vindt.").font(.footnote).foregroundStyle(Theme.grijs)
         }
     }
@@ -282,7 +263,8 @@ struct ReisScherm: View {
                         Accubalk(van: s.van, tot: s.tot)
                         HStack {
                             Text("\(reistijd(max(1, s.minuten))) laden").fontWeight(.semibold); Spacer()
-                            Text("\(v.vrij) van \(v.totaal) nu vrij").foregroundStyle(v.vrij > 0 ? Theme.accent : Theme.bezetTekst).fontWeight(.semibold)
+                            if v.vrij < 0 { Text("\(v.totaal) laadpunten").foregroundStyle(Theme.grijs) }
+                            else { Text("\(v.vrij) van \(v.totaal) nu vrij").foregroundStyle(v.vrij > 0 ? Theme.accent : Theme.bezetTekst).fontWeight(.semibold) }
                         }.font(.subheadline)
                         Button("Bekijk deze laadplek", systemImage: "arrow.up.right") { staat.open(Plek(id: s.id, naam: s.lader.naam, lat: s.lader.lat, lon: s.lader.lon)) }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
                     }
@@ -309,14 +291,10 @@ struct ReisScherm: View {
             }.padding(.bottom, laatste ? 0 : 14)
         }.fixedSize(horizontal: false, vertical: true)
     }
-    private var appleTekst: String {
-        if #available(iOS 18.4, *) { return "Apple Kaarten" }
-        return reis.weg?.plan?.stops.isEmpty == false ? String(localized: "Naar de eerste stop") : "Apple Kaarten"
-    }
     private var nietHaalbaar: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Deze route haal je niet met deze keuzes").font(.headline)
-            Text("Langs een deel van de weg staan te weinig passende snelladers. Laadvrij kent alleen laders in Nederland, dus een route over de grens valt al snel af. Begin met een vollere accu, kies laders vanaf 50 kW of laat de keuze voor een aanbieder los.").font(.subheadline)
+            Text("Langs een deel van de weg staan te weinig passende snelladers. In sommige landen kennen we nog weinig laders. Begin met een vollere accu, kies laders vanaf 50 kW of laat de keuze voor een aanbieder los.").font(.subheadline)
         }.foregroundStyle(Theme.bezetTekst).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
@@ -376,7 +354,7 @@ struct LangsRoute: View {
         List(weg?.plan?.langs ?? [], id: \.lader.id) { x in
             Button { staat.open(Plek(id: x.lader.id, naam: x.lader.naam, lat: x.lader.lat, lon: x.lader.lon)) } label: {
                 HStack(spacing: 14) {
-                    Bol(vrij: x.lader.vrij)
+                    if x.lader.vrij < 0 { Image(systemName: "bolt.fill").foregroundStyle(Theme.vrijTekst).frame(width: 40, height: 40).background(Theme.vrijVlak, in: Circle()) } else { Bol(vrij: x.lader.vrij) }
                     VStack(alignment: .leading, spacing: 2) { Text(x.lader.naam).font(.headline).foregroundStyle(Theme.tekst); Text("Na \(Int(x.km)) km, \(x.lader.aanbieder)").font(.subheadline).foregroundStyle(Theme.grijs) }
                     Spacer(); Text(verbatim: "\(x.lader.kW(staat.auto?.stekker ?? "ccs")) kW").font(.headline).foregroundStyle(Theme.tekst)
                 }.contentShape(Rectangle()).accessibilityElement(children: .combine)
@@ -399,7 +377,7 @@ struct PlekZoeken: View {
             List {
                 Section { TextField("Adres, plaats of bedrijf", text: $zoek).focused($typt).submitLabel(.search).autocorrectionDisabled().textContentType(.fullStreetAddress).frame(minHeight: 34) }
                 if let lijst {
-                    if lijst.isEmpty { Text("Niets gevonden in Nederland. Probeer straat en plaats.").foregroundStyle(Theme.grijs) }
+                    if lijst.isEmpty { Text("Niets gevonden. Probeer straat en plaats.").foregroundStyle(Theme.grijs) }
                     ForEach(Array(lijst.prefix(8).enumerated()), id: \.offset) { _, m in
                         Button { klaar(.init(naam: m.name ?? "", lat: m.placemark.coordinate.latitude, lon: m.placemark.coordinate.longitude)) } label: {
                             VStack(alignment: .leading) { Text(m.name ?? "").font(.headline).foregroundStyle(Theme.tekst); if let t = m.placemark.title { Text(t).font(.subheadline).foregroundStyle(Theme.grijs).lineLimit(1) } }
@@ -418,7 +396,7 @@ struct PlekZoeken: View {
                 try? await Task.sleep(for: .milliseconds(350)); guard !Task.isCancelled else { return }
                 let r = MKLocalSearch.Request(); r.naturalLanguageQuery = zoek; r.resultTypes = [.address, .pointOfInterest]
                 r.region = .init(center: .init(latitude: 52.2, longitude: 5.4), span: .init(latitudeDelta: 3.6, longitudeDelta: 4.4))
-                let l = try? await MKLocalSearch(request: r).start().mapItems.filter { $0.placemark.isoCountryCode == "NL" }
+                let l = try? await MKLocalSearch(request: r).start().mapItems
                 if !Task.isCancelled { lijst = l ?? [] }
             }
         }

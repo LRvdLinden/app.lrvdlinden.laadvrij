@@ -32,7 +32,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/storing', '/storingen', '/mapkit'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/navi/laders', '/storing', '/storingen', '/mapkit'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -76,6 +76,7 @@ try {
             $r = lvRoute($_GET['van'] ?? null, $_GET['naar'] ?? null);
             lvRespond(200, $r); break;
         case $route === 'POST /navi': $verkeer = true; lvRespond(200, lvNavi(lvBody())); break;
+        case $route === 'POST /navi/laders': lvRespond(200, lvNaviLaders(lvBody())); break;
         case $route === 'POST /navi/verkeer': $verkeer = true; lvRespond(200, lvNaviVerkeer(lvBody())); break;
         case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;
         case $route === 'GET /storingen': lvRespond(200, lvStoringen((string)($_GET['ids'] ?? ''))); break;
