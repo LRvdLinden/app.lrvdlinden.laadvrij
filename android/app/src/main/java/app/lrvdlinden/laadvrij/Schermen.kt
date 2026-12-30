@@ -50,9 +50,17 @@ import java.time.Year
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun MijnPaal(staat: Staat, s: Stand) {
     val c = LocalContext.current; val vraagMelding = metMeldingen()
-    var plek by remember(s.favorieten) { mutableStateOf(s.favorieten.firstOrNull()) }
+    val groep = s.groepen.firstOrNull { it.plek.id == staat.mijn } ?: if (s.favorieten.isEmpty()) s.groepen.firstOrNull() else null
+    val plek = s.favorieten.firstOrNull { it.id == staat.mijn } ?: s.favorieten.firstOrNull()
+    var bewerk by remember { mutableStateOf<Groep?>(null) }
+    bewerk?.let { g -> GroepBlad(staat, s, g, g.palen.firstOrNull() ?: plek) { bewerk = null } }
     PullToRefreshBox(staat.laden && staat.status.isNotEmpty(), { staat.ververs() }, Modifier.fillMaxSize()) {
         Pagina {
+            if (groep != null || plek != null) Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                if (s.favorieten.size + s.groepen.size > 1) { s.groepen.forEach { Pil(it.naam, it.id == groep?.id) { staat.mijn = it.plek.id } }; s.favorieten.forEach { Pil(it.naam, groep == null && it.id == plek?.id) { staat.mijn = it.id } } }
+                Pil("+ Groep maken", false) { bewerk = nieuweGroep(listOfNotNull(plek)) }
+            }
+            if (groep != null) { GroepInhoud(staat, s, groep) { bewerk = groep }; if (s.recent.isNotEmpty()) Lijst("Recent bekeken", s.recent.take(4), staat); return@Pagina }
             val f = plek
             if (f == null) {
                 Spacer(Modifier.height(24.dp)); Groot("Kies je laadpaal", maat = 36)
@@ -62,7 +70,6 @@ import java.time.Year
                 if (s.recent.isNotEmpty()) Lijst("Recent bekeken", s.recent, staat)
                 return@Pagina
             }
-            if (s.favorieten.size > 1) Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) { s.favorieten.forEach { Pil(it.naam, it.id == f.id) { plek = it } } }
             val p = staat.status[f.id]
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
@@ -84,7 +91,7 @@ import java.time.Year
                 Vlak { PaalRij(t, "Wel vrij, ${afstand(meters(f.lat, f.lon, t.lat, t.lon))} verderop") { staat.open(t.plek()) } }
             }
             LaunchedEffect(f.id) { staat.laadDrukte(f.id); staat.laadStoring(f.id) }
-            if (p != null) { Cijfers(p, staat.perKwh(p)); DrukteKaart(staat.drukte[f.id], p); Kosten(p, staat.prijs(p), s.passen) }
+            if (p != null) { Cijfers(p, staat.perKwh(p)); PrijsKaart(staat.prijs(p)); DrukteKaart(staat.drukte[f.id], p); Kosten(p, staat.prijs(p), s.passen) }
             if (s.recent.any { it.id != f.id }) Lijst("Recent bekeken", s.recent.filter { it.id != f.id }.take(4), staat)
         }
     }
@@ -118,7 +125,7 @@ import java.time.Year
         Row(verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text("Laadbeurt van ${kwh.toInt()} kWh", fontWeight = FontWeight.Bold); if (p.maxKw > 0) Klein("Minstens " + duur(kwh.toDouble() / p.maxKw)) }; Groot(euro(beste.kosten), maat = 26) }
         Slider(kwh, { kwh = it }, valueRange = 5f..80f, steps = 14, colors = SliderDefaults.colors(thumbColor = K.accent, activeTrackColor = K.accent, inactiveTrackColor = K.lijn, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent))
         if (l.any { it.pas != null }) OptieLijst(l)
-        Klein(listOfNotNull(if (t != null && t.start > 0) "Het tarief van de paal is inclusief ${euro(t.start)} starttarief." else null, if (t?.tijdkosten == true) "Er kunnen kosten per minuut bij komen." else null, if (t?.btwBekend == false) "De aanbieder geeft niet aan of btw is inbegrepen." else null,
+        Klein(listOfNotNull(if (t != null && t.start > 0) "Het tarief van de paal is inclusief ${euro(t.start)} starttarief." else null, if (t != null && t.minuut > 0) "Daar komt ${euroMinuut(t.minuut)} per minuut bij. Dat telt niet mee in het bedrag hierboven." else if (t?.tijdkosten == true) "Er kunnen kosten per minuut bij komen." else null, if (t?.btwBekend == false) "De aanbieder geeft niet aan of btw is inbegrepen." else null,
             if (passen.isEmpty()) "Je laadpas kan een andere prijs rekenen. Voeg je pas toe bij Instellingen." else if (t == null) "Het tarief van de paal zelf is niet bekend." else null).joinToString(" "))
     }
 }
@@ -180,10 +187,16 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
     if (s.favorieten.isNotEmpty()) {
         Groot("Vaste palen", maat = 22)
         Vlak(ruimte = 6.dp) { s.favorieten.forEachIndexed { i, f -> Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) { Text(f.naam, fontWeight = FontWeight.SemiBold); if (i == 0) Klein("Staat bovenaan en in de widget") }
+            Column(Modifier.weight(1f)) { Text(f.naam, fontWeight = FontWeight.SemiBold); if (i == 0) Klein("Staat bovenaan, ook in een widget zonder keuze") }
             if (i > 0) IconButton({ staat.opslag.wijzig { it.copy(favorieten = listOf(f) + it.favorieten.filter { x -> x.id != f.id }) }; staat.ververs() }) { Icon(Icons.Outlined.ArrowUpward, "Zet ${f.naam} bovenaan", tint = K.accent) }
             IconButton({ staat.opslag.favoriet(f) }) { Icon(Icons.Outlined.Delete, "Verwijder ${f.naam}", tint = K.grijs) }
         } } }
+    }
+    if (s.groepen.isNotEmpty()) {
+        var bewerk by remember { mutableStateOf<Groep?>(null) }
+        Groot("Groepen", maat = 22)
+        Vlak(ruimte = 6.dp) { s.groepen.forEach { g -> Regel(Icons.Outlined.EvStation, g.naam, "${g.palen.size} palen") { bewerk = g } } }
+        bewerk?.let { g -> GroepBlad(staat, s, g, g.palen.firstOrNull()) { bewerk = null } }
     }
     Groot("Laadpassen", maat = 22)
     var passen by remember { mutableStateOf(false) }
@@ -209,7 +222,7 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(15.dp)).background(Paars)) { Image(androidx.compose.ui.res.painterResource(R.drawable.ic_voor), null, Modifier.fillMaxSize().scale96()) }
         Spacer(Modifier.height(5.dp)); Klein("Versie: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); Klein("© ${Year.now().value} Laadvrij")
     }
-    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Plan een route met laadstops die passen bij jouw auto. Open een paal met de QR-code of het paalnummer, filter op aanbieder en meld een storing aan andere gebruikers.", Modifier.verticalScroll(rememberScrollState())) })
+    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Zet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nRekent de paal een prijs per minuut, dan staat het bedrag erbij.\n\nIn de widget kies je nu zelf welke paal of groep je ziet. Houd de widget ingedrukt en tik op het potlood of tandwiel.", Modifier.verticalScroll(rememberScrollState())) })
 }
 private fun Modifier.scale96() = this.then(androidx.compose.ui.Modifier.requiredSize(96.dp))
 

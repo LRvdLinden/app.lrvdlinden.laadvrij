@@ -20,7 +20,7 @@ class ModelTest {
         val v = Voorkeuren(dagen = "1000000", van = 22 * 60, tot = 6 * 60)
         assertTrue(v.nu(t(28, 23))); assertTrue(v.nu(t(29, 5))); assertFalse(v.nu(t(29, 23))); assertFalse(v.nu(t(28, 5))) }
     @Test fun klassen() { val k = prijsklassen(mapOf("a" to .30, "b" to .45, "c" to .80)); assertEquals(Prijsklasse.LAAG, k["a"]); assertEquals(Prijsklasse.HOOG, k["c"]); assertEquals(Prijsklasse.MIDDEN, prijsklassen(mapOf("a" to .37, "b" to .37))["a"]) }
-    @Test fun teksten() { assertEquals("€ 11,45", euro(Tarief(.36, .65, false, true).kosten(30))); assertEquals("2 uur en 45 minuten", duur(30 / 11.0)); assertEquals("410 m", afstand(412.0)); assertEquals("1,2 km", afstand(1234.0)); assertEquals("Geen van de 2 plekken is vrij", standTekst(0, 2)) }
+    @Test fun teksten() { assertEquals("€\u00A011,45", euro(Tarief(.36, .65, false, true).kosten(30))); assertEquals("2 uur en 45 minuten", duur(30 / 11.0)); assertEquals("410 m", afstand(412.0)); assertEquals("1,2 km", afstand(1234.0)); assertEquals("Geen van de 2 plekken is vrij", standTekst(0, 2)) }
     @Test fun opslag() { val c = org.robolectric.RuntimeEnvironment.getApplication(); val o = Opslag(c); val p = Plek("x", "Straat 1", 52.0, 5.0); o.favoriet(p); o.wijzig { it.copy(wacht = Wacht(p, 5)) }
         val n = Opslag(c).stand.value; assertEquals(listOf(p), n.favorieten); assertEquals(5L, n.wacht!!.begonnen); o.favoriet(p); assertTrue(Opslag(c).stand.value.favorieten.isEmpty()) }
 }

@@ -42,7 +42,7 @@ data class Plek(val id: String, val naam: String, val lat: Double, val lon: Doub
 
 fun Paal.plek() = Plek(id, naam, lat, lon)
 
-data class Tarief(val kwh: Double, val start: Double, val tijdkosten: Boolean, val btwBekend: Boolean) {
+data class Tarief(val kwh: Double, val start: Double, val tijdkosten: Boolean, val btwBekend: Boolean, val minuut: Double = 0.0, val dag: List<Double?>? = null) {
     fun kosten(kWh: Int) = start + kwh * kWh
 }
 
@@ -86,7 +86,7 @@ fun meters(a: Double, b: Double, c: Double, d: Double): Double {
 }
 
 fun afstand(m: Double): String = if (m < 1000) "${(m / 10).roundToInt().coerceAtLeast(1) * 10} m" else String.format(NL, "%.1f km", m / 1000)
-fun euro(v: Double): String = "€ " + String.format(NL, "%.2f", v)
+fun euro(v: Double): String = "€\u00A0" + String.format(NL, "%.2f", v)
 val NL: Locale = Locale.forLanguageTag("nl-NL")
 
 fun geleden(epoch: Long, nu: Long = System.currentTimeMillis() / 1000): String {

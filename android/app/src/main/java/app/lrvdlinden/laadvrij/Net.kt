@@ -57,9 +57,10 @@ object Net {
             mist.chunked(50).map { deel ->
                 async(Dispatchers.IO) {
                     runCatching {
-                        val o = JSONObject(vraag("$API/tarieven?ids=" + URLEncoder.encode(deel.joinToString(","), "UTF-8"))).getJSONObject("tarieven")
+                        val o = JSONObject(vraag("$API/tarieven?dag=1&ids=" + URLEncoder.encode(deel.joinToString(","), "UTF-8"))).getJSONObject("tarieven")
                         deel.forEach { id ->
-                            tarieven[id] = nu to o.optJSONObject(id)?.let { Tarief(it.getDouble("kwh"), it.optDouble("start", 0.0), it.optBoolean("tijdkosten"), it.optBoolean("btwBekend", true)) }
+                            tarieven[id] = nu to o.optJSONObject(id)?.let { Tarief(it.getDouble("kwh"), it.optDouble("start", 0.0), it.optBoolean("tijdkosten"), it.optBoolean("btwBekend", true), it.optDouble("minuut", 0.0),
+                                it.optJSONArray("dag")?.takeIf { d -> d.length() == 24 }?.let { d -> (0 until 24).map { u -> if (d.isNull(u)) null else d.getDouble(u) } }) }
                         }
                     }
                 }

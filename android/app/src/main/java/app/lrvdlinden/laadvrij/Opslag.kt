@@ -8,11 +8,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-data class Wacht(val plek: Plek, val begonnen: Long)
+data class Wacht(val plek: Plek, val begonnen: Long, val groep: Groep? = null)
 data class Stand(
     val favorieten: List<Plek> = emptyList(), val recent: List<Plek> = emptyList(), val wacht: Wacht? = null,
     val voorkeuren: Voorkeuren = Voorkeuren(), val weergave: String = "system", val welkomKlaar: Boolean = false,
     val nieuweVersie: String? = null, val passen: List<Pas> = emptyList(), val auto: Auto? = null,
+    val groepen: List<Groep> = emptyList(),
 )
 
 /** Alles op het toestel zelf, in SharedPreferences. */
@@ -27,7 +28,8 @@ class Opslag(ctx: Context) {
             .putString("wacht", n.wacht?.let { json(listOf(it.plek)) }).putLong("wacht.van", n.wacht?.begonnen ?: 0)
             .putBoolean("m.vrij", n.voorkeuren.vrij).putBoolean("m.vol", n.voorkeuren.vol).putBoolean("m.tip", n.voorkeuren.tip)
             .putString("m.dagen", n.voorkeuren.dagen).putInt("m.van", n.voorkeuren.van).putInt("m.tot", n.voorkeuren.tot)
-            .putString("weergave", n.weergave).putBoolean("welkom", n.welkomKlaar).putString("nieuw", n.nieuweVersie).putString("passen", passenJson(n.passen)).putString("auto", n.auto?.json()).apply()
+            .putString("weergave", n.weergave).putBoolean("welkom", n.welkomKlaar).putString("nieuw", n.nieuweVersie).putString("passen", passenJson(n.passen)).putString("auto", n.auto?.json())
+            .putString("groepen", groepenJson(n.groepen)).putString("wacht.groep", n.wacht?.groep?.let { groepenJson(listOf(it)) }).apply()
         _stand.value = n
     }
 
@@ -40,11 +42,15 @@ class Opslag(ctx: Context) {
     fun getal(k: String, std: Long = 0) = p.getLong("g.$k", std)
     fun zet(k: String, v: Long) = p.edit().putLong("g.$k", v).apply()
 
-    private fun lees() = Stand(plekken("fav"), plekken("recent"), plekken("wacht").firstOrNull()?.let { Wacht(it, p.getLong("wacht.van", 0)) },
+    /** Gekozen paal of groep per widget; null = de bovenste vaste paal. */
+    fun widget(id: Int): String? = p.getString("widget.$id", null)
+    fun zetWidget(id: Int, k: String?) = p.edit().putString("widget.$id", k).apply()
+
+    private fun lees() = Stand(plekken("fav"), plekken("recent"), plekken("wacht").firstOrNull()?.let { Wacht(it, p.getLong("wacht.van", 0), leesGroepen(p.getString("wacht.groep", null)).firstOrNull()) },
         Voorkeuren(p.getBoolean("m.vrij", false), p.getBoolean("m.vol", false), p.getBoolean("m.tip", true),
             p.getString("m.dagen", null)?.takeIf { it.length == 7 } ?: "1111111", p.getInt("m.van", 0), p.getInt("m.tot", 1440)),
         p.getString("weergave", null) ?: "system", p.getBoolean("welkom", false), p.getString("nieuw", null), leesPassen(p.getString("passen", null)),
-        p.getString("auto", null)?.let { j -> runCatching { leesAuto(JSONObject(j)) }.getOrNull() })
+        p.getString("auto", null)?.let { j -> runCatching { leesAuto(JSONObject(j)) }.getOrNull() }, leesGroepen(p.getString("groepen", null)))
 
     private fun json(l: List<Plek>) = JSONArray(l.map { JSONObject().put("id", it.id).put("naam", it.naam).put("lat", it.lat).put("lon", it.lon) }).toString()
     private fun plekken(k: String): List<Plek> = runCatching {

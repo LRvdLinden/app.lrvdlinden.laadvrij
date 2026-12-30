@@ -67,6 +67,19 @@ class BeeldTest {
     @Test fun instellingen() = beeld("instellingen", 4, 1, "dark")
     @Test fun welkom() = beeld("welkom", -1, 1)
 
+    // ---- 1.0.1
+    private fun metGroep(s: Staat, vrij: Boolean) { val g = Groep("g", "Mijn straat", s.palen.take(4).map { it.plek() }); if (!vrij) s.palen.take(4).forEach { s.status[it.id] = p(it.id, it.naam, it.lat, it.lon, 0, 2) } else s.palen.forEach { s.status[it.id] = it }
+        s.opslag.wijzig { it.copy(groepen = listOf(g)) }; s.mijn = g.plek.id }
+    private val dagprijs = (0..23).map { u -> if (u < 7) .31 else if (u < 17) .49 else if (u < 21) .59 else .36 }
+    @Test fun groepVrij() = beeld("g-vrij", 0, 0, doe = { metGroep(it, true) })
+    @Test fun groepVol() = beeld("g-vol", 0, 0, "dark", doe = { metGroep(it, false) }, na = { r.onNodeWithText("Beukstraat 3").performScrollTo() })
+    @Test fun groepMaken() = los("g-maken", false) { val l = listOf(p("1", "Lindelaan 12", 52.2150, 5.9530, 0, 2), p("2", "Beukstraat 3", 52.2140, 5.9545, 2, 2), p("3", "Esdoornplein", 52.2138, 5.9522, 1, 2, wie = "Allego"))
+        GroepInhoudBlad(Groep("g", "Mijn straat", l.take(2).map { it.plek() }), listOf(Plek("7", "Stationsplein", 52.1, 5.9)), l, false, l[0].plek(), true, {}, {}) {} }
+    private fun prijs(donker: Boolean) = los(if (donker) "g-prijs-donker" else "g-prijs", donker) { val t = Tarief(.49, .35, true, true, .02, dagprijs); PrijsKaart(t, nuVast.withHour(10)); Kosten(p("1", "Lindelaan 12", 52.0, 5.0, 1, 2), t, emptyList()); PrijsKaart(t, nuVast.withHour(2)) }
+    @Test fun prijsLicht() = prijs(false)
+    @Test fun prijsDonker() = prijs(true)
+    @Test fun widgetKeuze() = los("g-widget", false) { WidgetKeuzeInhoud(Stand(favorieten = listOf(Plek("1", "Lindelaan 12", 52.0, 5.0)), groepen = listOf(Groep("g", "Mijn straat", List(4) { Plek("$it", "x", 52.0, 5.0) }))), "groep:g") {} }
+
     // ---- build 3
     private val kia = Auto("k", "Kia", "e-Niro 64 kWh", 2020, 64.0, 17.3, 11.0, 77.0, "ccs", listOf(0.0 to 77.0, 50.0 to 77.0, 80.0 to 45.0, 100.0 to 7.0))
     private fun metAuto(s: Staat) = s.opslag.wijzig { it.copy(auto = kia) }

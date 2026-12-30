@@ -36,6 +36,8 @@ data class Kaartvak(val west: Double, val zuid: Double, val oost: Double, val no
 class Staat(private val c: Context, val opslag: Opslag) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     var tab by mutableStateOf(0)
+    /** Wat er op Mijn paal openstaat: het id van een vaste paal of van een groep. */
+    var mijn by mutableStateOf<String?>(null)
     val status = mutableStateMapOf<String, Paal>()       // vaste palen en alles wat net bekeken is
     val tarief = mutableStateMapOf<String, Tarief>()
     var nabij by mutableStateOf<List<Paal>>(emptyList()) // palen rond de eerste favoriet, voor de tip
@@ -78,8 +80,10 @@ class Staat(private val c: Context, val opslag: Opslag) {
     fun prijs(p: Paal): Tarief? = p.tarieven.mapNotNull { tarief[it] }.minByOrNull { it.kwh }
 
     fun ververs() = scope.launch {
-        val s = opslag.stand.value; if (s.favorieten.isEmpty()) return@launch
+        val s = opslag.stand.value; if (s.favorieten.isEmpty() && s.groepen.isEmpty()) return@launch
         laden = true; fout = null
+        s.groepen.forEach { g -> runCatching { Net.stand(g.palen) }.onSuccess { status.putAll(it); tarieven(it.values.flatMap { p -> p.tarieven }) }
+            .onFailure { if (s.favorieten.isEmpty()) fout = "Geen verbinding met de laadpaaldata. Trek omlaag om het opnieuw te proberen." } }
         s.favorieten.forEachIndexed { i, f ->
             runCatching { Net.rond(f.lat, f.lon, if (i == 0) 600.0 else 60.0) }
                 .onSuccess { l -> l.firstOrNull { it.id == f.id }?.let { status[f.id] = it }; if (i == 0) { nabij = l; tarieven(l.firstOrNull { it.id == f.id }?.tarieven.orEmpty()) } }
@@ -87,6 +91,12 @@ class Staat(private val c: Context, val opslag: Opslag) {
         }
         laden = false
     }
+
+    fun bewaar(g: Groep) {
+        opslag.wijzig { s -> s.copy(groepen = if (s.groepen.any { it.id == g.id }) s.groepen.map { if (it.id == g.id) g else it } else (s.groepen + g).take(10), wacht = s.wacht?.let { if (it.groep?.id == g.id) it.copy(plek = g.plek, groep = g) else it }) }
+        mijn = g.plek.id; if (opslag.stand.value.wacht?.groep?.id == g.id) WachtService.hervat(c); ververs()
+    }
+    fun wisGroep(id: String) { if (opslag.stand.value.wacht?.groep?.id == id) WachtService.stop(c); opslag.wijzig { s -> s.copy(groepen = s.groepen.filter { it.id != id }) } }
 
     fun kaartBewogen(v: Kaartvak) {
         vak = v; kaartTaak?.cancel()
@@ -118,6 +128,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
         if (u?.scheme != "laadvrij") return
         if (u.host == "update") { naar(c, Uri.parse("${Net.SITE}/android/")); return }
         val lat = u.getQueryParameter("lat")?.toDoubleOrNull(); val lon = u.getQueryParameter("lon")?.toDoubleOrNull(); val id = u.getQueryParameter("id")
+        if (u.host == "paal" && id?.startsWith(GROEP) == true) { mijn = id; tab = 0; return }
         if (u.host == "paal" && lat != null && lon != null && id != null) open(Plek(id, u.getQueryParameter("naam") ?: "Laadpaal", lat, lon))
     }
 

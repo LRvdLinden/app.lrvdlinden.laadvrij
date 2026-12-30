@@ -221,6 +221,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
         }
         if (open) {
             Vlak { p.aansluitingen.forEach { a -> Row(Modifier.padding(vertical = 5.dp)) { Column(Modifier.weight(1f)) { Text("${a.stekker.naam}, ${a.kw} kW", fontWeight = FontWeight.Bold); Klein(if (a.kabel) "Kabel zit aan de paal" else "Eigen kabel nodig") }; Text("${a.vrij} van ${a.totaal} vrij", fontWeight = FontWeight.SemiBold) } } }
+            PrijsKaart(staat.prijs(p))
             DrukteKaart(staat.drukte[p.id], p)
             LaadtijdKaart(staat, s, p)
             Kosten(p, staat.prijs(p), s.passen)

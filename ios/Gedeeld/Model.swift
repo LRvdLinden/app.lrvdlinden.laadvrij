@@ -118,7 +118,7 @@ let nederlands = Locale(identifier: "nl_NL")
 func afstand(_ m: Double) -> String {
     m < 1000 ? "\(max(1, Int((m / 10).rounded())) * 10) m" : (m / 1000).formatted(.number.precision(.fractionLength(1)).locale(nederlands)) + " km"
 }
-func euro(_ v: Double) -> String { "€ " + v.formatted(.number.precision(.fractionLength(2)).locale(nederlands)) }
+func euro(_ v: Double) -> String { "€\u{00A0}" + v.formatted(.number.precision(.fractionLength(2)).locale(nederlands)) }
 
 func geleden(_ d: Date?, nu: Date = .now) -> String {
     guard let d else { return String(localized: "Onbekend wanneer gewijzigd") }

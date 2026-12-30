@@ -115,6 +115,7 @@ VRAGEN = [
  ("Wat kost Laadvrij?", "Niets. Laadvrij is gratis, zonder reclame en zonder abonnement."),
  ("Welke laadpalen staan erin?", "De openbare laadpalen in Nederland die hun gegevens aanleveren bij het Nationaal Dataportaal Wegverkeer (NDW). Ook palen van kleinere aanbieders staan erin, zolang zij hun status doorgeven."),
  ("Werkt Laadvrij met Homey?", "Ja, met Homey Pro. Je laadpaal wordt een apparaat in Homey, of je zet meerdere palen in je straat samen als één groep. Er zijn Flowkaarten en zes widgets voor je dashboard. De Homey-app installeer je nu nog als testversie."),
+ ("Kan ik meerdere palen tegelijk volgen?", "Ja. Zet tot 20 palen in je straat samen in een groep. Je ziet dan in één oogopslag of er ergens plek is, en je krijgt één melding zodra er een plek vrijkomt. Dit zit in versie 1.0.1 van de app."),
  ("Hoe actueel is de status?", "Dat bepaalt de aanbieder van de paal. De grote aanbieders melden een wijziging meestal binnen een paar minuten, sommige kleine lopen uren of dagen achter. Laadvrij toont daarom altijd wanneer de status voor het laatst is gewijzigd."),
  ("Waar komt de verwachte drukte vandaan?", "Uit onze eigen metingen. Elk half uur kijken we bij alle openbare palen hoeveel plekken bezet zijn. De grafiek is het gemiddelde per dag en uur. Zijn er nog te weinig metingen, dan laten we dat uur leeg."),
  ("Hoe snel krijg ik de melding?", "Op iPhone en iPad controleert onze server je paal elke minuut. Op Android controleert de app zelf elke minuut zolang je op een plek wacht, en ongeveer elk kwartier voor je vaste paal."),

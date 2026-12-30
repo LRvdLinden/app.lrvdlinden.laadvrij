@@ -12,7 +12,7 @@ on:
       notes_nl:
         description: Wat is nieuw
         required: false
-        default: Plan een reis met laadstops voor jouw auto, scan de QR-code op een paal, filter op aanbieder en meld een storing.
+        default: Zet de palen in je straat samen in een groep en krijg één melding zodra er iets vrijkomt. Zie de prijs per uur en per minuut, en kies per widget welke paal of groep je ziet.
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
@@ -105,7 +105,7 @@ jobs:
         env:
           NAAM: ${{ steps.v.outputs.name }}
           CODE: ${{ steps.v.outputs.code }}
-          NIEUW: ${{ inputs.notes_nl || 'De eerste versie van Laadvrij voor Android.' }}
+          NIEUW: ${{ inputs.notes_nl || 'Zet de palen in je straat samen in een groep en krijg één melding zodra er iets vrijkomt. Zie de prijs per uur en per minuut, en kies per widget welke paal of groep je ziet.' }}
         run: |
           mkdir -p uit; cp -r website uit/web
           cp android/app/build/outputs/apk/release/app-release.apk uit/web/download/laadvrij.apk

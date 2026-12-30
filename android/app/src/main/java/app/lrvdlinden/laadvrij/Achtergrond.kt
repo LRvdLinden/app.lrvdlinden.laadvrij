@@ -69,6 +69,7 @@ object Meldingen {
             .setContentIntent(open(c, uri)).setAutoCancel(true).build())
     }
     fun vrij(c: Context, p: Plek, n: Int) = toon(c, "vrij", p.id.hashCode(), "Je laadpaal is vrij", (if (n == 1) "Er is nu 1 plek vrij" else "Er zijn nu $n plekken vrij") + " bij ${p.naam}.", p.uri())
+    fun vrijInGroep(c: Context, g: Groep, p: Paal) = toon(c, "vrij", g.id.hashCode(), "Er is een laadpaal vrij", (if (p.vrij == 1) "Er is nu 1 plek vrij" else "Er zijn nu ${p.vrij} plekken vrij") + " bij ${p.naam}.", p.plek().uri())
     fun vol(c: Context, p: Plek, tip: Pair<Paal, Double>?) = toon(c, "vol", p.id.hashCode(), "Je laadpaal is vol",
         "Alle plekken bij ${p.naam} zijn bezet." + (tip?.let { " Nog wel vrij: ${it.first.naam}, op ${afstand(it.second)}." } ?: ""), (tip?.first?.plek() ?: p).uri())
 }
@@ -94,9 +95,9 @@ class WachtService : Service() {
 
     private suspend fun wacht(w: Wacht) {
         while (nuSec() - w.begonnen < WACHT_MAX) {
-            val p = runCatching { Net.rond(w.plek.lat, w.plek.lon, 60.0).firstOrNull { it.id == w.plek.id } }
+            val p = runCatching { Net.stand(w.groep?.palen ?: listOf(w.plek)).values.filter { it.isVrij }.maxByOrNull { it.vrij } }
             val paal = p.getOrNull()
-            if (paal != null && paal.isVrij) { Meldingen.vrij(this, w.plek, paal.vrij); opslag.wijzig { it.copy(wacht = null) }; PaalWidget.ververs(this); klaar(); return }
+            if (paal != null) { if (w.groep != null) Meldingen.vrijInGroep(this, w.groep, paal) else Meldingen.vrij(this, w.plek, paal.vrij); opslag.wijzig { it.copy(wacht = null) }; PaalWidget.ververs(this); klaar(); return }
             val t = java.time.LocalTime.now().let { "%02d:%02d".format(it.hour, it.minute) }
             getSystemService(NotificationManager::class.java).notify(1, melding(w.plek, if (p.isFailure) "Geen verbinding, we proberen het zo weer." else "Nog bezet. Laatst gekeken om $t."))
             delay(60_000)
@@ -115,7 +116,8 @@ class WachtService : Service() {
     override fun onDestroy() { scope.cancel(); slot?.takeIf { it.isHeld }?.release(); super.onDestroy() }
 
     companion object {
-        fun start(c: Context, p: Plek) { app(c).opslag.wijzig { it.copy(wacht = Wacht(p, nuSec())) }; ContextCompat.startForegroundService(c, Intent(c, WachtService::class.java)) }
+        fun start(c: Context, p: Plek, g: Groep? = null) { app(c).opslag.wijzig { it.copy(wacht = Wacht(p, nuSec(), g)) }; hervat(c) }
+        fun hervat(c: Context) { ContextCompat.startForegroundService(c, Intent(c, WachtService::class.java)) }
         fun stop(c: Context) { app(c).opslag.wijzig { it.copy(wacht = null) }; c.stopService(Intent(c, WachtService::class.java)) }
     }
 }
@@ -130,7 +132,7 @@ class Werk(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
             val palen = runCatching { Net.rond(f.lat, f.lon, 500.0) }.getOrNull() ?: continue
             val nu = palen.firstOrNull { it.id == f.id } ?: continue
             val was = o.getal("vrij.${f.id}", -1); o.zet("vrij.${f.id}", nu.vrij.toLong())
-            if (was < 0 || !s.voorkeuren.nu() || s.wacht?.plek?.id == f.id) continue
+            if (was < 0 || !s.voorkeuren.nu() || s.wacht?.plek?.id == f.id || s.wacht?.groep?.palen?.any { it.id == f.id } == true) continue
             if (was == 0L && nu.isVrij && s.voorkeuren.vrij) Meldingen.vrij(applicationContext, f, nu.vrij)
             if (was > 0L && !nu.isVrij && s.voorkeuren.vol) Meldingen.vol(applicationContext, f,
                 if (s.voorkeuren.tip) palen.filter { it.isVrij }.map { it to meters(f.lat, f.lon, it.lat, it.lon) }.firstOrNull { it.second <= 500 } else null)
@@ -161,12 +163,22 @@ class PaalWidget : AppWidgetProvider() {
         val wacht = goAsync()
         CoroutineScope(Dispatchers.IO).launch { try { ververs(c) } finally { wacht.finish() } }
     }
+    override fun onDeleted(c: Context, ids: IntArray) { ids.forEach { app(c).opslag.zetWidget(it, null) } }
     companion object {
         suspend fun ververs(c: Context) {
             val m = AppWidgetManager.getInstance(c) ?: return; val naam = ComponentName(c, PaalWidget::class.java)
-            if (m.getAppWidgetIds(naam).isEmpty()) return
-            val f = app(c).opslag.stand.value.favorieten.firstOrNull()
-            val p = f?.let { x -> runCatching { Net.rond(x.lat, x.lon, 60.0).firstOrNull { it.id == x.id } }.getOrNull() }
+            val o = app(c).opslag; val gedaan = HashMap<String?, RemoteViews>()
+            for (id in m.getAppWidgetIds(naam)) { val k = o.widget(id); m.updateAppWidget(id, gedaan.getOrPut(k) { beeld(c, k) }) }
+        }
+        /** Zonder keuze, of als de gekozen paal is verwijderd: de bovenste vaste paal, en anders de eerste groep. */
+        fun toont(s: Stand, k: String?): Pair<Plek?, List<Plek>> {
+            s.favorieten.firstOrNull { it.id == k }?.let { return it to listOf(it) }
+            val g = s.groepen.firstOrNull { it.plek.id == k } ?: if (s.favorieten.isEmpty()) s.groepen.firstOrNull() else null
+            return if (g != null) g.plek to g.palen else s.favorieten.firstOrNull().let { it to listOfNotNull(it) }
+        }
+        private suspend fun beeld(c: Context, k: String?): RemoteViews {
+            val (f, palen) = toont(app(c).opslag.stand.value, k)
+            val p = f?.let { x -> runCatching { Groep("", x.naam, palen).samen(Net.stand(palen)) }.getOrNull() }
             val v = RemoteViews(c.packageName, R.layout.widget); val vrij = p?.isVrij ?: true
             v.setInt(R.id.vak, "setBackgroundResource", if (vrij) R.drawable.widget_vrij else R.drawable.widget_bezet)
             v.setTextViewText(R.id.naam, f?.naam ?: "Laadvrij")
@@ -175,7 +187,7 @@ class PaalWidget : AppWidgetProvider() {
             v.setTextColor(R.id.naam, if (vrij) 0xFFE2D8FB.toInt() else 0xFF5C3413.toInt()); v.setTextColor(R.id.onder, if (vrij) 0xFFE2D8FB.toInt() else 0xFF5C3413.toInt())
             v.setTextColor(R.id.stand, if (vrij) 0xFFCDF24E.toInt() else 0xFF9A3F00.toInt())
             v.setOnClickPendingIntent(R.id.vak, Meldingen.open(c, f?.uri() ?: Uri.parse("laadvrij://open")))
-            m.updateAppWidget(naam, v)
+            return v
         }
     }
 }

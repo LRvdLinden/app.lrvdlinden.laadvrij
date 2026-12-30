@@ -60,4 +60,4 @@ struct Prijsmoment: Equatable, Sendable {
     }
 }
 /// Bedragen per minuut zijn klein, dus met drie cijfers als dat nodig is.
-func euroMinuut(_ v: Double) -> String { "€ " + v.formatted(.number.precision(.fractionLength(2...3)).locale(nederlands)) }
+func euroMinuut(_ v: Double) -> String { "€\u{00A0}" + v.formatted(.number.precision(.fractionLength(2...3)).locale(nederlands)) }

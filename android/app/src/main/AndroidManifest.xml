@@ -27,6 +27,9 @@
         <service android:name=".WachtService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Controleert elke minuut of een laadpaal vrij is, alleen nadat de gebruiker daarom vraagt en hooguit 8 uur."/>
         </service>
+        <activity android:name=".WidgetKeuze" android:exported="true" android:theme="@style/Thema">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+        </activity>
         <receiver android:name=".PaalWidget" android:exported="true" android:label="Mijn paal">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget"/>
