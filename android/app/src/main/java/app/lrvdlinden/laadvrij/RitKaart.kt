@@ -64,7 +64,8 @@ class RitKaart(private val c: Context, private val rit: Rit, private val donker:
 
     fun werkBij() {
         val m = kaart ?: return; if (stijl == null) return; val g = rit.v
-        val i = rit.navi.keuzes.icoon.let { if (it == "auto" && rit.modus != "auto") "pijl" else it }; if (icoon != i) { icoon = i; stijl?.addImage("auto", RitBeeld.icoon(i, (64 * dpi).toInt())) }
+        val i = rit.navi.keuzes.icoon.let { if (it == "auto" && rit.modus != "auto") "pijl" else it }; if (icoon != i) { icoon = i; stijl?.addImage("auto", RitBeeld.icoon(i, (64 * dpi).toInt()))
+            stijl?.getLayer("l_auto")?.setProperties(iconPitchAlignment(if (i == "pijl") "map" else "viewport")) }      // op een schuine kaart zouden auto, stip en bliksem platgedrukt worden
         rit.mee?.let { rijMee(m, it); return }
         if (g == null) { listOf("anders", "route", "file", "traject", "bocht", "lichten", "punten", "auto").forEach { zet(it, emptyList()) }; lijn = rit.lijn; return }
         if (rit.fase == Fase.RIJDEN) g.lichten.let { l -> if (l != lichten) { lichten = l; zet("lichten", l.map { o -> g.spoor.plek(o.toDouble()).let { punt(it.lat, it.lon, "licht") } }) } }

@@ -75,12 +75,14 @@ class Staat(private val c: Context, val opslag: Opslag) {
     val rit by lazy { Rit(c, this, scope) }
     /** Instellingen > Navigatie, bestemming kiezen en melden kunnen vanaf elk scherm open. */
     var naviPagina by mutableStateOf(false); var naviZoek by mutableStateOf(false); var meldt by mutableStateOf(false)
+    /** "Thuis" of "Werk" als het formulier daarvoor open is. */
+    var eigen by mutableStateOf<String?>(null)
     /** Een link of tegel terwijl je al rijdt: eerst vragen. */
     var wacht by mutableStateOf<Opdracht?>(null)
     fun doe(o: Opdracht) { if (o == Opdracht.Melden) meldt = true else if (rit.fase == Fase.RIJDEN) wacht = o else voer(o) }
     fun voer(o: Opdracht) { wacht = null; naviPagina = false; naviZoek = false; meldt = false
         when (o) {
-            Opdracht.Huis, Opdracht.Werk -> { val p = if (o == Opdracht.Huis) navi.thuis else navi.werk; if (p != null) rit.begin(p) else { naviPagina = true; rit.zegBericht(if (o == Opdracht.Huis) "Stel eerst in waar Thuis is" else "Stel eerst in waar Werk is") } }
+            Opdracht.Huis, Opdracht.Werk -> { val p = if (o == Opdracht.Huis) navi.thuis else navi.werk; if (p != null) rit.begin(p) else eigen = if (o == Opdracht.Huis) "Thuis" else "Werk" }
             Opdracht.Meerijden -> rit.meerijden()
             Opdracht.Auto -> if (navi.auto != null) rit.loopNaarAuto() else { naviZoek = true; rit.zegBericht("Je hebt nog geen parkeerplek bewaard") }
             Opdracht.Gepland -> navi.gepland?.let { rit.begin(it.doel, it.tussen, it.modus) }

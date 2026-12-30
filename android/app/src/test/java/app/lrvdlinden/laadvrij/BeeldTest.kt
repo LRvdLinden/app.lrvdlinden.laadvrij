@@ -129,6 +129,14 @@ class BeeldTest {
     private fun plekken(s: Staat) { val n = s.navi; n.zetThuis(Plek("thuis", "Thuis", 52.21, 5.95)); n.bezocht(Plek("adres", "Markt 12, Deventer", 52.25, 6.16)); n.bezocht(Plek("adres", "Stationsplein 4, Zwolle", 52.50, 6.09)); n.favoriet(Plek("adres", "Strandweg 1, Scheveningen", 52.11, 4.28)); n.parkeer(Parkeerplek(52.215, 5.958, System.currentTimeMillis() - 5_400_000)); n.bewaarRoute("Naar oma", Plek("adres", "Dorpsstraat 3, Ede", 52.04, 5.66), listOf(Via("Bakker", 52.1, 5.7)), "auto"); s.hier = 52.2136 to 5.9545 }
     @Test fun bestemming() = blad("b-bestemming") { s -> androidx.compose.runtime.remember { plekken(s) }; BestemmingInhoud(s, false, {}) {} }
     @Test fun bestemmingDonker() = blad("b-bestemming-donker", true) { s -> androidx.compose.runtime.remember { plekken(s) }; BestemmingInhoud(s, false, {}) {} }
+    private val markt = Treffer("Marktplein", "1", "Apeldoorn", "Marktplein 1, 7311LG Apeldoorn", 52.2157, 5.9639)
+    private fun eigen(naam: String, wat: String, a: EigenAdres?, u: AdresUitslag?, donker: Boolean = false) = blad(naam, donker) { EigenPlekInhoud(wat, a, a != null, Punt(52.2, 5.9), false, { _, _ -> }, {}, u) { _, m -> androidx.compose.foundation.layout.Box(m.background(androidx.compose.ui.graphics.Color(0xFFDFE6D8))) } }
+    @Test fun thuisLeeg() = eigen("b-thuis-leeg", "Thuis", null, null)
+    @Test fun thuisNummer() = eigen("b-thuis-nummer", "Thuis", EigenAdres("Marktplein", "9999", "Apeldoorn"), AdresUitslag.GeenNummer(markt))
+    @Test fun thuisKaart() = eigen("b-thuis-kaart", "Thuis", EigenAdres("Marktplein", "1", "Apeldoorn"), AdresUitslag.Gevonden(listOf(markt)))
+    @Test fun werkLijst() = eigen("b-werk-lijst", "Werk", EigenAdres("Marktplein", "9", "Apeldoorn"), AdresUitslag.Gevonden(listOf(markt.copy(naam = "Marktplein 9A, 7311LJ Apeldoorn"), markt.copy(naam = "Marktplein 9B, 7311LJ Apeldoorn"))), true)
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun thuisKlein() = eigen("b-thuis-klein", "Thuis", EigenAdres("Marktplein", "99", "Apeldoorn"), AdresUitslag.Niet)
+    @Test fun bestemmingLeeg() = blad("b-bestemming-leeg") { s -> BestemmingInhoud(s, false, {}) {} }
     private val drieStops = listOf(Via("Bakker Bart, Barneveld", 52.1, 5.5), Via("Station Ede-Wageningen", 52.0, 5.6), Via("Sportpark De Heuvel, een lange naam die over twee regels gaat", 52.05, 5.6))
     @Test fun stopsBlad() = blad("b-stopsblad") { StopsInhoud(drieStops, listOf(Laadstop(Snellader("d", "Palmpol", "Fastned", 52.0, 5.0, 300, 0, 8, 6), 21.0, 9.0, 24.0, 9.0)), "Amersfoort", false, {}, {}) {} }
     @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun stopsKlein() = blad("b-stopsblad-klein") { StopsInhoud(drieStops, emptyList(), "Amersfoort", false, {}, {}) {} }

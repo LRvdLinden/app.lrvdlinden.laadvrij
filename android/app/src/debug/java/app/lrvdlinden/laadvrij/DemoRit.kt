@@ -4,6 +4,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 
 /** Voorbeeldrit van Apeldoorn naar Amersfoort voor schermafbeeldingen en tests. Echte route, verzonnen verkeer. Zit niet in de uitgave. */
@@ -41,5 +43,7 @@ class DemoRitActivity : ComponentActivity() {
     override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); val app = application as LaadvrijApp; DemoRit.zet(app, intent.getStringExtra("scherm") ?: "navi")
         if (intent.getBooleanExtra("auto", false)) { val v = android.view.SurfaceView(this); val k = KaartOpVlak(this, app.staat.rit, lifecycleScope); v.holder.addCallback(object : android.view.SurfaceHolder.Callback { override fun surfaceCreated(h: android.view.SurfaceHolder) {}; override fun surfaceDestroyed(h: android.view.SurfaceHolder) = k.dicht(); override fun surfaceChanged(h: android.view.SurfaceHolder, f: Int, w: Int, ho: Int) = k.open(h.surface, w, ho, 240, false) }); setContentView(v); return }
         if (intent.getBooleanExtra("dienst", false)) androidx.core.content.ContextCompat.startForegroundService(this, android.content.Intent(this, RitService::class.java))
+        if (intent.getBooleanExtra("thuis", false)) { val t = Treffer("Marktplein", "1", "Apeldoorn", "Marktplein 1, 7311LG Apeldoorn", 52.21575578, 5.96394117)
+            setContent { LaadvrijThema(if (intent.getBooleanExtra("donker", false)) "dark" else "light") { androidx.compose.material3.Surface(color = K.grond) { androidx.compose.foundation.layout.Column { androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(50.dp)); BladInhoud { EigenPlekInhoud("Thuis", EigenAdres("Marktplein", "1", "Apeldoorn"), true, null, false, { _, _ -> }, {}, AdresUitslag.Gevonden(listOf(t))) } } } } }; return }
         setContent { LaadvrijThema(if (intent.getBooleanExtra("donker", false)) "dark" else "light") { androidx.compose.foundation.layout.Box { if (app.staat.rit.bezig) RitScherm(app.staat, app.opslag.stand.value); if (intent.getBooleanExtra("instellingen", false)) androidx.compose.runtime.SideEffect { app.staat.naviPagina = true }; if (intent.getBooleanExtra("melden", false)) androidx.compose.runtime.LaunchedEffect(Unit) { app.staat.meldt = true }; NaviLagen(app.staat) } } } }
 }

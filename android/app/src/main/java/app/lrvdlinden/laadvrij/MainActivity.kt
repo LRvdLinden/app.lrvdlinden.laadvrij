@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity() {
 @Composable fun BoxScope.NaviLagen(staat: Staat) { val rit = staat.rit; val navi = staat.navi
     if (staat.naviPagina) NaviPagina(staat) { staat.naviPagina = false }
     if (staat.naviZoek) NaviZoek(staat) { staat.naviZoek = false }
+    staat.eigen?.let { w -> EigenPlekBlad(staat, w) { staat.eigen = null } }
     if (staat.meldt) Blad({ staat.meldt = false }) { MeldInhoud { staat.meldt = false; rit.meld(it) } }
     if (!rit.bezig || staat.naviPagina) rit.bericht?.let { Bericht(it, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp, 0.dp, 20.dp, BALK_HOOGTE + 8.dp)) }
     staat.wacht?.let { o -> androidx.compose.material3.AlertDialog({ staat.wacht = null }, { androidx.compose.material3.TextButton({ staat.voer(o) }) { Text("Stop en ga verder", fontWeight = FontWeight.Bold) } }, dismissButton = { androidx.compose.material3.TextButton({ staat.wacht = null }) { Text("Blijf rijden") } },

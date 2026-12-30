@@ -82,6 +82,14 @@ object Net {
         }
     }
 
+    /** Zoekt straten (weg) of adressen bij PDOK. Filters gaan als losse voorwaarden mee; aanhalingstekens in een naam horen daar niet in. */
+    suspend fun pdok(q: String, type: String, vararg filters: String): List<Treffer> = withContext(Dispatchers.IO) {
+        val u = StringBuilder("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=50&fl=weergavenaam,straatnaam,huis_nlt,woonplaatsnaam,centroide_ll"); (listOf("type:$type") + filters).forEach { u.append("&fq=").append(URLEncoder.encode(it, "UTF-8")) }
+        leesTreffers(vraag(u.append("&q=").append(URLEncoder.encode(q, "UTF-8")).toString()))
+    }
+    fun leesTreffers(j: String): List<Treffer> { val l = JSONObject(j).getJSONObject("response").getJSONArray("docs")
+        return (0 until l.length()).map(l::getJSONObject).mapNotNull { d -> val m = Regex("""POINT\(([\d.]+) ([\d.]+)\)""").find(d.optString("centroide_ll")) ?: return@mapNotNull null; Treffer(d.optString("straatnaam"), d.optString("huis_nlt"), d.optString("woonplaatsnaam"), d.optString("weergavenaam"), m.groupValues[2].toDouble(), m.groupValues[1].toDouble()) } }
+
     suspend fun snelladers(): List<Snellader> = withContext(Dispatchers.IO) { leesSnelladers(vraag("$API/snelladers")) }
     suspend fun routes(van: Adres, naar: Adres): List<Weg> = withContext(Dispatchers.IO) {
         fun p(a: Adres) = String.format(Locale.ROOT, "%.3f,%.3f", a.lat, a.lon)      // op 100 meter: genoeg voor de planner

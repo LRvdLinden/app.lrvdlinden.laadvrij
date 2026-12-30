@@ -34,7 +34,7 @@ const val FLITS_UITLEG = "Werkt alleen in Nederland. In Duitsland, Frankrijk en 
 
 /** Instellingen > Navigatie. */
 @Composable fun NaviPagina(staat: Staat, weg: () -> Unit) {
-    val rit = staat.rit; val navi = staat.navi; val k = navi.keuzes; var uitleg by remember { mutableStateOf(false) }; var plek by remember { mutableStateOf<String?>(null) }; var naam by remember { mutableStateOf<Opgeslagen?>(null) }
+    val rit = staat.rit; val navi = staat.navi; val k = navi.keuzes; var uitleg by remember { mutableStateOf(false) }; var naam by remember { mutableStateOf<Opgeslagen?>(null) }
     fun zet(n: NaviKeuzes) = rit.zet(n)
     BackHandler { weg() }
     Box(Modifier.fillMaxSize().background(K.grond)) { Pagina {
@@ -78,7 +78,7 @@ const val FLITS_UITLEG = "Werkt alleen in Nederland. In Duitsland, Frankrijk en 
         }
         Klein("Als je iets meldt, bewaren we soort, plek, richting en tijd met een code die niet naar jou te herleiden is. Binnen 24 uur wissen we dat.")
         Groot("Thuis en Werk", maat = 22)
-        Vlak(ruimte = 6.dp) { EigenPlek(Icons.Outlined.Home, "Thuis", navi.thuis, { plek = "Thuis" }) { navi.zetThuis(null) }; EigenPlek(Icons.Outlined.WorkOutline, "Werk", navi.werk, { plek = "Werk" }) { navi.zetWerk(null) } }
+        Vlak(ruimte = 6.dp) { listOf(Triple("Thuis", navi.thuis, navi.thuisAdres), Triple("Werk", navi.werk, navi.werkAdres)).forEach { (t, p, a) -> Regel(if (t == "Thuis") Icons.Outlined.Home else Icons.Outlined.WorkOutline, if (p == null) "$t instellen" else t, if (p == null) null else a?.regel?.ifEmpty { null } ?: "Tik om te wijzigen") { staat.eigen = t } } }
         if (navi.routes.isNotEmpty()) { Groot("Opgeslagen routes", maat = 22)
             Vlak(ruimte = 6.dp) { navi.routes.forEach { r -> Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(r.naam, fontWeight = FontWeight.SemiBold); Klein(routeOnder(r)) }
                 IconButton({ naam = r }) { Icon(Icons.Outlined.Edit, "Hernoem ${r.naam}", tint = K.accent) }; IconButton({ navi.wisRoute(r.id) }) { Icon(Icons.Outlined.Delete, "Verwijder ${r.naam}", tint = K.grijs) } } } } }
@@ -86,12 +86,8 @@ const val FLITS_UITLEG = "Werkt alleen in Nederland. In Duitsland, Frankrijk en 
         Klein("Je plekken, ritten en waar je auto staat blijven op dit toestel.")
     } }
     if (uitleg) AlertDialog({ uitleg = false }, { TextButton({ uitleg = false; zet(k.copy(flits = true)) }) { Text("Aanzetten", fontWeight = FontWeight.Bold) } }, dismissButton = { TextButton({ uitleg = false }) { Text("Laat uit") } }, title = { Groot("Flitspalen en trajectcontroles", maat = 24) }, text = { Text(FLITS_UITLEG) }, containerColor = K.vlak)
-    plek?.let { w -> PlekBlad(staat, "$w instellen", { plek = null }) { a -> val p = Plek(w.lowercase(), w, a.lat, a.lon); if (w == "Thuis") navi.zetThuis(p) else navi.zetWerk(p); plek = null } }
     naam?.let { r -> NaamVraag("Route hernoemen", r.naam, { naam = null }) { navi.hernoemRoute(r.id, it); naam = null } }
 }
 fun routeOnder(r: Opgeslagen) = listOfNotNull(r.doel.naam.takeIf { it != r.naam }, if (r.tussen.isEmpty()) null else "${r.tussen.size} ${if (r.tussen.size == 1) "tussenstop" else "tussenstops"}", when (r.modus) { "fiets" -> "Fiets"; "lopen" -> "Lopen"; else -> null }).joinToString(", ").ifEmpty { "Auto" }
-@Composable private fun EigenPlek(icoon: androidx.compose.ui.graphics.vector.ImageVector, t: String, p: Plek?, kies: () -> Unit, wis: () -> Unit) = Row(verticalAlignment = Alignment.CenterVertically) {
-    Box(Modifier.weight(1f)) { Regel(icoon, t, if (p == null) "Nog niet ingesteld" else "Ingesteld, tik om te wijzigen", kies) }; if (p != null) IconButton(wis) { Icon(Icons.Outlined.Delete, "Verwijder $t", tint = K.grijs) } }
-
 @Composable fun NaamVraag(kop: String, begin: String, weg: () -> Unit, klaar: (String) -> Unit) { var t by remember { mutableStateOf(begin) }
     AlertDialog(weg, { TextButton({ klaar(t) }, enabled = t.isNotBlank()) { Text("Bewaar", fontWeight = FontWeight.Bold) } }, dismissButton = { TextButton(weg) { Text("Annuleren") } }, title = { Groot(kop, maat = 24) }, text = { OutlinedTextField(t, { t = it.take(60) }, label = { Text("Naam") }, singleLine = true, shape = RoundedCornerShape(16.dp)) }, containerColor = K.vlak) }

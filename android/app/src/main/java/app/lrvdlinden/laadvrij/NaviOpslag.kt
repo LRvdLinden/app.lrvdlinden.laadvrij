@@ -81,6 +81,9 @@ class NaviOpslag(c: Context, oud: Opslag) {
     var keuzes by mutableStateOf(NaviKeuzes(stil = oud.getal("navi.stil") == 1L, omrijden = oud.getal("navi.omrijden", 1) == 1L).let { s -> p.getString("keuzes", null)?.let { j -> runCatching { NaviKeuzes.lees(JSONObject(j)) }.getOrNull() } ?: s }); private set
     var thuis by mutableStateOf(plek("thuis")); private set
     var werk by mutableStateOf(plek("werk")); private set
+    /** Wat de gebruiker bij Thuis en Werk invulde, om het later te kunnen wijzigen. */
+    var thuisAdres by mutableStateOf(adres("thuis")); private set
+    var werkAdres by mutableStateOf(adres("werk")); private set
     var favorieten by mutableStateOf(plekken("favorieten")); private set
     var recent by mutableStateOf(plekken("recent")); private set
     var routes by mutableStateOf(lijst("routes") { Opgeslagen(it.getString("id"), it.getString("naam"), leesPlek(it.getJSONObject("doel")), it.getJSONArray("tussen").elk(::leesVia), it.getString("modus")) }); private set
@@ -91,8 +94,8 @@ class NaviOpslag(c: Context, oud: Opslag) {
     val rit: BewaardeRit? get() = leesRit(p.getString("rit", null))
 
     fun zet(k: NaviKeuzes) { keuzes = k; bewaar("keuzes", k.json().toString()) }
-    fun zetThuis(x: Plek?) { thuis = x; bewaar("thuis", x?.json()?.toString()) }
-    fun zetWerk(x: Plek?) { werk = x; bewaar("werk", x?.json()?.toString()) }
+    fun zetThuis(x: Plek?, a: EigenAdres? = null) { thuis = x; thuisAdres = a; bewaar("thuis", x?.json()?.toString()); bewaar("thuis.adres", a?.json()?.toString()) }
+    fun zetWerk(x: Plek?, a: EigenAdres? = null) { werk = x; werkAdres = a; bewaar("werk", x?.json()?.toString()); bewaar("werk.adres", a?.json()?.toString()) }
     fun favoriet(x: Plek) { favorieten = if (favorieten.any { gelijk(it, x) }) favorieten.filterNot { gelijk(it, x) } else (favorieten + x).take(20); bewaar("favorieten", JSONArray(favorieten.map { it.json() }).toString()) }
     fun isFavoriet(x: Plek) = favorieten.any { gelijk(it, x) }
     fun bezocht(x: Plek) { recent = (listOf(x) + recent.filterNot { gelijk(it, x) }).take(10); bewaar("recent", JSONArray(recent.map { it.json() }).toString()) }
@@ -107,6 +110,7 @@ class NaviOpslag(c: Context, oud: Opslag) {
 
     private fun gelijk(a: Plek, b: Plek) = meters(a.lat, a.lon, b.lat, b.lon) < 30
     private fun bewaar(k: String, v: String?) = p.edit().putString(k, v).apply()
+    private fun adres(k: String) = runCatching { EigenAdres.lees(JSONObject(p.getString("$k.adres", null)!!)) }.getOrNull()
     private fun plek(k: String) = runCatching { leesPlek(JSONObject(p.getString(k, null)!!)) }.getOrNull()
     private fun <T> lijst(k: String, f: (JSONObject) -> T): List<T> = runCatching { JSONArray(p.getString(k, null) ?: "[]").elk(f) }.getOrDefault(emptyList())
     private fun plekken(k: String) = lijst(k, ::leesPlek)

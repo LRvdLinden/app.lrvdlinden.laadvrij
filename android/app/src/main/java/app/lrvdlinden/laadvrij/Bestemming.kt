@@ -48,16 +48,12 @@ val MODI: List<Triple<String, String, ImageVector>> = listOf(Triple("auto", "Aut
     var q by remember { mutableStateOf("") }; var l by remember { mutableStateOf<List<Adres>?>(null) }; val c = LocalContext.current; val f = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(q) { if (q.length < 3) l = null else { delay(400); l = zoekOveral(c, q) } }
     // onderweg geen tekst laten typen
-    val rit = app(c).staat.rit; rit.tik; if (rit.onderweg && (rit.v?.kmu ?: rit.mee?.kmu ?: 0.0) > 10) { Klein("Zoeken kan als je stilstaat."); leeg(); return@Column }
+    val rit = app(c).staat.rit; rit.tik; if (rijdtNu(rit)) { Klein("Zoeken kan als je stilstaat."); leeg(); return@Column }
     LaunchedEffect(Unit) { if (focus) runCatching { f.requestFocus() } }
     OutlinedTextField(q, { q = it }, Modifier.fillMaxWidth().focusRequester(f), placeholder = { Text(hint) }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = velden(), leadingIcon = { Icon(Icons.Outlined.Search, null) },
         trailingIcon = if (q.isEmpty()) null else ({ IconButton({ q = "" }) { Icon(Icons.Outlined.Close, "Wis de zoekopdracht", tint = K.grijs) } }))
     val x = l; if (x == null) leeg() else if (x.isEmpty()) Klein("Niets gevonden. Probeer straat, plaats en land.") else Vlak(ruimte = 6.dp) { x.forEach { a -> Regel(Icons.Outlined.Place, a.naam) { kies(a) } } }
 }
-/** Kiest één plek: voor Thuis, Werk of een tussenstop. */
-@Composable fun PlekBlad(staat: Staat, kop: String, weg: () -> Unit, kies: (Adres) -> Unit) = Blad(weg) { Groot(kop, maat = 28)
-    AdresVeld("Adres, plaats of locatie", true, { staat.hier?.let { (la, lo) -> Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.NearMe, "Waar ik nu ben") { kies(Adres("Mijn locatie", la, lo)) } } } }, kies) }
-
 /** Navigeren naar een willekeurig adres, ook buiten Nederland. */
 @Composable fun NaviZoek(staat: Staat, weg: () -> Unit) = Blad(weg) { BestemmingInhoud(staat, true, { weg(); staat.naviPagina = true }) { f -> weg(); f() } }
 
@@ -65,11 +61,12 @@ val MODI: List<Triple<String, String, ImageVector>> = listOf(Triple("auto", "Aut
     val navi = staat.navi; val rit = staat.rit; var modus by remember { mutableStateOf("auto") }; val vol = navi.thuis != null || navi.recent.isNotEmpty()
     fun naar(p: Plek) = ga { staat.gekozen = null; rit.begin(p, modus = modus) }
     Row(verticalAlignment = Alignment.CenterVertically) { Groot("Waar wil je heen?", Modifier.weight(1f), maat = 30); IconButton(instellingen) { Icon(Icons.Outlined.Settings, "Instellingen voor navigatie", tint = K.accent) } }
+    // Thuis en Werk bovenaan: één tik en de route staat klaar
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) { listOf(Triple("Thuis", Icons.Outlined.Home, navi.thuis), Triple("Werk", Icons.Outlined.WorkOutline, navi.werk)).forEach { (t, i, p) -> val k = if (p != null) (if (K.donker) Inkt else Color.White) else K.tekst
+        Column(Modifier.weight(1f).fillMaxHeight().heightIn(min = 92.dp).clip(RoundedCornerShape(24.dp)).background(if (p != null) (if (K.donker) Limoen else Paars) else K.vlak).clickable(role = Role.Button) { if (p != null) naar(p) else staat.eigen = t }.padding(16.dp, 14.dp), Arrangement.spacedBy(8.dp)) {
+            Icon(i, null, Modifier.size(28.dp), if (p != null) k else K.accent); Text(if (p != null) t else "$t instellen", color = k, fontWeight = FontWeight.Bold, fontSize = 18.sp) } } }
     ModusKeuze(modus) { modus = it }
     AdresVeld("Adres, plaats of locatie", focus && !vol, {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), Arrangement.spacedBy(10.dp)) { listOf(Triple("Thuis", Icons.Outlined.Home, navi.thuis), Triple("Werk", Icons.Outlined.WorkOutline, navi.werk)).forEach { (t, i, p) ->
-            Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(20.dp)).background(if (p != null) K.vrijVlak else K.vlak).clickable(role = Role.Button) { if (p != null) naar(p) else instellingen() }.padding(14.dp, 13.dp), Arrangement.spacedBy(10.dp), Alignment.CenterVertically) {
-                Icon(i, null, tint = if (p != null) K.vrijTekst else K.grijs); Column { Text(t, fontWeight = FontWeight.Bold, color = if (p != null) K.vrijTekst else K.tekst); if (p == null) Klein("Instellen") } } } }
         navi.auto?.let { a -> Vlak(ruimte = 6.dp) { Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { Regel(Icons.AutoMirrored.Outlined.DirectionsWalk, "Loop terug naar je auto", staat.hier?.let { h -> "${NaviTekst.afstand(meters(h.first, h.second, a.lat, a.lon))}, geparkeerd om ${klokTijd(a.at)}" } ?: "Geparkeerd om ${klokTijd(a.at)}") { ga { rit.loopNaarAuto() } } }
             IconButton({ navi.parkeer(null) }) { Icon(Icons.Outlined.Close, "Vergeet de parkeerplek", tint = K.grijs) } } } }
         Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.Explore, "Meerijden", "Zonder route, wel met waarschuwingen op je weg") { ga { rit.meerijden() } } }

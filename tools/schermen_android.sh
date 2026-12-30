@@ -9,7 +9,7 @@ melding() { for r in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCAT
   neem "${1:-stops}" rit-in-app --ez dienst true; adb shell cmd statusbar expand-notifications; sleep 4; adb exec-out screencap -p > uit/melding.png; adb shell dumpsys notification --noredact | grep -iE "pkg=$P|ProgressStyle|promot|android.title=|shortCritical" | head -30 > uit/melding.txt; adb shell cmd statusbar collapse; sleep 2; }
 if [ -n "$SCHERMEN" ]; then for s in $SCHERMEN; do if [ $s = melding ]; then melding; else neem $s $s; fi; done; adb logcat -d | grep -E "AndroidRuntime|Mbgl.* [EW] |FATAL" | tail -40 > uit/log.txt; exit 0; fi
 for s in keuze laden stad kruis file rijstrook afslag rotonde vol heel drie stops bevestig traject flitspaal licht mee pauze er lopen; do neem $s $s; done
-neem rijstrook rijstrook-donker --ez donker true; neem mee mee-donker --ez donker true; neem traject instellingen --ez instellingen true; neem traject melden --ez melden true
+neem rijstrook rijstrook-donker --ez donker true; neem mee mee-donker --ez donker true; neem traject instellingen --ez instellingen true; neem traject melden --ez melden true; neem navi thuis --ez thuis true
 melding
 adb shell settings put system accelerometer_rotation 0; adb shell settings put system user_rotation 1; sleep 3
 neem rijstrook liggend; neem rijstrook auto --ez auto true; neem heel auto-heel --ez auto true; neem tehard auto-traject --ez auto true; neem mee auto-mee --ez auto true
