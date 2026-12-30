@@ -301,7 +301,7 @@ throwsStatus(fn() => lvPalenSync(['token' => 'x']), 400, 'sync weigert een kapot
 ok($sync()['gevolgd'] === 1, 'favoriet gevolgd');
 lvPalenTick(); ok(!$push, 'eerste stand geeft geen melding');
 $ndw['A'] = [1, 2]; lvPalenTick();
-ok(count($push) === 1 && $push[0]['b']['aps']['alert']['title'] === 'Je laadpaal is vrij' && str_contains($push[0]['b']['url'], 'id=NL-A'), 'melding als een plek vrijkomt');
+ok(count($push) === 1 && $push[0]['b']['aps']['alert']['title'] === 'Je laadpaal is vrij' && str_contains($push[0]['b']['url'], 'id=NL-A') && $push[0]['b']['aps']['category'] === 'laadpaal', 'melding als een plek vrijkomt');
 lvPalenTick(); ok(count($push) === 1, 'geen dubbele melding');
 $ndw['A'] = [0, 2]; lvPalenTick();
 ok(count($push) === 2 && str_contains($push[1]['b']['aps']['alert']['body'], 'Straat B') && str_contains($push[1]['b']['url'], 'NL-B'), 'vol, met tip in de buurt');

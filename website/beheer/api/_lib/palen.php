@@ -246,7 +246,7 @@ function lvPaalUrl(string $id, float $lat, float $lon): string { return 'laadvri
 function lvMeldingVrij(array $v, array $nu): array {
     $n = $nu['vrij'] === 1 ? 'Er is nu 1 plek vrij' : "Er zijn nu {$nu['vrij']} plekken vrij";
     return ['aps' => ['alert' => ['title' => 'Je laadpaal is vrij', 'body' => "$n bij {$v['naam']}."], 'sound' => 'default',
-        'thread-id' => 'paal', 'interruption-level' => 'time-sensitive'], 'soort' => 'vrij', 'url' => lvPaalUrl($v['paal'], (float)$v['lat'], (float)$v['lon'])];
+        'thread-id' => 'paal', 'category' => 'laadpaal', 'interruption-level' => 'time-sensitive'], 'soort' => 'vrij', 'url' => lvPaalUrl($v['paal'], (float)$v['lat'], (float)$v['lon'])];
 }
 function lvMeldingGroep(array $v, array $nu): array {
     $m = lvMeldingVrij($v, $nu); $m['aps']['alert']['title'] = 'Er is een laadpaal vrij';
