@@ -154,11 +154,7 @@ enum NaviTekst {
         }
     }
     /// Op het scherm: 12 km, 1,2 km, 800 m, 40 m.
-    static func afstand(_ m: Double) -> String {
-        if m >= 9950 { return "\(Int((m / 1000).rounded())) km" }
-        if m >= 950 { return (m / 1000).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "nl_NL"))) + " km" }
-        return "\(max(0, m >= 250 ? Int((m / 50).rounded()) * 50 : Int((m / 10).rounded()) * 10)) m"
-    }
+    static func afstand(_ m: Double) -> String { ritAfstand(m) }
     /// Voor de stem: "2 kilometer", "800 meter".
     static func gesproken(_ m: Double) -> String {
         if m >= 1750 { return "\(Int((m / 1000).rounded())) kilometer" }

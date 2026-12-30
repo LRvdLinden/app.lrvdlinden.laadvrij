@@ -1,4 +1,5 @@
 import SwiftUI
+import WatchConnectivity
 
 /// Instellingen > Navigatie. Ook te openen vanuit de routekeuze en het menu onderweg.
 struct NaviInstellingenScherm: View {
@@ -26,6 +27,11 @@ struct NaviInstellingenScherm: View {
                 Toggle("Meldingen van anderen tonen", isOn: $i.anderen)
                 Toggle(isOn: $i.bevestigen) { regel("Vraag mij om te bevestigen", "Kort de vraag of iets er nog is") }.disabled(!i.anderen)
             } header: { Text("Meldingen van anderen") } footer: { Text("Als je iets meldt, bewaren we soort, plek, richting en tijd met een code die niet naar jou te herleiden is. Na 24 uur wissen we dat.") }
+            if WCSession.isSupported() {
+                Section {
+                    Toggle("Tikken op je Watch", isOn: $i.horloge)
+                } header: { Text("Apple Watch") } footer: { Text("Je Watch trilt voor elke afslag, voor files en ander gevaar en als je er bent. Open Laadvrij op je Watch als je vertrekt en sta daar je locatie toe. Dan werkt het ook met je pols omlaag.") }
+            }
             Section {
                 eigen("Thuis", "house.fill", plaatsen.thuisAdres, .thuis, bekend: plaatsen.thuis != nil)
                 eigen("Werk", "briefcase.fill", plaatsen.werkAdres, .werk, bekend: plaatsen.werk != nil)

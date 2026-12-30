@@ -11,7 +11,8 @@ final class WatchStaat {
     private(set) var nabij: [String: [Paal]] = [:]
     private(set) var fout = false
     private(set) var laden = false
-    @ObservationIgnored private let telefoon = Telefoon()
+    /// Welke eigen plekken op de iPhone zijn ingevuld: thuis, werk. Waar ze zijn weet alleen de iPhone.
+    private(set) var plaatsen: [String] = Winkel.lees("watch.plaatsen") ?? []
 
     private init() {
         #if DEBUG
@@ -24,6 +25,7 @@ final class WatchStaat {
             for x in l { status[x.id] = x }
             if d == "groep" { groepen = [PaalGroep(id: "g", naam: "Mijn straat", palen: l.map(\.plek))] }
             nabij["1"] = Array(l.dropFirst())
+            if d == "ritstart" { plaatsen = ["thuis", "werk"] } else if d.hasPrefix("rit") { WatchRit.shared.demo(d) }
             return
         }
         #endif
@@ -33,7 +35,7 @@ final class WatchStaat {
         NSUbiquitousKeyValueStore.default.synchronize()
         if let c = Winkel.cloud { favorieten = c; Winkel.favorieten = c }
         if let g = Winkel.cloudGroepen { groepen = g; Winkel.groepen = g }
-        telefoon.start()
+        Telefoon.shared.start()
     }
 
     func neem(_ f: [Plek]?, _ g: [PaalGroep]?) {
@@ -42,6 +44,8 @@ final class WatchStaat {
         favorieten = f; Winkel.favorieten = f; groepen = g; Winkel.groepen = g
         Task { await verversAlles() }
     }
+
+    func neem(plaatsen p: [String]) { if p != plaatsen { plaatsen = p; Winkel.zet("watch.plaatsen", p) } }
 
     func verversAlles() async {
         for f in favorieten { await ververs(f) }
@@ -70,13 +74,34 @@ final class WatchStaat {
     }
 }
 
-/// Ontvangt de vaste palen van de iPhone, ook zonder iCloud.
+/// De lijn met de iPhone: ontvangt de vaste palen en de rit, ook zonder iCloud, en stuurt knoppen terug.
 final class Telefoon: NSObject, WCSessionDelegate {
+    static let shared = Telefoon()
     func start() { if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() } }
-    private func lees(_ c: [String: Any]) {
-        let f = (c["favorieten"] as? Data).flatMap { try? JSONDecoder().decode([Plek].self, from: $0) }, g = (c["groepen"] as? Data).flatMap { try? JSONDecoder().decode([PaalGroep].self, from: $0) }
-        Task { @MainActor in WatchStaat.shared.neem(f, g) }
+
+    /// Geeft een tekst terug als het niet lukt.
+    @MainActor func stuur(_ o: RitBericht.Opdracht, naar: String = "") async -> String? {
+        let s = WCSession.default, weg = "Geen verbinding met je iPhone. Houd hem in de buurt en probeer het opnieuw."
+        guard s.activationState == .activated, s.isReachable else { return weg }
+        return await withCheckedContinuation { c in
+            s.sendMessage(["opdracht": o.rawValue, "naar": naar]) { a in
+                self.lees(a, live: true)
+                let t = a["tekst"] as? String ?? ""
+                c.resume(returning: a["ok"] as? Bool == true || t.isEmpty ? nil : t)
+            } errorHandler: { _ in c.resume(returning: weg) }
+        }
     }
-    func session(_ s: WCSession, activationDidCompleteWith a: WCSessionActivationState, error: Error?) { lees(s.receivedApplicationContext) }
-    func session(_ s: WCSession, didReceiveApplicationContext c: [String: Any]) { lees(c) }
+    private func lees(_ c: [String: Any], live: Bool) {
+        let f = (c["favorieten"] as? Data).flatMap { try? JSONDecoder().decode([Plek].self, from: $0) }, g = (c["groepen"] as? Data).flatMap { try? JSONDecoder().decode([PaalGroep].self, from: $0) }
+        let p = c["plaatsen"] as? [String], r = c["rit"] as? Data
+        Task { @MainActor in
+            if f != nil || g != nil { WatchStaat.shared.neem(f, g) }
+            if let p { WatchStaat.shared.neem(plaatsen: p) }
+            WatchRit.shared.neem(r, live: live)
+        }
+    }
+    func session(_ s: WCSession, activationDidCompleteWith a: WCSessionActivationState, error: Error?) { lees(s.receivedApplicationContext, live: false); Task { await WatchRit.shared.vraagStand() } }
+    func session(_ s: WCSession, didReceiveApplicationContext c: [String: Any]) { lees(c, live: false) }
+    func session(_ s: WCSession, didReceiveMessage m: [String: Any]) { lees(m, live: true) }
+    func sessionReachabilityDidChange(_ s: WCSession) { if s.isReachable { Task { await WatchRit.shared.vraagStand() } } }
 }

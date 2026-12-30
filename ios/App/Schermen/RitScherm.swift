@@ -282,7 +282,7 @@ struct RitScherm: View {
     }
     private var gepauzeerd: some View { HStack(spacing: 12) { Button { rit.hervat() } label: { Label("Hervatten", systemImage: "play.fill") }.buttonStyle(Knop()); Button("Stop") { rit.stop() }.buttonStyle(Knop(stil: true)) } }
 }
-enum NaviScherm { static func duur(_ s: Int) -> String { let m = max(1, Int((Double(s) / 60).rounded())); return m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 60) uur" : "\(m / 60) u \(m % 60) min" } }
+enum NaviScherm { static func duur(_ s: Int) -> String { ritDuur(s) } }
 
 struct Schild: View {
     let weg: String
