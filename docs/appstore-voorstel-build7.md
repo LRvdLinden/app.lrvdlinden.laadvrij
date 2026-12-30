@@ -5,11 +5,11 @@ De teksten gaan ervan uit dat alles uit `docs/navigatie-build7.md` in build 7 zi
 
 | Nr | Bestand | Oud | Nieuw | Grens |
 | --- | --- | --- | --- | --- |
-| 1 | `metadata/nl-NL/subtitle.txt` | 28 tekens | ongewijzigd | 30 tekens |
+| 1 | `metadata/nl-NL/subtitle.txt` | 28 tekens | 26 tekens | 30 tekens |
 | 2 | `metadata/nl-NL/promotional_text.txt` | 161 tekens | 162 tekens | 170 tekens |
 | 3 | `metadata/nl-NL/release_notes.txt` | 350 tekens | 485 tekens | 4000 tekens |
 | 4 | `metadata/nl-NL/description.txt` | 3805 tekens | 3990 tekens | 4000 tekens |
-| 5 | `metadata/nl-NL/keywords.txt` | 95 bytes | 98 bytes | 100 bytes |
+| 5 | `metadata/nl-NL/keywords.txt` | 95 bytes | 94 bytes | 100 bytes |
 | 6 | `metadata/en-US/subtitle.txt` | 30 tekens | ongewijzigd | 30 tekens |
 | 7 | `metadata/en-US/promotional_text.txt` | 131 tekens | 151 tekens | 170 tekens |
 | 8 | `metadata/en-US/release_notes.txt` | 360 tekens | 520 tekens | 4000 tekens |
@@ -22,7 +22,11 @@ De teksten gaan ervan uit dat alles uit `docs/navigatie-build7.md` in build 7 zi
 
 ## 1. `metadata/nl-NL/subtitle.txt`
 
-Blijft: “Weet wanneer je paal vrij is” (28 tekens). Advies: laten staan. De melding blijft de kern, en de ondertitel zit al tegen de grens.
+| Oud (28 tekens) | Nieuw (26 tekens) |
+| --- | --- |
+| Weet wanneer je paal vrij is | Zie of je laadpaal vrij is |
+
+Waarom: de naam is nu “Laadvrij: laden en navigatie” (akkoord van Léon, 30-12-2026). Daardoor staat “laadpaal” niet meer in de naam, terwijl mensen juist daarop zoeken.
 
 ## 2. `metadata/nl-NL/promotional_text.txt`
 
@@ -118,11 +122,11 @@ Meer apps van de ontwikkelaar: https://lrvdlinden.app
 
 ## 5. `metadata/nl-NL/keywords.txt`
 
-Eruit: kwh, prijs, bezet, ccs. Erin: navigatie, flitser, file. De titel telt al mee in de zoekresultaten, dus woorden daaruit staan er niet nog eens in.
+Eruit: kwh, bezet, ccs. Erin: flitser, file. “Navigatie” staat al in de naam. Bij NEE op nummer 1: vervang “prijs” door “laadpaal”. De titel telt al mee in de zoekresultaten, dus woorden daaruit staan er niet nog eens in.
 
-| Oud (95 bytes) | Nieuw (98 bytes) |
+| Oud (95 bytes) | Nieuw (94 bytes) |
 | --- | --- |
-| laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,kwh,prijs,route,kaart,bezet,ccs | laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,navigatie,flitser,file,route,kaart |
+| laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,kwh,prijs,route,kaart,bezet,ccs | laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,prijs,flitser,file,route,kaart |
 
 ## 6. `metadata/en-US/subtitle.txt`
 

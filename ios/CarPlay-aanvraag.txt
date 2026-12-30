@@ -1,4 +1,4 @@
-App name: Laadvrij: laadpaal melding
+App name: Laadvrij: laden en navigatie
 Bundle ID: app.lrvdlinden.laadvrij
 Team ID: EU3UY476T6
 Category: EV Charging

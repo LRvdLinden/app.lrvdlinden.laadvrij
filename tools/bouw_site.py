@@ -260,7 +260,7 @@ index = f'''
 '''
 ld = {"@context": "https://schema.org", "@graph": [
  {"@type": "WebSite", "url": URL + "/", "name": "Laadvrij", "inLanguage": "nl", "publisher": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
- {"@type": "MobileApplication", "name": "Laadvrij", "alternateName": "Laadvrij: laadpaal melding", "url": URL + "/", "applicationCategory": "TravelApplication", "operatingSystem": "iOS 17, Android 8", "inLanguage": "nl", "image": URL + "/assets/icon-512.png",
+ {"@type": "MobileApplication", "name": "Laadvrij", "alternateName": "Laadvrij: laden en navigatie", "url": URL + "/", "applicationCategory": "TravelApplication", "operatingSystem": "iOS 17, Android 8", "inLanguage": "nl", "image": URL + "/assets/icon-512.png",
   "description": "Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}} for v, a, *_ in VRAGEN]}]}
 pagina("", "Laadvrij | Melding zodra je openbare laadpaal vrij is", "Zie live of jouw openbare laadpaal vrij is en krijg een melding zodra er een plek vrijkomt. Gratis voor iPhone, iPad, Apple Watch en Android.", index,

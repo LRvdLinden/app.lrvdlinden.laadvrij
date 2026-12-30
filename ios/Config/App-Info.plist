@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleName</key>
-	<string>Laadvrij: laadpaal melding</string>
+	<string>Laadvrij: laden en navigatie</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
