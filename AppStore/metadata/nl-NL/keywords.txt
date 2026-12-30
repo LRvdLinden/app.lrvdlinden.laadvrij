@@ -1,1 +1,1 @@
-laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,kwh,prijs,route,kaart,bezet,ccs
+laadpalen,opladen,elektrisch,auto,ev,laadpas,laadpunt,snellader,prijs,flitser,file,route,kaart
