@@ -33,12 +33,12 @@ de eigen navigatie wel.
 
 Aanvragen op https://developer.apple.com/contact/carplay/, soort app: **Navigation**. Tekst om te plakken:
 
-> Laadvrij is a turn-by-turn navigation app for drivers of electric cars. It provides its own routes with spoken instructions, lane
-> guidance, exits, speed limits, live traffic, automatic rerouting and charging stops based on the battery level and the car model.
-> The team already has the EV charging entitlement for this app (com.apple.developer.carplay-charging). We would like to add
-> com.apple.developer.carplay-maps so the same navigation can run on the CarPlay screen. If both entitlements cannot be combined in one
-> app, please tell us which one we should use.
+> Laadvrij (app.lrvdlinden.laadvrij) is a turn-by-turn navigation app for drivers of electric cars. It provides its own routes with
+> spoken instructions, lane guidance, exits, speed limits, live traffic, automatic rerouting and charging stops based on the battery
+> level and the car model. The app currently has the EV charging entitlement (com.apple.developer.carplay-charging). Because CarPlay
+> entitlements may not be combined, we would like to replace it with the navigation entitlement (com.apple.developer.carplay-maps), so
+> the same navigation can run on the CarPlay screen. Until then we keep using the EV charging entitlement.
 
 Zegt Apple ja: zet in `maak_project.py` `CARPLAY = "navigatie"`, draai het script, zet het recht aan bij de App ID en verhoog de build.
-Let op: volgens de CarPlay-handleiding van oktober 2026 mogen rechten niet samen, behalve laden met tanken. Dan vervalt de losse
-laadlijst en doet de navigatie-app allebei.
+Let op: Apple staat laden en navigatie niet samen in één app toe (CarPlay Developer Guide, oktober 2026). Het navigatierecht komt dus in
+plaats van het laadrecht. De losse laadlijst van Apple vervalt dan; vaste en vrije palen staan in onze eigen kaart achter een knop.
