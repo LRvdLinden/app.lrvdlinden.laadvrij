@@ -355,12 +355,14 @@ final class Locatie: NSObject, CLLocationManagerDelegate {
     var toestemming: CLAuthorizationStatus = .notDetermined
     @ObservationIgnored private let m = CLLocationManager()
     @ObservationIgnored var daarna: (() -> Void)?
+    /// Met CarPlay aan blijft de locatie lopen als de iPhone op slot gaat.
+    @ObservationIgnored var inAuto = false
 
     override init() { super.init(); m.delegate = self; m.desiredAccuracy = kCLLocationAccuracyHundredMeters; m.distanceFilter = 40; toestemming = m.authorizationStatus }
     var mag: Bool { toestemming == .authorizedWhenInUse || toestemming == .authorizedAlways }
     func vraag(_ f: (() -> Void)? = nil) { daarna = f; if toestemming == .notDetermined { m.requestWhenInUseAuthorization() } else { start(); f?(); daarna = nil } }
     func start() { if mag { m.startUpdatingLocation() } }
-    func stop() { m.stopUpdatingLocation() }
+    func stop() { if !inAuto { m.stopUpdatingLocation() } }
     func meters(_ lat: Double, _ lon: Double) -> Double? { plek.map { $0.distance(from: CLLocation(latitude: lat, longitude: lon)) } }
 
     nonisolated func locationManagerDidChangeAuthorization(_ x: CLLocationManager) {

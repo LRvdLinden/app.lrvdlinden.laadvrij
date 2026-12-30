@@ -10,13 +10,18 @@ enum Push {
     static let omgeving = "production"
     #endif
 
+    private static let opties: UNAuthorizationOptions = [.alert, .sound, .badge, .carPlay]
+    /// Alleen meldingen met deze categorie in `aps.category` komen op het scherm van de auto.
+    static let categorie = UNNotificationCategory(identifier: "laadpaal", actions: [], intentIdentifiers: [], options: .allowInCarPlay)
+    static func mag() async -> Bool { await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .authorized }
+
     /// Vraagt pas toestemming als iemand een melding aanzet.
     static func vraag() async -> Bool {
         let c = UNUserNotificationCenter.current()
         switch await c.notificationSettings().authorizationStatus {
-        case .notDetermined: guard (try? await c.requestAuthorization(options: [.alert, .sound, .badge])) == true else { return false }
+        case .notDetermined: guard (try? await c.requestAuthorization(options: opties)) == true else { return false }
         case .denied: return false
-        default: break
+        default: _ = try? await c.requestAuthorization(options: opties)   // vraagt niets meer, voegt CarPlay toe bij wie al ja zei
         }
         UIApplication.shared.registerForRemoteNotifications()
         return true
@@ -37,6 +42,7 @@ enum Push {
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ a: UIApplication, didFinishLaunchingWithOptions o: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        UNUserNotificationCenter.current().setNotificationCategories([Push.categorie])
         Task { @MainActor in await Push.herinner(); Staat.shared.hervatActiviteit() }
         return true
     }

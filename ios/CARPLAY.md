@@ -1,13 +1,26 @@
-# CarPlay aanzetten
+# CarPlay
 
-De code voor CarPlay zit in de app (`App/Kern/CarPlay.swift`), maar iOS start hem pas als Apple het recht heeft gegeven.
+Apple heeft het recht **CarPlay EV Charging App** (`com.apple.developer.carplay-charging`) op 30-12-2026 toegekend aan team
+EU3UY476T6. Het staat sinds 1.0.0 (build 5) aan in `maak_project.py` (`CARPLAY = True`) en `Config/App.entitlements`, alleen voor
+de iPhone-app, niet voor de widget of de Watch. De code zit in `App/Kern/CarPlay.swift`.
 
-1. Vraag het aan op https://developer.apple.com/contact/carplay met het account van team EU3UY476T6. Kies **EV Charging** en
-   bundle-id `app.lrvdlinden.laadvrij`. Omschrijving: zie `CarPlay-aanvraag.txt`.
-2. Keurt Apple het goed, zet dan op developer.apple.com bij Identifiers > app.lrvdlinden.laadvrij het recht CarPlay EV Charging aan.
-3. Zet in `maak_project.py` `CARPLAY = True` en draai `python3 maak_project.py`. Zonder script: voeg in `Config/App.entitlements`
-   de sleutel `com.apple.developer.carplay-charging` toe met waarde `YES`.
-4. Krijg je een fout bij het ondertekenen: maak bij Profiles een nieuw profiel voor deze App ID en kies dat in Xcode.
-5. Hoog de build op en archiveer.
+## Nog te doen door Léon, vóór het archiveren
 
-Zet het recht niet eerder aan: dan weigert Xcode de app te ondertekenen.
+1. Ga op developer.apple.com naar Certificates, Identifiers & Profiles > Identifiers > `app.lrvdlinden.laadvrij`.
+2. Zet het recht CarPlay EV Charging App aan (tabblad Capability Requests of Additional Capabilities) en bewaar.
+3. Open het project in Xcode en archiveer. Klaagt Xcode over het profiel: Settings > Accounts > Download Manual Profiles, of maak
+   bij Profiles een nieuw profiel voor deze App ID.
+
+Zonder stap 2 weigert Xcode de app te ondertekenen.
+
+## Testen
+
+Simulator: I/O > External Displays > CarPlay. Kijk daarna in een echte auto, ook met de iPhone op slot.
+
+## Afspraken
+
+- Nooit naar de iPhone verwijzen; alles moet op het autoscherm af te maken zijn. "Waarschuw mij" staat er alleen als meldingen al mogen.
+- Op de kaart alleen laadpalen, hooguit 12. Hooguit 5 sjablonen diep (nu 2).
+- Geef `pushTemplate`, `presentTemplate` en `dismissTemplate` altijd een completion mee, anders crasht de app bij een fout.
+- CarPlay bestaat niet op de iPad; daarom staat de scène niet in `UIApplicationSceneManifest~ipad`.
+- Een melding komt alleen op het autoscherm als de server `"category": "laadpaal"` in `aps` meestuurt.

@@ -97,8 +97,8 @@ struct Instellingen: View {
             .sheet(item: $bewerk) { GroepBewerken(groep: $0, rond: $0.palen.first) }
             .sheet(isPresented: $nieuw) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.1").font(.headline)
-                    ScrollView { Text("Zet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nRekent de paal een prijs per minuut, dan staat het bedrag erbij.\n\nIn de widget kies je nu zelf welke paal of groep je ziet. Houd de widget ingedrukt en tik op Wijzig widget.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
+                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.0").font(.headline)
+                    ScrollView { Text("Kies je vaste laadpaal en krijg een melding zodra er een plek vrij is.\n\nOp de kaart zie je welke palen vrij zijn, wat laden kost en wanneer het er druk is.\n\nZet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nGa je verder weg? De reisplanner zoekt snelladers langs je route die bij je auto passen.\n\nMet CarPlay zie je op het scherm van je auto laadpalen in de buurt en je vaste palen en groepen. Kies een paal om erheen te rijden.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
                     Button("Sluiten") { nieuw = false }.buttonStyle(Knop())
                 }.padding(24).presentationDetents([.medium, .large]).background(Theme.grond.ignoresSafeArea())
             }
