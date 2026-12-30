@@ -346,7 +346,7 @@ async function viewPalen() {
     return days[d] || { day: d, vrij: 0, vol: 0, fout: 0 }; });
   $("view").innerHTML = `
     ${goed ? "" : `<div class="banner">${EN ? "The check has not run in the last 3 minutes. Set the cPanel cron to run every minute:" : "De controle heeft de laatste 3 minuten niet gedraaid. Zet de cPanel-cron op elke minuut:"}
-      <br><code>* * * * * php ~/laadvrij.lrvdlinden.app/beheer/api/cron.php</code></div>`}
+      <br><code>* * * * * /usr/local/bin/php ~/public_html/laadvrij.lrvdlinden.app/beheer/api/cron.php</code></div>`}
     <div class="grid">${tile("Apparaten die volgen", p.apparaten, "iPhone · iPad", "#5B2CC9")}${tile("Gevolgde palen", p.palen)}${tile("Favorieten", p.favorieten)}${tile("Wachten nu", p.wachtNu, "", "#FF8A3D")}</div>
     <div class="card"><h2>${t("Meldingen per dag")}<small>${EN ? "Last 30 days, iPhone and iPad (Android checks on the phone itself)" : "Laatste 30 dagen, iPhone en iPad (Android controleert op de telefoon zelf)"}</small></h2>
       ${barChart(rows, [{ key: "vrij", label: t("Plek vrij"), color: "#5B2CC9" }, { key: "vol", label: t("Paal vol"), color: "#FF8A3D" }, { key: "fout", label: t("Mislukt"), color: "#8A839E" }])}</div>

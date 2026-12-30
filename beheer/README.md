@@ -43,7 +43,7 @@ alleen apparaten met een oudere build/versie krijgen de melding.
    *Beheer-config*, dat alleen `config.php` buiten de webmap zet). Daarna `GET /beheer/api/health`.
 3. Optioneel: repo-variabele `APP_STORE_ID` zodra de app in App Store Connect staat; anders zoekt het beheer hem op bundle-id.
 4. **Verplicht voor de laadpaalmeldingen**: maak in cPanel een cronjob die elke minuut draait:
-   `* * * * * /usr/local/bin/php ~/laadvrij.lrvdlinden.app/beheer/api/cron.php >/dev/null 2>&1`
+   `* * * * * /usr/local/bin/php ~/public_html/laadvrij.lrvdlinden.app/beheer/api/cron.php >/dev/null 2>&1`
    (pas het pad aan als je hosting een andere map gebruikt). Zonder deze cronjob komt er geen melding als een paal vrijkomt.
    In het dashboard onder *Laadpalen* staat wanneer er voor het laatst is gekeken.
    Dezelfde cronjob meet elk half uur de drukte (zie hieronder).
