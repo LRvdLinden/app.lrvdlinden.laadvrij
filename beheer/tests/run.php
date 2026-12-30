@@ -468,6 +468,88 @@ ok(count(lvReisBeheer()['storingen']) === 2 && !lvAll("SELECT k FROM kv WHERE k 
 ok(count(lvStoringWis($b['storingen'][0])['storingen']) === 1, 'storing wissen');
 for ($i = 0; $i < 20; $i++) try { $st('kabel', 5); } catch (HttpError) {}
 throwsStatus(fn() => $st('kabel', 6), 429, 'niet eindeloos melden');
+// --- langs de weg (v2)
+ok(lvInNl(52.21, 5.97) && lvInNl(53.05, 4.80) && lvInNl(50.77, 6.01) && !lvInNl(50.776, 6.084) && !lvInNl(51.34, 3.28) && !lvInNl(48.8, 2.3), 'landsgrens: Texel en Vaals wel, Aken en Knokke niet');
+$fl = lvVast('flits')['l']; ok(count($fl) > 500 && count(array_filter($fl, fn($f) => $f[1] === 'traject')) >= 60 && array_all_ok($fl, fn($f) => $f[2] > 50 && ($f[1] !== 'traject' || count($f[6]) > 1)) && array_all_ok(lvVast('lichten'), fn($x) => $x[0] > 50), 'vaste gegevens langs de weg compleet en alleen Europees Nederland');
+$ma = array_values(array_filter($fl, fn($f) => $f[0] === 'r2396474'))[0][6]; ok($ma[0][0] > end($ma)[0], 'trajectcontrole A2 rechts loopt van noord naar zuid');
+$nu = time(); $brug = fn($i, $kans, $actie, $van, $tot = null) => "<sit:situationRecord xsi:type=\"sit:GeneralNetworkManagement\" id=\"b$i\"><sit:probabilityOfOccurrence>$kans</sit:probabilityOfOccurrence><com:overallStartTime>" . gmdate('c', $nu + $van) . '</com:overallStartTime>' . ($tot !== null ? '<com:overallEndTime>' . gmdate('c', $nu + $tot) . '</com:overallEndTime>' : '') . "<loc:externalLocationCode>B$i</loc:externalLocationCode><loc:latitude>52.0{$i}5</loc:latitude><loc:longitude>5.0</loc:longitude><sit:operatorActionStatus>$actie</sit:operatorActionStatus><sit:generalNetworkManagementType>bridgeSwingInOperation</sit:generalNetworkManagementType></sit:situationRecord>";
+$xml = $brug(0, 'certain', 'implemented', -300) . $brug(0, 'riskOf', 'approved', 300, 600) . $brug(1, 'riskOf', 'approved', 600, 900) . $brug(2, 'riskOf', 'approved', 1200, 1500) . $brug(3, 'certain', 'beingTerminated', -300) . $brug(4, 'certain', 'implemented', -9000);
+$bl = lvLeesBruggen($xml, $nu); ok(array_column(lvBruggenNu($bl, $nu), 'tekst') === ['Brug open', 'Brug gaat zo open'], 'bruggen: open en binnen een kwartier, één per brug, vergeten seintje valt af');
+ok(count(lvBruggenNu($bl, $nu + 400)) === 3, 'een geplande brug komt er vanzelf bij als het zover is');
+$w2 = lvLeesBeeld('<a>' . $rec('WeatherRelatedRoadConditions', '') . $rec('PoorEnvironmentConditions', '<sit:poorEnvironmentType>denseFog</sit:poorEnvironmentType>') . $rec('PoorEnvironmentConditions', '<sit:poorEnvironmentType>strongWinds</sit:poorEnvironmentType>') . '</a>', $nu);
+ok(array_column($w2, 'soort') === ['glad', 'zicht'], 'gladheid en mist uit het actuele beeld');
+
+$inst = fn($i) => sprintf('%08d-aaaa-4aaa-8aaa-aaaaaaaaaaaa', $i); $_SERVER['REMOTE_ADDR'] = '10.0.0.1';
+$meld = fn($s, $i, $la = 52.005, $lo = 5.0, $k = 0) => lvMelding(['soort' => $s, 'lat' => $la, 'lon' => $lo, 'koers' => $k, 'install' => $inst($i)])['mid'];
+$stem = fn($mid, $ja, $i) => lvMeldingStem(['mid' => $mid, 'ja' => $ja, 'install' => $inst($i)]);
+$m1 = $meld('pech', 1); throwsStatus(fn() => $meld('ongeval', 1), 429, 'één melding per 20 seconden per toestel');
+ok($meld('pech', 2, 52.008) === $m1 && lvMeldingen()[0]['n'] === 2, 'zelfde soort dichtbij is één melding'); $m2 = $meld('pech', 3, 52.008, 5.0, 180); ok($m2 !== $m1, 'aan de andere kant van de weg is een eigen melding');
+$stem($m1, true, 2); ok(lvMeldingen()[0]['n'] === 2, 'twee keer stemmen telt niet'); $stem($m2, false, 3); ok(count(lvMeldingen()) === 1, 'de melder zelf zegt nee: weg');
+throwsStatus(fn() => $meld('pech', 4, 50.776, 6.084), 400, 'melden buiten Nederland'); throwsStatus(fn() => $meld('alcoholcontrole', 4), 400, 'onbekende soort'); throwsStatus(fn() => lvMelding(['soort' => 'pech', 'lat' => 52, 'lon' => 5]), 400, 'melding zonder toestel'); throwsStatus(fn() => $stem('x', true, 4), 400, 'stem zonder melding');
+$m3 = $meld('glad', 5, 52.3, 5.5); foreach ([11, 12] as $i) $stem($m3, false, $i); ok(count(lvMeldingen()) === 2, 'twee keer nee bij één melder: staat er nog'); $stem($m3, false, 13); ok(count(lvMeldingen()) === 1, 'weg bij twee keer meer nee dan ja');
+$m4 = $meld('glad', 6, 52.3, 5.5); foreach ([21, 22, 23, 24, 25] as $i) $stem($m4, true, $i); ok(lvMeldingen()[1]['n'] === 4, 'hooguit drie stemmen per internetadres per melding');
+db()->prepare('UPDATE wegmeldingen SET tot = ? WHERE mid = ?')->execute([$nu + 60, $m1]); $_SERVER['REMOTE_ADDR'] = '10.0.0.2'; $stem($m1, true, 31); ok((int)lvOne('SELECT tot FROM wegmeldingen WHERE mid = ?', [$m1]) >= $nu + 45 * 60, 'bevestigen verlengt');
+db()->exec("UPDATE wegmeldingen SET tot = tot - 86400 WHERE mid = '$m4'"); ok(array_column(lvMeldingen(), 'mid') === [$m1], 'verlopen melding verdwijnt');
+ok(!str_contains(json_encode([lvAll('SELECT * FROM wegmeldingen'), lvAll('SELECT * FROM wegstemmen'), lvAll('SELECT * FROM kv')]), '-aaaa-4aaa') && !str_contains(json_encode(lvAll("SELECT * FROM kv WHERE k LIKE 'melding%'")), '10.0.0'), 'toestel en internetadres niet bewaard');
+
+$vk = lvVerrijk([['soort' => 'pech', 'tekst' => 'Pechgeval', 'lat' => 52.006, 'lon' => 5.0, 'koers' => 0], ['soort' => 'ongeval', 'lat' => 52.006, 'lon' => 5.0]]); ok(count($vk) === 2 && $vk[0]['n'] === 3 && $vk[0]['mid'] === $m1 && !isset($vk[0]['gebruiker']) && !isset($vk[1]['n']), 'officiële melding verrijkt met het aantal gebruikers');
+$_SERVER['REMOTE_ADDR'] = '10.0.0.3'; $mf = $meld('file', 41, 52.012, 5.0002); $ms = $meld('flitser', 42, 52.015, 5.0004);
+lvGidsZet('verkeer', lvJson(['files' => [], 'bruggen' => $bl, 'beeld' => $w2, 'filesAt' => $nu]));
+$l = [[52.0, 5.0], [52.01, 5.0], [52.02, 5.001], [52.02, 5.05]];
+$v1 = lvNaviVerkeer(['lijn' => lvLijnIn($l), 'landen' => ['NL'], 'wegen' => []]); ok($v1 === ['verkeer' => [], 'vertraging' => 0, 'verkeerIn' => ['NL']] || $v1 === ['verkeer' => [], 'vertraging' => 0, 'verkeerIn' => []], 'zonder v2 geen nieuwe soorten en velden');
+$v2 = lvNaviVerkeer(['v' => 2, 'lijn' => lvLijnIn($l), 'landen' => ['NL'], 'wegen' => [], 'flits' => true]); $so = array_column($v2['verkeer'], 'soort'); sort($so);
+ok($so === ['brug', 'brug', 'file', 'glad', 'pech', 'zicht'] && $v2['vertraging'] === 0 && array_column($v2['flits'], 'mid') === [$ms], 'v2: bruggen, weer en meldingen, zonder invloed op de vertraging');
+ok(!isset(lvNaviVerkeer(['v' => 2, 'lijn' => lvLijnIn($l), 'landen' => ['NL']])['flits']), 'geen flitsers als de app er niet om vraagt');
+$g = array_values(array_filter($v2['verkeer'], fn($x) => $x['soort'] === 'file'))[0]; ok($g['gebruiker'] === true && $g['mid'] === $mf && $g['n'] === 1 && isset($g['at'], $g['tekst']), 'melding van alleen gebruikers');
+
+// flitspalen en trajectcontrole op de route
+$a2 = new LvSpoor($ma); $t = array_values(array_filter(lvFlits($a2), fn($x) => $x['id'] === 'r2396474')); ok(count($t) === 1 && $t[0]['op'] === 0 && abs($t[0]['lengte'] - 2863) < 60 && $t[0]['limiet'] === 100, 'trajectcontrole: begin, lengte en limiet');
+ok(!array_filter(lvFlits(new LvSpoor(array_reverse($ma))), fn($x) => $x['id'] === 'r2396474'), 'niet in de andere richting');
+$half = [[($ma[0][0] + $ma[1][0]) / 2, ($ma[0][1] + $ma[1][1]) / 2], ...array_slice($ma, 1)]; $t = array_values(array_filter(lvFlits(new LvSpoor($half)), fn($x) => $x['id'] === 'r2396474')); ok($t && $t[0]['op'] === 0 && $t[0]['lengte'] < 2500, 'halverwege begonnen: alleen het stuk dat nog komt');
+ok(!array_filter(lvFlits(new LvSpoor([$ma[0], $half[0]])), fn($x) => $x['id'] === 'r2396474'), 'er eerder af: geen trajectcontrole');
+$li = lvVast('lichten')[4000]; $sp = new LvSpoor([[$li[0] - .003, $li[1]], [$li[0] + .003, $li[1]]]); ok(lvLichten($sp, []) !== [] && lvLichten($sp, [[-100, 9999]]) === [], 'verkeerslicht op de route, niet op de snelweg');
+
+// de route zelf
+$klas = function (array $r, array $c) { $r['legs'][0]['steps'][0]['intersections'][0]['classes'] = $c; return $r; }; $gevraagd = []; $antwoord = null; $l0 = $l;
+$GLOBALS['LV_HTTP_MOCK'] = function ($m, $u, $h, $b) use (&$gevraagd, &$antwoord) { $v = json_decode((string)$b, true); $gevraagd[] = $v; $r = $antwoord($v); return $r ? ['status' => 200, 'error' => null, 'body' => json_encode(['code' => 'Ok', 'routes' => $r])] : ['status' => 400, 'error' => null, 'body' => '{"code":"NoRoute"}']; };
+$antwoord = fn($v) => isset($v['exclude_polygons']) ? [$weg($omweg, 200)] : [$klas($weg($l0, 150), ['motorway', 'toll']), $weg($l0, 160)];
+$r = lvNavi(['v' => 2, 'van' => [52.0, 5.0], 'naar' => [52.02, 5.05], 'flits' => true]);
+ok(count($gevraagd) === 2 && isset($gevraagd[1]['exclude_polygons']) && count($r['routes']) === 2, 'dezelfde weg valt af, één extra verzoek voor een echt andere route');
+ok($r['routes'][0]['snelweg'] && $r['routes'][0]['tol'] && !$r['routes'][0]['veer'] && $r['routes'][1]['kenmerk'] === 'zonder snelweg' && isset($r['routes'][0]['flits'], $r['routes'][0]['lichten']) && !array_filter(array_keys($r['routes'][0]), fn($k) => $k[0] === '_'), 'tol, snelweg en kenmerk uit de route zelf');
+$antwoord = fn($v) => isset($v['exclude_polygons']) ? [$weg($omweg, 400)] : [$weg($l0, 150)]; ok(count(lvNavi(['v' => 2, 'van' => [52.0, 5.0], 'naar' => [52.02, 5.05]])['routes']) === 1, 'een route die meer dan 60% langer duurt valt af');
+$gevraagd = []; $antwoord = fn($v) => isset($v['costing_options']['auto']['exclude_ferries']) ? [] : [$klas($weg($l0, 150), ['ferry', 'toll'])]; $r = lvNavi(['v' => 2, 'van' => [52.0, 5.0], 'naar' => [52.02, 5.05], 'vermijd' => ['veer', 'x'], 'rustig' => true]);
+ok(count($gevraagd) === 2 && $gevraagd[0]['costing_options']['auto'] === ['top_speed' => 90, 'exclude_ferries' => true] && $gevraagd[1]['costing_options']['auto'] === ['top_speed' => 90, 'use_ferry' => 0] && $r['routes'][0]['veer'] && !$r['routes'][0]['tol'] && $r['routes'][0]['kenmerk'] === 'rustig', 'zonder veer lukt niet: zo min mogelijk, en eerlijk zeggen dat hij erin zit');
+$gevraagd = []; $antwoord = fn($v) => [$weg($l0, 150)]; $r = lvNavi(['v' => 2, 'van' => [52.0, 5.0], 'naar' => [52.02, 5.05], 'modus' => 'fiets', 'flits' => true]); ok($gevraagd[0]['costing'] === 'bicycle' && $r['verkeerIn'] === [] && $r['routes'][0]['verkeer'] === [] && $r['routes'][0]['lichten'] === [] && !isset($r['routes'][0]['flits']), 'fiets: geen verkeer, flits of lichten');
+$antwoord = function ($v) use ($weg, $l0) { $r = $weg($l0, 150); $k = $r['legs'][0] + ['distance' => 1000]; $r['legs'] = [$k, $k, $k]; return [$r]; }; $gevraagd = [];
+$r = lvNavi(['v' => 2, 'van' => [52.0, 5.0], 'naar' => [52.02, 5.05], 'via' => [['p' => [52.01, 5.0], 'soort' => 'stop', 'naam' => 'Oma'], [52.02, 5.001]]]); $st = array_values(array_filter($r['routes'][0]['stappen'], fn($x) => in_array($x['soort'], ['stop', 'laadstop'], true)));
+ok(count($gevraagd) === 1 && !isset($gevraagd[0]['alternates']) && $st[0]['kop'] === 'Tussenstop' && $st[0]['sub'] === 'Oma' && $st[1]['soort'] === 'laadstop', 'tussenstop met naam naast een laadstop in de oude vorm');
+throwsStatus(fn() => lvNavi(['v' => 2, 'van' => [52, 5], 'naar' => [52.1, 5], 'via' => [['p' => 'x']]]), 400, 'onmogelijke tussenstop');
+
+// rijden zonder route
+$r = lvNaviRond(['lat' => 52.005, 'lon' => 5.0, 'straal' => 5000, 'flits' => true]); ok($r['inNl'] && in_array($m1, array_column($r['verkeer'], 'mid'), true) && in_array($ms, array_column($r['flits'], 'mid'), true), 'verkeer en flitsers in de buurt');
+$r = lvNaviRond(['lat' => $ma[0][0], 'lon' => $ma[0][1], 'flits' => true]); $t = array_values(array_filter($r['flits'], fn($x) => $x['id'] === 'r2396474'))[0]; ok(lvLijnUit($t['lijn'])[0] === $ma[0] && $t['lengte'] > 2700, 'trajectcontrole met lijn');
+ok(lvNaviRond(['lat' => 52.005, 'lon' => 5.0])['flits'] === [] && lvNaviRond(['lat' => 50.776, 'lon' => 6.084, 'flits' => true]) === ['inNl' => false, 'verkeer' => [], 'flits' => []], 'geen flitsers zonder vraag of buiten Nederland');
+
+// parkeren
+$n0 = 0; $GLOBALS['LV_HTTP_MOCK'] = function ($m, $u) use (&$n0) { $n0++; return $n0 === 2 ? ['status' => 401, 'body' => '', 'error' => null] : ['status' => 200, 'error' => null, 'body' => json_encode(['parkingFacilityDynamicInformation' => ['facilityActualStatus' => ['open' => true, 'parkingCapacity' => 100, 'vacantSpaces' => 18, 'lastUpdated' => time() - ($n0 === 3 ? 90000 : 60)]]])]; };
+$g = lvParkeren(['lat' => 52.37, 'lon' => 4.89])['garages']; $n1 = $n0; lvParkeren(['lat' => 52.3701, 'lon' => 4.89]); $vrij = array_filter($g, fn($x) => isset($x['vrij']));
+ok($n1 > 2 && $n1 <= 8 && $n0 === $n1 && count($vrij) === $n1 - 2 && array_values($vrij)[0]['vrij'] === 18 && $g[0]['m'] <= $g[1]['m'], 'garages op afstand, vrije plekken alleen als ze vers en bekend zijn, twee minuten bewaard'); throwsStatus(fn() => lvParkeren([]), 400, 'parkeren zonder plek');
+
+// langs de route
+$n0 = 0; $GLOBALS['LV_HTTP_MOCK'] = function ($m, $u, $h, $b) use (&$n0, &$laatste) { $n0++; $laatste = rawurldecode((string)$b); return ['status' => $n0 > 1 ? 504 : 200, 'error' => null, 'body' => json_encode(['elements' => [['type' => 'way', 'center' => ['lat' => 51.0, 'lon' => 6.8], 'tags' => ['name' => 'Kaffeehaus']], ['lat' => 51.0, 'lon' => 6.81, 'tags' => []]]])]; };
+$r = lvNaviLangs(['lijn' => lvLijnIn([[52.21, 5.97], [52.16, 5.39], [52.09, 5.12]]), 'soort' => 'supermarkt'])['plekken']; $op = array_column($r, 'op'); $so = $op; sort($so); ok(count($r) === 20 && $op === $so && $n0 === 0 && max(array_column($r, 'm')) <= 800, 'supermarkten langs de route op volgorde, zonder iets op te vragen');
+$du = lvLijnIn([[51.0, 6.7], [51.0, 6.75], [51.0, 6.9]]); $r = lvNaviLangs(['lijn' => $du, 'soort' => 'koffie'])['plekken']; ok(count($r) === 1 && $r[0]['naam'] === 'Kaffeehaus' && str_contains($laatste, 'around:700,51.000,6.700'), 'buiten Nederland via Overpass');
+throwsStatus(fn() => lvNaviLangs(['lijn' => $du, 'soort' => 'koffie']), 503, 'Overpass stuk: nette fout'); throwsStatus(fn() => lvNaviLangs(['lijn' => $du, 'soort' => 'bier']), 400, 'onbekende soort plek');
+kvSet('langsdag:' . lvDay(), (string)LV_LANGS_DAG); $n0 = 0; throwsStatus(fn() => lvNaviLangs(['lijn' => $du, 'soort' => 'eten']), 503, 'dagteller voor Overpass'); ok($n0 === 0, 'boven de dagteller niets meer opvragen');
+ok(!preg_match('/52[.,]3[67]|51\.0|6\.7/', json_encode(lvAll("SELECT k, v FROM kv WHERE k LIKE 'langs%' OR k LIKE 'parkeer%'"))), 'geen plek van de gebruiker in de cache');
+
+// beheer, uitzetten en opruimen
+$b = lvWegBeheer(); ok($b['aan'] && count($b['meldingen']) === 6 && $b['meldingenVandaag'] >= 1 && $b['routesVandaag'] > 5 && !isset($b['meldingen'][0]['melder']), 'beheer: meldingen en tellers'); ok(count(lvWegZet(['wis' => $mf])['meldingen']) === 5, 'melding wissen');
+lvWegZet(['aan' => false]); ok(lvMeldingen() === [] && count(lvNaviRond(['lat' => 52.005, 'lon' => 5.0, 'flits' => true])['flits']) === count(array_filter($fl, fn($f) => $f[1] !== 'traject' ? lvAfstand(52.005, 5.0, $f[2], $f[3]) <= 10000 : min(array_map(fn($p) => lvAfstand(52.005, 5.0, ...$p), $f[6])) <= 10000)), 'meldingen van gebruikers uitgezet'); throwsStatus(fn() => $meld('pech', 50), 503, 'melden staat uit'); lvWegZet(['aan' => true]);
+for ($i = 0; $i < 30; $i++) try { $meld('obstakel', 100 + $i, 52.2, 5.9); } catch (HttpError) {} throwsStatus(fn() => $meld('obstakel', 200, 52.2, 5.9), 429, 'hooguit 30 meldingen per dag per internetadres');
+db()->exec("UPDATE wegmeldingen SET at = at - 86000, tot = tot + 86400 WHERE mid = '$m1'"); ok(!in_array($m1, array_column(lvMeldingen(), 'mid'), true), 'een oude melding lezen we niet, ook niet als hij bevestigd is');
+kvSet('meldingip:2026-01-01:abc', '3'); kvSet('storing:2026-01-01:abc', '3'); db()->exec("UPDATE kv SET at = at - 3600 WHERE k LIKE 'parkeer:%' OR k LIKE 'meldingtoestel:%'"); lvWegOpruimen(); lvReisOpruimen(true);
+ok(!lvAll('SELECT mid FROM wegmeldingen WHERE mid = ?', [$m1]) && !lvAll('SELECT mid FROM wegstemmen WHERE mid = ?', [$m1]) && !lvAll("SELECT k FROM kv WHERE k LIKE '%2026-01-01%' OR k LIKE 'parkeer:%' OR k LIKE 'meldingtoestel:%'") && lvAll("SELECT k FROM kv WHERE k LIKE 'meldingip:%'"), 'opruimen: meldingen, stemmen en tellers binnen 24 uur weg');
 $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
 
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";

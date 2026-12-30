@@ -327,8 +327,9 @@ async function viewAndroid() {
 
 async function viewPalen() {
   const tijd = (s) => new Date(s * 1000).toLocaleString(EN ? "en-GB" : "nl-NL", { dateStyle: "medium", timeStyle: "short" });
-  const [p, r] = await Promise.all([api("GET", "/beheer/palen"), api("GET", "/beheer/storingen")]);
+  const [p, r, w] = await Promise.all([api("GET", "/beheer/palen"), api("GET", "/beheer/storingen"), api("GET", "/beheer/weg")]);
   const soort = { laadt_niet: ["Laadt niet", "Does not charge"], scherm: ["Scherm of lampje stuk", "Screen or light broken"], kabel: ["Kabel of stekker stuk", "Cable or plug broken"], pas: ["Laadpas werkt niet", "Card not accepted"], geblokkeerd: ["Plek geblokkeerd", "Spot blocked"], werkt: ["Werkt weer", "Works again"] };
+  const wegSoort = { flitser: ["Snelheidscontrole", "Speed check"], file: ["File", "Traffic jam"], ongeval: ["Ongeval", "Accident"], pech: ["Stilstaand voertuig", "Stopped vehicle"], obstakel: ["Voorwerp op de weg", "Object on road"], zicht: ["Slecht zicht", "Poor visibility"], glad: ["Gladde weg", "Slippery road"] };
   const ago = p.laatsteAt ? Math.round((Date.now() / 1000 - p.laatsteAt) / 60) : null;
   const goed = ago !== null && ago <= 3;
   const days = {}; p.meldingen.forEach((m) => { days[m.day] = m; });
@@ -354,7 +355,22 @@ async function viewPalen() {
       <dt>${EN ? "Fast chargers" : "Snelladers"}</dt><dd>${num(r.snelladers)}${r.snelladersAt ? ` · ${tijd(r.snelladersAt)}` : ""}</dd>
       <dt>${EN ? "Android routes today" : "Android-routes vandaag"}</dt><dd>${num(r.routesVandaag)} ${EN ? "of" : "van"} ${num(r.routesMax)}</dd></dl></div>
     <div class="card"><h2>${EN ? "Reported faults" : "Gemelde storingen"}<small>${EN ? "Shown in the app for 72 hours, deleted after 30 days" : "72 uur zichtbaar in de app, na 30 dagen gewist"}</small></h2>
-      ${r.storingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Charge point" : "Paal"}</th><th>${EN ? "Report" : "Melding"}</th><th></th></tr></thead><tbody>${r.storingen.map((x, i) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc(x.naam)}</a></td><td>${esc((soort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</td><td><button class="btn" type="button" data-wis="${i}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>`;
+      ${r.storingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Charge point" : "Paal"}</th><th>${EN ? "Report" : "Melding"}</th><th></th></tr></thead><tbody>${r.storingen.map((x, i) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc(x.naam)}</a></td><td>${esc((soort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</td><td><button class="btn" type="button" data-wis="${i}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>
+    <div class="card"><h2>${EN ? "Navigation: reports from drivers" : "Navigatie: meldingen van gebruikers"}<small>${EN ? "Last 24 hours, deleted automatically after that" : "Laatste 24 uur, daarna vanzelf gewist"}</small></h2>
+      <dl class="kv"><dt>${EN ? "Routes requested today" : "Routes vandaag opgevraagd"}</dt><dd>${num(w.routesVandaag)} ${EN ? "of" : "van"} ${num(w.routesMax)}</dd>
+      <dt>${EN ? "Reports today" : "Meldingen vandaag"}</dt><dd>${num(w.meldingenVandaag)}</dd>
+      <dt>${EN ? "Places searched abroad today" : "Zoeken in het buitenland vandaag"}</dt><dd>${num(w.langsVandaag)} ${EN ? "of" : "van"} ${num(w.langsMax)}</dd>
+      <dt>${EN ? "Speed cameras updated" : "Flitspalen bijgewerkt"}</dt><dd>${w.flitsAt ? esc(dayLabel(w.flitsAt)) : "–"}</dd></dl>
+      <label class="row" style="margin:12px 0"><input type="checkbox" id="wegAan" ${w.aan ? "checked" : ""}> ${EN ? "Accept and show reports from drivers" : "Meldingen van gebruikers aannemen en tonen"}</label>
+      ${w.meldingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Report" : "Melding"}</th><th class="num">${EN ? "Yes" : "Ja"}</th><th class="num">${EN ? "No" : "Nee"}</th><th>Status</th><th></th></tr></thead><tbody>${w.meldingen.map((x) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc((wegSoort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</a></td><td class="num">${num(x.bij)}</td><td class="num">${num(x.af)}</td><td>${x.actief ? `<span class="pill on">${EN ? "Shown" : "Zichtbaar"}</span>` : `<span class="muted">${EN ? "Expired" : "Verlopen"}</span>`}</td><td><button class="btn" type="button" data-wegwis="${esc(x.mid)}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>`;
+  $("view").querySelectorAll("[data-wegwis]").forEach((k) => k.addEventListener("click", async () => {
+    k.disabled = true;
+    try { await api("POST", "/beheer/weg", { wis: k.dataset.wegwis }); viewPalen(); } catch (err) { k.disabled = false; toast(err.message); }
+  }));
+  $("wegAan").addEventListener("change", async (e) => {
+    const aan = e.target.checked;
+    try { await api("POST", "/beheer/weg", { aan }); toast(t("Opgeslagen")); } catch (err) { e.target.checked = !aan; toast(err.message); }
+  });
   $("view").querySelectorAll("[data-wis]").forEach((k) => k.addEventListener("click", async () => {
     const x = r.storingen[+k.dataset.wis]; k.disabled = true;
     await api("POST", "/beheer/storingen/wis", { paal: x.paal, melder: x.melder }); viewPalen();

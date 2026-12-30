@@ -382,13 +382,13 @@ function lvNaviLees(array $r, ?array $via = null): array {
     return ['m' => (int)round($r['distance']), 's' => (int)round($r['duration']), 'lijn' => lvLijnIn($p), 'stappen' => $stap, 'limiet' => $lim, 'wegen' => array_map('strval', array_keys($wegen)), 'landen' => array_values(array_unique(array_filter(array_map(fn($x) => (string)($x['iso_3166_1'] ?? ''), $been['admins'] ?? [])))),
         'via' => (string)($been['summary'] ?? ''), '_p' => $p] + ($via === null ? [] : lvNaviSoorten($been['steps'], $p));
 }
-/** Tol, veer en snelweg zoals ze echt in de route zitten; '_snel' = de stukken snelweg in meters. */
+/** Tol, veer en snelweg zoals ze echt in de route zitten (het kaartje voor de boot is geen tol, ook niet op de haven en op Texel); '_snel' = de stukken snelweg in meters. */
 function lvNaviSoorten(array $steps, array $p): array {
     $punt = []; foreach ($steps as $st) foreach ($st['intersections'] ?? [] as $k) if (isset($k['geometry_index'])) $punt[(int)$k['geometry_index']] = $k['classes'] ?? [];
     ksort($punt); $af = [0.0]; for ($i = 1, $n = count($p); $i < $n; $i++) $af[$i] = $af[$i - 1] + lvAfstand(...$p[$i - 1], ...$p[$i]);
-    $snel = []; $tol = $veer = false; $ks = array_keys($punt);
+    $snel = []; $tol = $veer = false; $ks = array_keys($punt); $boot = array_map(fn($i) => $p[$i] ?? $p[0], array_keys(array_filter($punt, fn($c) => in_array('ferry', $c, true))));
     foreach ($ks as $j => $i) {
-        $c = $punt[$i]; $tol = $tol || in_array('toll', $c, true) && !in_array('ferry', $c, true); $veer = $veer || in_array('ferry', $c, true); if (!in_array('motorway', $c, true)) continue;
+        $c = $punt[$i]; $tol = $tol || in_array('toll', $c, true) && !array_filter($boot, fn($q) => lvAfstand(...$q, ...($p[$i] ?? $p[0])) < 12000); $veer = $veer || in_array('ferry', $c, true); if (!in_array('motorway', $c, true)) continue;
         $a = $af[$i] ?? 0; $b = $af[$ks[$j + 1] ?? $n - 1] ?? end($af); if ($snel && $a - $snel[count($snel) - 1][1] < 1) $snel[count($snel) - 1][1] = $b; else $snel[] = [$a, $b];
     }
     return ['tol' => $tol, 'veer' => $veer, 'snelweg' => (bool)$snel, '_snel' => $snel];

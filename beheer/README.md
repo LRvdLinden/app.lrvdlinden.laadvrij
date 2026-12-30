@@ -22,7 +22,7 @@ zolang er geen App Store-id is). Weekdot-eigen onderdelen (Homey-wekker, WeekBeh
 ## API (onder https://laadvrij.lrvdlinden.app/beheer/api)
 Openbaar: `POST /apple/register {token, platform: ios|ipados, env: production|sandbox, version, build, locale, enabled?}`,
 `GET /android/latest` (versionName, versionCode, url, notes{nl,en}; 404 zolang er geen versie is), `POST /ping`, `POST /track`,
-`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=`, `GET /drukte?id=`, `GET /paal?code=`, `GET /snelladers`, `GET /route?van=&naar=`, `POST /storing`, `GET /storingen?ids=` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
+`GET /health`, `POST /setup`, `POST /palen/sync`, `POST /palen/weg`, `GET /palen?lat&lon` (demo op de site), `GET /tarieven?ids=`, `GET /drukte?id=`, `GET /paal?code=`, `GET /snelladers`, `GET /route?van=&naar=`, `POST /storing`, `GET /storingen?ids=`, `POST /navi`, `/navi/verkeer`, `/navi/laders`, `/navi/rond`, `/navi/melding`, `/navi/melding/stem`, `/navi/langs`, `POST /parkeren` en `POST /ci/tick` (alleen GitHub OIDC van deze repo, main).
 
 Beheer (Bearer-token van `POST /beheer/login {user,password}`): zoals Weekdot (`overview`, `android`, `apple`, `apple/check`,
 `apple/test`, `feedback`, `reviews`, `testflight`, `report`, `export`, `push/register` voor LRbeheer). Extra:
@@ -59,6 +59,35 @@ alleen apparaten met een oudere build/versie krijgen de melding.
 - Verkeer: NDW (files, situaties, matrixborden) en de Autobahn-API. Wordt opgehaald als iemand rijdt, hooguit elke 90 seconden.
 - `_lib/laders_eu.json.gz` (snelladers in 20 landen) komt uit `python3 tools/laders_eu.py <werkmap>`. Draai het een paar keer per jaar.
 - Van en naar worden niet bewaard.
+
+## Langs de weg (`_lib/weg.php`, vanaf 1.0.0 build 7)
+Alleen als de app `"v": 2` meestuurt; zonder v2 blijft het antwoord zoals het was. De afspraak staat in `docs/navigatie-build7.md`,
+echte antwoorden in `docs/voorbeelden/`.
+- **Routes**: vermijden is een harde uitsluiting; lukt dat niet, dan zo min mogelijk, en `tol`, `veer` en `snelweg` zeggen wat er echt in zit.
+  Zijn er minder dan drie echt verschillende routes, dan volgt één extra verzoek dat halverwege ergens anders langs moet. Nooit meer dan één extra per vraag.
+- **Bruggen**: `planningsfeed_brugopeningen` van NDW, samen met het andere verkeer opgehaald. Open, of gepland binnen een kwartier.
+- **Meldingen van gebruikers**: tabellen `wegmeldingen` en `wegstemmen`. Ze tellen niet mee in vertraging of routekeuze. Per dag 30 meldingen en
+  200 stemmen per internetadres, één melding per 20 seconden per toestel, hooguit drie stemmen per internetadres per melding.
+  Uitzetten en wissen kan in het beheer bij *Laadpalen* (`GET` en `POST /beheer/weg` met `{"wis": mid}` of `{"aan": bool}`).
+- **Parkeren**: vaste lijst, met vrije plekken van RDW/NPR (hooguit 8 garages per vraag, 2 minuten bewaard per garage).
+- **Langs de route**: in Nederland uit een eigen lijst. Daarbuiten via Overpass (`overpass.private.coffee`, anders `overpass-api.de`), hooguit 300 keer
+  per dag; dat duurt soms tien tot twintig seconden. Er gaat dan een grove lijn van de route naar die server, geen toestel of internetadres.
+- **Vaste gegevens** (`*_nl.*.gz`) maak je met `python3 tools/langs_de_weg.py <lege werkmap>`, een paar keer per jaar. Dat duurt minuten, want Overpass is traag.
+  Trajectcontroles komen uit OpenStreetMap. Op 30-12-2026 staan alle 11 hoofdwegen van het OM erin (de A7 alleen naar het zuiden) en 10 van de 20 N-wegen.
+  Nog niet in OpenStreetMap: N230, N260, N270, N275, N277, N351, N564, N639, N706 en N787.
+
+Wat er bewaard wordt:
+| Functie | Wat | Hoelang |
+|---|---|---|
+| Melding | soort, plek, rijrichting, tijd, aantal ja en nee, code van de melder | 23 uur, dan gewist |
+| Stem | code per toestel en melding, ja of nee, tijd | tegelijk met de melding |
+| Rem op misbruik | teller per dagelijkse hash van het internetadres | tot middernacht |
+| Wachttijd van 20 seconden | dagelijkse hash van het toestel | ongeveer een minuut |
+| `/navi`, `/navi/verkeer`, `/navi/rond`, `/navi/langs` | niets van plek of route, wel het aantal vragen per dag | teller een dag |
+| `/parkeren` | bezetting per garage, zonder wie of waar | 10 minuten |
+
+Gewist wordt er in de cronjob van elke minuut, in de tik van elk kwartier en bij elke melding of stem. Zonder die drie blijft een rij staan tot de
+volgende vraag, maar oudere rijen leest de server nooit.
 
 ## Paalnummers, snelladers, routes en storingen (`_lib/reis.php`)
 - De meting van elk half uur leest ook de **gids**: alle EVSE-nummers en paalnummers (één keer per dag), de snelladers vanaf

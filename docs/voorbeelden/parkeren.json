@@ -11,7 +11,7 @@
         {
             "vrij": 279,
             "open": true,
-            "at": 1798650965,
+            "at": 1798651265,
             "plekken": 279,
             "id": "70abd541-a025-4b29-b99c-0a96a6f23a06",
             "naam": "Garage P6 Rijnkade",
@@ -20,9 +20,9 @@
             "m": 465
         },
         {
-            "vrij": 273,
+            "vrij": 283,
             "open": true,
-            "at": 1798650965,
+            "at": 1798651265,
             "plekken": 1250,
             "id": "552a9b88-f367-42ba-a429-0abdafd14886",
             "naam": "Garage P5 Vredenburg",
@@ -31,9 +31,9 @@
             "m": 549
         },
         {
-            "vrij": 225,
+            "vrij": 229,
             "open": true,
-            "at": 1798650965,
+            "at": 1798651265,
             "plekken": 435,
             "id": "200e0f50-57f5-4cb8-9a46-e172ed735a86",
             "naam": "Garage P3 Radboud",
@@ -52,7 +52,7 @@
         {
             "vrij": 43,
             "open": true,
-            "at": 1798650963,
+            "at": 1798651263,
             "plekken": 102,
             "id": "5c7a3167-55bd-441f-bd09-60e97503a603",
             "naam": "Garage Kruisstraat",
@@ -61,10 +61,10 @@
             "m": 637
         },
         {
-            "vrij": 151,
+            "vrij": 153,
             "open": true,
-            "at": 1798650965,
-            "plekken": 315,
+            "at": 1798651265,
+            "plekken": 317,
             "id": "294157b9-5428-41d8-8f3a-252193ebe97d",
             "naam": "Garage P4 Stationsstraat",
             "lat": 52.0913,
@@ -72,9 +72,9 @@
             "m": 656
         },
         {
-            "vrij": 67,
+            "vrij": 66,
             "open": true,
-            "at": 1798650963,
+            "at": 1798651263,
             "plekken": 230,
             "id": "ed1ecb9f-bbf1-4578-97c7-16cd3ed8b4da",
             "naam": "Garage De Grifthoek",
@@ -83,9 +83,9 @@
             "m": 881
         },
         {
-            "vrij": 21,
+            "vrij": 22,
             "open": true,
-            "at": 1798650963,
+            "at": 1798651263,
             "plekken": 170,
             "id": "551be64d-fd3d-4f13-8afd-fc2b0186e67b",
             "naam": "Garage Kop van Lombok",

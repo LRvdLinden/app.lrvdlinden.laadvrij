@@ -1329,27 +1329,24 @@
             "snelweg": true,
             "verkeer": [
                 {
-                    "op": 41389,
-                    "id": "4410c1bab4",
-                    "soort": "pech",
-                    "tekst": "Stilstaand voertuig",
-                    "lat": 52.17165,
-                    "lon": 5.42398,
-                    "n": 2,
-                    "mid": "31ee6ce0a042",
-                    "at": 1798651211
+                    "op": 41230,
+                    "id": "aee42fd13d",
+                    "soort": "ongeval",
+                    "tekst": "Ongeval",
+                    "lat": 52.17299,
+                    "lon": 5.4249
                 },
                 {
                     "op": 41998,
-                    "id": "a1ca01d60f05",
+                    "id": "bd9c84e8f11f",
                     "tekst": "Voorwerp op de weg",
                     "gebruiker": true,
-                    "mid": "a1ca01d60f05",
+                    "mid": "bd9c84e8f11f",
                     "soort": "obstakel",
                     "lat": 52.16634,
                     "lon": 5.42171,
                     "n": 2,
-                    "at": 1798651211
+                    "at": 1798651498
                 },
                 {
                     "op": 70445,
@@ -1391,12 +1388,12 @@
             ],
             "flits": [
                 {
-                    "id": "80ef4a6499b6",
+                    "id": "b34afc738fcd",
                     "soort": "flitser",
                     "op": 29999,
                     "n": 2,
-                    "at": 1798651211,
-                    "mid": "80ef4a6499b6"
+                    "at": 1798651498,
+                    "mid": "b34afc738fcd"
                 },
                 {
                     "id": "r18778742",
