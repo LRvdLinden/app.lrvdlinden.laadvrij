@@ -21,6 +21,11 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     $$(".r").forEach(function (e) { io.observe(e); });
   } else $$(".r").forEach(function (e) { e.classList.add("aan"); });
 
+  // een link naar een vraag klapt die vraag ook open
+  function vraag() { var d = location.hash.length > 1 && document.getElementById(location.hash.slice(1)); if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView(); } }
+  addEventListener("hashchange", vraag); vraag();
+  document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest('a[href="#flits-buitenland"]'); if (a && location.hash === a.hash) setTimeout(vraag); });
+
   // hero: bezet → vrij → bezet
   var toneel = $("#toneel"), klok;
   function wissel() { if (document.hidden) return; toneel.classList.toggle("terug", !toneel.classList.toggle("vrij")); klok = setTimeout(wissel, toneel.classList.contains("vrij") ? 6400 : 3800); }
