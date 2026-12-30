@@ -10,11 +10,12 @@ struct RitScherm: View {
     @State private var autoKiezen = false
     @State private var boven: CGFloat = 200
     @State private var onder: CGFloat = 200
+    @State private var keuzehoogte: CGFloat = 300
     private let rit = Rit.shared
 
     var body: some View {
         ZStack {
-            RitKaart(rand: EdgeInsets(top: breed ? 60 : boven + 90, leading: breed ? 460 : 44, bottom: breed ? 60 : onder + 30, trailing: 44), los: $los, terug: terug).ignoresSafeArea()
+            RitKaart(rand: EdgeInsets(top: breed ? 60 : rit.fase == .rijden || rit.fase == .er ? boven + 90 : 24, leading: breed ? 460 : 44, bottom: breed ? 60 : onder + 30, trailing: 44), los: $los, terug: terug).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 12) {
                 Group { if rit.fase == .rijden { kop } else if rit.fase == .er { aangekomen } }.meet { boven = $0 }
                 Spacer(minLength: 0)
@@ -100,7 +101,10 @@ struct RitScherm: View {
             switch rit.fase {
             case .zoeken: HStack(spacing: 14) { ProgressView(); Text("Route zoeken").font(.headline); Spacer(); sluit }
             case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
-            case .kiezen: ViewThatFits(in: .vertical) { VStack(alignment: .leading, spacing: 14) { kiezen }; ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen } }.scrollIndicators(.hidden) }.frame(maxHeight: 560)
+            case .kiezen:
+                // zo hoog als nodig, maar er blijft kaart over; de startknop staat altijd in beeld
+                ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen }.meet { keuzehoogte = $0 } }.scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize).frame(height: min(keuzehoogte, breed ? 560 : 400))
+                Button("Start navigatie") { rit.start() }.buttonStyle(Knop())
             case .rijden: if let v = rit.voorstel { voorstel(v) } else { voet }
             case .er: er
             case .uit: EmptyView()
@@ -128,7 +132,6 @@ struct RitScherm: View {
         }
         accublok
         if let t = zonderVerkeer { Text(t).font(.footnote).foregroundStyle(Theme.grijs) }
-        Button("Start navigatie") { rit.start() }.buttonStyle(Knop())
     }
     private func tijd(_ r: NaviRoute, _ i: Int) -> Int { if case .stops(let p)? = rit.bereik[i] { r.totaal + Int(p.laden * 60) + p.stops.count * 300 } else { r.totaal } }
     @ViewBuilder private var accublok: some View {
