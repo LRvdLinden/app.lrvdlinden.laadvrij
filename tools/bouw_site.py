@@ -28,8 +28,10 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
 LR = '<svg width="52" height="52" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#121726"/><path d="M132 146V370H232M292 370V146H340A62 62 0 0 1 340 270H292M338 270L390 370" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" stroke-linejoin="round"/><circle cx="404" cy="126" r="34" fill="#4C6BFF"/></svg>'
 ROBOT = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>'
 POP = '<g fill="#9B6BFF"><path d="M18 22.5C18 15 23.4 9.5 30.5 9.5S43 15 43 22.5Z"/><rect x="18" y="24.5" width="25" height="18" rx="2"/><rect x="11.5" y="24.5" width="5" height="17" rx="2.5"/><rect x="44.5" y="24.5" width="5" height="17" rx="2.5"/><rect x="22" y="39" width="5.5" height="9" rx="2.5"/><rect x="33.5" y="39" width="5.5" height="9" rx="2.5"/><path d="M22.5 11L19.5 5M38.5 11L41.5 5" fill="none" stroke="#9B6BFF" stroke-width="2" stroke-linecap="round"/><circle cx="25.5" cy="17" r="1.1" fill="#090909"/><circle cx="35.5" cy="17" r="1.1" fill="#090909"/></g>'
+HOMEY_URL = "https://homey.app/a/app.lrvdlinden.laadvrij/test/"
 WINKELS = f'''<div class="winkels"><span class="winkel" role="img" aria-label="App Store: binnenkort"><img src="/assets/app-store-badge.svg" width="165" height="55" alt=""><span class="binnenkort-pil">Binnenkort</span></span>
-<a class="winkel" href="/android/" aria-label="Download voor Android (APK)" data-klik="android_click" data-pf="android"><svg width="164" height="55" viewBox="0 0 246 82" aria-hidden="true"><rect x="1" y="1" width="244" height="80" rx="11" fill="#080808" stroke="#b8b8b8" stroke-width="1.5"/><g transform="translate(10 7) scale(1.3)">{POP}</g><text x="85" y="31" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="14.5">Download voor</text><text x="85" y="62" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.6">Android</text></svg></a></div>'''
+<a class="winkel" href="/android/" aria-label="Download voor Android (APK)" data-klik="android_click" data-pf="android"><svg width="164" height="55" viewBox="0 0 246 82" aria-hidden="true"><rect x="1" y="1" width="244" height="80" rx="11" fill="#080808" stroke="#b8b8b8" stroke-width="1.5"/><g transform="translate(10 7) scale(1.3)">{POP}</g><text x="85" y="31" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="14.5">Download voor</text><text x="85" y="62" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.6">Android</text></svg></a>
+<a class="winkel" href="{HOMEY_URL}" target="_blank" rel="noopener"><img src="/assets/homey/works-with-homey.png" width="139" height="55" alt="Works with Homey"></a></div>'''
 def tel(naam, alt, klas=""): return f'<div class="tel {klas}"><img src="/assets/app/{naam}.webp" width="600" height="1299" alt="{alt}"></div>'
 
 def kruimel(naam, pad):
@@ -73,13 +75,13 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
-<link rel="stylesheet" href="/assets/site.css?v=7"><link rel="stylesheet" href="/assets/consent.css?v=7">
-<script src="/assets/site.js?v=7" defer></script><script src="/assets/consent.js?v=7" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=8"><link rel="stylesheet" href="/assets/consent.css?v=8">
+<script src="/assets/site.js?v=8" defer></script><script src="/assets/consent.js?v=8" defer></script>
 {extra}
 </head>
 <body>
 <a class="skip" href="#inhoud">Naar de inhoud</a>
-<div class="balk"><ul class="w"><li class="vink">Gratis, zonder reclame</li><li class="vink">Geen account nodig</li><li class="vink">iPhone, iPad, Apple Watch en Android</li></ul></div>
+<div class="balk"><ul class="w"><li class="vink">Gratis, zonder reclame</li><li class="vink">Geen account nodig</li><li class="vink">iPhone, iPad, Apple Watch, Android en Homey</li></ul></div>
 <header><div class="w"><a class="merk" href="/"><img src="/assets/icon-192.png" alt="" width="40" height="40">Laadvrij</a>
 <nav aria-label="Hoofdmenu"><ul><li><a href="/#live">Live proberen</a></li><li><a href="/#functies">Functies</a></li><li><a href="/#reis">Op reis</a></li><li><a href="/#vragen">Vragen</a></li><li><a class="knop" href="/#download">Download</a></li></ul></nav></div></header>
 <main id="inhoud">
@@ -112,7 +114,7 @@ DRUKTE = [34, 30, 26, 24, 20, 24, 32, 46, 68, 86, 94, 90, 84, 76]  # voorbeeld, 
 VRAGEN = [
  ("Wat kost Laadvrij?", "Niets. Laadvrij is gratis, zonder reclame en zonder abonnement."),
  ("Welke laadpalen staan erin?", "De openbare laadpalen in Nederland die hun gegevens aanleveren bij het Nationaal Dataportaal Wegverkeer (NDW). Ook palen van kleinere aanbieders staan erin, zolang zij hun status doorgeven."),
- ("Werkt Laadvrij met Homey?", "Ja, met Homey Pro. Je laadpaal wordt een apparaat in Homey, met Flowkaarten en twee widgets voor je dashboard. De Homey-app is nu een testversie."),
+ ("Werkt Laadvrij met Homey?", "Ja, met Homey Pro. Je laadpaal wordt een apparaat in Homey, of je zet meerdere palen in je straat samen als één groep. Er zijn Flowkaarten en zes widgets voor je dashboard. De Homey-app installeer je nu nog als testversie."),
  ("Hoe actueel is de status?", "Dat bepaalt de aanbieder van de paal. De grote aanbieders melden een wijziging meestal binnen een paar minuten, sommige kleine lopen uren of dagen achter. Laadvrij toont daarom altijd wanneer de status voor het laatst is gewijzigd."),
  ("Waar komt de verwachte drukte vandaan?", "Uit onze eigen metingen. Elk half uur kijken we bij alle openbare palen hoeveel plekken bezet zijn. De grafiek is het gemiddelde per dag en uur. Zijn er nog te weinig metingen, dan laten we dat uur leeg."),
  ("Hoe snel krijg ik de melding?", "Op iPhone en iPad controleert onze server je paal elke minuut. Op Android controleert de app zelf elke minuut zolang je op een plek wacht, en ongeveer elk kwartier voor je vaste paal."),
@@ -125,17 +127,16 @@ VRAGEN = [
  ("Heb ik een account nodig?", "Nee. Je favoriete palen staan op je eigen toestel. Op Apple-apparaten gaan ze via je eigen iCloud mee naar je iPad en Apple Watch."),
 ]
 REIZEN = [("Route 1", "4 u 36", "2 stops, 36 min laden"), ("Route 2", "4 u 48", "2 stops, 41 min laden"), ("Route 3", "5 u 02", "3 stops, 47 min laden")]
-HOMEY_URL = "https://homey.app/a/app.lrvdlinden.laadvrij/test/"
 HPAAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M7 21V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v15z"/><circle cx="12" cy="10.5" r="3" fill="#5B2CC9"/><circle cx="12" cy="10.5" r="1.4" fill="#CDF24E"/></svg>'
-def hkaart(tekst, i, ok=True): return f'<li class="hk" style="--i:{i}"><i class="hp">{HPAAL}</i><span><small>Lindelaan 12</small>{tekst}</span>{"<em></em>" if ok else ""}</li>'
+def hkaart(tekst, i, ok=True, wie="Lindelaan 12"): return f'<li class="hk" style="--i:{i}"><i class="hp">{HPAAL}</i><span><small>{wie}</small>{tekst}</span>{"<em></em>" if ok else ""}</li>'
 # echte Flowkaarten uit homey/.homeycompose/flow
-HOMEY = f"""<section id="homey" style="padding-top:0"><div class="w"><div class="homey r"><div class="ht"><h2>Werkt met Homey</h2><p>Zet je laadpaal als apparaat in Homey en laat je huis meedenken. Een lamp die knippert zodra er een plek vrij is, of een speaker die zegt waar je wel terechtkunt.</p>
-<ul class="lijst"><li class="vink">Vrije plekken, prijs en storingen per paal</li><li class="vink">Flows bij vrij, vol, een nieuwe prijs of een storing</li><li class="vink">Zoek een vrije snellader bij een adres</li><li class="vink">Twee widgets voor je dashboard</li></ul>
+HOMEY = f"""<section id="homey" style="padding-top:0"><div class="w"><div class="homey r"><div class="ht"><h2>Werkt met Homey</h2><p>Zet je laadpaal of alle palen in je straat als apparaat in Homey. Laat een lamp knipperen zodra er één vrij is, of een speaker vertellen waar je terechtkunt.</p>
+<ul class="lijst"><li class="vink">Meerdere palen samen als één groep</li><li class="vink">Flows op vrij, vol, stekkertype, prijs en storing</li><li class="vink">Prijs per kWh, starttarief en prijs per minuut</li><li class="vink">Zoek een vrije snellader bij een adres</li><li class="vink">Zes widgets voor je dashboard</li></ul>
 <div class="hknop"><a class="knop" href="{HOMEY_URL}" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Install on Homey</a>
 <a class="hbadge" href="{HOMEY_URL}" target="_blank" rel="noopener"><img src="/assets/homey/works-with-homey.png" width="137" height="54" alt="Works with Homey" loading="lazy"></a></div>
-<p class="hnoot">Voor Homey Pro. Dit is nog een testversie.</p></div>
-<div class="hflow" role="img" aria-label="Voorbeeld van een Homey-Flow. Als de laadpaal vol is, en het op dit uur meestal druk is, dan zoekt Laadvrij de dichtstbijzijnde vrije laadpaal en krijg je een seintje als er een plek vrijkomt."><div aria-hidden="true">
-<b class="hs">Als...</b><ul>{hkaart("De laadpaal is <b>vol</b>", 0, False)}</ul><i class="pijl"></i>
+<p class="hnoot">Voor Homey Pro. Je installeert nu de testversie.</p></div>
+<div class="hflow" role="img" aria-label="Voorbeeld van een Homey-Flow. Als alle palen in de groep vol zijn, en het op dit uur meestal druk is, dan zoekt Laadvrij de dichtstbijzijnde vrije laadpaal en krijg je een seintje als er een plek vrijkomt."><div aria-hidden="true">
+<b class="hs">Als...</b><ul>{hkaart("Alle palen in de groep zijn <b>vol</b>", 0, False, "Mijn straat")}</ul><i class="pijl"></i>
 <b class="hs">En...</b><ul>{hkaart("Het is op dit uur meestal <b>druk</b>", 1)}</ul><i class="pijl"></i>
 <b class="hs">Dan...</b><ul>{hkaart("Zoek de dichtstbijzijnde <b>vrije laadpaal</b>", 2)}{hkaart("Waarschuw mij als er een <b>plek vrijkomt</b>", 3)}</ul></div></div></div></div></section>"""
 
@@ -196,7 +197,7 @@ index = f'''
 
 <section id="vragen" style="padding-top:0"><div class="w" style="max-width:860px"><div class="kop r"><h2>Veelgestelde vragen</h2></div>{"".join(f'<details class="r"><summary>{v}</summary><p>{a}</p></details>' for v, a in VRAGEN)}</div></section>
 
-<section id="download" style="padding-top:0"><div class="w"><div class="slot r"><h2>Loop niet meer voor niets</h2><p>Laadvrij is gratis voor iPhone, iPad, Apple Watch en Android.</p>{WINKELS}
+<section id="download" style="padding-top:0"><div class="w"><div class="slot r"><h2>Loop niet meer voor niets</h2><p>Laadvrij is gratis voor iPhone, iPad, Apple Watch, Android en Homey Pro.</p>{WINKELS}
 <svg viewBox="130 60 250 452" aria-hidden="true"><path d="M156 512V152a48 48 0 0 1 48-48h104a48 48 0 0 1 48 48v360z" fill="#5B2CC9"/><rect x="196" y="150" width="120" height="26" rx="13" fill="#CDF24E"/><circle cx="256" cy="278" r="62" fill="#1C1533"/><circle cx="256" cy="278" r="30" fill="#CDF24E"/></svg></div></div></section>
 '''
 ld = {"@context": "https://schema.org", "@graph": [
