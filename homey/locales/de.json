@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "de"
-  },
   "errors": {
+    "no_price": "Der Preis dieser Ladesäule ist nicht bekannt.",
     "offline": "Gerade keine Ladesäulendaten. Laadvrij versucht es weiter.",
     "gone": "Diese Ladesäule ist nicht mehr in den offenen Daten.",
     "none_free": "Keine freie Ladesäule in der Nähe gefunden.",
@@ -10,6 +8,7 @@
     "no_history": "Die Auslastung dieser Ladesäule wird noch gemessen."
   },
   "notify": {
+    "group_free": "In **__name__** ist eine Ladesäule frei: __charger__.",
     "free": "Bei **__name__** ist ein Platz frei (__free__ von __total__).",
     "watch_free": "Bei **__name__** ist ein Platz frei. Du wolltest Bescheid bekommen.",
     "watch_over": "Bei **__name__** wurde in 8 Stunden kein Platz frei. Wir beobachten nicht mehr.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** ist voll. **__tip__** ist frei, __distance__ entfernt.",
     "fault": "Störung bei **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "lädt nicht",
-    "scherm": "Display oder Lampe defekt",
-    "kabel": "Kabel oder Stecker defekt",
-    "pas": "Ladekarte wird nicht akzeptiert",
-    "geblokkeerd": "Platz ist blockiert",
-    "defect": "laut Betreiber defekt"
-  },
   "pair": {
+    "group_title": "Ladesäulen wählen",
+    "group_pick": "Wähle 2 bis 20 Ladesäulen. Homey sieht sie dann als ein Gerät.",
+    "group_name": "Name, zum Beispiel Unsere Straße",
+    "group_add": "Gruppe hinzufügen",
+    "group_min": "Wähle mindestens 2 Ladesäulen.",
     "title": "Ladesäule suchen",
     "intro": "Alle öffentlichen Ladesäulen stehen in den Niederlanden.",
     "near": "In der Nähe meines Homey",
@@ -38,6 +34,44 @@
     "all_added": "Alle Ladesäulen hier hast du schon hinzugefügt.",
     "no_location": "Homey kennt keinen Standort in den Niederlanden. Suche nach Adresse.",
     "list_pending": "Die Nummernliste wird erstellt. Versuche es in ein paar Minuten erneut."
+  },
+  "w": {
+    "group_empty": "Noch keine Gruppe",
+    "group_hint": "Füge unter Geräte eine Ladesäulengruppe hinzu.",
+    "loading": "Daten werden geladen",
+    "busy": "Gegen __time__ sind etwa __pct__% belegt",
+    "busy_none": "Für diesen Tag gibt es noch keine Messung.",
+    "price_same": "Den ganzen Tag derselbe Preis",
+    "price_low": "Am günstigsten von __from__ bis __to__",
+    "fee_start": "__price__ Startgebühr",
+    "fee_minute": "__price__ pro Minute",
+    "free": "Frei",
+    "occupied": "Belegt",
+    "unknown": "Unbekannt",
+    "of": "__free__ von __total__ frei",
+    "changed": "Geändert: __ago__",
+    "fault": "Störung gemeldet",
+    "watch": "Sag mir Bescheid",
+    "watching": "Wir beobachten",
+    "empty": "Noch keine Ladesäule",
+    "empty_hint": "Füge unter Geräte eine Ladesäule hinzu.",
+    "no_place": "Wähle eine Adresse in den Widget-Einstellungen.",
+    "error": "Keine Verbindung. Wir versuchen es erneut.",
+    "nearby": "__free__ von __total__ Ladesäulen frei",
+    "navigate": "Navigieren",
+    "close": "Schließen",
+    "no_map": "Die Karte ist gerade nicht verfügbar."
+  },
+  "meta": {
+    "lang": "de"
+  },
+  "fault": {
+    "laadt_niet": "lädt nicht",
+    "scherm": "Display oder Lampe defekt",
+    "kabel": "Kabel oder Stecker defekt",
+    "pas": "Ladekarte wird nicht akzeptiert",
+    "geblokkeerd": "Platz ist blockiert",
+    "defect": "laut Betreiber defekt"
   },
   "set": {
     "sub": "Ist deine öffentliche Ladesäule frei?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Version: __version__"
-  },
-  "w": {
-    "free": "Frei",
-    "occupied": "Belegt",
-    "unknown": "Unbekannt",
-    "of": "__free__ von __total__ frei",
-    "changed": "Geändert: __ago__",
-    "fault": "Störung gemeldet",
-    "watch": "Sag mir Bescheid",
-    "watching": "Wir beobachten",
-    "empty": "Noch keine Ladesäule",
-    "empty_hint": "Füge unter Geräte eine Ladesäule hinzu.",
-    "no_place": "Wähle eine Adresse in den Widget-Einstellungen.",
-    "error": "Keine Verbindung. Wir versuchen es erneut.",
-    "nearby": "__free__ von __total__ Ladesäulen frei",
-    "navigate": "Navigieren",
-    "close": "Schließen",
-    "no_map": "Die Karte ist gerade nicht verfügbar."
   }
 }

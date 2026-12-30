@@ -1,0 +1,120 @@
+{
+  "id": "full_for",
+  "title": {
+    "en": "The charge point has been full for a while",
+    "nl": "De laadpaal is al een tijd vol",
+    "de": "Die Ladesäule ist schon länger voll belegt",
+    "fr": "La borne est complète depuis un moment",
+    "it": "La colonnina è al completo da un po’",
+    "sv": "Laddstolpen har varit full ett tag",
+    "no": "Ladestasjonen har vært full en stund",
+    "es": "El punto de carga lleva un rato completo",
+    "da": "Ladestanderen har været fuld et stykke tid",
+    "ru": "Станция занята уже некоторое время",
+    "pl": "Ładowarka jest zajęta od dłuższego czasu",
+    "ko": "충전소가 한동안 만석일 때",
+    "ar": "نقطة الشحن ممتلئة منذ مدة"
+  },
+  "titleFormatted": {
+    "en": "The charge point has been full for [[minutes]] minutes",
+    "nl": "De laadpaal is [[minutes]] minuten vol",
+    "de": "Die Ladesäule ist seit [[minutes]] Minuten voll belegt",
+    "fr": "La borne est complète depuis [[minutes]] minutes",
+    "it": "La colonnina è al completo da [[minutes]] minuti",
+    "sv": "Laddstolpen har varit full i [[minutes]] minuter",
+    "no": "Ladestasjonen har vært full i [[minutes]] minutter",
+    "es": "El punto de carga lleva [[minutes]] minutos completo",
+    "da": "Ladestanderen har været fuld i [[minutes]] minutter",
+    "ru": "Станция занята уже [[minutes]] минут",
+    "pl": "Ładowarka jest zajęta od [[minutes]] minut",
+    "ko": "충전소가 [[minutes]]분 동안 만석일 때",
+    "ar": "نقطة الشحن ممتلئة منذ [[minutes]] دقيقة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "minutes",
+      "title": {
+        "en": "Minutes",
+        "nl": "Minuten",
+        "de": "Minuten",
+        "fr": "Minutes",
+        "it": "Minuti",
+        "sv": "Minuter",
+        "no": "Minutter",
+        "es": "Minutos",
+        "da": "Minutter",
+        "ru": "Минуты",
+        "pl": "Minuty",
+        "ko": "분",
+        "ar": "الدقائق"
+      },
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "value": 60
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "duration",
+      "type": "number",
+      "title": {
+        "en": "Minutes full",
+        "nl": "Minuten vol",
+        "de": "Minuten voll belegt",
+        "fr": "Minutes complète",
+        "it": "Minuti al completo",
+        "sv": "Minuter full",
+        "no": "Minutter full",
+        "es": "Minutos completo",
+        "da": "Minutter fuld",
+        "ru": "Минут занята",
+        "pl": "Minuty zajętości",
+        "ko": "만석 시간(분)",
+        "ar": "دقائق الامتلاء"
+      },
+      "example": 60
+    }
+  ]
+}

@@ -1,8 +1,8 @@
 'use strict';
 
 const Homey = require('homey');
-const { Bron, kaartLink, meters } = require('./lib/bron');
-const { stil, klok, past, dichtstbij } = require('./lib/regels');
+const { Bron, BronFout, kaartLink, meters } = require('./lib/bron');
+const { stil, klok, past, dichtstbij, zakt } = require('./lib/regels');
 const { Volger } = require('./lib/volger');
 
 /** Standaardwaarden van de app-instellingen. */
@@ -19,7 +19,11 @@ module.exports = class LaadvrijApp extends Homey.App {
       bron: this.bron, zet: (f, ms) => this.homey.setTimeout(f, ms), wis: t => this.homey.clearTimeout(t), log: (...a) => this.log(...a),
     });
     this.kaarten = {};
-    for (const id of ['spot_free', 'charger_full', 'free_changed', 'price_changed', 'fault_reported']) this.kaarten[id] = this.homey.flow.getDeviceTriggerCard(id);
+    for (const id of ['spot_free', 'charger_full', 'free_changed', 'price_changed', 'fault_reported', 'all_free', 'start_fee_changed', 'minute_fee_changed', 'price_below', 'type_free',
+      'full_for', 'group_free', 'group_full']) this.kaarten[id] = this.homey.flow.getDeviceTriggerCard(id);
+    this.kaarten.price_below.registerRunListener((a, s) => zakt(s.oud, s.nieuw, a.price));
+    this.kaarten.type_free.registerRunListener((a, s) => s.soorten.includes(a.type));
+    this.kaarten.full_for.registerRunListener((a, s) => a.minutes > s.van && a.minutes <= s.tot);
     this._flows();
     this.homey.dashboards.getWidget('palen_kaart').registerSettingAutocompleteListener('plek', async q => this._adressen(q));
     this.log('Laadvrij gestart');
@@ -82,26 +86,47 @@ module.exports = class LaadvrijApp extends Homey.App {
     return l.map(a => ({ name: a.naam, lat: a.lat, lon: a.lon }));
   }
 
+  /** Een bron die even niet antwoordt wordt een leesbare melding in plaats van een foutcode. */
+  async _net(werk) {
+    try { return await werk(); } catch (e) {
+      if (!(e instanceof BronFout)) throw e;
+      this.error('bron', e.message);
+      throw new Error(this.t('errors.offline'));
+    }
+  }
+
   _flows() {
     const f = this.homey.flow;
     f.getConditionCard('is_free').registerRunListener(({ device }) => device.isVrij());
     f.getConditionCard('min_free').registerRunListener(({ device, count }) => (device.getCapabilityValue('measure_free_spots') || 0) >= count);
     f.getConditionCard('usually_quiet').registerRunListener(async ({ device }) => {
       const k = this.nu();
-      const v = await this.bron.drukteNu(device.getData().id, k.dag, k.uur);
+      const v = await this._net(() => this.bron.drukteNu(device.getData().id, k.dag, k.uur));
       if (v === null) throw new Error(this.t('errors.no_history'));
       return v < 50;
     });
+    f.getConditionCard('all_free').registerRunListener(({ device }) => { const s = device.stand || {}; return s.totaal > 0 && s.vrij === s.totaal; });
+    const onder = (kaart, cap) => f.getConditionCard(kaart).registerRunListener(({ device, price }) => {
+      const v = device.getCapabilityValue(cap);
+      if (!Number.isFinite(v)) throw new Error(this.t('errors.no_price'));
+      return v < price;
+    });
+    onder('price_lower', 'measure_charge_price'); onder('start_fee_lower', 'measure_charge_start'); onder('minute_fee_lower', 'measure_charge_minute');
+    f.getConditionCard('price_varies').registerRunListener(({ device }) => Boolean((device.stand || {}).dag));
+    f.getConditionCard('type_is_free').registerRunListener(({ device, type }) => (((device.stand || {}).soorten || {})[type] || [0])[0] > 0);
+    f.getConditionCard('full_longer').registerRunListener(({ device, minutes }) => device.volMinuten() >= minutes);
+    f.getConditionCard('group_is_free').registerRunListener(({ device, count }) => (device.getCapabilityValue('measure_free_chargers') || 0) >= count);
+    f.getActionCard('refresh').registerRunListener(({ device }) => device.ververs());
     f.getActionCard('watch').registerRunListener(({ device }) => device.wacht());
     f.getActionCard('stop_watch').registerRunListener(({ device }) => device.stopWacht());
     f.getActionCard('find_nearest').registerRunListener(async ({ device }) => {
       const s = device.getStore();
-      const p = await this.vrijeBuur(s.lat, s.lon, device.getData().id);
+      const p = await this._net(() => this.vrijeBuur(s.lat, s.lon, device.getData().id));
       if (!p) throw new Error(this.t('errors.none_free'));
       return this.buurTokens(p);
     });
     const snel = f.getActionCard('find_fast');
-    snel.registerRunListener(async ({ address, power }) => {
+    snel.registerRunListener(({ address, power }) => this._net(async () => {
       const kw = Number(power);
       const l = (await this.bron.snelladers()).map(p => ({ ...p, afstand: Math.round(meters(address.lat, address.lon, p.lat, p.lon)) }))
         .filter(p => p.kw >= kw && p.afstand <= 40000).sort((a, b) => a.afstand - b.afstand);
@@ -112,13 +137,35 @@ module.exports = class LaadvrijApp extends Homey.App {
         if (p && p.vrij > 0) return this.buurTokens({ ...p, naam: k.naam, afstand: k.afstand, prijs: (await this.bron.prijzen([p]).catch(() => ({})))[p.id] });
       }
       throw new Error(this.t('errors.none_fast'));
-    });
+    }));
     snel.registerArgumentAutocompleteListener('address', q => this._adressen(q));
   }
 
   // ---------------------------------------------------------------- widgets en instellingen
 
   paalDevices() { return this.homey.drivers.getDriver('laadpaal').getDevices(); }
+
+  groepen() { return this.homey.drivers.getDriver('groep').getDevices(); }
+
+  /** Eén apparaat voor een widget: het gekozen apparaat, anders het eerste. */
+  _een(lijst, id) { return lijst.find(d => d.getId() === id) || lijst[0] || null; }
+
+  widgetGroep(id) { const d = this._een(this.groepen(), id); return d ? d.voorWidget() : { leeg: true }; }
+
+  async widgetDrukte(id) {
+    const d = this._een(this.paalDevices(), id);
+    if (!d) return { leeg: true };
+    const j = await this.bron.drukte(d.getData().id);
+    const k = this.nu();
+    return { naam: d.getName(), dag: k.dag, uur: k.uur, uren: j.uren, gemeten: j.uren.some(r => r.some(v => v !== null)) };
+  }
+
+  widgetPrijs(id) {
+    const d = this._een(this.paalDevices(), id);
+    if (!d) return { leeg: true };
+    const s = d.stand || {};
+    return { naam: d.getName(), uur: this.nu().uur, prijs: s.prijs || null, start: s.start, minuut: s.minuut, dag: s.dag || null, bekend: Boolean(s.prijs) };
+  }
 
   widgetPaal(ids) {
     const alle = this.paalDevices();

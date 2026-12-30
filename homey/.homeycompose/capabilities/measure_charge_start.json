@@ -1,0 +1,40 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Start fee",
+    "nl": "Starttarief",
+    "de": "Startgebühr",
+    "fr": "Frais de démarrage",
+    "it": "Costo di avvio",
+    "sv": "Startavgift",
+    "no": "Startavgift",
+    "es": "Tarifa de inicio",
+    "da": "Startgebyr",
+    "ru": "Плата за старт",
+    "pl": "Opłata startowa",
+    "ko": "시작 요금",
+    "ar": "رسوم البدء"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 2,
+  "min": 0,
+  "units": {
+    "en": "€",
+    "nl": "€",
+    "de": "€",
+    "fr": "€",
+    "it": "€",
+    "sv": "€",
+    "no": "€",
+    "es": "€",
+    "da": "€",
+    "ru": "€",
+    "pl": "€",
+    "ko": "€",
+    "ar": "€"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/start.svg",
+  "insights": false
+}

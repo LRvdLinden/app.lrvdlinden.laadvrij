@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "sv"
-  },
   "errors": {
+    "no_price": "Priset för den här laddstolpen är okänt.",
     "offline": "Inga laddstolpsdata just nu. Laadvrij fortsätter försöka.",
     "gone": "Den här laddstolpen finns inte längre i öppna data.",
     "none_free": "Ingen ledig laddstolpe hittades i närheten.",
@@ -10,6 +8,7 @@
     "no_history": "Beläggningen för den här laddstolpen mäts fortfarande."
   },
   "notify": {
+    "group_free": "Det finns en ledig laddstolpe i **__name__**: __charger__.",
     "free": "Det finns en ledig plats vid **__name__** (__free__ av __total__).",
     "watch_free": "Det finns en ledig plats vid **__name__**. Du bad om besked.",
     "watch_over": "Ingen plats blev ledig vid **__name__** på 8 timmar. Vi slutar bevaka.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** är full. **__tip__** är ledig, __distance__ bort.",
     "fault": "Fel vid **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "laddar inte",
-    "scherm": "skärm eller lampa trasig",
-    "kabel": "kabel eller kontakt trasig",
-    "pas": "laddkort fungerar inte",
-    "geblokkeerd": "platsen är blockerad",
-    "defect": "ur funktion enligt operatören"
-  },
   "pair": {
+    "group_title": "Välj laddstolpar",
+    "group_pick": "Markera 2 till 20 laddstolpar. Homey ser dem sedan som en enhet.",
+    "group_name": "Namn, till exempel Vår gata",
+    "group_add": "Lägg till grupp",
+    "group_min": "Välj minst 2 laddstolpar.",
     "title": "Hitta en laddstolpe",
     "intro": "Alla publika laddstolpar finns i Nederländerna.",
     "near": "Nära min Homey",
@@ -38,6 +34,44 @@
     "all_added": "Du har redan lagt till alla laddstolpar här.",
     "no_location": "Homey känner inte till någon plats i Nederländerna. Sök på adress.",
     "list_pending": "Nummerlistan skapas. Försök igen om några minuter."
+  },
+  "w": {
+    "group_empty": "Ingen grupp än",
+    "group_hint": "Lägg till en laddstolpsgrupp under Enheter.",
+    "loading": "Hämtar data",
+    "busy": "Ungefär __pct__% upptaget runt __time__",
+    "busy_none": "Inget uppmätt för den här dagen än.",
+    "price_same": "Samma pris hela dagen",
+    "price_low": "Billigast från __from__ till __to__",
+    "fee_start": "__price__ i startavgift",
+    "fee_minute": "__price__ per minut",
+    "free": "Ledig",
+    "occupied": "Upptagen",
+    "unknown": "Okänd",
+    "of": "__free__ av __total__ lediga",
+    "changed": "Ändrad __ago__",
+    "fault": "Fel rapporterat",
+    "watch": "Meddela mig",
+    "watching": "Bevakar",
+    "empty": "Ingen laddstolpe än",
+    "empty_hint": "Lägg till en laddstolpe under Enheter.",
+    "no_place": "Välj en adress i widgetens inställningar.",
+    "error": "Ingen anslutning. Vi försöker igen.",
+    "nearby": "__free__ av __total__ laddstolpar lediga",
+    "navigate": "Navigera",
+    "close": "Stäng",
+    "no_map": "Kartan är inte tillgänglig just nu."
+  },
+  "meta": {
+    "lang": "sv"
+  },
+  "fault": {
+    "laadt_niet": "laddar inte",
+    "scherm": "skärm eller lampa trasig",
+    "kabel": "kabel eller kontakt trasig",
+    "pas": "laddkort fungerar inte",
+    "geblokkeerd": "platsen är blockerad",
+    "defect": "ur funktion enligt operatören"
   },
   "set": {
     "sub": "Är din publika laddstolpe ledig?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Version: __version__"
-  },
-  "w": {
-    "free": "Ledig",
-    "occupied": "Upptagen",
-    "unknown": "Okänd",
-    "of": "__free__ av __total__ lediga",
-    "changed": "Ändrad __ago__",
-    "fault": "Fel rapporterat",
-    "watch": "Meddela mig",
-    "watching": "Bevakar",
-    "empty": "Ingen laddstolpe än",
-    "empty_hint": "Lägg till en laddstolpe under Enheter.",
-    "no_place": "Välj en adress i widgetens inställningar.",
-    "error": "Ingen anslutning. Vi försöker igen.",
-    "nearby": "__free__ av __total__ laddstolpar lediga",
-    "navigate": "Navigera",
-    "close": "Stäng",
-    "no_map": "Kartan är inte tillgänglig just nu."
   }
 }

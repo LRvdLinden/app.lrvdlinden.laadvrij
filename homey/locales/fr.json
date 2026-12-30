@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "fr"
-  },
   "errors": {
+    "no_price": "Le prix de cette borne est inconnu.",
     "offline": "Pas de données de bornes pour le moment. Laadvrij continue d’essayer.",
     "gone": "Cette borne ne figure plus dans les données ouvertes.",
     "none_free": "Aucune borne libre trouvée à proximité.",
@@ -10,6 +8,7 @@
     "no_history": "L’affluence de cette borne est encore en cours de mesure."
   },
   "notify": {
+    "group_free": "Une borne est libre dans **__name__** : __charger__.",
     "free": "Une place est libre à **__name__** (__free__ sur __total__).",
     "watch_free": "Une place s’est libérée à **__name__**. Vous vouliez être prévenu.",
     "watch_over": "Aucune place ne s’est libérée à **__name__** en 8 heures. Nous arrêtons la surveillance.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** est complète. **__tip__** est libre, à __distance__.",
     "fault": "Panne à **__name__** : __fault__."
   },
-  "fault": {
-    "laadt_niet": "ne charge pas",
-    "scherm": "écran ou voyant en panne",
-    "kabel": "câble ou prise endommagé",
-    "pas": "carte de recharge refusée",
-    "geblokkeerd": "place bloquée",
-    "defect": "hors service selon l’opérateur"
-  },
   "pair": {
+    "group_title": "Choisir les bornes",
+    "group_pick": "Cochez 2 à 20 bornes. Homey les voit ensuite comme un seul appareil.",
+    "group_name": "Nom, par exemple Notre rue",
+    "group_add": "Ajouter le groupe",
+    "group_min": "Choisissez au moins 2 bornes.",
     "title": "Trouver une borne",
     "intro": "Toutes les bornes publiques se trouvent aux Pays-Bas.",
     "near": "Près de mon Homey",
@@ -38,6 +34,44 @@
     "all_added": "Vous avez déjà ajouté toutes les bornes trouvées ici.",
     "no_location": "Homey ne connaît pas de position aux Pays-Bas. Cherchez par adresse.",
     "list_pending": "La liste des numéros est en préparation. Réessayez dans quelques minutes."
+  },
+  "w": {
+    "group_empty": "Pas encore de groupe",
+    "group_hint": "Ajoutez un groupe de bornes dans Appareils.",
+    "loading": "Chargement des données",
+    "busy": "Environ __pct__% d’occupation vers __time__",
+    "busy_none": "Pas encore de mesure pour ce jour.",
+    "price_same": "Le même prix toute la journée",
+    "price_low": "Le moins cher de __from__ à __to__",
+    "fee_start": "__price__ au démarrage",
+    "fee_minute": "__price__ par minute",
+    "free": "Libre",
+    "occupied": "Occupée",
+    "unknown": "Inconnu",
+    "of": "__free__ sur __total__ libres",
+    "changed": "Modifié __ago__",
+    "fault": "Panne signalée",
+    "watch": "Me prévenir",
+    "watching": "Surveillance active",
+    "empty": "Pas encore de borne",
+    "empty_hint": "Ajoutez une borne dans Appareils.",
+    "no_place": "Choisissez une adresse dans les réglages du widget.",
+    "error": "Pas de connexion. Nouvelle tentative en cours.",
+    "nearby": "__free__ bornes libres sur __total__",
+    "navigate": "Itinéraire",
+    "close": "Fermer",
+    "no_map": "La carte n’est pas disponible pour le moment."
+  },
+  "meta": {
+    "lang": "fr"
+  },
+  "fault": {
+    "laadt_niet": "ne charge pas",
+    "scherm": "écran ou voyant en panne",
+    "kabel": "câble ou prise endommagé",
+    "pas": "carte de recharge refusée",
+    "geblokkeerd": "place bloquée",
+    "defect": "hors service selon l’opérateur"
   },
   "set": {
     "sub": "Votre borne publique est-elle libre ?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Version : __version__"
-  },
-  "w": {
-    "free": "Libre",
-    "occupied": "Occupée",
-    "unknown": "Inconnu",
-    "of": "__free__ sur __total__ libres",
-    "changed": "Modifié __ago__",
-    "fault": "Panne signalée",
-    "watch": "Me prévenir",
-    "watching": "Surveillance active",
-    "empty": "Pas encore de borne",
-    "empty_hint": "Ajoutez une borne dans Appareils.",
-    "no_place": "Choisissez une adresse dans les réglages du widget.",
-    "error": "Pas de connexion. Nouvelle tentative en cours.",
-    "nearby": "__free__ bornes libres sur __total__",
-    "navigate": "Itinéraire",
-    "close": "Fermer",
-    "no_map": "La carte n’est pas disponible pour le moment."
   }
 }

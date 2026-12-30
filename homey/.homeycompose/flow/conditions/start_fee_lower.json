@@ -1,0 +1,79 @@
+{
+  "id": "start_fee_lower",
+  "title": {
+    "en": "Start fee is !{{lower|not lower}} than a value",
+    "nl": "Starttarief is !{{lager|niet lager}} dan een bedrag",
+    "de": "Startgebühr ist !{{niedriger|nicht niedriger}} als ein Wert",
+    "fr": "Frais de démarrage !{{inférieur|non inférieur}} à un montant",
+    "it": "Costo di avvio !{{inferiore|non inferiore}} a un valore",
+    "sv": "Startavgift är !{{lägre|inte lägre}} än ett belopp",
+    "no": "Startavgift er !{{lavere|ikke lavere}} enn et beløp",
+    "es": "Tarifa de inicio !{{inferior|no inferior}} a un valor",
+    "da": "Startgebyr er !{{lavere|ikke lavere}} end et beløb",
+    "ru": "Плата за старт !{{ниже|не ниже}} значения",
+    "pl": "Opłata startowa !{{poniżej|nie poniżej}} kwoty",
+    "ko": "시작 요금: 금액 !{{미만|이상}}",
+    "ar": "رسوم البدء !{{أقل|ليس أقل}} من قيمة"
+  },
+  "titleFormatted": {
+    "en": "Start fee is !{{lower|not lower}} than [[price]]",
+    "nl": "Starttarief is !{{lager|niet lager}} dan [[price]]",
+    "de": "Startgebühr ist !{{niedriger|nicht niedriger}} als [[price]]",
+    "fr": "Frais de démarrage !{{inférieur|non inférieur}} à [[price]]",
+    "it": "Costo di avvio !{{inferiore|non inferiore}} a [[price]]",
+    "sv": "Startavgift är !{{lägre|inte lägre}} än [[price]]",
+    "no": "Startavgift er !{{lavere|ikke lavere}} enn [[price]]",
+    "es": "Tarifa de inicio !{{inferior|no inferior}} a [[price]]",
+    "da": "Startgebyr er !{{lavere|ikke lavere}} end [[price]]",
+    "ru": "Плата за старт !{{ниже|не ниже}} [[price]]",
+    "pl": "Opłata startowa !{{poniżej|nie poniżej}} [[price]]",
+    "ko": "시작 요금: [[price]] !{{미만|이상}}",
+    "ar": "رسوم البدء !{{أقل|ليس أقل}} من [[price]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "price",
+      "title": {
+        "en": "Start fee",
+        "nl": "Starttarief",
+        "de": "Startgebühr",
+        "fr": "Frais de démarrage",
+        "it": "Costo di avvio",
+        "sv": "Startavgift",
+        "no": "Startavgift",
+        "es": "Tarifa de inicio",
+        "da": "Startgebyr",
+        "ru": "Плата за старт",
+        "pl": "Opłata startowa",
+        "ko": "시작 요금",
+        "ar": "رسوم البدء"
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.01,
+      "value": 0.5,
+      "units": "€"
+    }
+  ]
+}

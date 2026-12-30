@@ -38,7 +38,7 @@
     clearTimeout(klok); beurt++; bezig(true); $('lvFout').textContent = '';
     Homey.emit(wat, arg).then(function (r) {
       bezig(false);
-      if (r && r.aantal) return Homey.showView('list_devices');
+      if (r && r.aantal) return Homey.showView(r.naar);
       $('lvFout').textContent = Homey.__(r && r.alles ? 'pair.all_added' : 'pair.nothing');
     }).catch(function (e) { bezig(false); $('lvFout').textContent = (e && e.message) || String(e); });
   }

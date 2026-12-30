@@ -13,10 +13,29 @@ function overgang(oud, nieuw, nu) {
     if (oud.vrij === 0 && nieuw.vrij > 0) uit.push('vrij');
     if (oud.vrij > 0 && nieuw.vrij === 0) uit.push('vol');
     if (oud.vrij !== nieuw.vrij) uit.push('aantal');
+    if (nieuw.vrij === nieuw.totaal && oud.vrij < oud.totaal) uit.push('helemaal');
   }
   if (Number.isFinite(oud.prijs) && Number.isFinite(nieuw.prijs) && oud.prijs !== nieuw.prijs) uit.push('prijs');
+  for (const k of ['start', 'minuut']) if (Number.isFinite(oud[k]) && Number.isFinite(nieuw[k]) && oud[k] !== nieuw[k]) uit.push(k);
   if (!oud.storing && nieuw.storing) uit.push('storing');
   return uit;
+}
+
+/** Stekkertypes waar net een plek bij vrijkwam. */
+const soortVrij = (oud, nieuw) => Object.keys(nieuw || {}).filter(k => (oud || {})[k] && oud[k][0] === 0 && nieuw[k][0] > 0);
+
+/** Zakt de prijs onder deze grens? */
+const zakt = (oud, nieuw, grens) => Number.isFinite(oud) && Number.isFinite(nieuw) && oud >= grens && nieuw < grens;
+
+/** Stand van een groep palen. `standen` = lijst van { naam, vrij, totaal, prijs } of null. */
+function groepStand(standen) {
+  const l = standen.filter(p => p && p.totaal > 0);
+  const vrij = l.filter(p => p.vrij > 0);
+  const prijzen = (vrij.length ? vrij : l).map(p => p.prijs).filter(Number.isFinite);
+  return {
+    palen: l.length, vrijePalen: vrij.length, vrij: l.reduce((n, p) => n + p.vrij, 0), totaal: l.reduce((n, p) => n + p.totaal, 0),
+    prijs: prijzen.length ? Math.min(...prijzen) : null, eerste: vrij[0] || null,
+  };
 }
 
 const minuten = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(s || ''); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; };
@@ -60,4 +79,4 @@ function dichtstbij(palen, w, niet) {
   return vrij.find(p => past(p, w)) || vrij[0] || null;
 }
 
-module.exports = { overgang, stil, klok, groepeer, past, dichtstbij, minuten, VERS, WACHT_MAX };
+module.exports = { overgang, soortVrij, zakt, groepStand, stil, klok, groepeer, past, dichtstbij, minuten, VERS, WACHT_MAX };

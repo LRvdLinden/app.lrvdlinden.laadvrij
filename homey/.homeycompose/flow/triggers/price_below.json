@@ -1,0 +1,121 @@
+{
+  "id": "price_below",
+  "title": {
+    "en": "The price per kWh drops below a value",
+    "nl": "De prijs per kWh zakt onder een bedrag",
+    "de": "Der Preis pro kWh fällt unter einen Wert",
+    "fr": "Le prix par kWh passe sous un montant",
+    "it": "Il prezzo per kWh scende sotto un valore",
+    "sv": "Priset per kWh sjunker under ett belopp",
+    "no": "Prisen per kWh faller under et beløp",
+    "es": "El precio por kWh baja de un valor",
+    "da": "Prisen pr. kWh falder til under et beløb",
+    "ru": "Цена за кВт⋅ч опускается ниже значения",
+    "pl": "Cena za kWh spada poniżej kwoty",
+    "ko": "kWh당 가격이 금액 아래로 떨어질 때",
+    "ar": "ينخفض السعر لكل كيلوواط ساعة عن قيمة"
+  },
+  "titleFormatted": {
+    "en": "The price per kWh drops below [[price]]",
+    "nl": "De prijs per kWh zakt onder [[price]]",
+    "de": "Der Preis pro kWh fällt unter [[price]]",
+    "fr": "Le prix par kWh passe sous [[price]]",
+    "it": "Il prezzo per kWh scende sotto [[price]]",
+    "sv": "Priset per kWh sjunker under [[price]]",
+    "no": "Prisen per kWh faller under [[price]]",
+    "es": "El precio por kWh baja de [[price]]",
+    "da": "Prisen pr. kWh falder til under [[price]]",
+    "ru": "Цена за кВт⋅ч опускается ниже [[price]]",
+    "pl": "Cena za kWh spada poniżej [[price]]",
+    "ko": "kWh당 가격이 [[price]] 아래로 떨어질 때",
+    "ar": "ينخفض السعر لكل كيلوواط ساعة عن [[price]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "price",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.01,
+      "value": 0.35,
+      "units": "€"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    }
+  ]
+}

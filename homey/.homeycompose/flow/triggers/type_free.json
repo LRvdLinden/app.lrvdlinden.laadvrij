@@ -1,0 +1,232 @@
+{
+  "id": "type_free",
+  "title": {
+    "en": "A connector of a type became free",
+    "nl": "Een stekker van een type komt vrij",
+    "de": "Ein Stecker eines Typs wird frei",
+    "fr": "Une prise d’un type se libère",
+    "it": "Si libera un connettore di un tipo",
+    "sv": "En kontakt av en typ blev ledig",
+    "no": "En kontakt av en type ble ledig",
+    "es": "Queda libre un conector de un tipo",
+    "da": "Et stik af en type blev ledigt",
+    "ru": "Освободился разъём определённого типа",
+    "pl": "Zwolniło się złącze danego typu",
+    "ko": "특정 유형의 커넥터가 비었을 때",
+    "ar": "شغر موصل من نوع معيّن"
+  },
+  "titleFormatted": {
+    "en": "A [[type]] connector became free",
+    "nl": "Een [[type]]-stekker komt vrij",
+    "de": "Ein [[type]]-Stecker wird frei",
+    "fr": "Une prise [[type]] se libère",
+    "it": "Si libera un connettore [[type]]",
+    "sv": "En [[type]]-kontakt blev ledig",
+    "no": "En [[type]]-kontakt ble ledig",
+    "es": "Queda libre un conector [[type]]",
+    "da": "Et [[type]]-stik blev ledigt",
+    "ru": "Освободился разъём [[type]]",
+    "pl": "Zwolniło się złącze [[type]]",
+    "ko": "[[type]] 커넥터가 비었을 때",
+    "ar": "شغر موصل [[type]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Connector",
+        "nl": "Stekker",
+        "de": "Stecker",
+        "fr": "Prise",
+        "it": "Connettore",
+        "sv": "Kontakt",
+        "no": "Kontakt",
+        "es": "Conector",
+        "da": "Stik",
+        "ru": "Разъём",
+        "pl": "Złącze",
+        "ko": "커넥터",
+        "ar": "الموصل"
+      },
+      "values": [
+        {
+          "id": "ccs",
+          "title": {
+            "en": "CCS",
+            "nl": "CCS",
+            "de": "CCS",
+            "fr": "CCS",
+            "it": "CCS",
+            "sv": "CCS",
+            "no": "CCS",
+            "es": "CCS",
+            "da": "CCS",
+            "ru": "CCS",
+            "pl": "CCS",
+            "ko": "CCS",
+            "ar": "CCS"
+          }
+        },
+        {
+          "id": "chademo",
+          "title": {
+            "en": "CHAdeMO",
+            "nl": "CHAdeMO",
+            "de": "CHAdeMO",
+            "fr": "CHAdeMO",
+            "it": "CHAdeMO",
+            "sv": "CHAdeMO",
+            "no": "CHAdeMO",
+            "es": "CHAdeMO",
+            "da": "CHAdeMO",
+            "ru": "CHAdeMO",
+            "pl": "CHAdeMO",
+            "ko": "CHAdeMO",
+            "ar": "CHAdeMO"
+          }
+        },
+        {
+          "id": "type2",
+          "title": {
+            "en": "Type 2",
+            "nl": "Type 2",
+            "de": "Type 2",
+            "fr": "Type 2",
+            "it": "Type 2",
+            "sv": "Type 2",
+            "no": "Type 2",
+            "es": "Type 2",
+            "da": "Type 2",
+            "ru": "Type 2",
+            "pl": "Type 2",
+            "ko": "Type 2",
+            "ar": "Type 2"
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "title": {
+        "en": "Total spots",
+        "nl": "Plekken totaal",
+        "de": "Plätze gesamt",
+        "fr": "Places au total",
+        "it": "Posti totali",
+        "sv": "Platser totalt",
+        "no": "Plasser totalt",
+        "es": "Plazas en total",
+        "da": "Pladser i alt",
+        "ru": "Всего мест",
+        "pl": "Miejsca łącznie",
+        "ko": "전체 자리",
+        "ar": "إجمالي الأماكن"
+      },
+      "example": 2
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    }
+  ]
+}

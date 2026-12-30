@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "es"
-  },
   "errors": {
+    "no_price": "No se conoce el precio de este punto de carga.",
     "offline": "Ahora no hay datos de los puntos de carga. Laadvrij sigue intentándolo.",
     "gone": "Este punto de carga ya no figura en los datos abiertos.",
     "none_free": "No se ha encontrado ningún punto de carga libre cerca.",
@@ -10,6 +8,7 @@
     "no_history": "La ocupación de este punto de carga aún se está midiendo."
   },
   "notify": {
+    "group_free": "Hay un punto de carga libre en **__name__**: __charger__.",
     "free": "Hay una plaza libre en **__name__** (__free__ de __total__).",
     "watch_free": "Hay una plaza libre en **__name__**. Pediste que te avisáramos.",
     "watch_over": "En 8 horas no quedó ninguna plaza libre en **__name__**. Dejamos de vigilar.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** está completo. **__tip__** está libre, a __distance__.",
     "fault": "Avería en **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "no carga",
-    "scherm": "pantalla o luz averiada",
-    "kabel": "cable o conector averiado",
-    "pas": "tarjeta de carga no aceptada",
-    "geblokkeerd": "plaza bloqueada",
-    "defect": "fuera de servicio según el operador"
-  },
   "pair": {
+    "group_title": "Elige puntos de carga",
+    "group_pick": "Marca de 2 a 20 puntos de carga. Homey los verá como un solo dispositivo.",
+    "group_name": "Nombre, por ejemplo Nuestra calle",
+    "group_add": "Añadir grupo",
+    "group_min": "Elige al menos 2 puntos de carga.",
     "title": "Buscar un punto de carga",
     "intro": "Todos los puntos de carga públicos están en los Países Bajos.",
     "near": "Cerca de mi Homey",
@@ -38,6 +34,44 @@
     "all_added": "Ya has añadido todos los puntos de carga de aquí.",
     "no_location": "Homey no conoce una ubicación en los Países Bajos. Busca por dirección.",
     "list_pending": "Se está creando la lista de números. Inténtalo en unos minutos."
+  },
+  "w": {
+    "group_empty": "Aún no hay grupo",
+    "group_hint": "Añade un grupo de puntos de carga en Dispositivos.",
+    "loading": "Obteniendo datos",
+    "busy": "Alrededor del __pct__% ocupado hacia las __time__",
+    "busy_none": "Aún no hay mediciones para este día.",
+    "price_same": "El mismo precio todo el día",
+    "price_low": "Más barato de __from__ a __to__",
+    "fee_start": "__price__ por iniciar",
+    "fee_minute": "__price__ por minuto",
+    "free": "Libre",
+    "occupied": "Ocupado",
+    "unknown": "Desconocido",
+    "of": "__free__ de __total__ libres",
+    "changed": "Cambió __ago__",
+    "fault": "Avería notificada",
+    "watch": "Avísame",
+    "watching": "Vigilando",
+    "empty": "Aún no hay punto de carga",
+    "empty_hint": "Añade un punto de carga en Dispositivos.",
+    "no_place": "Elige una dirección en los ajustes del widget.",
+    "error": "Sin conexión. Lo volveremos a intentar.",
+    "nearby": "__free__ de __total__ puntos libres",
+    "navigate": "Navegar",
+    "close": "Cerrar",
+    "no_map": "El mapa no está disponible ahora."
+  },
+  "meta": {
+    "lang": "es"
+  },
+  "fault": {
+    "laadt_niet": "no carga",
+    "scherm": "pantalla o luz averiada",
+    "kabel": "cable o conector averiado",
+    "pas": "tarjeta de carga no aceptada",
+    "geblokkeerd": "plaza bloqueada",
+    "defect": "fuera de servicio según el operador"
   },
   "set": {
     "sub": "¿Está libre tu punto de carga público?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Versión: __version__"
-  },
-  "w": {
-    "free": "Libre",
-    "occupied": "Ocupado",
-    "unknown": "Desconocido",
-    "of": "__free__ de __total__ libres",
-    "changed": "Cambió __ago__",
-    "fault": "Avería notificada",
-    "watch": "Avísame",
-    "watching": "Vigilando",
-    "empty": "Aún no hay punto de carga",
-    "empty_hint": "Añade un punto de carga en Dispositivos.",
-    "no_place": "Elige una dirección en los ajustes del widget.",
-    "error": "Sin conexión. Lo volveremos a intentar.",
-    "nearby": "__free__ de __total__ puntos libres",
-    "navigate": "Navegar",
-    "close": "Cerrar",
-    "no_map": "El mapa no está disponible ahora."
   }
 }

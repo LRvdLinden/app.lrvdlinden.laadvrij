@@ -43,5 +43,20 @@
     "pl": "Pierwsze wydanie: Twoja publiczna ładowarka jako urządzenie, z kartami Flow, dwoma widżetami i powiadomieniem o wolnym miejscu.",
     "ko": "첫 정식 버전: 공용 충전소를 기기로 추가하고, Flow 카드와 위젯 두 개, 빈자리 알림을 사용할 수 있습니다.",
     "ar": "الإصدار الأول: نقطة الشحن العامة كجهاز، مع بطاقات Flow وأداتين وتنبيه عند شغور مكان."
+  },
+  "1.0.1": {
+    "en": "New: group several charge points, Flow cards for price, connector type and how long it is full, and widgets for busy hours, today’s price, a group and a small tile.",
+    "nl": "Nieuw: meerdere palen als groep, Flowkaarten voor prijs, stekkertype en hoe lang de paal vol is, en widgets voor drukte, prijs vandaag, een groep en een kleine tegel.",
+    "de": "Neu: mehrere Ladesäulen als Gruppe, Flow-Karten für Preis, Steckertyp und Belegungsdauer sowie Widgets für Stoßzeiten, Preis heute, Gruppe und eine kleine Kachel.",
+    "fr": "Nouveau : regroupez plusieurs bornes, cartes Flow pour le prix, le type de prise et la durée d’occupation, et widgets pour l’affluence, le prix du jour, un groupe et une petite vignette.",
+    "it": "Novità: più colonnine in un gruppo, schede Flow per prezzo, tipo di connettore e durata dell’occupazione, e widget per affluenza, prezzo di oggi, gruppo e un piccolo riquadro.",
+    "sv": "Nytt: gruppera flera laddstolpar, Flow-kort för pris, kontakttyp och hur länge den varit full, samt widgetar för rusningstider, dagens pris, grupp och en liten ruta.",
+    "no": "Nytt: grupper flere ladestasjoner, Flow-kort for pris, kontakttype og hvor lenge den har vært full, og widgeter for travle timer, dagens pris, gruppe og en liten flis.",
+    "es": "Novedades: agrupa varios puntos de carga, tarjetas de Flow para precio, tipo de conector y tiempo completo, y widgets de ocupación, precio de hoy, grupo y un mosaico pequeño.",
+    "da": "Nyt: saml flere ladestandere i en gruppe, Flow-kort for pris, stiktype og hvor længe den har været fuld, og widgets for travle tidspunkter, dagens pris, gruppe og et lille felt.",
+    "ru": "Новое: группа из нескольких станций, карточки Flow для цены, типа разъёма и времени занятости, виджеты загруженности, цены на сегодня, группы и маленькая плитка.",
+    "pl": "Nowość: grupa kilku ładowarek, karty Flow dla ceny, typu złącza i czasu zajętości oraz widżety godzin szczytu, dzisiejszej ceny, grupy i mały kafelek.",
+    "ko": "새 기능: 여러 충전소를 그룹으로 묶기, 가격·커넥터 유형·만석 시간 Flow 카드, 혼잡 시간·오늘의 가격·그룹·작은 타일 위젯.",
+    "ar": "جديد: تجميع عدة نقاط شحن، وبطاقات Flow للسعر ونوع الموصل ومدة الامتلاء، وأدوات لساعات الازدحام وسعر اليوم والمجموعة وبلاطة صغيرة."
   }
 }

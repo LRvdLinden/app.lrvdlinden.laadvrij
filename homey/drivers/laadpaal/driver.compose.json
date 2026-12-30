@@ -31,6 +31,8 @@
     "measure_free_spots",
     "measure_total_spots",
     "measure_charge_price",
+    "measure_charge_start",
+    "measure_charge_minute",
     "measure_charge_power",
     "last_change",
     "alarm_charge_fault"

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { overgang, stil, klok, groepeer, dichtstbij } = require('../lib/regels');
+const { overgang, soortVrij, zakt, groepStand, stil, klok, groepeer, dichtstbij } = require('../lib/regels');
 const { Bron, leesPaal } = require('../lib/bron');
 const { Volger } = require('../lib/volger');
 
@@ -16,6 +16,8 @@ test('overgangen: vrij, vol, prijs en storing', () => {
   assert.deepEqual(overgang(s(0), s(1), nu), ['vrij', 'aantal']);
   assert.deepEqual(overgang(s(1), s(0), nu), ['vol', 'aantal']);
   assert.deepEqual(overgang(s(2), s(1), nu), ['aantal']);
+  assert.deepEqual(overgang(s(1), s(2), nu), ['aantal', 'helemaal']);
+  assert.deepEqual(overgang(s(1, { start: 0, minuut: 0.05 }), s(1, { start: 0.35, minuut: 0.05 }), nu), ['start']);
   assert.deepEqual(overgang(s(1), s(1, { prijs: 0.5, storing: true }), nu), ['prijs', 'storing']);
   assert.deepEqual(overgang(s(1, { prijs: null }), s(1), nu), []);
 });
@@ -58,4 +60,24 @@ test('volger: één verzoek voor buren, rust na een fout, paal verdwenen', async
   t += 60000; await v.ronde(); assert.equal(n, 1, 'nog niet aan de beurt');
   t += 60000; stuk = true; await v.ronde(); assert.equal(n, 2); assert.deepEqual(mis, ['a', 'b']);
   t += 30000; await v.ronde(); assert.equal(n, 2, 'eerst rust'); t += 60000; stuk = false; await v.ronde(); assert.equal(n, 3);
+});
+test('stekkertype: alleen als er van dat type net een vrijkwam', () => {
+  assert.deepEqual(soortVrij({ ccs: [0, 2], type2: [1, 2] }, { ccs: [1, 2], type2: [2, 2] }), ['ccs']);
+  assert.deepEqual(soortVrij(undefined, { ccs: [1, 2] }), []); assert.deepEqual(soortVrij({}, { ccs: [1, 2] }), []);
+});
+test('prijs zakt onder een grens', () => {
+  assert.equal(zakt(0.4, 0.34, 0.35), true); assert.equal(zakt(0.35, 0.34, 0.35), true); assert.equal(zakt(0.34, 0.3, 0.35), false); assert.equal(zakt(null, 0.3, 0.35), false);
+});
+test('groep: vrije palen, laagste prijs van wat vrij is, palen zonder gegevens tellen niet', () => {
+  const g = groepStand([{ naam: 'a', vrij: 0, totaal: 2, prijs: 0.2 }, { naam: 'b', vrij: 1, totaal: 2, prijs: 0.4 }, null, { naam: 'c', vrij: 0, totaal: 0 }]);
+  assert.deepEqual([g.palen, g.vrijePalen, g.vrij, g.totaal, g.prijs, g.eerste.naam], [2, 1, 1, 4, 0.4, 'b']); assert.equal(groepStand([]).prijs, null);
+});
+test('tarief: start, minuut en dagprijzen; een oudere server zonder dagprijzen geeft bekend = false', async () => {
+  const dag = Array(24).fill(0.3); const b = new Bron({ haal: antw({ tarieven: { a: { kwh: 0.44, start: 0.35, minuut: 0.05, dag }, b: { kwh: 0.5, start: 0 } } }) });
+  const t = await b.tarief([{ id: 'p', tarieven: ['a', 'b'] }, { id: 'q', tarieven: ['b'] }]);
+  assert.deepEqual(t.p, { prijs: 0.44, start: 0.35, minuut: 0.05, dag, bekend: true }); assert.deepEqual(t.q, { prijs: 0.5, start: 0, minuut: null, dag: null, bekend: false });
+});
+test('stekkertypes worden opgeteld uit NDW', () => {
+  const f = feat('x', 1); f.properties.availabilities.push({ available: 0, total: 1, connector_type: 'IEC_62196_T2_COMBO', power_max: 150000 }, { available: 1, total: 1, connector_type: 'IEC_62196_T2', power_max: 22000 });
+  assert.deepEqual(leesPaal(f).soorten, { type2: [2, 3], ccs: [0, 1] });
 });

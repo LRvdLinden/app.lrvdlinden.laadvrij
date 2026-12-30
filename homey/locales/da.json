@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "da"
-  },
   "errors": {
+    "no_price": "Prisen på denne ladestander er ukendt.",
     "offline": "Ingen ladestanderdata lige nu. Laadvrij bliver ved med at prøve.",
     "gone": "Denne ladestander er ikke længere i de åbne data.",
     "none_free": "Ingen ledig ladestander fundet i nærheden.",
@@ -10,6 +8,7 @@
     "no_history": "Belægningen ved denne ladestander måles stadig."
   },
   "notify": {
+    "group_free": "Der er en ledig ladestander i **__name__**: __charger__.",
     "free": "Der er en ledig plads ved **__name__** (__free__ af __total__).",
     "watch_free": "Der er en ledig plads ved **__name__**. Du bad om besked.",
     "watch_over": "Der blev ingen plads ledig ved **__name__** på 8 timer. Vi holder ikke længere øje.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** er fuld. **__tip__** er ledig, __distance__ væk.",
     "fault": "Fejl ved **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "lader ikke",
-    "scherm": "skærm eller lampe er i stykker",
-    "kabel": "kabel eller stik er i stykker",
-    "pas": "ladekort virker ikke",
-    "geblokkeerd": "pladsen er blokeret",
-    "defect": "ude af drift ifølge operatøren"
-  },
   "pair": {
+    "group_title": "Vælg ladestandere",
+    "group_pick": "Sæt flueben ved 2 til 20 ladestandere. Homey ser dem så som én enhed.",
+    "group_name": "Navn, for eksempel Vores gade",
+    "group_add": "Tilføj gruppe",
+    "group_min": "Vælg mindst 2 ladestandere.",
     "title": "Find en ladestander",
     "intro": "Alle offentlige ladestandere er i Holland.",
     "near": "I nærheden af min Homey",
@@ -38,6 +34,44 @@
     "all_added": "Du har allerede tilføjet alle ladestandere her.",
     "no_location": "Homey kender ikke en placering i Holland. Søg på adresse.",
     "list_pending": "Nummerlisten bliver lavet. Prøv igen om et par minutter."
+  },
+  "w": {
+    "group_empty": "Ingen gruppe endnu",
+    "group_hint": "Tilføj en ladestandergruppe under Enheder.",
+    "loading": "Henter data",
+    "busy": "Cirka __pct__% optaget omkring __time__",
+    "busy_none": "Der er endnu ikke målt noget for denne dag.",
+    "price_same": "Samme pris hele dagen",
+    "price_low": "Billigst fra __from__ til __to__",
+    "fee_start": "__price__ i startgebyr",
+    "fee_minute": "__price__ pr. minut",
+    "free": "Ledig",
+    "occupied": "Optaget",
+    "unknown": "Ukendt",
+    "of": "__free__ af __total__ ledige",
+    "changed": "Ændret __ago__",
+    "fault": "Fejl meldt",
+    "watch": "Giv mig besked",
+    "watching": "Holder øje",
+    "empty": "Ingen ladestander endnu",
+    "empty_hint": "Tilføj en ladestander under Enheder.",
+    "no_place": "Vælg en adresse i widgettens indstillinger.",
+    "error": "Ingen forbindelse. Vi prøver igen.",
+    "nearby": "__free__ af __total__ ladestandere ledige",
+    "navigate": "Naviger",
+    "close": "Luk",
+    "no_map": "Kortet er ikke tilgængeligt lige nu."
+  },
+  "meta": {
+    "lang": "da"
+  },
+  "fault": {
+    "laadt_niet": "lader ikke",
+    "scherm": "skærm eller lampe er i stykker",
+    "kabel": "kabel eller stik er i stykker",
+    "pas": "ladekort virker ikke",
+    "geblokkeerd": "pladsen er blokeret",
+    "defect": "ude af drift ifølge operatøren"
   },
   "set": {
     "sub": "Er din offentlige ladestander ledig?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Version: __version__"
-  },
-  "w": {
-    "free": "Ledig",
-    "occupied": "Optaget",
-    "unknown": "Ukendt",
-    "of": "__free__ af __total__ ledige",
-    "changed": "Ændret __ago__",
-    "fault": "Fejl meldt",
-    "watch": "Giv mig besked",
-    "watching": "Holder øje",
-    "empty": "Ingen ladestander endnu",
-    "empty_hint": "Tilføj en ladestander under Enheder.",
-    "no_place": "Vælg en adresse i widgettens indstillinger.",
-    "error": "Ingen forbindelse. Vi prøver igen.",
-    "nearby": "__free__ af __total__ ladestandere ledige",
-    "navigate": "Naviger",
-    "close": "Luk",
-    "no_map": "Kortet er ikke tilgængeligt lige nu."
   }
 }

@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "pl"
-  },
   "errors": {
+    "no_price": "Cena tej ładowarki jest nieznana.",
     "offline": "Brak danych o ładowarkach. Laadvrij próbuje dalej.",
     "gone": "Tej ładowarki nie ma już w otwartych danych.",
     "none_free": "Nie znaleziono wolnej ładowarki w pobliżu.",
@@ -10,6 +8,7 @@
     "no_history": "Obłożenie tej ładowarki jest jeszcze mierzone."
   },
   "notify": {
+    "group_free": "W grupie **__name__** jest wolna ładowarka: __charger__.",
     "free": "Wolne miejsce przy **__name__** (__free__ z __total__).",
     "watch_free": "Przy **__name__** jest wolne miejsce. Chciałeś o tym wiedzieć.",
     "watch_over": "Przez 8 godzin przy **__name__** nie zwolniło się miejsce. Kończymy obserwację.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** jest zajęta. Wolna jest **__tip__**, __distance__ dalej.",
     "fault": "Usterka przy **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "nie ładuje",
-    "scherm": "uszkodzony ekran lub lampka",
-    "kabel": "uszkodzony kabel lub wtyczka",
-    "pas": "karta nie działa",
-    "geblokkeerd": "miejsce zablokowane",
-    "defect": "nieczynna według operatora"
-  },
   "pair": {
+    "group_title": "Wybierz ładowarki",
+    "group_pick": "Zaznacz od 2 do 20 ładowarek. Homey zobaczy je jako jedno urządzenie.",
+    "group_name": "Nazwa, na przykład Nasza ulica",
+    "group_add": "Dodaj grupę",
+    "group_min": "Wybierz co najmniej 2 ładowarki.",
     "title": "Znajdź ładowarkę",
     "intro": "Wszystkie publiczne ładowarki są w Holandii.",
     "near": "W pobliżu mojego Homey",
@@ -38,6 +34,44 @@
     "all_added": "Wszystkie ładowarki stąd są już dodane.",
     "no_location": "Homey nie zna lokalizacji w Holandii. Szukaj po adresie.",
     "list_pending": "Lista numerów jest tworzona. Spróbuj za kilka minut."
+  },
+  "w": {
+    "group_empty": "Brak grupy",
+    "group_hint": "Dodaj grupę ładowarek w sekcji Urządzenia.",
+    "loading": "Pobieranie danych",
+    "busy": "Około __time__ zajęte jest mniej więcej __pct__%",
+    "busy_none": "Brak pomiarów dla tego dnia.",
+    "price_same": "Ta sama cena przez cały dzień",
+    "price_low": "Najtaniej od __from__ do __to__",
+    "fee_start": "__price__ za start",
+    "fee_minute": "__price__ za minutę",
+    "free": "Wolna",
+    "occupied": "Zajęta",
+    "unknown": "Nieznany",
+    "of": "wolne __free__ z __total__",
+    "changed": "Zmiana __ago__",
+    "fault": "Zgłoszono usterkę",
+    "watch": "Powiadom mnie",
+    "watching": "Obserwujemy",
+    "empty": "Brak ładowarki",
+    "empty_hint": "Dodaj ładowarkę w sekcji Urządzenia.",
+    "no_place": "Wybierz adres w ustawieniach widżetu.",
+    "error": "Brak połączenia. Spróbujemy ponownie.",
+    "nearby": "Wolne ładowarki: __free__ z __total__",
+    "navigate": "Nawiguj",
+    "close": "Zamknij",
+    "no_map": "Mapa jest teraz niedostępna."
+  },
+  "meta": {
+    "lang": "pl"
+  },
+  "fault": {
+    "laadt_niet": "nie ładuje",
+    "scherm": "uszkodzony ekran lub lampka",
+    "kabel": "uszkodzony kabel lub wtyczka",
+    "pas": "karta nie działa",
+    "geblokkeerd": "miejsce zablokowane",
+    "defect": "nieczynna według operatora"
   },
   "set": {
     "sub": "Czy Twoja publiczna ładowarka jest wolna?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Wersja: __version__"
-  },
-  "w": {
-    "free": "Wolna",
-    "occupied": "Zajęta",
-    "unknown": "Nieznany",
-    "of": "wolne __free__ z __total__",
-    "changed": "Zmiana __ago__",
-    "fault": "Zgłoszono usterkę",
-    "watch": "Powiadom mnie",
-    "watching": "Obserwujemy",
-    "empty": "Brak ładowarki",
-    "empty_hint": "Dodaj ładowarkę w sekcji Urządzenia.",
-    "no_place": "Wybierz adres w ustawieniach widżetu.",
-    "error": "Brak połączenia. Spróbujemy ponownie.",
-    "nearby": "Wolne ładowarki: __free__ z __total__",
-    "navigate": "Nawiguj",
-    "close": "Zamknij",
-    "no_map": "Mapa jest teraz niedostępna."
   }
 }

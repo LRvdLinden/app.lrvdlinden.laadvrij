@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "app.lrvdlinden.laadvrij",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": ">=12.3.0",
   "sdk": 3,
   "platforms": [
@@ -174,6 +174,148 @@
   },
   "flow": {
     "triggers": [
+      {
+        "id": "all_free",
+        "title": {
+          "en": "The charge point is completely free",
+          "nl": "De laadpaal is helemaal vrij",
+          "de": "Die Ladesäule ist komplett frei",
+          "fr": "La borne est entièrement libre",
+          "it": "La colonnina è completamente libera",
+          "sv": "Laddstolpen är helt ledig",
+          "no": "Ladestasjonen er helt ledig",
+          "es": "El punto de carga está totalmente libre",
+          "da": "Ladestanderen er helt ledig",
+          "ru": "Станция полностью свободна",
+          "pl": "Ładowarka jest całkowicie wolna",
+          "ko": "충전소가 완전히 비었을 때",
+          "ar": "نقطة الشحن شاغرة بالكامل"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "free",
+            "type": "number",
+            "title": {
+              "en": "Free spots",
+              "nl": "Vrije plekken",
+              "de": "Freie Plätze",
+              "fr": "Places libres",
+              "it": "Posti liberi",
+              "sv": "Lediga platser",
+              "no": "Ledige plasser",
+              "es": "Plazas libres",
+              "da": "Ledige pladser",
+              "ru": "Свободные места",
+              "pl": "Wolne miejsca",
+              "ko": "빈자리",
+              "ar": "الأماكن الشاغرة"
+            },
+            "example": 1
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "title": {
+              "en": "Total spots",
+              "nl": "Plekken totaal",
+              "de": "Plätze gesamt",
+              "fr": "Places au total",
+              "it": "Posti totali",
+              "sv": "Platser totalt",
+              "no": "Plasser totalt",
+              "es": "Plazas en total",
+              "da": "Pladser i alt",
+              "ru": "Всего мест",
+              "pl": "Miejsca łącznie",
+              "ko": "전체 자리",
+              "ar": "إجمالي الأماكن"
+            },
+            "example": 2
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "example": 0.37
+          },
+          {
+            "name": "link",
+            "type": "string",
+            "title": {
+              "en": "Route link",
+              "nl": "Routelink",
+              "de": "Routenlink",
+              "fr": "Lien d’itinéraire",
+              "it": "Link al percorso",
+              "sv": "Ruttlänk",
+              "no": "Rutelenke",
+              "es": "Enlace a la ruta",
+              "da": "Rutelink",
+              "ru": "Ссылка на маршрут",
+              "pl": "Link do trasy",
+              "ko": "경로 링크",
+              "ar": "رابط المسار"
+            },
+            "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+          }
+        ]
+      },
       {
         "id": "charger_full",
         "title": {
@@ -536,6 +678,568 @@
         ]
       },
       {
+        "id": "full_for",
+        "title": {
+          "en": "The charge point has been full for a while",
+          "nl": "De laadpaal is al een tijd vol",
+          "de": "Die Ladesäule ist schon länger voll belegt",
+          "fr": "La borne est complète depuis un moment",
+          "it": "La colonnina è al completo da un po’",
+          "sv": "Laddstolpen har varit full ett tag",
+          "no": "Ladestasjonen har vært full en stund",
+          "es": "El punto de carga lleva un rato completo",
+          "da": "Ladestanderen har været fuld et stykke tid",
+          "ru": "Станция занята уже некоторое время",
+          "pl": "Ładowarka jest zajęta od dłuższego czasu",
+          "ko": "충전소가 한동안 만석일 때",
+          "ar": "نقطة الشحن ممتلئة منذ مدة"
+        },
+        "titleFormatted": {
+          "en": "The charge point has been full for [[minutes]] minutes",
+          "nl": "De laadpaal is [[minutes]] minuten vol",
+          "de": "Die Ladesäule ist seit [[minutes]] Minuten voll belegt",
+          "fr": "La borne est complète depuis [[minutes]] minutes",
+          "it": "La colonnina è al completo da [[minutes]] minuti",
+          "sv": "Laddstolpen har varit full i [[minutes]] minuter",
+          "no": "Ladestasjonen har vært full i [[minutes]] minutter",
+          "es": "El punto de carga lleva [[minutes]] minutos completo",
+          "da": "Ladestanderen har været fuld i [[minutes]] minutter",
+          "ru": "Станция занята уже [[minutes]] минут",
+          "pl": "Ładowarka jest zajęta od [[minutes]] minut",
+          "ko": "충전소가 [[minutes]]분 동안 만석일 때",
+          "ar": "نقطة الشحن ممتلئة منذ [[minutes]] دقيقة"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "minutes",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten",
+              "de": "Minuten",
+              "fr": "Minutes",
+              "it": "Minuti",
+              "sv": "Minuter",
+              "no": "Minutter",
+              "es": "Minutos",
+              "da": "Minutter",
+              "ru": "Минуты",
+              "pl": "Minuty",
+              "ko": "분",
+              "ar": "الدقائق"
+            },
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "value": 60
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "title": {
+              "en": "Minutes full",
+              "nl": "Minuten vol",
+              "de": "Minuten voll belegt",
+              "fr": "Minutes complète",
+              "it": "Minuti al completo",
+              "sv": "Minuter full",
+              "no": "Minutter full",
+              "es": "Minutos completo",
+              "da": "Minutter fuld",
+              "ru": "Минут занята",
+              "pl": "Minuty zajętości",
+              "ko": "만석 시간(분)",
+              "ar": "دقائق الامتلاء"
+            },
+            "example": 60
+          }
+        ]
+      },
+      {
+        "id": "group_free",
+        "title": {
+          "en": "A charge point in the group became free",
+          "nl": "Er is een paal in de groep vrij",
+          "de": "Eine Ladesäule der Gruppe ist frei",
+          "fr": "Une borne du groupe s’est libérée",
+          "it": "Si è liberata una colonnina del gruppo",
+          "sv": "En laddstolpe i gruppen blev ledig",
+          "no": "En ladestasjon i gruppen ble ledig",
+          "es": "Ha quedado libre un punto del grupo",
+          "da": "En ladestander i gruppen blev ledig",
+          "ru": "В группе освободилась станция",
+          "pl": "W grupie zwolniła się ładowarka",
+          "ko": "그룹의 충전소가 비었을 때",
+          "ar": "شغرت نقطة شحن في المجموعة"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=groep",
+            "title": {
+              "en": "Charge point group",
+              "nl": "Laadpleingroep",
+              "de": "Ladesäulengruppe",
+              "fr": "Groupe de bornes",
+              "it": "Gruppo di colonnine",
+              "sv": "Laddstolpsgrupp",
+              "no": "Ladestasjonsgruppe",
+              "es": "Grupo de puntos de carga",
+              "da": "Ladestandergruppe",
+              "ru": "Группа станций",
+              "pl": "Grupa ładowarek",
+              "ko": "충전소 그룹",
+              "ar": "مجموعة نقاط الشحن"
+            }
+          }
+        ],
+        "hint": {
+          "en": "Starts when the whole group was full and there is room again.",
+          "nl": "Start als de hele groep vol was en er weer plek is.",
+          "de": "Startet, wenn die ganze Gruppe voll war und wieder Platz ist.",
+          "fr": "Se déclenche quand tout le groupe était complet et qu’une place se libère.",
+          "it": "Si avvia quando tutto il gruppo era al completo e torna un posto.",
+          "sv": "Startar när hela gruppen var full och det finns plats igen.",
+          "no": "Starter når hele gruppen var full og det er plass igjen.",
+          "es": "Se activa cuando todo el grupo estaba completo y vuelve a haber plaza.",
+          "da": "Starter, når hele gruppen var fuld, og der er plads igen.",
+          "ru": "Срабатывает, когда вся группа была занята и место появилось.",
+          "pl": "Uruchamia się, gdy cała grupa była zajęta i znów jest miejsce.",
+          "ko": "그룹 전체가 만석이었다가 자리가 나면 시작됩니다.",
+          "ar": "يبدأ عندما كانت المجموعة كلها ممتلئة وشغر مكان."
+        },
+        "tokens": [
+          {
+            "name": "group",
+            "type": "string",
+            "title": {
+              "en": "Group",
+              "nl": "Groep",
+              "de": "Gruppe",
+              "fr": "Groupe",
+              "it": "Gruppo",
+              "sv": "Grupp",
+              "no": "Gruppe",
+              "es": "Grupo",
+              "da": "Gruppe",
+              "ru": "Группа",
+              "pl": "Grupa",
+              "ko": "그룹",
+              "ar": "المجموعة"
+            },
+            "example": "Onze straat"
+          },
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "free_chargers",
+            "type": "number",
+            "title": {
+              "en": "Free charge points",
+              "nl": "Vrije laadpalen",
+              "de": "Freie Ladesäulen",
+              "fr": "Bornes libres",
+              "it": "Colonnine libere",
+              "sv": "Lediga laddstolpar",
+              "no": "Ledige ladestasjoner",
+              "es": "Puntos de carga libres",
+              "da": "Ledige ladestandere",
+              "ru": "Свободные станции",
+              "pl": "Wolne ładowarki",
+              "ko": "빈 충전소",
+              "ar": "نقاط الشحن الشاغرة"
+            },
+            "example": 1
+          },
+          {
+            "name": "free",
+            "type": "number",
+            "title": {
+              "en": "Free spots",
+              "nl": "Vrije plekken",
+              "de": "Freie Plätze",
+              "fr": "Places libres",
+              "it": "Posti liberi",
+              "sv": "Lediga platser",
+              "no": "Ledige plasser",
+              "es": "Plazas libres",
+              "da": "Ledige pladser",
+              "ru": "Свободные места",
+              "pl": "Wolne miejsca",
+              "ko": "빈자리",
+              "ar": "الأماكن الشاغرة"
+            },
+            "example": 1
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "example": 0.37
+          },
+          {
+            "name": "link",
+            "type": "string",
+            "title": {
+              "en": "Route link",
+              "nl": "Routelink",
+              "de": "Routenlink",
+              "fr": "Lien d’itinéraire",
+              "it": "Link al percorso",
+              "sv": "Ruttlänk",
+              "no": "Rutelenke",
+              "es": "Enlace a la ruta",
+              "da": "Rutelink",
+              "ru": "Ссылка на маршрут",
+              "pl": "Link do trasy",
+              "ko": "경로 링크",
+              "ar": "رابط المسار"
+            },
+            "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+          }
+        ]
+      },
+      {
+        "id": "group_full",
+        "title": {
+          "en": "All charge points in the group are full",
+          "nl": "Alle palen in de groep zijn vol",
+          "de": "Alle Ladesäulen der Gruppe sind belegt",
+          "fr": "Toutes les bornes du groupe sont complètes",
+          "it": "Tutte le colonnine del gruppo sono al completo",
+          "sv": "Alla laddstolpar i gruppen är fulla",
+          "no": "Alle ladestasjonene i gruppen er fulle",
+          "es": "Todos los puntos del grupo están completos",
+          "da": "Alle ladestandere i gruppen er fulde",
+          "ru": "Все станции группы заняты",
+          "pl": "Wszystkie ładowarki w grupie są zajęte",
+          "ko": "그룹의 모든 충전소가 만석일 때",
+          "ar": "كل نقاط الشحن في المجموعة ممتلئة"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=groep",
+            "title": {
+              "en": "Charge point group",
+              "nl": "Laadpleingroep",
+              "de": "Ladesäulengruppe",
+              "fr": "Groupe de bornes",
+              "it": "Gruppo di colonnine",
+              "sv": "Laddstolpsgrupp",
+              "no": "Ladestasjonsgruppe",
+              "es": "Grupo de puntos de carga",
+              "da": "Ladestandergruppe",
+              "ru": "Группа станций",
+              "pl": "Grupa ładowarek",
+              "ko": "충전소 그룹",
+              "ar": "مجموعة نقاط الشحن"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "group",
+            "type": "string",
+            "title": {
+              "en": "Group",
+              "nl": "Groep",
+              "de": "Gruppe",
+              "fr": "Groupe",
+              "it": "Gruppo",
+              "sv": "Grupp",
+              "no": "Gruppe",
+              "es": "Grupo",
+              "da": "Gruppe",
+              "ru": "Группа",
+              "pl": "Grupa",
+              "ko": "그룹",
+              "ar": "المجموعة"
+            },
+            "example": "Onze straat"
+          }
+        ]
+      },
+      {
+        "id": "minute_fee_changed",
+        "title": {
+          "en": "The price per minute changed",
+          "nl": "De prijs per minuut is veranderd",
+          "de": "Der Preis pro Minute hat sich geändert",
+          "fr": "Le prix par minute a changé",
+          "it": "Il prezzo al minuto è cambiato",
+          "sv": "Priset per minut ändrades",
+          "no": "Prisen per minutt endret seg",
+          "es": "Ha cambiado el precio por minuto",
+          "da": "Prisen pr. minut ændrede sig",
+          "ru": "Изменилась цена за минуту",
+          "pl": "Zmieniła się cena za minutę",
+          "ko": "분당 가격이 바뀌었을 때",
+          "ar": "تغيّر السعر لكل دقيقة"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "minute_fee",
+            "type": "number",
+            "title": {
+              "en": "Price per minute",
+              "nl": "Prijs per minuut",
+              "de": "Preis pro Minute",
+              "fr": "Prix par minute",
+              "it": "Prezzo al minuto",
+              "sv": "Pris per minut",
+              "no": "Pris per minutt",
+              "es": "Precio por minuto",
+              "da": "Pris pr. minut",
+              "ru": "Цена за минуту",
+              "pl": "Cena za minutę",
+              "ko": "분당 가격",
+              "ar": "السعر لكل دقيقة"
+            },
+            "example": 0.05
+          }
+        ]
+      },
+      {
+        "id": "price_below",
+        "title": {
+          "en": "The price per kWh drops below a value",
+          "nl": "De prijs per kWh zakt onder een bedrag",
+          "de": "Der Preis pro kWh fällt unter einen Wert",
+          "fr": "Le prix par kWh passe sous un montant",
+          "it": "Il prezzo per kWh scende sotto un valore",
+          "sv": "Priset per kWh sjunker under ett belopp",
+          "no": "Prisen per kWh faller under et beløp",
+          "es": "El precio por kWh baja de un valor",
+          "da": "Prisen pr. kWh falder til under et beløb",
+          "ru": "Цена за кВт⋅ч опускается ниже значения",
+          "pl": "Cena za kWh spada poniżej kwoty",
+          "ko": "kWh당 가격이 금액 아래로 떨어질 때",
+          "ar": "ينخفض السعر لكل كيلوواط ساعة عن قيمة"
+        },
+        "titleFormatted": {
+          "en": "The price per kWh drops below [[price]]",
+          "nl": "De prijs per kWh zakt onder [[price]]",
+          "de": "Der Preis pro kWh fällt unter [[price]]",
+          "fr": "Le prix par kWh passe sous [[price]]",
+          "it": "Il prezzo per kWh scende sotto [[price]]",
+          "sv": "Priset per kWh sjunker under [[price]]",
+          "no": "Prisen per kWh faller under [[price]]",
+          "es": "El precio por kWh baja de [[price]]",
+          "da": "Prisen pr. kWh falder til under [[price]]",
+          "ru": "Цена за кВт⋅ч опускается ниже [[price]]",
+          "pl": "Cena za kWh spada poniżej [[price]]",
+          "ko": "kWh당 가격이 [[price]] 아래로 떨어질 때",
+          "ar": "ينخفض السعر لكل كيلوواط ساعة عن [[price]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 0.01,
+            "value": 0.35,
+            "units": "€"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "example": 0.37
+          }
+        ]
+      },
+      {
         "id": "price_changed",
         "title": {
           "en": "The price changed",
@@ -758,9 +1462,519 @@
             "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
           }
         ]
+      },
+      {
+        "id": "start_fee_changed",
+        "title": {
+          "en": "The start fee changed",
+          "nl": "Het starttarief is veranderd",
+          "de": "Die Startgebühr hat sich geändert",
+          "fr": "Les frais de démarrage ont changé",
+          "it": "Il costo di avvio è cambiato",
+          "sv": "Startavgiften ändrades",
+          "no": "Startavgiften endret seg",
+          "es": "Ha cambiado la tarifa de inicio",
+          "da": "Startgebyret ændrede sig",
+          "ru": "Изменилась плата за старт",
+          "pl": "Zmieniła się opłata startowa",
+          "ko": "시작 요금이 바뀌었을 때",
+          "ar": "تغيّرت رسوم البدء"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "start_fee",
+            "type": "number",
+            "title": {
+              "en": "Start fee",
+              "nl": "Starttarief",
+              "de": "Startgebühr",
+              "fr": "Frais de démarrage",
+              "it": "Costo di avvio",
+              "sv": "Startavgift",
+              "no": "Startavgift",
+              "es": "Tarifa de inicio",
+              "da": "Startgebyr",
+              "ru": "Плата за старт",
+              "pl": "Opłata startowa",
+              "ko": "시작 요금",
+              "ar": "رسوم البدء"
+            },
+            "example": 0.35
+          }
+        ]
+      },
+      {
+        "id": "type_free",
+        "title": {
+          "en": "A connector of a type became free",
+          "nl": "Een stekker van een type komt vrij",
+          "de": "Ein Stecker eines Typs wird frei",
+          "fr": "Une prise d’un type se libère",
+          "it": "Si libera un connettore di un tipo",
+          "sv": "En kontakt av en typ blev ledig",
+          "no": "En kontakt av en type ble ledig",
+          "es": "Queda libre un conector de un tipo",
+          "da": "Et stik af en type blev ledigt",
+          "ru": "Освободился разъём определённого типа",
+          "pl": "Zwolniło się złącze danego typu",
+          "ko": "특정 유형의 커넥터가 비었을 때",
+          "ar": "شغر موصل من نوع معيّن"
+        },
+        "titleFormatted": {
+          "en": "A [[type]] connector became free",
+          "nl": "Een [[type]]-stekker komt vrij",
+          "de": "Ein [[type]]-Stecker wird frei",
+          "fr": "Une prise [[type]] se libère",
+          "it": "Si libera un connettore [[type]]",
+          "sv": "En [[type]]-kontakt blev ledig",
+          "no": "En [[type]]-kontakt ble ledig",
+          "es": "Queda libre un conector [[type]]",
+          "da": "Et [[type]]-stik blev ledigt",
+          "ru": "Освободился разъём [[type]]",
+          "pl": "Zwolniło się złącze [[type]]",
+          "ko": "[[type]] 커넥터가 비었을 때",
+          "ar": "شغر موصل [[type]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Connector",
+              "nl": "Stekker",
+              "de": "Stecker",
+              "fr": "Prise",
+              "it": "Connettore",
+              "sv": "Kontakt",
+              "no": "Kontakt",
+              "es": "Conector",
+              "da": "Stik",
+              "ru": "Разъём",
+              "pl": "Złącze",
+              "ko": "커넥터",
+              "ar": "الموصل"
+            },
+            "values": [
+              {
+                "id": "ccs",
+                "title": {
+                  "en": "CCS",
+                  "nl": "CCS",
+                  "de": "CCS",
+                  "fr": "CCS",
+                  "it": "CCS",
+                  "sv": "CCS",
+                  "no": "CCS",
+                  "es": "CCS",
+                  "da": "CCS",
+                  "ru": "CCS",
+                  "pl": "CCS",
+                  "ko": "CCS",
+                  "ar": "CCS"
+                }
+              },
+              {
+                "id": "chademo",
+                "title": {
+                  "en": "CHAdeMO",
+                  "nl": "CHAdeMO",
+                  "de": "CHAdeMO",
+                  "fr": "CHAdeMO",
+                  "it": "CHAdeMO",
+                  "sv": "CHAdeMO",
+                  "no": "CHAdeMO",
+                  "es": "CHAdeMO",
+                  "da": "CHAdeMO",
+                  "ru": "CHAdeMO",
+                  "pl": "CHAdeMO",
+                  "ko": "CHAdeMO",
+                  "ar": "CHAdeMO"
+                }
+              },
+              {
+                "id": "type2",
+                "title": {
+                  "en": "Type 2",
+                  "nl": "Type 2",
+                  "de": "Type 2",
+                  "fr": "Type 2",
+                  "it": "Type 2",
+                  "sv": "Type 2",
+                  "no": "Type 2",
+                  "es": "Type 2",
+                  "da": "Type 2",
+                  "ru": "Type 2",
+                  "pl": "Type 2",
+                  "ko": "Type 2",
+                  "ar": "Type 2"
+                }
+              }
+            ]
+          }
+        ],
+        "tokens": [
+          {
+            "name": "charger",
+            "type": "string",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            },
+            "example": "Lindelaan 12"
+          },
+          {
+            "name": "free",
+            "type": "number",
+            "title": {
+              "en": "Free spots",
+              "nl": "Vrije plekken",
+              "de": "Freie Plätze",
+              "fr": "Places libres",
+              "it": "Posti liberi",
+              "sv": "Lediga platser",
+              "no": "Ledige plasser",
+              "es": "Plazas libres",
+              "da": "Ledige pladser",
+              "ru": "Свободные места",
+              "pl": "Wolne miejsca",
+              "ko": "빈자리",
+              "ar": "الأماكن الشاغرة"
+            },
+            "example": 1
+          },
+          {
+            "name": "total",
+            "type": "number",
+            "title": {
+              "en": "Total spots",
+              "nl": "Plekken totaal",
+              "de": "Plätze gesamt",
+              "fr": "Places au total",
+              "it": "Posti totali",
+              "sv": "Platser totalt",
+              "no": "Plasser totalt",
+              "es": "Plazas en total",
+              "da": "Pladser i alt",
+              "ru": "Всего мест",
+              "pl": "Miejsca łącznie",
+              "ko": "전체 자리",
+              "ar": "إجمالي الأماكن"
+            },
+            "example": 2
+          },
+          {
+            "name": "price",
+            "type": "number",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "example": 0.37
+          },
+          {
+            "name": "link",
+            "type": "string",
+            "title": {
+              "en": "Route link",
+              "nl": "Routelink",
+              "de": "Routenlink",
+              "fr": "Lien d’itinéraire",
+              "it": "Link al percorso",
+              "sv": "Ruttlänk",
+              "no": "Rutelenke",
+              "es": "Enlace a la ruta",
+              "da": "Rutelink",
+              "ru": "Ссылка на маршрут",
+              "pl": "Link do trasy",
+              "ko": "경로 링크",
+              "ar": "رابط المسار"
+            },
+            "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+          }
+        ]
       }
     ],
     "conditions": [
+      {
+        "id": "all_free",
+        "title": {
+          "en": "The charge point !{{is|is not}} completely free",
+          "nl": "De laadpaal is !{{|niet}} helemaal vrij",
+          "de": "Die Ladesäule ist !{{|nicht}} komplett frei",
+          "fr": "La borne !{{est|n’est pas}} entièrement libre",
+          "it": "La colonnina !{{è|non è}} completamente libera",
+          "sv": "Laddstolpen är !{{|inte}} helt ledig",
+          "no": "Ladestasjonen er !{{|ikke}} helt ledig",
+          "es": "El punto de carga !{{está|no está}} totalmente libre",
+          "da": "Ladestanderen er !{{|ikke}} helt ledig",
+          "ru": "Станция !{{|не}} полностью свободна",
+          "pl": "Ładowarka !{{jest|nie jest}} całkowicie wolna",
+          "ko": "충전소가 완전히 !{{비어 있음|비어 있지 않음}}",
+          "ar": "نقطة الشحن !{{شاغرة|ليست شاغرة}} بالكامل"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ]
+      },
+      {
+        "id": "full_longer",
+        "title": {
+          "en": "The charge point has !{{|not}} been full for longer than a while",
+          "nl": "De laadpaal is !{{|niet}} al een tijd vol",
+          "de": "Die Ladesäule ist !{{|nicht}} schon länger voll belegt",
+          "fr": "La borne !{{est|n’est pas}} complète depuis un moment",
+          "it": "La colonnina !{{è|non è}} al completo da un po’",
+          "sv": "Laddstolpen har !{{|inte}} varit full ett tag",
+          "no": "Ladestasjonen har !{{|ikke}} vært full en stund",
+          "es": "El punto de carga !{{lleva|no lleva}} un rato completo",
+          "da": "Ladestanderen har !{{|ikke}} været fuld et stykke tid",
+          "ru": "Станция !{{|не}} занята уже некоторое время",
+          "pl": "Ładowarka !{{jest|nie jest}} zajęta od dłuższego czasu",
+          "ko": "충전소가 한동안 !{{만석임|만석이 아님}}",
+          "ar": "نقطة الشحن !{{ممتلئة|ليست ممتلئة}} منذ مدة"
+        },
+        "titleFormatted": {
+          "en": "The charge point has !{{|not}} been full for at least [[minutes]] minutes",
+          "nl": "De laadpaal is !{{|niet}} minstens [[minutes]] minuten vol",
+          "de": "Die Ladesäule ist !{{|nicht}} seit mindestens [[minutes]] Minuten voll belegt",
+          "fr": "La borne !{{est|n’est pas}} complète depuis au moins [[minutes]] minutes",
+          "it": "La colonnina !{{è|non è}} al completo da almeno [[minutes]] minuti",
+          "sv": "Laddstolpen har !{{|inte}} varit full i minst [[minutes]] minuter",
+          "no": "Ladestasjonen har !{{|ikke}} vært full i minst [[minutes]] minutter",
+          "es": "El punto de carga !{{lleva|no lleva}} al menos [[minutes]] minutos completo",
+          "da": "Ladestanderen har !{{|ikke}} været fuld i mindst [[minutes]] minutter",
+          "ru": "Станция !{{|не}} занята не менее [[minutes]] минут",
+          "pl": "Ładowarka !{{jest|nie jest}} zajęta od co najmniej [[minutes]] minut",
+          "ko": "충전소가 [[minutes]]분 이상 !{{만석임|만석이 아님}}",
+          "ar": "نقطة الشحن !{{ممتلئة|ليست ممتلئة}} منذ [[minutes]] دقيقة على الأقل"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "minutes",
+            "title": {
+              "en": "Minutes",
+              "nl": "Minuten",
+              "de": "Minuten",
+              "fr": "Minutes",
+              "it": "Minuti",
+              "sv": "Minuter",
+              "no": "Minutter",
+              "es": "Minutos",
+              "da": "Minutter",
+              "ru": "Минуты",
+              "pl": "Minuty",
+              "ko": "분",
+              "ar": "الدقائق"
+            },
+            "min": 1,
+            "max": 1440,
+            "step": 1,
+            "value": 60
+          }
+        ]
+      },
+      {
+        "id": "group_is_free",
+        "title": {
+          "en": "!{{At least|Fewer than}} a number of charge points in the group are free",
+          "nl": "!{{Minstens|Minder dan}} een aantal palen in de groep vrij",
+          "de": "!{{Mindestens|Weniger als}} eine Anzahl Ladesäulen der Gruppe frei",
+          "fr": "!{{Au moins|Moins de}} un nombre de bornes du groupe libres",
+          "it": "!{{Almeno|Meno di}} un numero di colonnine del gruppo libere",
+          "sv": "!{{Minst|Färre än}} ett antal laddstolpar i gruppen lediga",
+          "no": "!{{Minst|Færre enn}} et antall ladestasjoner i gruppen ledige",
+          "es": "!{{Al menos|Menos de}} un número de puntos del grupo libres",
+          "da": "!{{Mindst|Færre end}} et antal ladestandere i gruppen ledige",
+          "ru": "В группе свободно !{{не менее|менее}} заданного числа станций",
+          "pl": "W grupie !{{co najmniej|mniej niż}} podana liczba wolnych ładowarek",
+          "ko": "그룹의 빈 충전소가 지정한 수 !{{이상|미만}}",
+          "ar": "!{{على الأقل|أقل من}} عدد من نقاط المجموعة شاغرة"
+        },
+        "titleFormatted": {
+          "en": "!{{At least|Fewer than}} [[count]] charge points in the group are free",
+          "nl": "!{{Minstens|Minder dan}} [[count]] palen in de groep vrij",
+          "de": "!{{Mindestens|Weniger als}} [[count]] Ladesäulen der Gruppe frei",
+          "fr": "!{{Au moins|Moins de}} [[count]] bornes du groupe libres",
+          "it": "!{{Almeno|Meno di}} [[count]] colonnine del gruppo libere",
+          "sv": "!{{Minst|Färre än}} [[count]] laddstolpar i gruppen lediga",
+          "no": "!{{Minst|Færre enn}} [[count]] ladestasjoner i gruppen ledige",
+          "es": "!{{Al menos|Menos de}} [[count]] puntos del grupo libres",
+          "da": "!{{Mindst|Færre end}} [[count]] ladestandere i gruppen ledige",
+          "ru": "В группе свободно !{{не менее|менее}} [[count]] станций",
+          "pl": "W grupie !{{co najmniej|mniej niż}} [[count]] wolnych ładowarek",
+          "ko": "그룹의 빈 충전소 [[count]]개 !{{이상|미만}}",
+          "ar": "!{{على الأقل|أقل من}} [[count]] من نقاط المجموعة شاغرة"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=groep",
+            "title": {
+              "en": "Charge point group",
+              "nl": "Laadpleingroep",
+              "de": "Ladesäulengruppe",
+              "fr": "Groupe de bornes",
+              "it": "Gruppo di colonnine",
+              "sv": "Laddstolpsgrupp",
+              "no": "Ladestasjonsgruppe",
+              "es": "Grupo de puntos de carga",
+              "da": "Ladestandergruppe",
+              "ru": "Группа станций",
+              "pl": "Grupa ładowarek",
+              "ko": "충전소 그룹",
+              "ar": "مجموعة نقاط الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "count",
+            "title": {
+              "en": "Charge points",
+              "nl": "Laadpalen",
+              "de": "Ladesäulen",
+              "fr": "Bornes",
+              "it": "Colonnine",
+              "sv": "Laddstolpar",
+              "no": "Ladestasjoner",
+              "es": "Puntos de carga",
+              "da": "Ladestandere",
+              "ru": "Станции",
+              "pl": "Ładowarki",
+              "ko": "충전소",
+              "ar": "نقاط الشحن"
+            },
+            "min": 1,
+            "max": 20,
+            "step": 1,
+            "value": 1
+          }
+        ]
+      },
       {
         "id": "is_free",
         "title": {
@@ -876,6 +2090,413 @@
               "ko": "자리",
               "ar": "الأماكن"
             }
+          }
+        ]
+      },
+      {
+        "id": "minute_fee_lower",
+        "title": {
+          "en": "Price per minute is !{{lower|not lower}} than a value",
+          "nl": "Prijs per minuut is !{{lager|niet lager}} dan een bedrag",
+          "de": "Preis pro Minute ist !{{niedriger|nicht niedriger}} als ein Wert",
+          "fr": "Prix par minute !{{inférieur|non inférieur}} à un montant",
+          "it": "Prezzo al minuto !{{inferiore|non inferiore}} a un valore",
+          "sv": "Pris per minut är !{{lägre|inte lägre}} än ett belopp",
+          "no": "Pris per minutt er !{{lavere|ikke lavere}} enn et beløp",
+          "es": "Precio por minuto !{{inferior|no inferior}} a un valor",
+          "da": "Pris pr. minut er !{{lavere|ikke lavere}} end et beløb",
+          "ru": "Цена за минуту !{{ниже|не ниже}} значения",
+          "pl": "Cena za minutę !{{poniżej|nie poniżej}} kwoty",
+          "ko": "분당 가격: 금액 !{{미만|이상}}",
+          "ar": "السعر لكل دقيقة !{{أقل|ليس أقل}} من قيمة"
+        },
+        "titleFormatted": {
+          "en": "Price per minute is !{{lower|not lower}} than [[price]]",
+          "nl": "Prijs per minuut is !{{lager|niet lager}} dan [[price]]",
+          "de": "Preis pro Minute ist !{{niedriger|nicht niedriger}} als [[price]]",
+          "fr": "Prix par minute !{{inférieur|non inférieur}} à [[price]]",
+          "it": "Prezzo al minuto !{{inferiore|non inferiore}} a [[price]]",
+          "sv": "Pris per minut är !{{lägre|inte lägre}} än [[price]]",
+          "no": "Pris per minutt er !{{lavere|ikke lavere}} enn [[price]]",
+          "es": "Precio por minuto !{{inferior|no inferior}} a [[price]]",
+          "da": "Pris pr. minut er !{{lavere|ikke lavere}} end [[price]]",
+          "ru": "Цена за минуту !{{ниже|не ниже}} [[price]]",
+          "pl": "Cena za minutę !{{poniżej|nie poniżej}} [[price]]",
+          "ko": "분당 가격: [[price]] !{{미만|이상}}",
+          "ar": "السعر لكل دقيقة !{{أقل|ليس أقل}} من [[price]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price per minute",
+              "nl": "Prijs per minuut",
+              "de": "Preis pro Minute",
+              "fr": "Prix par minute",
+              "it": "Prezzo al minuto",
+              "sv": "Pris per minut",
+              "no": "Pris per minutt",
+              "es": "Precio por minuto",
+              "da": "Pris pr. minut",
+              "ru": "Цена за минуту",
+              "pl": "Cena za minutę",
+              "ko": "분당 가격",
+              "ar": "السعر لكل دقيقة"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 0.001,
+            "value": 0.05,
+            "units": "€"
+          }
+        ]
+      },
+      {
+        "id": "price_lower",
+        "title": {
+          "en": "Price per kWh is !{{lower|not lower}} than a value",
+          "nl": "Prijs per kWh is !{{lager|niet lager}} dan een bedrag",
+          "de": "Preis pro kWh ist !{{niedriger|nicht niedriger}} als ein Wert",
+          "fr": "Prix par kWh !{{inférieur|non inférieur}} à un montant",
+          "it": "Prezzo per kWh !{{inferiore|non inferiore}} a un valore",
+          "sv": "Pris per kWh är !{{lägre|inte lägre}} än ett belopp",
+          "no": "Pris per kWh er !{{lavere|ikke lavere}} enn et beløp",
+          "es": "Precio por kWh !{{inferior|no inferior}} a un valor",
+          "da": "Pris pr. kWh er !{{lavere|ikke lavere}} end et beløb",
+          "ru": "Цена за кВт⋅ч !{{ниже|не ниже}} значения",
+          "pl": "Cena za kWh !{{poniżej|nie poniżej}} kwoty",
+          "ko": "kWh당 가격: 금액 !{{미만|이상}}",
+          "ar": "السعر لكل كيلوواط ساعة !{{أقل|ليس أقل}} من قيمة"
+        },
+        "titleFormatted": {
+          "en": "Price per kWh is !{{lower|not lower}} than [[price]]",
+          "nl": "Prijs per kWh is !{{lager|niet lager}} dan [[price]]",
+          "de": "Preis pro kWh ist !{{niedriger|nicht niedriger}} als [[price]]",
+          "fr": "Prix par kWh !{{inférieur|non inférieur}} à [[price]]",
+          "it": "Prezzo per kWh !{{inferiore|non inferiore}} a [[price]]",
+          "sv": "Pris per kWh är !{{lägre|inte lägre}} än [[price]]",
+          "no": "Pris per kWh er !{{lavere|ikke lavere}} enn [[price]]",
+          "es": "Precio por kWh !{{inferior|no inferior}} a [[price]]",
+          "da": "Pris pr. kWh er !{{lavere|ikke lavere}} end [[price]]",
+          "ru": "Цена за кВт⋅ч !{{ниже|не ниже}} [[price]]",
+          "pl": "Cena za kWh !{{poniżej|nie poniżej}} [[price]]",
+          "ko": "kWh당 가격: [[price]] !{{미만|이상}}",
+          "ar": "السعر لكل كيلوواط ساعة !{{أقل|ليس أقل}} من [[price]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Price per kWh",
+              "nl": "Prijs per kWh",
+              "de": "Preis pro kWh",
+              "fr": "Prix par kWh",
+              "it": "Prezzo per kWh",
+              "sv": "Pris per kWh",
+              "no": "Pris per kWh",
+              "es": "Precio por kWh",
+              "da": "Pris pr. kWh",
+              "ru": "Цена за кВт⋅ч",
+              "pl": "Cena za kWh",
+              "ko": "kWh당 가격",
+              "ar": "السعر لكل كيلوواط ساعة"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 0.01,
+            "value": 0.35,
+            "units": "€"
+          }
+        ]
+      },
+      {
+        "id": "price_varies",
+        "title": {
+          "en": "The price !{{changes|does not change}} during the day",
+          "nl": "De prijs wisselt !{{|niet}} in de loop van de dag",
+          "de": "Der Preis ändert sich !{{|nicht}} im Laufe des Tages",
+          "fr": "Le prix !{{varie|ne varie pas}} au cours de la journée",
+          "it": "Il prezzo !{{cambia|non cambia}} durante il giorno",
+          "sv": "Priset ändras !{{|inte}} under dagen",
+          "no": "Prisen endrer seg !{{|ikke}} i løpet av dagen",
+          "es": "El precio !{{cambia|no cambia}} durante el día",
+          "da": "Prisen skifter !{{|ikke}} i løbet af dagen",
+          "ru": "Цена !{{меняется|не меняется}} в течение дня",
+          "pl": "Cena !{{zmienia się|nie zmienia się}} w ciągu dnia",
+          "ko": "가격이 하루 중에 !{{바뀜|바뀌지 않음}}",
+          "ar": "السعر !{{يتغير|لا يتغير}} خلال اليوم"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ]
+      },
+      {
+        "id": "start_fee_lower",
+        "title": {
+          "en": "Start fee is !{{lower|not lower}} than a value",
+          "nl": "Starttarief is !{{lager|niet lager}} dan een bedrag",
+          "de": "Startgebühr ist !{{niedriger|nicht niedriger}} als ein Wert",
+          "fr": "Frais de démarrage !{{inférieur|non inférieur}} à un montant",
+          "it": "Costo di avvio !{{inferiore|non inferiore}} a un valore",
+          "sv": "Startavgift är !{{lägre|inte lägre}} än ett belopp",
+          "no": "Startavgift er !{{lavere|ikke lavere}} enn et beløp",
+          "es": "Tarifa de inicio !{{inferior|no inferior}} a un valor",
+          "da": "Startgebyr er !{{lavere|ikke lavere}} end et beløb",
+          "ru": "Плата за старт !{{ниже|не ниже}} значения",
+          "pl": "Opłata startowa !{{poniżej|nie poniżej}} kwoty",
+          "ko": "시작 요금: 금액 !{{미만|이상}}",
+          "ar": "رسوم البدء !{{أقل|ليس أقل}} من قيمة"
+        },
+        "titleFormatted": {
+          "en": "Start fee is !{{lower|not lower}} than [[price]]",
+          "nl": "Starttarief is !{{lager|niet lager}} dan [[price]]",
+          "de": "Startgebühr ist !{{niedriger|nicht niedriger}} als [[price]]",
+          "fr": "Frais de démarrage !{{inférieur|non inférieur}} à [[price]]",
+          "it": "Costo di avvio !{{inferiore|non inferiore}} a [[price]]",
+          "sv": "Startavgift är !{{lägre|inte lägre}} än [[price]]",
+          "no": "Startavgift er !{{lavere|ikke lavere}} enn [[price]]",
+          "es": "Tarifa de inicio !{{inferior|no inferior}} a [[price]]",
+          "da": "Startgebyr er !{{lavere|ikke lavere}} end [[price]]",
+          "ru": "Плата за старт !{{ниже|не ниже}} [[price]]",
+          "pl": "Opłata startowa !{{poniżej|nie poniżej}} [[price]]",
+          "ko": "시작 요금: [[price]] !{{미만|이상}}",
+          "ar": "رسوم البدء !{{أقل|ليس أقل}} من [[price]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "number",
+            "name": "price",
+            "title": {
+              "en": "Start fee",
+              "nl": "Starttarief",
+              "de": "Startgebühr",
+              "fr": "Frais de démarrage",
+              "it": "Costo di avvio",
+              "sv": "Startavgift",
+              "no": "Startavgift",
+              "es": "Tarifa de inicio",
+              "da": "Startgebyr",
+              "ru": "Плата за старт",
+              "pl": "Opłata startowa",
+              "ko": "시작 요금",
+              "ar": "رسوم البدء"
+            },
+            "min": 0,
+            "max": 10,
+            "step": 0.01,
+            "value": 0.5,
+            "units": "€"
+          }
+        ]
+      },
+      {
+        "id": "type_is_free",
+        "title": {
+          "en": "A connector of a type !{{is|is not}} free",
+          "nl": "Een stekker van een type is !{{|niet}} vrij",
+          "de": "Ein Stecker eines Typs ist !{{|nicht}} frei",
+          "fr": "Une prise d’un type !{{est|n’est pas}} libre",
+          "it": "Un connettore di un tipo !{{è|non è}} libero",
+          "sv": "En kontakt av en typ är !{{|inte}} ledig",
+          "no": "En kontakt av en type er !{{|ikke}} ledig",
+          "es": "Un conector de un tipo !{{está|no está}} libre",
+          "da": "Et stik af en type er !{{|ikke}} ledigt",
+          "ru": "Разъём определённого типа !{{|не}} свободен",
+          "pl": "Złącze danego typu !{{jest|nie jest}} wolne",
+          "ko": "특정 유형의 커넥터가 !{{비어 있음|비어 있지 않음}}",
+          "ar": "موصل من نوع معيّن !{{شاغر|غير شاغر}}"
+        },
+        "titleFormatted": {
+          "en": "A [[type]] connector !{{is|is not}} free",
+          "nl": "Een [[type]]-stekker is !{{|niet}} vrij",
+          "de": "Ein [[type]]-Stecker ist !{{|nicht}} frei",
+          "fr": "Une prise [[type]] !{{est|n’est pas}} libre",
+          "it": "Un connettore [[type]] !{{è|non è}} libero",
+          "sv": "En [[type]]-kontakt är !{{|inte}} ledig",
+          "no": "En [[type]]-kontakt er !{{|ikke}} ledig",
+          "es": "Un conector [[type]] !{{está|no está}} libre",
+          "da": "Et [[type]]-stik er !{{|ikke}} ledigt",
+          "ru": "Разъём [[type]] !{{|не}} свободен",
+          "pl": "Złącze [[type]] !{{jest|nie jest}} wolne",
+          "ko": "[[type]] 커넥터가 !{{비어 있음|비어 있지 않음}}",
+          "ar": "موصل [[type]] !{{شاغر|غير شاغر}}"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          },
+          {
+            "type": "dropdown",
+            "name": "type",
+            "title": {
+              "en": "Connector",
+              "nl": "Stekker",
+              "de": "Stecker",
+              "fr": "Prise",
+              "it": "Connettore",
+              "sv": "Kontakt",
+              "no": "Kontakt",
+              "es": "Conector",
+              "da": "Stik",
+              "ru": "Разъём",
+              "pl": "Złącze",
+              "ko": "커넥터",
+              "ar": "الموصل"
+            },
+            "values": [
+              {
+                "id": "ccs",
+                "title": {
+                  "en": "CCS",
+                  "nl": "CCS",
+                  "de": "CCS",
+                  "fr": "CCS",
+                  "it": "CCS",
+                  "sv": "CCS",
+                  "no": "CCS",
+                  "es": "CCS",
+                  "da": "CCS",
+                  "ru": "CCS",
+                  "pl": "CCS",
+                  "ko": "CCS",
+                  "ar": "CCS"
+                }
+              },
+              {
+                "id": "chademo",
+                "title": {
+                  "en": "CHAdeMO",
+                  "nl": "CHAdeMO",
+                  "de": "CHAdeMO",
+                  "fr": "CHAdeMO",
+                  "it": "CHAdeMO",
+                  "sv": "CHAdeMO",
+                  "no": "CHAdeMO",
+                  "es": "CHAdeMO",
+                  "da": "CHAdeMO",
+                  "ru": "CHAdeMO",
+                  "pl": "CHAdeMO",
+                  "ko": "CHAdeMO",
+                  "ar": "CHAdeMO"
+                }
+              },
+              {
+                "id": "type2",
+                "title": {
+                  "en": "Type 2",
+                  "nl": "Type 2",
+                  "de": "Type 2",
+                  "fr": "Type 2",
+                  "it": "Type 2",
+                  "sv": "Type 2",
+                  "no": "Type 2",
+                  "es": "Type 2",
+                  "da": "Type 2",
+                  "ru": "Type 2",
+                  "pl": "Type 2",
+                  "ko": "Type 2",
+                  "ar": "Type 2"
+                }
+              }
+            ]
           }
         ]
       },
@@ -1438,6 +3059,46 @@
         }
       },
       {
+        "id": "refresh",
+        "title": {
+          "en": "Refresh the charge point now",
+          "nl": "Ververs de laadpaal nu",
+          "de": "Ladesäule jetzt aktualisieren",
+          "fr": "Actualiser la borne maintenant",
+          "it": "Aggiorna ora la colonnina",
+          "sv": "Uppdatera laddstolpen nu",
+          "no": "Oppdater ladestasjonen nå",
+          "es": "Actualizar ahora el punto de carga",
+          "da": "Opdater ladestanderen nu",
+          "ru": "Обновить станцию сейчас",
+          "pl": "Odśwież ładowarkę teraz",
+          "ko": "지금 충전소 새로고침",
+          "ar": "تحديث نقطة الشحن الآن"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=laadpaal",
+            "title": {
+              "en": "Charge point",
+              "nl": "Laadpaal",
+              "de": "Ladesäule",
+              "fr": "Borne",
+              "it": "Colonnina",
+              "sv": "Laddstolpe",
+              "no": "Ladestasjon",
+              "es": "Punto de carga",
+              "da": "Ladestander",
+              "ru": "Станция",
+              "pl": "Ładowarka",
+              "ko": "충전소",
+              "ar": "نقطة الشحن"
+            }
+          }
+        ]
+      },
+      {
         "id": "stop_watch",
         "title": {
           "en": "Stop watching for a free spot",
@@ -1537,6 +3198,283 @@
   "drivers": [
     {
       "name": {
+        "en": "Charge point group",
+        "nl": "Laadpleingroep",
+        "de": "Ladesäulengruppe",
+        "fr": "Groupe de bornes",
+        "it": "Gruppo di colonnine",
+        "sv": "Laddstolpsgrupp",
+        "no": "Ladestasjonsgruppe",
+        "es": "Grupo de puntos de carga",
+        "da": "Ladestandergruppe",
+        "ru": "Группа станций",
+        "pl": "Grupa ładowarek",
+        "ko": "충전소 그룹",
+        "ar": "مجموعة نقاط الشحن"
+      },
+      "class": "sensor",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "cloud"
+      ],
+      "energy": {
+        "approximation": {
+          "usageConstant": 0
+        }
+      },
+      "capabilities": [
+        "charge_point_status",
+        "measure_free_chargers",
+        "measure_free_spots",
+        "measure_total_spots",
+        "measure_charge_price"
+      ],
+      "images": {
+        "small": "/drivers/groep/assets/images/small.png",
+        "large": "/drivers/groep/assets/images/large.png",
+        "xlarge": "/drivers/groep/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "zoek"
+        },
+        {
+          "id": "kies",
+          "navigation": {
+            "prev": "zoek"
+          }
+        }
+      ],
+      "settings": [
+        {
+          "id": "interval",
+          "type": "dropdown",
+          "value": "0",
+          "label": {
+            "en": "Check every",
+            "nl": "Kijk elke",
+            "de": "Prüfen alle",
+            "fr": "Vérifier toutes les",
+            "it": "Controlla ogni",
+            "sv": "Kontrollera var",
+            "no": "Sjekk hvert",
+            "es": "Comprobar cada",
+            "da": "Tjek hvert",
+            "ru": "Проверять каждые",
+            "pl": "Sprawdzaj co",
+            "ko": "확인 간격",
+            "ar": "تحقق كل"
+          },
+          "values": [
+            {
+              "id": "0",
+              "label": {
+                "en": "As in the app settings",
+                "nl": "Zoals in de app-instellingen",
+                "de": "Wie in den App-Einstellungen",
+                "fr": "Comme dans les réglages de l’app",
+                "it": "Come nelle impostazioni dell’app",
+                "sv": "Som i appens inställningar",
+                "no": "Som i appinnstillingene",
+                "es": "Como en los ajustes de la app",
+                "da": "Som i appens indstillinger",
+                "ru": "Как в настройках приложения",
+                "pl": "Jak w ustawieniach aplikacji",
+                "ko": "앱 설정과 동일",
+                "ar": "كما في إعدادات التطبيق"
+              }
+            },
+            {
+              "id": "1",
+              "label": {
+                "en": "1 min",
+                "nl": "1 min",
+                "de": "1 Min.",
+                "fr": "1 min",
+                "it": "1 min",
+                "sv": "1 min",
+                "no": "1 min",
+                "es": "1 min",
+                "da": "1 min",
+                "ru": "1 мин",
+                "pl": "1 min",
+                "ko": "1분",
+                "ar": "1 د"
+              }
+            },
+            {
+              "id": "2",
+              "label": {
+                "en": "2 min",
+                "nl": "2 min",
+                "de": "2 Min.",
+                "fr": "2 min",
+                "it": "2 min",
+                "sv": "2 min",
+                "no": "2 min",
+                "es": "2 min",
+                "da": "2 min",
+                "ru": "2 мин",
+                "pl": "2 min",
+                "ko": "2분",
+                "ar": "2 د"
+              }
+            },
+            {
+              "id": "5",
+              "label": {
+                "en": "5 min",
+                "nl": "5 min",
+                "de": "5 Min.",
+                "fr": "5 min",
+                "it": "5 min",
+                "sv": "5 min",
+                "no": "5 min",
+                "es": "5 min",
+                "da": "5 min",
+                "ru": "5 мин",
+                "pl": "5 min",
+                "ko": "5분",
+                "ar": "5 د"
+              }
+            },
+            {
+              "id": "10",
+              "label": {
+                "en": "10 min",
+                "nl": "10 min",
+                "de": "10 Min.",
+                "fr": "10 min",
+                "it": "10 min",
+                "sv": "10 min",
+                "no": "10 min",
+                "es": "10 min",
+                "da": "10 min",
+                "ru": "10 мин",
+                "pl": "10 min",
+                "ko": "10분",
+                "ar": "10 د"
+              }
+            },
+            {
+              "id": "15",
+              "label": {
+                "en": "15 min",
+                "nl": "15 min",
+                "de": "15 Min.",
+                "fr": "15 min",
+                "it": "15 min",
+                "sv": "15 min",
+                "no": "15 min",
+                "es": "15 min",
+                "da": "15 min",
+                "ru": "15 мин",
+                "pl": "15 min",
+                "ko": "15분",
+                "ar": "15 د"
+              }
+            },
+            {
+              "id": "30",
+              "label": {
+                "en": "30 min",
+                "nl": "30 min",
+                "de": "30 Min.",
+                "fr": "30 min",
+                "it": "30 min",
+                "sv": "30 min",
+                "no": "30 min",
+                "es": "30 min",
+                "da": "30 min",
+                "ru": "30 мин",
+                "pl": "30 min",
+                "ko": "30분",
+                "ar": "30 د"
+              }
+            }
+          ]
+        },
+        {
+          "id": "notifications",
+          "type": "checkbox",
+          "value": true,
+          "label": {
+            "en": "Timeline notifications for this group",
+            "nl": "Tijdlijnmeldingen voor deze groep",
+            "de": "Timeline-Meldungen für diese Gruppe",
+            "fr": "Notifications de ce groupe dans la timeline",
+            "it": "Notifiche nella timeline per questo gruppo",
+            "sv": "Aviseringar på tidslinjen för den här gruppen",
+            "no": "Tidslinjevarsler for denne gruppen",
+            "es": "Notificaciones en la cronología de este grupo",
+            "da": "Tidslinjenotifikationer for denne gruppe",
+            "ru": "Уведомления в ленте для этой группы",
+            "pl": "Powiadomienia na osi czasu dla tej grupy",
+            "ko": "이 그룹의 타임라인 알림",
+            "ar": "إشعارات الجدول الزمني لهذه المجموعة"
+          },
+          "hint": {
+            "en": "Choose which notifications you want in the app settings.",
+            "nl": "Welke meldingen je wilt, kies je in de app-instellingen.",
+            "de": "Welche Meldungen du möchtest, wählst du in den App-Einstellungen.",
+            "fr": "Choisissez les notifications souhaitées dans les réglages de l’app.",
+            "it": "Scegli quali notifiche ricevere nelle impostazioni dell’app.",
+            "sv": "Välj vilka aviseringar du vill ha i appens inställningar.",
+            "no": "Velg hvilke varsler du vil ha i appinnstillingene.",
+            "es": "Elige qué notificaciones quieres en los ajustes de la app.",
+            "da": "Vælg hvilke notifikationer du vil have i appens indstillinger.",
+            "ru": "Нужные уведомления выбираются в настройках приложения.",
+            "pl": "Rodzaje powiadomień wybierzesz w ustawieniach aplikacji.",
+            "ko": "원하는 알림은 앱 설정에서 선택하세요.",
+            "ar": "اختر الإشعارات التي تريدها من إعدادات التطبيق."
+          }
+        },
+        {
+          "id": "members",
+          "type": "label",
+          "value": "-",
+          "label": {
+            "en": "Charge points",
+            "nl": "Laadpalen",
+            "de": "Ladesäulen",
+            "fr": "Bornes",
+            "it": "Colonnine",
+            "sv": "Laddstolpar",
+            "no": "Ladestasjoner",
+            "es": "Puntos de carga",
+            "da": "Ladestandere",
+            "ru": "Станции",
+            "pl": "Ładowarki",
+            "ko": "충전소",
+            "ar": "نقاط الشحن"
+          }
+        }
+      ],
+      "capabilitiesOptions": {
+        "measure_charge_price": {
+          "title": {
+            "en": "Lowest price per kWh",
+            "nl": "Laagste prijs per kWh",
+            "de": "Niedrigster Preis pro kWh",
+            "fr": "Prix le plus bas par kWh",
+            "it": "Prezzo più basso per kWh",
+            "sv": "Lägsta pris per kWh",
+            "no": "Laveste pris per kWh",
+            "es": "Precio más bajo por kWh",
+            "da": "Laveste pris pr. kWh",
+            "ru": "Самая низкая цена за кВт⋅ч",
+            "pl": "Najniższa cena za kWh",
+            "ko": "kWh당 최저가",
+            "ar": "أدنى سعر لكل كيلوواط ساعة"
+          }
+        }
+      },
+      "id": "groep"
+    },
+    {
+      "name": {
         "en": "Charge point",
         "nl": "Laadpaal",
         "de": "Ladesäule",
@@ -1568,6 +3506,8 @@
         "measure_free_spots",
         "measure_total_spots",
         "measure_charge_price",
+        "measure_charge_start",
+        "measure_charge_minute",
         "measure_charge_power",
         "last_change",
         "alarm_charge_fault"
@@ -1863,6 +3803,72 @@
     }
   ],
   "widgets": {
+    "drukte": {
+      "name": {
+        "en": "Busy hours",
+        "nl": "Verwachte drukte",
+        "de": "Stoßzeiten",
+        "fr": "Heures d’affluence",
+        "it": "Orari di affluenza",
+        "sv": "Rusningstider",
+        "no": "Travle timer",
+        "es": "Horas de más ocupación",
+        "da": "Travle tidspunkter",
+        "ru": "Часы загруженности",
+        "pl": "Godziny szczytu",
+        "ko": "혼잡 시간",
+        "ar": "ساعات الازدحام"
+      },
+      "height": 236,
+      "settings": [],
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "measure_charge_power"
+        }
+      },
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "drukte"
+    },
+    "groep": {
+      "name": {
+        "en": "Charge point group",
+        "nl": "Laadpleingroep",
+        "de": "Ladesäulengruppe",
+        "fr": "Groupe de bornes",
+        "it": "Gruppo di colonnine",
+        "sv": "Laddstolpsgrupp",
+        "no": "Ladestasjonsgruppe",
+        "es": "Grupo de puntos de carga",
+        "da": "Ladestandergruppe",
+        "ru": "Группа станций",
+        "pl": "Grupa ładowarek",
+        "ko": "충전소 그룹",
+        "ar": "مجموعة نقاط الشحن"
+      },
+      "height": 240,
+      "settings": [],
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "measure_free_chargers"
+        }
+      },
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "groep"
+    },
     "mijn_paal": {
       "name": {
         "en": "My charge point",
@@ -1885,7 +3891,7 @@
         "type": "app",
         "singular": false,
         "filter": {
-          "capabilities": "measure_free_spots"
+          "capabilities": "measure_charge_power"
         }
       },
       "api": {
@@ -2074,6 +4080,72 @@
         }
       },
       "id": "palen_kaart"
+    },
+    "prijs": {
+      "name": {
+        "en": "Price today",
+        "nl": "Prijs vandaag",
+        "de": "Preis heute",
+        "fr": "Prix du jour",
+        "it": "Prezzo di oggi",
+        "sv": "Dagens pris",
+        "no": "Dagens pris",
+        "es": "Precio de hoy",
+        "da": "Dagens pris",
+        "ru": "Цена сегодня",
+        "pl": "Cena dzisiaj",
+        "ko": "오늘의 가격",
+        "ar": "سعر اليوم"
+      },
+      "height": 210,
+      "settings": [],
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "measure_charge_power"
+        }
+      },
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "prijs"
+    },
+    "tegel": {
+      "name": {
+        "en": "Charge point tile",
+        "nl": "Laadpaaltegel",
+        "de": "Ladesäulen-Kachel",
+        "fr": "Vignette borne",
+        "it": "Riquadro colonnina",
+        "sv": "Laddstolpe, liten ruta",
+        "no": "Ladestasjon, liten flis",
+        "es": "Mosaico del punto de carga",
+        "da": "Ladestander, lille felt",
+        "ru": "Плитка станции",
+        "pl": "Kafelek ładowarki",
+        "ko": "충전소 타일",
+        "ar": "بلاطة نقطة الشحن"
+      },
+      "height": 76,
+      "settings": [],
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "measure_charge_power"
+        }
+      },
+      "api": {
+        "getData": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "tegel"
     }
   },
   "capabilities": {
@@ -2232,6 +4304,46 @@
       "icon": "/assets/capabilities/tijd.svg",
       "insights": false
     },
+    "measure_charge_minute": {
+      "type": "number",
+      "title": {
+        "en": "Price per minute",
+        "nl": "Prijs per minuut",
+        "de": "Preis pro Minute",
+        "fr": "Prix par minute",
+        "it": "Prezzo al minuto",
+        "sv": "Pris per minut",
+        "no": "Pris per minutt",
+        "es": "Precio por minuto",
+        "da": "Pris pr. minut",
+        "ru": "Цена за минуту",
+        "pl": "Cena za minutę",
+        "ko": "분당 가격",
+        "ar": "السعر لكل دقيقة"
+      },
+      "getable": true,
+      "setable": false,
+      "decimals": 3,
+      "min": 0,
+      "units": {
+        "en": "€/min",
+        "nl": "€/min",
+        "de": "€/min",
+        "fr": "€/min",
+        "it": "€/min",
+        "sv": "€/min",
+        "no": "€/min",
+        "es": "€/min",
+        "da": "€/min",
+        "ru": "€/min",
+        "pl": "€/min",
+        "ko": "€/min",
+        "ar": "€/min"
+      },
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/minuut.svg",
+      "insights": false
+    },
     "measure_charge_power": {
       "type": "number",
       "title": {
@@ -2310,6 +4422,72 @@
       },
       "uiComponent": "sensor",
       "icon": "/assets/capabilities/prijs.svg",
+      "insights": true,
+      "chartType": "stepLine"
+    },
+    "measure_charge_start": {
+      "type": "number",
+      "title": {
+        "en": "Start fee",
+        "nl": "Starttarief",
+        "de": "Startgebühr",
+        "fr": "Frais de démarrage",
+        "it": "Costo di avvio",
+        "sv": "Startavgift",
+        "no": "Startavgift",
+        "es": "Tarifa de inicio",
+        "da": "Startgebyr",
+        "ru": "Плата за старт",
+        "pl": "Opłata startowa",
+        "ko": "시작 요금",
+        "ar": "رسوم البدء"
+      },
+      "getable": true,
+      "setable": false,
+      "decimals": 2,
+      "min": 0,
+      "units": {
+        "en": "€",
+        "nl": "€",
+        "de": "€",
+        "fr": "€",
+        "it": "€",
+        "sv": "€",
+        "no": "€",
+        "es": "€",
+        "da": "€",
+        "ru": "€",
+        "pl": "€",
+        "ko": "€",
+        "ar": "€"
+      },
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/start.svg",
+      "insights": false
+    },
+    "measure_free_chargers": {
+      "type": "number",
+      "title": {
+        "en": "Free charge points",
+        "nl": "Vrije laadpalen",
+        "de": "Freie Ladesäulen",
+        "fr": "Bornes libres",
+        "it": "Colonnine libere",
+        "sv": "Lediga laddstolpar",
+        "no": "Ledige ladestasjoner",
+        "es": "Puntos de carga libres",
+        "da": "Ledige ladestandere",
+        "ru": "Свободные станции",
+        "pl": "Wolne ładowarki",
+        "ko": "빈 충전소",
+        "ar": "نقاط الشحن الشاغرة"
+      },
+      "getable": true,
+      "setable": false,
+      "decimals": 0,
+      "min": 0,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/totaal.svg",
       "insights": true,
       "chartType": "stepLine"
     },

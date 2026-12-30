@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Busy hours",
+    "nl": "Verwachte drukte",
+    "de": "Stoßzeiten",
+    "fr": "Heures d’affluence",
+    "it": "Orari di affluenza",
+    "sv": "Rusningstider",
+    "no": "Travle timer",
+    "es": "Horas de más ocupación",
+    "da": "Travle tidspunkter",
+    "ru": "Часы загруженности",
+    "pl": "Godziny szczytu",
+    "ko": "혼잡 시간",
+    "ar": "ساعات الازدحام"
+  },
+  "height": 236,
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "measure_charge_power"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

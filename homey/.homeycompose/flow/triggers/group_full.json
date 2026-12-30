@@ -1,0 +1,62 @@
+{
+  "id": "group_full",
+  "title": {
+    "en": "All charge points in the group are full",
+    "nl": "Alle palen in de groep zijn vol",
+    "de": "Alle Ladesäulen der Gruppe sind belegt",
+    "fr": "Toutes les bornes du groupe sont complètes",
+    "it": "Tutte le colonnine del gruppo sono al completo",
+    "sv": "Alla laddstolpar i gruppen är fulla",
+    "no": "Alle ladestasjonene i gruppen er fulle",
+    "es": "Todos los puntos del grupo están completos",
+    "da": "Alle ladestandere i gruppen er fulde",
+    "ru": "Все станции группы заняты",
+    "pl": "Wszystkie ładowarki w grupie są zajęte",
+    "ko": "그룹의 모든 충전소가 만석일 때",
+    "ar": "كل نقاط الشحن في المجموعة ممتلئة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=groep",
+      "title": {
+        "en": "Charge point group",
+        "nl": "Laadpleingroep",
+        "de": "Ladesäulengruppe",
+        "fr": "Groupe de bornes",
+        "it": "Gruppo di colonnine",
+        "sv": "Laddstolpsgrupp",
+        "no": "Ladestasjonsgruppe",
+        "es": "Grupo de puntos de carga",
+        "da": "Ladestandergruppe",
+        "ru": "Группа станций",
+        "pl": "Grupa ładowarek",
+        "ko": "충전소 그룹",
+        "ar": "مجموعة نقاط الشحن"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "group",
+      "type": "string",
+      "title": {
+        "en": "Group",
+        "nl": "Groep",
+        "de": "Gruppe",
+        "fr": "Groupe",
+        "it": "Gruppo",
+        "sv": "Grupp",
+        "no": "Gruppe",
+        "es": "Grupo",
+        "da": "Gruppe",
+        "ru": "Группа",
+        "pl": "Grupa",
+        "ko": "그룹",
+        "ar": "المجموعة"
+      },
+      "example": "Onze straat"
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "id": "all_free",
+  "title": {
+    "en": "The charge point is completely free",
+    "nl": "De laadpaal is helemaal vrij",
+    "de": "Die Ladesäule ist komplett frei",
+    "fr": "La borne est entièrement libre",
+    "it": "La colonnina è completamente libera",
+    "sv": "Laddstolpen är helt ledig",
+    "no": "Ladestasjonen er helt ledig",
+    "es": "El punto de carga está totalmente libre",
+    "da": "Ladestanderen er helt ledig",
+    "ru": "Станция полностью свободна",
+    "pl": "Ładowarka jest całkowicie wolna",
+    "ko": "충전소가 완전히 비었을 때",
+    "ar": "نقطة الشحن شاغرة بالكامل"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "title": {
+        "en": "Total spots",
+        "nl": "Plekken totaal",
+        "de": "Plätze gesamt",
+        "fr": "Places au total",
+        "it": "Posti totali",
+        "sv": "Platser totalt",
+        "no": "Plasser totalt",
+        "es": "Plazas en total",
+        "da": "Pladser i alt",
+        "ru": "Всего мест",
+        "pl": "Miejsca łącznie",
+        "ko": "전체 자리",
+        "ar": "إجمالي الأماكن"
+      },
+      "example": 2
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    }
+  ]
+}

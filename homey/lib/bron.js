@@ -42,6 +42,7 @@ function leesPaal(f) {
     id: f.id, naam: tekst(p.address) || 'Laadpaal', lat: c[1], lon: c[0], aanbieder: tekst(p.operator_name) || tekst(p.owner_name),
     kw: Math.max(0, ...a.map(x => x.kw)), vrij: a.reduce((n, x) => n + x.vrij, 0), totaal: a.reduce((n, x) => n + x.totaal, 0),
     tarieven: [...new Set(a.flatMap(x => x.tarieven))].sort(), stekkers: [...new Set(a.map(x => x.stekker))],
+    soorten: a.reduce((u, x) => { const s = u[x.stekker] || [0, 0]; return { ...u, [x.stekker]: [s[0] + x.vrij, s[1] + x.totaal] }; }, {}),
     gewijzigd: Number.isNaN(Date.parse(p.last_updated)) ? null : new Date(p.last_updated).toISOString(),
   };
 }
@@ -113,9 +114,30 @@ class Bron {
     return uit;
   }
 
+  /** Volledig tarief per paal: prijs nu, starttarief, minuuttarief en (als de prijs per tijdstip wisselt) 24 uurprijzen. */
+  async tarief(palen) {
+    const ids = [...new Set(palen.flatMap(p => p.tarieven))].slice(0, 50);
+    if (!ids.length) return {};
+    const { tarieven: t = {} } = await this.bewaard(`u:${ids.join(',')}`, 600000, () => this.json(`${API}/tarieven?dag=1&ids=${encodeURIComponent(ids.join(','))}`, 'Laadvrij'));
+    const uit = {};
+    for (const p of palen) {
+      const l = p.tarieven.map(id => t[id]).filter(x => x && Number(x.kwh) > 0).sort((a, b) => a.kwh - b.kwh);
+      if (!l.length) continue;
+      const { kwh, start, minuut, dag } = l[0];
+      uit[p.id] = {
+        prijs: Math.round(kwh * 1000) / 1000, start: Number.isFinite(start) ? start : null, minuut: Number.isFinite(minuut) ? minuut : null,
+        dag: Array.isArray(dag) && dag.length === 24 ? dag : null, bekend: dag !== undefined,
+      };
+    }
+    return uit;
+  }
+
+  /** Alle gemeten bezetting: { dagen, uren[7][24] } in procenten, null waar nog niets gemeten is. */
+  async drukte(id) { return this.bewaard(`d:${id}`, 3 * 3600000, () => this.json(`${API}/drukte?id=${encodeURIComponent(id)}`, 'Laadvrij')); }
+
   /** Verwachte bezetting nu in procenten, of null zolang er niet genoeg gemeten is. */
   async drukteNu(id, dag, uur) {
-    const j = await this.bewaard(`d:${id}`, 6 * 3600000, () => this.json(`${API}/drukte?id=${encodeURIComponent(id)}`, 'Laadvrij'));
+    const j = await this.drukte(id);
     const v = j && Array.isArray(j.uren) && j.uren[dag] ? j.uren[dag][uur] : null;
     return typeof v === 'number' ? v : null;
   }

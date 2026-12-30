@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Price today",
+    "nl": "Prijs vandaag",
+    "de": "Preis heute",
+    "fr": "Prix du jour",
+    "it": "Prezzo di oggi",
+    "sv": "Dagens pris",
+    "no": "Dagens pris",
+    "es": "Precio de hoy",
+    "da": "Dagens pris",
+    "ru": "Цена сегодня",
+    "pl": "Cena dzisiaj",
+    "ko": "오늘의 가격",
+    "ar": "سعر اليوم"
+  },
+  "height": 210,
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "measure_charge_power"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

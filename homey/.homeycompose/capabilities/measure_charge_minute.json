@@ -1,0 +1,40 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Price per minute",
+    "nl": "Prijs per minuut",
+    "de": "Preis pro Minute",
+    "fr": "Prix par minute",
+    "it": "Prezzo al minuto",
+    "sv": "Pris per minut",
+    "no": "Pris per minutt",
+    "es": "Precio por minuto",
+    "da": "Pris pr. minut",
+    "ru": "Цена за минуту",
+    "pl": "Cena za minutę",
+    "ko": "분당 가격",
+    "ar": "السعر لكل دقيقة"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 3,
+  "min": 0,
+  "units": {
+    "en": "€/min",
+    "nl": "€/min",
+    "de": "€/min",
+    "fr": "€/min",
+    "it": "€/min",
+    "sv": "€/min",
+    "no": "€/min",
+    "es": "€/min",
+    "da": "€/min",
+    "ru": "€/min",
+    "pl": "€/min",
+    "ko": "€/min",
+    "ar": "€/min"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/minuut.svg",
+  "insights": false
+}

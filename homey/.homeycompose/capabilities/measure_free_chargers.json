@@ -1,0 +1,26 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Free charge points",
+    "nl": "Vrije laadpalen",
+    "de": "Freie Ladesäulen",
+    "fr": "Bornes libres",
+    "it": "Colonnine libere",
+    "sv": "Lediga laddstolpar",
+    "no": "Ledige ladestasjoner",
+    "es": "Puntos de carga libres",
+    "da": "Ledige ladestandere",
+    "ru": "Свободные станции",
+    "pl": "Wolne ładowarki",
+    "ko": "빈 충전소",
+    "ar": "نقاط الشحن الشاغرة"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 0,
+  "min": 0,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/totaal.svg",
+  "insights": true,
+  "chartType": "stepLine"
+}

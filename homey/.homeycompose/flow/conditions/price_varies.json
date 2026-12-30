@@ -1,0 +1,40 @@
+{
+  "id": "price_varies",
+  "title": {
+    "en": "The price !{{changes|does not change}} during the day",
+    "nl": "De prijs wisselt !{{|niet}} in de loop van de dag",
+    "de": "Der Preis ändert sich !{{|nicht}} im Laufe des Tages",
+    "fr": "Le prix !{{varie|ne varie pas}} au cours de la journée",
+    "it": "Il prezzo !{{cambia|non cambia}} durante il giorno",
+    "sv": "Priset ändras !{{|inte}} under dagen",
+    "no": "Prisen endrer seg !{{|ikke}} i løpet av dagen",
+    "es": "El precio !{{cambia|no cambia}} durante el día",
+    "da": "Prisen skifter !{{|ikke}} i løbet af dagen",
+    "ru": "Цена !{{меняется|не меняется}} в течение дня",
+    "pl": "Cena !{{zmienia się|nie zmienia się}} w ciągu dnia",
+    "ko": "가격이 하루 중에 !{{바뀜|바뀌지 않음}}",
+    "ar": "السعر !{{يتغير|لا يتغير}} خلال اليوم"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ]
+}

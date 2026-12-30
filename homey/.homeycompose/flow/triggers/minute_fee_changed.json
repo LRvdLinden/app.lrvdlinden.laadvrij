@@ -1,0 +1,82 @@
+{
+  "id": "minute_fee_changed",
+  "title": {
+    "en": "The price per minute changed",
+    "nl": "De prijs per minuut is veranderd",
+    "de": "Der Preis pro Minute hat sich geändert",
+    "fr": "Le prix par minute a changé",
+    "it": "Il prezzo al minuto è cambiato",
+    "sv": "Priset per minut ändrades",
+    "no": "Prisen per minutt endret seg",
+    "es": "Ha cambiado el precio por minuto",
+    "da": "Prisen pr. minut ændrede sig",
+    "ru": "Изменилась цена за минуту",
+    "pl": "Zmieniła się cena za minutę",
+    "ko": "분당 가격이 바뀌었을 때",
+    "ar": "تغيّر السعر لكل دقيقة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "minute_fee",
+      "type": "number",
+      "title": {
+        "en": "Price per minute",
+        "nl": "Prijs per minuut",
+        "de": "Preis pro Minute",
+        "fr": "Prix par minute",
+        "it": "Prezzo al minuto",
+        "sv": "Pris per minut",
+        "no": "Pris per minutt",
+        "es": "Precio por minuto",
+        "da": "Pris pr. minut",
+        "ru": "Цена за минуту",
+        "pl": "Cena za minutę",
+        "ko": "분당 가격",
+        "ar": "السعر لكل دقيقة"
+      },
+      "example": 0.05
+    }
+  ]
+}

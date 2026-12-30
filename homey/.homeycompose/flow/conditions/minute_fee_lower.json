@@ -1,0 +1,79 @@
+{
+  "id": "minute_fee_lower",
+  "title": {
+    "en": "Price per minute is !{{lower|not lower}} than a value",
+    "nl": "Prijs per minuut is !{{lager|niet lager}} dan een bedrag",
+    "de": "Preis pro Minute ist !{{niedriger|nicht niedriger}} als ein Wert",
+    "fr": "Prix par minute !{{inférieur|non inférieur}} à un montant",
+    "it": "Prezzo al minuto !{{inferiore|non inferiore}} a un valore",
+    "sv": "Pris per minut är !{{lägre|inte lägre}} än ett belopp",
+    "no": "Pris per minutt er !{{lavere|ikke lavere}} enn et beløp",
+    "es": "Precio por minuto !{{inferior|no inferior}} a un valor",
+    "da": "Pris pr. minut er !{{lavere|ikke lavere}} end et beløb",
+    "ru": "Цена за минуту !{{ниже|не ниже}} значения",
+    "pl": "Cena za minutę !{{poniżej|nie poniżej}} kwoty",
+    "ko": "분당 가격: 금액 !{{미만|이상}}",
+    "ar": "السعر لكل دقيقة !{{أقل|ليس أقل}} من قيمة"
+  },
+  "titleFormatted": {
+    "en": "Price per minute is !{{lower|not lower}} than [[price]]",
+    "nl": "Prijs per minuut is !{{lager|niet lager}} dan [[price]]",
+    "de": "Preis pro Minute ist !{{niedriger|nicht niedriger}} als [[price]]",
+    "fr": "Prix par minute !{{inférieur|non inférieur}} à [[price]]",
+    "it": "Prezzo al minuto !{{inferiore|non inferiore}} a [[price]]",
+    "sv": "Pris per minut är !{{lägre|inte lägre}} än [[price]]",
+    "no": "Pris per minutt er !{{lavere|ikke lavere}} enn [[price]]",
+    "es": "Precio por minuto !{{inferior|no inferior}} a [[price]]",
+    "da": "Pris pr. minut er !{{lavere|ikke lavere}} end [[price]]",
+    "ru": "Цена за минуту !{{ниже|не ниже}} [[price]]",
+    "pl": "Cena za minutę !{{poniżej|nie poniżej}} [[price]]",
+    "ko": "분당 가격: [[price]] !{{미만|이상}}",
+    "ar": "السعر لكل دقيقة !{{أقل|ليس أقل}} من [[price]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "price",
+      "title": {
+        "en": "Price per minute",
+        "nl": "Prijs per minuut",
+        "de": "Preis pro Minute",
+        "fr": "Prix par minute",
+        "it": "Prezzo al minuto",
+        "sv": "Pris per minut",
+        "no": "Pris per minutt",
+        "es": "Precio por minuto",
+        "da": "Pris pr. minut",
+        "ru": "Цена за минуту",
+        "pl": "Cena za minutę",
+        "ko": "분당 가격",
+        "ar": "السعر لكل دقيقة"
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.001,
+      "value": 0.05,
+      "units": "€"
+    }
+  ]
+}

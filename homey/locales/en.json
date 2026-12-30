@@ -1,8 +1,6 @@
 {
-  "meta": {
-    "lang": "en"
-  },
   "errors": {
+    "no_price": "The price of this charge point is unknown.",
     "offline": "No charge point data right now. Laadvrij keeps trying.",
     "gone": "This charge point is no longer in the open data.",
     "none_free": "No free charge point found nearby.",
@@ -10,6 +8,7 @@
     "no_history": "Busy times for this charge point are still being measured."
   },
   "notify": {
+    "group_free": "There is a free charge point in **__name__**: __charger__.",
     "free": "A spot is free at **__name__** (__free__ of __total__).",
     "watch_free": "**__name__** has a free spot. You asked to be told.",
     "watch_over": "**__name__** did not get a free spot in 8 hours. We stopped watching.",
@@ -17,15 +16,12 @@
     "full_tip": "**__name__** is full. **__tip__** is free, __distance__ away.",
     "fault": "Fault at **__name__**: __fault__."
   },
-  "fault": {
-    "laadt_niet": "does not charge",
-    "scherm": "screen or light broken",
-    "kabel": "cable or plug broken",
-    "pas": "charge card not accepted",
-    "geblokkeerd": "spot is blocked",
-    "defect": "out of order according to the operator"
-  },
   "pair": {
+    "group_title": "Choose charge points",
+    "group_pick": "Tick 2 to 20 charge points. Homey then sees them as one device.",
+    "group_name": "Name, for example Our street",
+    "group_add": "Add group",
+    "group_min": "Choose at least 2 charge points.",
     "title": "Find a charge point",
     "intro": "All public charge points are in the Netherlands.",
     "near": "Near my Homey",
@@ -38,6 +34,44 @@
     "all_added": "You already added every charge point found here.",
     "no_location": "Homey does not know a location in the Netherlands. Search by address instead.",
     "list_pending": "The list of numbers is being made. Try again in a few minutes."
+  },
+  "w": {
+    "group_empty": "No group yet",
+    "group_hint": "Add a charge point group under Devices.",
+    "loading": "Fetching data",
+    "busy": "About __pct__% taken around __time__",
+    "busy_none": "Not measured yet for this day.",
+    "price_same": "The same price all day",
+    "price_low": "Cheapest from __from__ to __to__",
+    "fee_start": "__price__ to start",
+    "fee_minute": "__price__ per minute",
+    "free": "Free",
+    "occupied": "Occupied",
+    "unknown": "Unknown",
+    "of": "__free__ of __total__ free",
+    "changed": "Changed __ago__",
+    "fault": "Fault reported",
+    "watch": "Tell me when free",
+    "watching": "Watching",
+    "empty": "No charge point yet",
+    "empty_hint": "Add a charge point under Devices.",
+    "no_place": "Choose an address in the widget settings.",
+    "error": "No connection. We’ll try again.",
+    "nearby": "__free__ of __total__ charge points free",
+    "navigate": "Navigate",
+    "close": "Close",
+    "no_map": "The map is not available right now."
+  },
+  "meta": {
+    "lang": "en"
+  },
+  "fault": {
+    "laadt_niet": "does not charge",
+    "scherm": "screen or light broken",
+    "kabel": "cable or plug broken",
+    "pas": "charge card not accepted",
+    "geblokkeerd": "spot is blocked",
+    "defect": "out of order according to the operator"
   },
   "set": {
     "sub": "Is your public charge point free?",
@@ -85,23 +119,5 @@
   },
   "footer": {
     "version": "Version: __version__"
-  },
-  "w": {
-    "free": "Free",
-    "occupied": "Occupied",
-    "unknown": "Unknown",
-    "of": "__free__ of __total__ free",
-    "changed": "Changed __ago__",
-    "fault": "Fault reported",
-    "watch": "Tell me when free",
-    "watching": "Watching",
-    "empty": "No charge point yet",
-    "empty_hint": "Add a charge point under Devices.",
-    "no_place": "Choose an address in the widget settings.",
-    "error": "No connection. We’ll try again.",
-    "nearby": "__free__ of __total__ charge points free",
-    "navigate": "Navigate",
-    "close": "Close",
-    "no_map": "The map is not available right now."
   }
 }

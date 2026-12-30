@@ -1,0 +1,130 @@
+{
+  "id": "type_is_free",
+  "title": {
+    "en": "A connector of a type !{{is|is not}} free",
+    "nl": "Een stekker van een type is !{{|niet}} vrij",
+    "de": "Ein Stecker eines Typs ist !{{|nicht}} frei",
+    "fr": "Une prise d’un type !{{est|n’est pas}} libre",
+    "it": "Un connettore di un tipo !{{è|non è}} libero",
+    "sv": "En kontakt av en typ är !{{|inte}} ledig",
+    "no": "En kontakt av en type er !{{|ikke}} ledig",
+    "es": "Un conector de un tipo !{{está|no está}} libre",
+    "da": "Et stik af en type er !{{|ikke}} ledigt",
+    "ru": "Разъём определённого типа !{{|не}} свободен",
+    "pl": "Złącze danego typu !{{jest|nie jest}} wolne",
+    "ko": "특정 유형의 커넥터가 !{{비어 있음|비어 있지 않음}}",
+    "ar": "موصل من نوع معيّن !{{شاغر|غير شاغر}}"
+  },
+  "titleFormatted": {
+    "en": "A [[type]] connector !{{is|is not}} free",
+    "nl": "Een [[type]]-stekker is !{{|niet}} vrij",
+    "de": "Ein [[type]]-Stecker ist !{{|nicht}} frei",
+    "fr": "Une prise [[type]] !{{est|n’est pas}} libre",
+    "it": "Un connettore [[type]] !{{è|non è}} libero",
+    "sv": "En [[type]]-kontakt är !{{|inte}} ledig",
+    "no": "En [[type]]-kontakt er !{{|ikke}} ledig",
+    "es": "Un conector [[type]] !{{está|no está}} libre",
+    "da": "Et [[type]]-stik er !{{|ikke}} ledigt",
+    "ru": "Разъём [[type]] !{{|не}} свободен",
+    "pl": "Złącze [[type]] !{{jest|nie jest}} wolne",
+    "ko": "[[type]] 커넥터가 !{{비어 있음|비어 있지 않음}}",
+    "ar": "موصل [[type]] !{{شاغر|غير شاغر}}"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "dropdown",
+      "name": "type",
+      "title": {
+        "en": "Connector",
+        "nl": "Stekker",
+        "de": "Stecker",
+        "fr": "Prise",
+        "it": "Connettore",
+        "sv": "Kontakt",
+        "no": "Kontakt",
+        "es": "Conector",
+        "da": "Stik",
+        "ru": "Разъём",
+        "pl": "Złącze",
+        "ko": "커넥터",
+        "ar": "الموصل"
+      },
+      "values": [
+        {
+          "id": "ccs",
+          "title": {
+            "en": "CCS",
+            "nl": "CCS",
+            "de": "CCS",
+            "fr": "CCS",
+            "it": "CCS",
+            "sv": "CCS",
+            "no": "CCS",
+            "es": "CCS",
+            "da": "CCS",
+            "ru": "CCS",
+            "pl": "CCS",
+            "ko": "CCS",
+            "ar": "CCS"
+          }
+        },
+        {
+          "id": "chademo",
+          "title": {
+            "en": "CHAdeMO",
+            "nl": "CHAdeMO",
+            "de": "CHAdeMO",
+            "fr": "CHAdeMO",
+            "it": "CHAdeMO",
+            "sv": "CHAdeMO",
+            "no": "CHAdeMO",
+            "es": "CHAdeMO",
+            "da": "CHAdeMO",
+            "ru": "CHAdeMO",
+            "pl": "CHAdeMO",
+            "ko": "CHAdeMO",
+            "ar": "CHAdeMO"
+          }
+        },
+        {
+          "id": "type2",
+          "title": {
+            "en": "Type 2",
+            "nl": "Type 2",
+            "de": "Type 2",
+            "fr": "Type 2",
+            "it": "Type 2",
+            "sv": "Type 2",
+            "no": "Type 2",
+            "es": "Type 2",
+            "da": "Type 2",
+            "ru": "Type 2",
+            "pl": "Type 2",
+            "ko": "Type 2",
+            "ar": "Type 2"
+          }
+        }
+      ]
+    }
+  ]
+}

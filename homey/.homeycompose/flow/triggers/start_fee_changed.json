@@ -1,0 +1,82 @@
+{
+  "id": "start_fee_changed",
+  "title": {
+    "en": "The start fee changed",
+    "nl": "Het starttarief is veranderd",
+    "de": "Die Startgebühr hat sich geändert",
+    "fr": "Les frais de démarrage ont changé",
+    "it": "Il costo di avvio è cambiato",
+    "sv": "Startavgiften ändrades",
+    "no": "Startavgiften endret seg",
+    "es": "Ha cambiado la tarifa de inicio",
+    "da": "Startgebyret ændrede sig",
+    "ru": "Изменилась плата за старт",
+    "pl": "Zmieniła się opłata startowa",
+    "ko": "시작 요금이 바뀌었을 때",
+    "ar": "تغيّرت رسوم البدء"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "start_fee",
+      "type": "number",
+      "title": {
+        "en": "Start fee",
+        "nl": "Starttarief",
+        "de": "Startgebühr",
+        "fr": "Frais de démarrage",
+        "it": "Costo di avvio",
+        "sv": "Startavgift",
+        "no": "Startavgift",
+        "es": "Tarifa de inicio",
+        "da": "Startgebyr",
+        "ru": "Плата за старт",
+        "pl": "Opłata startowa",
+        "ko": "시작 요금",
+        "ar": "رسوم البدء"
+      },
+      "example": 0.35
+    }
+  ]
+}

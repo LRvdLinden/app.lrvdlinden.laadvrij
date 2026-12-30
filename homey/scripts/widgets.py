@@ -148,4 +148,94 @@ function onHomeyReady(Homey) {
   haal().then(function () { Homey.ready(); }); setInterval(haal, 90000);
 }
 ''')
-for n, h in (("mijn_paal", MIJN), ("palen_kaart", KAART)): (H / f"widgets/{n}/public/index.html").write_text(h, encoding="utf-8")
+
+STAAF = r"""
+.kop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.kop .naam{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.staven{display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:12px;direction:ltr;border-bottom:1px solid var(--lijn)}
+.staven i{flex:1;min-width:0;height:max(4px,var(--h));border-radius:4px 4px 0 0;background:var(--staaf)}.staven i.nu{background:var(--nu)}.staven i.geen{height:4px;opacity:.35}
+.uren{display:flex;justify-content:space-between;margin-top:5px;color:var(--zacht);font-size:12px;direction:ltr;font-variant-numeric:tabular-nums}
+body{--staaf:#C9BAF3;--nu:#5B2CC9}body.donker{--staaf:#5E4A94;--nu:#CDF24E}
+"""
+KLEIN_JS = r"""
+function onHomeyReady(Homey) {
+  var root = document.getElementById('root'), klaar = false, laatste = null;
+  L.begin(Homey);
+  var id = ((Homey.getDeviceIds && Homey.getDeviceIds()) || [])[0] || '';
+  function hoog() { var h = Math.ceil(root.getBoundingClientRect().height); if (!klaar) { klaar = true; Homey.ready({ height: h }); } else Homey.setHeight(h); }
+  function teken() { root.innerHTML = maak(laatste); if (typeof na === 'function') na(root, laatste, teken); hoog(); }
+  function haal() {
+    return Homey.api('GET', '/?id=' + encodeURIComponent(id)).then(function (d) { laatste = d; teken(); })
+      .catch(function () { if (!laatste) { root.innerHTML = L.leeg('Laadvrij', L.t('w.error')); hoog(); } });
+  }
+  haal(); setInterval(haal, 60000);
+  if (Homey.on) Homey.on('stand', haal);
+  window.addEventListener('resize', function () { if (laatste) hoog(); });
+}
+function uur(n) { return ('0' + n % 24).slice(-2) + ':00'; }
+function assen() { return '<div class="uren" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>'; }
+"""
+TEGEL = pagina("""
+#root{padding:10px 12px}.tegel{display:flex;align-items:center;gap:12px;width:100%;text-align:start}.tegel>span:last-child{flex:1;min-width:0}
+.tegel .stand{width:54px;height:54px;border-radius:16px}.tegel .stand b{font-size:23px}.tegel .naam,.tegel .info{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.leeg{min-height:0;padding:8px}.leeg svg{display:none}
+""", '<div id="root"></div>', KLEIN_JS + r"""
+function maak(d) {
+  var p = d.palen[0];
+  if (!p) return L.leeg(L.t('w.empty'), L.t('w.empty_hint'));
+  var staat = p.beschikbaar === false || p.vrij == null || !p.totaal ? L.t('w.unknown') : p.vrij > 0 ? L.t('w.free') : L.t('w.occupied');
+  return '<button class="tegel" aria-label="' + L.esc(p.naam + ', ' + staat + ', ' + L.t('w.navigate')) + '">' + L.stand(p) + '<span><b class="naam">' + L.esc(p.naam) + '</b><span class="info">' + L.rij([staat, L.euro(p.prijs)]) + '</span></span></button>';
+}
+function na(root, d) { var b = root.querySelector('.tegel'); if (b) b.onclick = function () { L.open(d.palen[0].link); }; }
+""")
+GROEP = pagina("""
+#root{padding:14px}.hoofd{display:flex;align-items:center;gap:13px;margin-bottom:6px}.hoofd>span:last-child{flex:1;min-width:0}
+.regel{display:flex;align-items:center;gap:11px;width:100%;padding:9px 0;text-align:start;border-top:1px solid var(--lijn)}.regel>span:nth-child(2){flex:1;min-width:0}
+.regel .tel{flex:none;min-width:46px;padding:5px 8px;border-radius:99px;text-align:center;font-size:13px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums;background:var(--paars);color:#fff}.regel .tel.vrij{background:var(--limoen);color:#1C1533}
+.regel .naam{font-size:14.5px;font-weight:600}
+""", '<div id="root"></div>', KLEIN_JS + r"""
+function maak(d) {
+  if (d.leeg) return L.leeg(L.t('w.group_empty'), L.t('w.group_hint'));
+  if (!d.bekend) return L.leeg(d.naam, L.t('w.loading'));
+  return '<div class="hoofd">' + L.stand({ vrij: d.vrijePalen, totaal: d.aantal }) + '<span><b class="naam">' + L.esc(d.naam) + '</b><span class="info">' + L.esc(L.t('w.nearby', { free: d.vrijePalen, total: d.aantal })) + '</span></span></div>'
+    + d.palen.map(function (p, i) { return '<button class="regel" data-i="' + i + '"><span class="tel' + (p.vrij > 0 ? ' vrij' : '') + '" aria-label="' + L.esc(L.t('w.of', { free: p.vrij, total: p.totaal })) + '">' + p.vrij + '/' + p.totaal + '</span><span><b class="naam">' + L.esc(p.naam) + '</b></span><span class="info">' + L.rij([L.euro(p.prijs)]) + '</span></button>'; }).join('');
+}
+function na(root, d) { root.querySelectorAll('.regel').forEach(function (b) { b.onclick = function () { L.open(d.palen[b.dataset.i].link); }; }); }
+""")
+DRUKTE = pagina("""
+#root{padding:14px}.dagen{display:flex;gap:4px;margin-top:10px}.dagen button{flex:1;min-width:0;min-height:32px;padding:4px 0;border-radius:10px;font-size:13px;font-weight:600;color:var(--zacht)}.dagen button[aria-pressed=true]{background:var(--vlak);color:var(--inkt)}
+""" + STAAF, '<div id="root"></div>', KLEIN_JS + r"""
+var dag = null;
+function maak(d) {
+  if (d.leeg) return L.leeg(L.t('w.empty'), L.t('w.empty_hint'));
+  if (!d.gemeten) return L.leeg(d.naam, L.t('errors.no_history'));
+  if (dag === null) dag = d.dag;
+  var r = d.uren[dag], nu = dag === d.dag ? d.uur : -1, heeft = r.some(function (v) { return v !== null; }), piek = r.reduce(function (m, v, i) { return v !== null && (m < 0 || v > r[m]) ? i : m; }, -1);
+  var om = nu >= 0 && r[nu] !== null ? nu : piek;
+  var kort = new Intl.DateTimeFormat(L.taal(), { weekday: 'short', timeZone: 'UTC' }), lang = new Intl.DateTimeFormat(L.taal(), { weekday: 'long', timeZone: 'UTC' });
+  var tekst = heeft ? L.t('w.busy', { pct: r[om], time: uur(om) }) : L.t('w.busy_none');
+  return '<b class="naam">' + L.esc(d.naam) + '</b><span class="info">' + L.esc(tekst) + '</span>'
+    + '<div class="staven" role="img" aria-label="' + L.esc(tekst) + '">' + r.map(function (v, i) { return '<i class="' + (v === null ? 'geen' : i === nu ? 'nu' : '') + '" style="--h:' + (v || 0) + '%"></i>'; }).join('') + '</div>' + assen()
+    + '<div class="dagen">' + [0, 1, 2, 3, 4, 5, 6].map(function (n) { var t = new Date(Date.UTC(2024, 0, 1 + n)); return '<button data-dag="' + n + '" aria-pressed="' + (n === dag) + '" aria-label="' + L.esc(lang.format(t)) + '">' + L.esc(kort.format(t).replace('.', '')) + '</button>'; }).join('') + '</div>';
+}
+function na(root, d, teken) { root.querySelectorAll('[data-dag]').forEach(function (b) { b.onclick = function () { dag = Number(b.dataset.dag); teken(); }; }); }
+""")
+PRIJS = pagina("""
+#root{padding:14px}.nu-prijs{flex:none;font-size:15.5px;font-weight:700;font-variant-numeric:tabular-nums}.extra{margin-top:8px}
+""" + STAAF, '<div id="root"></div>', KLEIN_JS + r"""
+function geld(p, n) { return new Intl.NumberFormat(L.taal(), { style: 'currency', currency: 'EUR', maximumFractionDigits: n || 2 }).format(p); }
+function maak(d) {
+  if (d.leeg) return L.leeg(L.t('w.empty'), L.t('w.empty_hint'));
+  if (!d.bekend) return L.leeg(d.naam, L.t('errors.no_price'));
+  var r = d.dag, tekst = L.t('w.price_same'), grafiek = '';
+  if (r) {
+    var g = r.filter(function (v) { return v !== null; }), laag = Math.min.apply(null, g), hoog = Math.max.apply(null, g), van = r.indexOf(laag);
+    if (r[0] === laag && r[23] === laag) { van = 23; while (van > 0 && r[van - 1] === laag) van--; }        // loopt door over middernacht
+    var tot = van, n = 0; while (n < 24 && r[tot % 24] === laag) { tot++; n++; }
+    tekst = L.t('w.price_low', { from: uur(van), to: uur(tot) });
+    grafiek = '<div class="staven" role="img" aria-label="' + L.esc(tekst) + '">' + r.map(function (v, i) { return '<i class="' + (v === null ? 'geen' : i === d.uur ? 'nu' : '') + '" style="--h:' + (v === null ? 0 : Math.round(v / hoog * 100)) + '%"></i>'; }).join('') + '</div>' + assen();
+  }
+  var los = [d.start > 0 ? L.t('w.fee_start', { price: geld(d.start) }) : '', d.minuut > 0 ? L.t('w.fee_minute', { price: geld(d.minuut, 3) }) : ''].filter(Boolean);
+  return '<div class="kop"><b class="naam">' + L.esc(d.naam) + '</b><span class="nu-prijs"><bdi>' + L.esc(L.euro(d.prijs)) + '</bdi></span></div><span class="info">' + L.esc(tekst) + '</span>' + grafiek + (los.length ? '<span class="info extra">' + L.rij(los) + '</span>' : '');
+}
+""")
+for n, h in (("mijn_paal", MIJN), ("palen_kaart", KAART), ("tegel", TEGEL), ("groep", GROEP), ("drukte", DRUKTE), ("prijs", PRIJS)):
+    (H / f"widgets/{n}/public").mkdir(parents=True, exist_ok=True); (H / f"widgets/{n}/public/index.html").write_text(h, encoding="utf-8")

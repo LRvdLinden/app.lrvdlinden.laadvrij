@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Charge point group",
+    "nl": "Laadpleingroep",
+    "de": "Ladesäulengruppe",
+    "fr": "Groupe de bornes",
+    "it": "Gruppo di colonnine",
+    "sv": "Laddstolpsgrupp",
+    "no": "Ladestasjonsgruppe",
+    "es": "Grupo de puntos de carga",
+    "da": "Ladestandergruppe",
+    "ru": "Группа станций",
+    "pl": "Grupa ładowarek",
+    "ko": "충전소 그룹",
+    "ar": "مجموعة نقاط الشحن"
+  },
+  "height": 240,
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "measure_free_chargers"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

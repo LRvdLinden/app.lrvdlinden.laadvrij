@@ -1,0 +1,32 @@
+{
+  "name": {
+    "en": "Charge point tile",
+    "nl": "Laadpaaltegel",
+    "de": "Ladesäulen-Kachel",
+    "fr": "Vignette borne",
+    "it": "Riquadro colonnina",
+    "sv": "Laddstolpe, liten ruta",
+    "no": "Ladestasjon, liten flis",
+    "es": "Mosaico del punto de carga",
+    "da": "Ladestander, lille felt",
+    "ru": "Плитка станции",
+    "pl": "Kafelek ładowarki",
+    "ko": "충전소 타일",
+    "ar": "بلاطة نقطة الشحن"
+  },
+  "height": 76,
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "measure_charge_power"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

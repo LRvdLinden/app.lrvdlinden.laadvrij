@@ -1,7 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
-const { overgang, WACHT_MAX } = require('../../lib/regels');
+const { overgang, soortVrij, WACHT_MAX } = require('../../lib/regels');
 const { kaartLink } = require('../../lib/bron');
 
 const WEG_NA = 30 * 60000;      // pas na een half uur zonder gegevens is het apparaat onbeschikbaar
@@ -11,6 +11,7 @@ module.exports = class Laadpaal extends Homey.Device {
   async onInit() {
     const { lat, lon } = this.getStore();
     this.goed = Date.now();
+    for (const c of ['measure_charge_start', 'measure_charge_minute']) if (!this.hasCapability(c)) await this.addCapability(c).catch(e => this.error(c, e.message));   // toegevoegd in 1.0.1
     this.homey.app.volger.erbij(this.getData().id, {
       lat, lon,
       interval: () => Number(this.getSetting('interval')) || Number(this.homey.app.instelling('interval')) || 2,
@@ -24,6 +25,16 @@ module.exports = class Laadpaal extends Homey.Device {
   async onDeleted() { this.homey.app.volger.weg(this.getData().id); }
 
   async onSettings({ changedKeys }) { if (changedKeys.includes('interval')) this.homey.app.volger.nuMeteen(this.getData().id); }
+
+  async ververs() {
+    const { lat, lon } = this.getStore();
+    const p = (await this.homey.app.bron.rond(lat, lon, 120).catch(() => { throw new Error(this.homey.__('errors.offline')); })).find(x => x.id === this.getData().id);
+    await this._nieuw(p || null);
+    return true;
+  }
+
+  /** Hoe lang is de paal al vol, in minuten (0 = er is plek). */
+  volMinuten(nu = Date.now()) { const s = this.getStoreValue('vol_sinds'); return s ? Math.floor((nu - s) / 60000) : 0; }
 
   isVrij() { return (this.getCapabilityValue('measure_free_spots') || 0) > 0; }
 
@@ -43,24 +54,30 @@ module.exports = class Laadpaal extends Homey.Device {
     this.goed = nu;
     if (!this.getAvailable()) await this.setAvailable();
     const id = this.getData().id;
-    const [prijzen, st] = await Promise.all([app.bron.prijzen([p]).catch(() => null), app.bron.storingen([id]).catch(() => null)]);
+    const [prijzen, st] = await Promise.all([app.bron.tarief([p]).catch(() => null), app.bron.storingen([id]).catch(() => null)]);
     const oud = this.getStoreValue('stand');
-    const prijs = app.eigenPrijs() || (prijzen ? prijzen[id] : (oud || {}).prijs);
+    const eigen = app.eigenPrijs();                      // met een eigen contract gelden start- en minuuttarief van de paal niet
+    const t = eigen ? { prijs: eigen } : prijzen ? prijzen[id] || {} : oud || {};
+    const { prijs } = t;
+    const getal = v => (Number.isFinite(v) ? v : null);
     const s = st ? st[id] : null;
     const storing = st ? Boolean(s && (s.n > 0 || s.defect > 0)) : Boolean((oud || {}).storing);
-    const nieuw = { vrij: p.vrij, totaal: p.totaal, prijs: Number.isFinite(prijs) ? prijs : null, storing, at: nu };
+    const nieuw = { vrij: p.vrij, totaal: p.totaal, prijs: getal(prijs), start: getal(t.start), minuut: getal(t.minuut), soorten: p.soorten, dag: t.dag || null, storing, at: nu };
     this.stand = { ...nieuw, gewijzigd: p.gewijzigd, kw: p.kw, aanbieder: p.aanbieder, soort: s ? s.soort || 'defect' : '' };
 
     await this._zet('charge_point_status', p.totaal === 0 ? 'unknown' : p.vrij > 0 ? 'free' : 'occupied');
     await this._zet('measure_free_spots', p.vrij);
     await this._zet('measure_total_spots', p.totaal);
     await this._zet('measure_charge_price', nieuw.prijs);
+    await this._zet('measure_charge_start', nieuw.start);
+    await this._zet('measure_charge_minute', nieuw.minuut);
     await this._zet('measure_charge_power', p.kw);
     await this._zet('alarm_charge_fault', storing);
     if (p.gewijzigd) await this._zet('last_change', this._tijd(p.gewijzigd));
     await this.setStoreValue('stand', nieuw);
     this.homey.api.realtime('stand', { id });
-    await this._gebeurd(overgang(oud, nieuw, nu), p, nieuw);
+    await this._gebeurd(overgang(oud, nieuw, nu), p, nieuw, oud);
+    await this._vol(nieuw, nu);
   }
 
   _tijd(iso) {
@@ -71,11 +88,22 @@ module.exports = class Laadpaal extends Homey.Device {
     return d.toLocaleString(taal === 'en' ? 'en-GB' : taal, { timeZone: zone, hour: '2-digit', minute: '2-digit', ...(vandaag ? {} : { day: 'numeric', month: 'short' }) });
   }
 
-  async _gebeurd(wat, p, n) {
+  /** Houdt bij hoe lang de paal vol is en start de Flows die op een aantal minuten wachten. */
+  async _vol(n, nu) {
+    if (n.vrij > 0 || !n.totaal) { if (this.getStoreValue('vol_sinds')) { await this.unsetStoreValue('vol_sinds'); await this.unsetStoreValue('vol_gemeld'); } return; }
+    if (!this.getStoreValue('vol_sinds')) { await this.setStoreValue('vol_sinds', nu); await this.setStoreValue('vol_gemeld', 0); return; }
+    const van = this.getStoreValue('vol_gemeld') || 0;
+    const tot = this.volMinuten(nu);
+    if (tot <= van) return;
+    await this.setStoreValue('vol_gemeld', tot);
+    this.homey.app.kaarten.full_for.trigger(this, { charger: this.getName(), duration: tot }, { van, tot }).catch(e => this.error('full_for', e.message));
+  }
+
+  async _gebeurd(wat, p, n, oud) {
     const { app } = this.homey;
     const naam = this.getName();
     const basis = { charger: naam, free: n.vrij, total: n.totaal, price: n.prijs || 0, link: kaartLink(p) };
-    const vuur = (id, tokens) => app.kaarten[id].trigger(this, tokens).catch(e => this.error(id, e.message));
+    const vuur = (id, tokens, state) => app.kaarten[id].trigger(this, tokens, state).catch(e => this.error(id, e.message));
     const mag = this.getSetting('notifications') !== false;
 
     const wacht = this.getStoreValue('wacht_tot');
@@ -103,7 +131,11 @@ module.exports = class Laadpaal extends Homey.Device {
       if (mag) await app.meld('full', this.homey.__(b ? 'notify.full_tip' : 'notify.full', { name: naam, tip: b ? b.naam : '', distance: b ? app.afstand(b.afstand) : '' }));
     }
     if (wat.includes('aantal')) vuur('free_changed', basis);
-    if (wat.includes('prijs')) vuur('price_changed', { charger: naam, price: n.prijs });
+    if (wat.includes('helemaal')) vuur('all_free', basis);
+    if (wat.includes('aantal')) { const s = soortVrij(oud.soorten, n.soorten); if (s.length) vuur('type_free', basis, { soorten: s }); }
+    if (wat.includes('prijs')) { vuur('price_changed', { charger: naam, price: n.prijs }); vuur('price_below', { charger: naam, price: n.prijs }, { oud: oud.prijs, nieuw: n.prijs }); }
+    if (wat.includes('start')) vuur('start_fee_changed', { charger: naam, start_fee: n.start });
+    if (wat.includes('minuut')) vuur('minute_fee_changed', { charger: naam, minute_fee: n.minuut });
     if (wat.includes('storing')) {
       const soort = this.homey.__(`fault.${this.stand.soort || 'defect'}`);
       vuur('fault_reported', { charger: naam, fault: soort });

@@ -1,0 +1,78 @@
+{
+  "id": "group_is_free",
+  "title": {
+    "en": "!{{At least|Fewer than}} a number of charge points in the group are free",
+    "nl": "!{{Minstens|Minder dan}} een aantal palen in de groep vrij",
+    "de": "!{{Mindestens|Weniger als}} eine Anzahl Ladesäulen der Gruppe frei",
+    "fr": "!{{Au moins|Moins de}} un nombre de bornes du groupe libres",
+    "it": "!{{Almeno|Meno di}} un numero di colonnine del gruppo libere",
+    "sv": "!{{Minst|Färre än}} ett antal laddstolpar i gruppen lediga",
+    "no": "!{{Minst|Færre enn}} et antall ladestasjoner i gruppen ledige",
+    "es": "!{{Al menos|Menos de}} un número de puntos del grupo libres",
+    "da": "!{{Mindst|Færre end}} et antal ladestandere i gruppen ledige",
+    "ru": "В группе свободно !{{не менее|менее}} заданного числа станций",
+    "pl": "W grupie !{{co najmniej|mniej niż}} podana liczba wolnych ładowarek",
+    "ko": "그룹의 빈 충전소가 지정한 수 !{{이상|미만}}",
+    "ar": "!{{على الأقل|أقل من}} عدد من نقاط المجموعة شاغرة"
+  },
+  "titleFormatted": {
+    "en": "!{{At least|Fewer than}} [[count]] charge points in the group are free",
+    "nl": "!{{Minstens|Minder dan}} [[count]] palen in de groep vrij",
+    "de": "!{{Mindestens|Weniger als}} [[count]] Ladesäulen der Gruppe frei",
+    "fr": "!{{Au moins|Moins de}} [[count]] bornes du groupe libres",
+    "it": "!{{Almeno|Meno di}} [[count]] colonnine del gruppo libere",
+    "sv": "!{{Minst|Färre än}} [[count]] laddstolpar i gruppen lediga",
+    "no": "!{{Minst|Færre enn}} [[count]] ladestasjoner i gruppen ledige",
+    "es": "!{{Al menos|Menos de}} [[count]] puntos del grupo libres",
+    "da": "!{{Mindst|Færre end}} [[count]] ladestandere i gruppen ledige",
+    "ru": "В группе свободно !{{не менее|менее}} [[count]] станций",
+    "pl": "W grupie !{{co najmniej|mniej niż}} [[count]] wolnych ładowarek",
+    "ko": "그룹의 빈 충전소 [[count]]개 !{{이상|미만}}",
+    "ar": "!{{على الأقل|أقل من}} [[count]] من نقاط المجموعة شاغرة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=groep",
+      "title": {
+        "en": "Charge point group",
+        "nl": "Laadpleingroep",
+        "de": "Ladesäulengruppe",
+        "fr": "Groupe de bornes",
+        "it": "Gruppo di colonnine",
+        "sv": "Laddstolpsgrupp",
+        "no": "Ladestasjonsgruppe",
+        "es": "Grupo de puntos de carga",
+        "da": "Ladestandergruppe",
+        "ru": "Группа станций",
+        "pl": "Grupa ładowarek",
+        "ko": "충전소 그룹",
+        "ar": "مجموعة نقاط الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "count",
+      "title": {
+        "en": "Charge points",
+        "nl": "Laadpalen",
+        "de": "Ladesäulen",
+        "fr": "Bornes",
+        "it": "Colonnine",
+        "sv": "Laddstolpar",
+        "no": "Ladestasjoner",
+        "es": "Puntos de carga",
+        "da": "Ladestandere",
+        "ru": "Станции",
+        "pl": "Ładowarki",
+        "ko": "충전소",
+        "ar": "نقاط الشحن"
+      },
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "value": 1
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "id": "refresh",
+  "title": {
+    "en": "Refresh the charge point now",
+    "nl": "Ververs de laadpaal nu",
+    "de": "Ladesäule jetzt aktualisieren",
+    "fr": "Actualiser la borne maintenant",
+    "it": "Aggiorna ora la colonnina",
+    "sv": "Uppdatera laddstolpen nu",
+    "no": "Oppdater ladestasjonen nå",
+    "es": "Actualizar ahora el punto de carga",
+    "da": "Opdater ladestanderen nu",
+    "ru": "Обновить станцию сейчас",
+    "pl": "Odśwież ładowarkę teraz",
+    "ko": "지금 충전소 새로고침",
+    "ar": "تحديث نقطة الشحن الآن"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ]
+}

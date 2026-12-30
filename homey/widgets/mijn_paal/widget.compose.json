@@ -20,7 +20,7 @@
     "type": "app",
     "singular": false,
     "filter": {
-      "capabilities": "measure_free_spots"
+      "capabilities": "measure_charge_power"
     }
   },
   "api": {

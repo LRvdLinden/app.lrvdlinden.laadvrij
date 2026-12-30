@@ -1,0 +1,49 @@
+<style>
+#lv{--accent:#5B2CC9;--op:#fff;--inkt:var(--homey-text-color,#1C1533);--zacht:#6B6480;--lijn:rgba(120,110,150,.3);--veld:rgba(120,110,150,.1);padding:4px 2px 16px;color:var(--inkt);font-size:15px;line-height:1.4}
+.homey-dark-mode #lv{--accent:#CDF24E;--op:#1C1533;--zacht:#ABA3C0}
+#lv p{margin:0 0 14px;color:var(--zacht);font-size:14px}
+#lv label{display:block;margin:0 0 5px;font-size:13px;font-weight:600;color:var(--zacht);text-transform:none;letter-spacing:0}
+#lv .of{margin:14px 0;text-align:center;color:var(--zacht);font-size:13px}
+#lv input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:10px 13px;border:1px solid var(--lijn);border-radius:12px;background:var(--veld);color:var(--inkt);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#lv input:focus{outline:2px solid var(--accent);outline-offset:1px}
+#lv button{display:block;width:100%;min-height:50px;margin:0;padding:12px 16px;border:0;border-radius:99px;background:var(--accent);color:var(--op);font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-transform:none;-webkit-appearance:none;appearance:none}
+#lv button:disabled{opacity:.55}
+#lv .rij{display:flex;gap:8px}#lv .rij input{flex:1;min-width:0}#lv .rij button{width:auto;flex:none}
+#lv ul{list-style:none;margin:8px 0 0;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--lijn)}#lv .paal{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0;border-bottom:1px solid var(--lijn);color:var(--inkt);font-size:15px;font-weight:600;cursor:pointer}#lv li:last-child .paal{border-bottom:0}#lv .paal input{flex:none;width:24px;height:24px;min-height:0;padding:0;border-radius:7px;border:2px solid var(--lijn)}#lv .paal input:checked{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/17px no-repeat;border-color:var(--accent)}.homey-dark-mode #lv .paal input:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231C1533' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}#lv .paal span{flex:1;min-width:0}#lv .paal small{margin:1px 0 0;font-weight:400}#lv #lvPalen{margin:0 0 16px}#lv ul:empty{display:none}
+#lv li button{border-radius:0;background:transparent;color:var(--inkt);text-align:start;font-weight:500;font-size:15px;border-bottom:1px solid var(--lijn)}
+#lv li:last-child button{border-bottom:0}
+#lv small{display:block;margin-top:5px;color:var(--zacht);font-size:12.5px}
+#lv .fout{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:rgba(200,50,40,.13);color:var(--inkt);font-weight:600}#lv .fout:empty{display:none}
+</style>
+<div id="lv">
+  <p data-i18n="pair.group_pick"></p>
+  <ul id="lvPalen"></ul>
+  <label for="lvNaam" data-i18n="pair.group_name"></label>
+  <input type="text" id="lvNaam" maxlength="60" autocomplete="off" style="margin-bottom:14px">
+  <button type="button" id="lvMaak" data-i18n="pair.group_add" disabled></button>
+  <p class="fout" id="lvFout" role="alert"></p>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  Homey.setTitle(Homey.__('pair.group_title'));
+  if (Homey.__('meta.lang') === 'ar') $('lv').setAttribute('dir', 'rtl');
+  function gekozen() { return [].map.call(document.querySelectorAll('#lvPalen input:checked'), function (c) { return c.value; }); }
+  function fout(e) { $('lvFout').textContent = (e && e.message) || String(e); $('lvMaak').disabled = false; }
+  Homey.emit('found').then(function (l) {
+    l.forEach(function (p) {
+      var li = document.createElement('li'), r = document.createElement('label'), c = document.createElement('input'), t = document.createElement('span'), s = document.createElement('small');
+      r.className = 'paal'; c.type = 'checkbox'; c.value = p.id; t.textContent = p.naam;
+      [p.afstand, p.kw ? p.kw + ' kW' : '', p.totaal ? Homey.__('w.of', { free: p.vrij, total: p.totaal }) : ''].filter(Boolean).forEach(function (x, i) {
+        var d = document.createElement('bdi'); d.textContent = x; if (i) s.appendChild(document.createTextNode(' · ')); s.appendChild(d);
+      });
+      c.onchange = function () { var n = gekozen().length; if (n > 20) { c.checked = false; n = 20; } $('lvMaak').disabled = n < 2; };
+      t.appendChild(s); r.appendChild(c); r.appendChild(t); li.appendChild(r); $('lvPalen').appendChild(li);
+    });
+  }).catch(fout);
+  $('lvMaak').onclick = function () {
+    $('lvMaak').disabled = true; $('lvFout').textContent = '';
+    Homey.emit('make', { naam: $('lvNaam').value, ids: gekozen() }).then(function (d) { return Homey.createDevice(d); }).then(function () { Homey.done(); }).catch(fout);
+  };
+})();
+</script>

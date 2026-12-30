@@ -1,0 +1,177 @@
+{
+  "id": "group_free",
+  "title": {
+    "en": "A charge point in the group became free",
+    "nl": "Er is een paal in de groep vrij",
+    "de": "Eine Ladesäule der Gruppe ist frei",
+    "fr": "Une borne du groupe s’est libérée",
+    "it": "Si è liberata una colonnina del gruppo",
+    "sv": "En laddstolpe i gruppen blev ledig",
+    "no": "En ladestasjon i gruppen ble ledig",
+    "es": "Ha quedado libre un punto del grupo",
+    "da": "En ladestander i gruppen blev ledig",
+    "ru": "В группе освободилась станция",
+    "pl": "W grupie zwolniła się ładowarka",
+    "ko": "그룹의 충전소가 비었을 때",
+    "ar": "شغرت نقطة شحن في المجموعة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=groep",
+      "title": {
+        "en": "Charge point group",
+        "nl": "Laadpleingroep",
+        "de": "Ladesäulengruppe",
+        "fr": "Groupe de bornes",
+        "it": "Gruppo di colonnine",
+        "sv": "Laddstolpsgrupp",
+        "no": "Ladestasjonsgruppe",
+        "es": "Grupo de puntos de carga",
+        "da": "Ladestandergruppe",
+        "ru": "Группа станций",
+        "pl": "Grupa ładowarek",
+        "ko": "충전소 그룹",
+        "ar": "مجموعة نقاط الشحن"
+      }
+    }
+  ],
+  "hint": {
+    "en": "Starts when the whole group was full and there is room again.",
+    "nl": "Start als de hele groep vol was en er weer plek is.",
+    "de": "Startet, wenn die ganze Gruppe voll war und wieder Platz ist.",
+    "fr": "Se déclenche quand tout le groupe était complet et qu’une place se libère.",
+    "it": "Si avvia quando tutto il gruppo era al completo e torna un posto.",
+    "sv": "Startar när hela gruppen var full och det finns plats igen.",
+    "no": "Starter når hele gruppen var full og det er plass igjen.",
+    "es": "Se activa cuando todo el grupo estaba completo y vuelve a haber plaza.",
+    "da": "Starter, når hele gruppen var fuld, og der er plads igen.",
+    "ru": "Срабатывает, когда вся группа была занята и место появилось.",
+    "pl": "Uruchamia się, gdy cała grupa była zajęta i znów jest miejsce.",
+    "ko": "그룹 전체가 만석이었다가 자리가 나면 시작됩니다.",
+    "ar": "يبدأ عندما كانت المجموعة كلها ممتلئة وشغر مكان."
+  },
+  "tokens": [
+    {
+      "name": "group",
+      "type": "string",
+      "title": {
+        "en": "Group",
+        "nl": "Groep",
+        "de": "Gruppe",
+        "fr": "Groupe",
+        "it": "Gruppo",
+        "sv": "Grupp",
+        "no": "Gruppe",
+        "es": "Grupo",
+        "da": "Gruppe",
+        "ru": "Группа",
+        "pl": "Grupa",
+        "ko": "그룹",
+        "ar": "المجموعة"
+      },
+      "example": "Onze straat"
+    },
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "free_chargers",
+      "type": "number",
+      "title": {
+        "en": "Free charge points",
+        "nl": "Vrije laadpalen",
+        "de": "Freie Ladesäulen",
+        "fr": "Bornes libres",
+        "it": "Colonnine libere",
+        "sv": "Lediga laddstolpar",
+        "no": "Ledige ladestasjoner",
+        "es": "Puntos de carga libres",
+        "da": "Ledige ladestandere",
+        "ru": "Свободные станции",
+        "pl": "Wolne ładowarki",
+        "ko": "빈 충전소",
+        "ar": "نقاط الشحن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    }
+  ]
+}

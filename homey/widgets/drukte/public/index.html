@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:transparent}
+body{--inkt:var(--homey-text-color,#1C1533);--zacht:#655E78;--vlak:rgba(91,44,201,.07);--lijn:rgba(91,44,201,.16);--paars:#5B2CC9;--limoen:#CDF24E;--knop:#5B2CC9;--op-knop:#fff;--laken:#fff;--fout:#B3261E;
+font:400 14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--inkt);letter-spacing:-.01em}
+body.donker{--inkt:var(--homey-text-color,#F1EEF8);--zacht:#ABA3C0;--vlak:rgba(155,107,255,.14);--lijn:rgba(155,107,255,.28);--knop:#CDF24E;--op-knop:#1C1533;--laken:#261E40;--fout:#FF9A92}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--knop);outline-offset:2px}
+.knop{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 15px;border-radius:99px;background:var(--knop);color:var(--op-knop);font-size:14px;font-weight:700;text-align:center}
+.knop.stil{background:var(--vlak);color:var(--inkt)}
+.leeg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:22px 20px;min-height:140px}
+.leeg svg{width:44px;height:44px;border-radius:11px;margin-bottom:6px}.leeg b{font-size:15px}.leeg span{color:var(--zacht);font-size:13px}
+.stand{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:62px;border-radius:18px;background:var(--vlak);font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stand b{font-size:27px;font-weight:800;line-height:1}.stand small{direction:ltr;font-size:11px;font-weight:700;line-height:1.2;opacity:.85}
+.stand.vrij{background:var(--limoen);color:#1C1533}.stand.bezet{background:var(--paars);color:#fff}
+.naam{display:block;font-size:15.5px;font-weight:700;line-height:1.25}.info{display:block;color:var(--zacht);font-size:13px}
+.info.fout{color:var(--fout);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.op{animation:op .25s ease both}@keyframes op{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+#root{padding:14px}.dagen{display:flex;gap:4px;margin-top:10px}.dagen button{flex:1;min-width:0;min-height:32px;padding:4px 0;border-radius:10px;font-size:13px;font-weight:600;color:var(--zacht)}.dagen button[aria-pressed=true]{background:var(--vlak);color:var(--inkt)}
+
+.kop{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.kop .naam{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.staven{display:flex;align-items:flex-end;gap:3px;height:84px;margin-top:12px;direction:ltr;border-bottom:1px solid var(--lijn)}
+.staven i{flex:1;min-width:0;height:max(4px,var(--h));border-radius:4px 4px 0 0;background:var(--staaf)}.staven i.nu{background:var(--nu)}.staven i.geen{height:4px;opacity:.35}
+.uren{display:flex;justify-content:space-between;margin-top:5px;color:var(--zacht);font-size:12px;direction:ltr;font-variant-numeric:tabular-nums}
+body{--staaf:#C9BAF3;--nu:#5B2CC9}body.donker{--staaf:#5E4A94;--nu:#CDF24E}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var PAAL = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#5B2CC9"/><path d="M156 512V152a48 48 0 0 1 48-48h104a48 48 0 0 1 48 48v360z" fill="#fff"/><rect x="196" y="150" width="120" height="26" rx="13" fill="#5B2CC9"/><circle cx="256" cy="278" r="62" fill="#5B2CC9"/><circle cx="256" cy="278" r="30" fill="#CDF24E"/></svg>';
+var L = { H: null,
+  t: function (k, x) { var s = null; try { s = L.H.__(k, x); } catch (e) { /* geen tekst */ } return s == null || s === k ? '' : s; },
+  taal: function () { return L.t('meta.lang') || 'en'; },
+  esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+  rij: function (l) { return l.filter(Boolean).map(function (x) { return '<bdi>' + L.esc(x) + '</bdi>'; }).join(' · '); },
+  euro: function (p) { return p ? new Intl.NumberFormat(L.taal(), { style: 'currency', currency: 'EUR' }).format(p) + '/kWh' : ''; },
+  geleden: function (iso) {
+    var d = (new Date(iso).getTime() - Date.now()) / 1000, a = Math.abs(d), f = new Intl.RelativeTimeFormat(L.taal(), { numeric: 'auto' });
+    return a < 3600 ? f.format(Math.min(0, Math.round(d / 60)), 'minute') : a < 86400 ? f.format(Math.round(d / 3600), 'hour') : f.format(Math.round(d / 86400), 'day');
+  },
+  leeg: function (kop, uitleg) { return '<div class="leeg">' + PAAL + '<b>' + L.esc(kop) + '</b><span>' + L.esc(uitleg || '') + '</span></div>'; },
+  stand: function (p) {
+    if (p.vrij == null || !p.totaal || p.beschikbaar === false) return '<span class="stand"><b>?</b></span>';
+    return '<span class="stand ' + (p.vrij > 0 ? 'vrij' : 'bezet') + '" role="img" aria-label="' + L.esc(L.t('w.of', { free: p.vrij, total: p.totaal })) + '"><b>' + p.vrij + '</b><small>/ ' + p.totaal + '</small></span>';
+  },
+  donker: function () { var k = 'homey-dark-mode', d = document; return d.documentElement.classList.contains(k) || d.body.classList.contains(k); },
+  open: function (url) { try { L.H.hapticFeedback(); } catch (e) { /* oudere Homey */ } if (L.H.popup) L.H.popup(url); else window.open(url, '_blank'); },
+  begin: function (H, bij) {
+    L.H = H;
+    document.documentElement.lang = L.taal(); document.documentElement.dir = L.taal() === 'ar' ? 'rtl' : 'ltr';
+    var kleur = function () { document.body.classList.toggle('donker', L.donker()); if (bij) bij(); };
+    kleur();
+    [document.documentElement, document.body].forEach(function (e) { var was = e.className; new MutationObserver(function () { if (e.className !== was) { was = e.className; kleur(); was = e.className; } }).observe(e, { attributes: true, attributeFilter: ['class'] }); });
+  } };
+
+function onHomeyReady(Homey) {
+  var root = document.getElementById('root'), klaar = false, laatste = null;
+  L.begin(Homey);
+  var id = ((Homey.getDeviceIds && Homey.getDeviceIds()) || [])[0] || '';
+  function hoog() { var h = Math.ceil(root.getBoundingClientRect().height); if (!klaar) { klaar = true; Homey.ready({ height: h }); } else Homey.setHeight(h); }
+  function teken() { root.innerHTML = maak(laatste); if (typeof na === 'function') na(root, laatste, teken); hoog(); }
+  function haal() {
+    return Homey.api('GET', '/?id=' + encodeURIComponent(id)).then(function (d) { laatste = d; teken(); })
+      .catch(function () { if (!laatste) { root.innerHTML = L.leeg('Laadvrij', L.t('w.error')); hoog(); } });
+  }
+  haal(); setInterval(haal, 60000);
+  if (Homey.on) Homey.on('stand', haal);
+  window.addEventListener('resize', function () { if (laatste) hoog(); });
+}
+function uur(n) { return ('0' + n % 24).slice(-2) + ':00'; }
+function assen() { return '<div class="uren" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>'; }
+
+var dag = null;
+function maak(d) {
+  if (d.leeg) return L.leeg(L.t('w.empty'), L.t('w.empty_hint'));
+  if (!d.gemeten) return L.leeg(d.naam, L.t('errors.no_history'));
+  if (dag === null) dag = d.dag;
+  var r = d.uren[dag], nu = dag === d.dag ? d.uur : -1, heeft = r.some(function (v) { return v !== null; }), piek = r.reduce(function (m, v, i) { return v !== null && (m < 0 || v > r[m]) ? i : m; }, -1);
+  var om = nu >= 0 && r[nu] !== null ? nu : piek;
+  var kort = new Intl.DateTimeFormat(L.taal(), { weekday: 'short', timeZone: 'UTC' }), lang = new Intl.DateTimeFormat(L.taal(), { weekday: 'long', timeZone: 'UTC' });
+  var tekst = heeft ? L.t('w.busy', { pct: r[om], time: uur(om) }) : L.t('w.busy_none');
+  return '<b class="naam">' + L.esc(d.naam) + '</b><span class="info">' + L.esc(tekst) + '</span>'
+    + '<div class="staven" role="img" aria-label="' + L.esc(tekst) + '">' + r.map(function (v, i) { return '<i class="' + (v === null ? 'geen' : i === nu ? 'nu' : '') + '" style="--h:' + (v || 0) + '%"></i>'; }).join('') + '</div>' + assen()
+    + '<div class="dagen">' + [0, 1, 2, 3, 4, 5, 6].map(function (n) { var t = new Date(Date.UTC(2024, 0, 1 + n)); return '<button data-dag="' + n + '" aria-pressed="' + (n === dag) + '" aria-label="' + L.esc(lang.format(t)) + '">' + L.esc(kort.format(t).replace('.', '')) + '</button>'; }).join('') + '</div>';
+}
+function na(root, d, teken) { root.querySelectorAll('[data-dag]').forEach(function (b) { b.onclick = function () { dag = Number(b.dataset.dag); teken(); }; }); }
+</script>
+</body>
+</html>

@@ -30,7 +30,7 @@ class Volger {
       const nu = this.nu();
       if (nu >= this.rustTot) {
         // wie bijna aan de beurt is gaat mee: dat scheelt een los verzoek
-        const beurt = [...this.leden.entries()].filter(([, l]) => nu - l.laatst >= l.interval() * 60000 - 5000).map(([id, l]) => ({ id, lat: l.lat, lon: l.lon, lid: l }));
+        const beurt = [...this.leden.entries()].filter(([, l]) => nu - l.laatst >= l.interval() * 60000 - 5000).map(([id, l]) => ({ id: l.paal || id, lat: l.lat, lon: l.lon, lid: l }));
         let mis = 0;
         for (const g of groepeer(beurt)) {
           try {
