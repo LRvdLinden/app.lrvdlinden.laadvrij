@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Ingen ledig laddstolpe med känt pris i närheten.",
+    "bad_place": "Ange en latitud och longitud i Nederländerna, till exempel 52.21 och 5.96.",
     "no_price": "Priset för den här laddstolpen är okänt.",
     "offline": "Inga laddstolpsdata just nu. Laadvrij fortsätter försöka.",
     "gone": "Den här laddstolpen finns inte längre i öppna data.",
@@ -7,16 +9,10 @@
     "none_fast": "Ingen ledig snabbladdare nära den här adressen.",
     "no_history": "Beläggningen för den här laddstolpen mäts fortfarande."
   },
-  "notify": {
-    "group_free": "Det finns en ledig laddstolpe i **__name__**: __charger__.",
-    "free": "Det finns en ledig plats vid **__name__** (__free__ av __total__).",
-    "watch_free": "Det finns en ledig plats vid **__name__**. Du bad om besked.",
-    "watch_over": "Ingen plats blev ledig vid **__name__** på 8 timmar. Vi slutar bevaka.",
-    "full": "**__name__** är full.",
-    "full_tip": "**__name__** är full. **__tip__** är ledig, __distance__ bort.",
-    "fault": "Fel vid **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Välj en plats",
+    "area_intro": "Homey följer alla publika laddstolpar runt platsen. Avståndet ställer du in sedan i enhetens inställningar.",
+    "area_name": "Laddstolpar i närheten",
     "group_title": "Välj laddstolpar",
     "group_pick": "Markera 2 till 20 laddstolpar. Homey ser dem sedan som en enhet.",
     "group_name": "Namn, till exempel Vår gata",
@@ -36,6 +32,8 @@
     "list_pending": "Nummerlistan skapas. Försök igen om några minuter."
   },
   "w": {
+    "area_empty": "Inget område än",
+    "area_hint": "Lägg till Laddstolpar i närheten under Enheter.",
     "group_empty": "Ingen grupp än",
     "group_hint": "Lägg till en laddstolpsgrupp under Enheter.",
     "loading": "Hämtar data",
@@ -61,6 +59,15 @@
     "navigate": "Navigera",
     "close": "Stäng",
     "no_map": "Kartan är inte tillgänglig just nu."
+  },
+  "notify": {
+    "group_free": "Det finns en ledig laddstolpe i **__name__**: __charger__.",
+    "free": "Det finns en ledig plats vid **__name__** (__free__ av __total__).",
+    "watch_free": "Det finns en ledig plats vid **__name__**. Du bad om besked.",
+    "watch_over": "Ingen plats blev ledig vid **__name__** på 8 timmar. Vi slutar bevaka.",
+    "full": "**__name__** är full.",
+    "full_tip": "**__name__** är full. **__tip__** är ledig, __distance__ bort.",
+    "fault": "Fel vid **__name__**: __fault__."
   },
   "meta": {
     "lang": "sv"

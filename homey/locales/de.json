@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Keine freie Ladesäule mit bekanntem Preis in der Nähe.",
+    "bad_place": "Gib Breiten- und Längengrad in den Niederlanden ein, zum Beispiel 52.21 und 5.96.",
     "no_price": "Der Preis dieser Ladesäule ist nicht bekannt.",
     "offline": "Gerade keine Ladesäulendaten. Laadvrij versucht es weiter.",
     "gone": "Diese Ladesäule ist nicht mehr in den offenen Daten.",
@@ -7,16 +9,10 @@
     "none_fast": "Kein freier Schnelllader bei dieser Adresse gefunden.",
     "no_history": "Die Auslastung dieser Ladesäule wird noch gemessen."
   },
-  "notify": {
-    "group_free": "In **__name__** ist eine Ladesäule frei: __charger__.",
-    "free": "Bei **__name__** ist ein Platz frei (__free__ von __total__).",
-    "watch_free": "Bei **__name__** ist ein Platz frei. Du wolltest Bescheid bekommen.",
-    "watch_over": "Bei **__name__** wurde in 8 Stunden kein Platz frei. Wir beobachten nicht mehr.",
-    "full": "**__name__** ist voll belegt.",
-    "full_tip": "**__name__** ist voll. **__tip__** ist frei, __distance__ entfernt.",
-    "fault": "Störung bei **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Ort wählen",
+    "area_intro": "Homey verfolgt alle öffentlichen Ladesäulen rund um diesen Ort. Den Umkreis stellst du danach in den Geräteeinstellungen ein.",
+    "area_name": "Ladesäulen in der Nähe",
     "group_title": "Ladesäulen wählen",
     "group_pick": "Wähle 2 bis 20 Ladesäulen. Homey sieht sie dann als ein Gerät.",
     "group_name": "Name, zum Beispiel Unsere Straße",
@@ -36,6 +32,8 @@
     "list_pending": "Die Nummernliste wird erstellt. Versuche es in ein paar Minuten erneut."
   },
   "w": {
+    "area_empty": "Noch kein Gebiet",
+    "area_hint": "Füge unter Geräte Ladesäulen in der Nähe hinzu.",
     "group_empty": "Noch keine Gruppe",
     "group_hint": "Füge unter Geräte eine Ladesäulengruppe hinzu.",
     "loading": "Daten werden geladen",
@@ -61,6 +59,15 @@
     "navigate": "Navigieren",
     "close": "Schließen",
     "no_map": "Die Karte ist gerade nicht verfügbar."
+  },
+  "notify": {
+    "group_free": "In **__name__** ist eine Ladesäule frei: __charger__.",
+    "free": "Bei **__name__** ist ein Platz frei (__free__ von __total__).",
+    "watch_free": "Bei **__name__** ist ein Platz frei. Du wolltest Bescheid bekommen.",
+    "watch_over": "Bei **__name__** wurde in 8 Stunden kein Platz frei. Wir beobachten nicht mehr.",
+    "full": "**__name__** ist voll belegt.",
+    "full_tip": "**__name__** ist voll. **__tip__** ist frei, __distance__ entfernt.",
+    "fault": "Störung bei **__name__**: __fault__."
   },
   "meta": {
     "lang": "de"

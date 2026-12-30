@@ -1,0 +1,23 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Nearest free",
+    "nl": "Dichtstbijzijnde vrij",
+    "de": "Nächste freie",
+    "fr": "Libre la plus proche",
+    "it": "Libera più vicina",
+    "sv": "Närmaste lediga",
+    "no": "Nærmeste ledige",
+    "es": "Libre más cercano",
+    "da": "Nærmeste ledige",
+    "ru": "Ближайшая свободная",
+    "pl": "Najbliższa wolna",
+    "ko": "가장 가까운 빈 곳",
+    "ar": "أقرب شاغرة"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/plek.svg",
+  "insights": false
+}

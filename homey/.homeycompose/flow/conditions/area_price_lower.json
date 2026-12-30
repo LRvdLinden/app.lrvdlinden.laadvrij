@@ -1,0 +1,79 @@
+{
+  "id": "area_price_lower",
+  "title": {
+    "en": "Lowest price nearby is !{{lower|not lower}} than a value",
+    "nl": "Laagste prijs in de buurt is !{{lager|niet lager}} dan een bedrag",
+    "de": "Niedrigster Preis in der Nähe ist !{{niedriger|nicht niedriger}} als ein Wert",
+    "fr": "Prix le plus bas à proximité !{{inférieur|non inférieur}} à un montant",
+    "it": "Prezzo più basso nelle vicinanze !{{inferiore|non inferiore}} a un valore",
+    "sv": "Lägsta pris i närheten är !{{lägre|inte lägre}} än ett belopp",
+    "no": "Laveste pris i nærheten er !{{lavere|ikke lavere}} enn et beløp",
+    "es": "Precio más bajo cercano !{{inferior|no inferior}} a un valor",
+    "da": "Laveste pris i nærheden er !{{lavere|ikke lavere}} end et beløb",
+    "ru": "Самая низкая цена рядом !{{ниже|не ниже}} значения",
+    "pl": "Najniższa cena w pobliżu !{{poniżej|nie poniżej}} kwoty",
+    "ko": "근처 최저가: 금액 !{{미만|이상}}",
+    "ar": "أدنى سعر قريب !{{أقل|ليس أقل}} من قيمة"
+  },
+  "titleFormatted": {
+    "en": "Lowest price nearby is !{{lower|not lower}} than [[price]]",
+    "nl": "Laagste prijs in de buurt is !{{lager|niet lager}} dan [[price]]",
+    "de": "Niedrigster Preis in der Nähe ist !{{niedriger|nicht niedriger}} als [[price]]",
+    "fr": "Prix le plus bas à proximité !{{inférieur|non inférieur}} à [[price]]",
+    "it": "Prezzo più basso nelle vicinanze !{{inferiore|non inferiore}} a [[price]]",
+    "sv": "Lägsta pris i närheten är !{{lägre|inte lägre}} än [[price]]",
+    "no": "Laveste pris i nærheten er !{{lavere|ikke lavere}} enn [[price]]",
+    "es": "Precio más bajo cercano !{{inferior|no inferior}} a [[price]]",
+    "da": "Laveste pris i nærheden er !{{lavere|ikke lavere}} end [[price]]",
+    "ru": "Самая низкая цена рядом !{{ниже|не ниже}} [[price]]",
+    "pl": "Najniższa cena w pobliżu !{{poniżej|nie poniżej}} [[price]]",
+    "ko": "근처 최저가: [[price]] !{{미만|이상}}",
+    "ar": "أدنى سعر قريب !{{أقل|ليس أقل}} من [[price]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "number",
+      "name": "price",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.01,
+      "value": 0.35,
+      "units": "€"
+    }
+  ]
+}

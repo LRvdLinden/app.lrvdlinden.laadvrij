@@ -1,0 +1,236 @@
+{
+  "id": "area_price_below",
+  "title": {
+    "en": "The lowest price nearby drops below a value",
+    "nl": "De laagste prijs in de buurt zakt onder een bedrag",
+    "de": "Der niedrigste Preis in der Nähe fällt unter einen Wert",
+    "fr": "Le prix le plus bas à proximité passe sous un montant",
+    "it": "Il prezzo più basso nelle vicinanze scende sotto un valore",
+    "sv": "Lägsta priset i närheten sjunker under ett belopp",
+    "no": "Laveste pris i nærheten faller under et beløp",
+    "es": "El precio más bajo cercano baja de un valor",
+    "da": "Laveste pris i nærheden falder til under et beløb",
+    "ru": "Самая низкая цена рядом опускается ниже значения",
+    "pl": "Najniższa cena w pobliżu spada poniżej kwoty",
+    "ko": "근처 최저가가 금액 아래로 떨어질 때",
+    "ar": "ينخفض أدنى سعر قريب عن قيمة"
+  },
+  "titleFormatted": {
+    "en": "The lowest price nearby drops below [[price]]",
+    "nl": "De laagste prijs in de buurt zakt onder [[price]]",
+    "de": "Der niedrigste Preis in der Nähe fällt unter [[price]]",
+    "fr": "Le prix le plus bas à proximité passe sous [[price]]",
+    "it": "Il prezzo più basso nelle vicinanze scende sotto [[price]]",
+    "sv": "Lägsta priset i närheten sjunker under [[price]]",
+    "no": "Laveste pris i nærheten faller under [[price]]",
+    "es": "El precio más bajo cercano baja de [[price]]",
+    "da": "Laveste pris i nærheden falder til under [[price]]",
+    "ru": "Самая низкая цена рядом опускается ниже [[price]]",
+    "pl": "Najniższa cena w pobliżu spada poniżej [[price]]",
+    "ko": "근처 최저가가 [[price]] 아래로 떨어질 때",
+    "ar": "ينخفض أدنى سعر قريب عن [[price]]"
+  },
+  "hint": {
+    "en": "Per kWh, for the charge points that are free.",
+    "nl": "Per kWh, van de palen die vrij zijn.",
+    "de": "Pro kWh, für die freien Ladesäulen.",
+    "fr": "Par kWh, pour les bornes libres.",
+    "it": "Per kWh, per le colonnine libere.",
+    "sv": "Per kWh, för de laddstolpar som är lediga.",
+    "no": "Per kWh, for ladestasjonene som er ledige.",
+    "es": "Por kWh, de los puntos que están libres.",
+    "da": "Pr. kWh, for de ladestandere, der er ledige.",
+    "ru": "За кВт⋅ч, для свободных станций.",
+    "pl": "Za kWh, dla wolnych ładowarek.",
+    "ko": "비어 있는 충전소의 kWh당 가격 기준입니다.",
+    "ar": "لكل كيلوواط ساعة، للنقاط الشاغرة."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "number",
+      "name": "price",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "min": 0,
+      "max": 10,
+      "step": 0.01,
+      "value": 0.35,
+      "units": "€"
+    }
+  ],
+  "tokens": [
+    {
+      "name": "area",
+      "type": "string",
+      "title": {
+        "en": "Search area",
+        "nl": "Zoekgebied",
+        "de": "Suchgebiet",
+        "fr": "Zone de recherche",
+        "it": "Zona di ricerca",
+        "sv": "Sökområde",
+        "no": "Søkeområde",
+        "es": "Zona de búsqueda",
+        "da": "Søgeområde",
+        "ru": "Район поиска",
+        "pl": "Obszar wyszukiwania",
+        "ko": "검색 지역",
+        "ar": "منطقة البحث"
+      },
+      "example": "Centrum"
+    },
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "distance",
+      "type": "number",
+      "title": {
+        "en": "Distance in metres",
+        "nl": "Afstand in meters",
+        "de": "Entfernung in Metern",
+        "fr": "Distance en mètres",
+        "it": "Distanza in metri",
+        "sv": "Avstånd i meter",
+        "no": "Avstand i meter",
+        "es": "Distancia en metros",
+        "da": "Afstand i meter",
+        "ru": "Расстояние в метрах",
+        "pl": "Odległość w metrach",
+        "ko": "거리(미터)",
+        "ar": "المسافة بالأمتار"
+      },
+      "example": 250
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "previous_price",
+      "type": "number",
+      "title": {
+        "en": "Previous price",
+        "nl": "Vorige prijs",
+        "de": "Vorheriger Preis",
+        "fr": "Prix précédent",
+        "it": "Prezzo precedente",
+        "sv": "Tidigare pris",
+        "no": "Forrige pris",
+        "es": "Precio anterior",
+        "da": "Forrige pris",
+        "ru": "Прежняя цена",
+        "pl": "Poprzednia cena",
+        "ko": "이전 가격",
+        "ar": "السعر السابق"
+      },
+      "example": 0.42
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
+    }
+  ]
+}

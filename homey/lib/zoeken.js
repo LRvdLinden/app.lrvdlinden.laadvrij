@@ -1,7 +1,7 @@
 'use strict';
 
 /** Zoeken bij het toevoegen: in de buurt, op adres of op paalnummer. Gedeeld door de laadpaal en de laadpleingroep. */
-function zoeken(driver, session, { naar, houd = l => l }) {
+function zoeken(driver, session, { naar, houd = l => l, op = () => {} }) {
   const { homey } = driver;
   const { app } = homey;
   let gevonden = [];
@@ -17,6 +17,7 @@ function zoeken(driver, session, { naar, houd = l => l }) {
   session.setHandler('near', async plek => {
     const h = plek && Number.isFinite(plek.lat) ? plek : app.homeyPlek();
     if (!h) throw new Error(homey.__('pair.no_location'));
+    op(h);
     return lijst(await zoek(() => app.bron.rond(h.lat, h.lon, 700)));
   });
   session.setHandler('number', async code => lijst(await zoek(async () => {

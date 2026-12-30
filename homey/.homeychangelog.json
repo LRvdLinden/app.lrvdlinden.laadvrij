@@ -58,5 +58,20 @@
     "pl": "Nowość: grupa kilku ładowarek, karty Flow dla ceny, typu złącza i czasu zajętości oraz widżety godzin szczytu, dzisiejszej ceny, grupy i mały kafelek.",
     "ko": "새 기능: 여러 충전소를 그룹으로 묶기, 가격·커넥터 유형·만석 시간 Flow 카드, 혼잡 시간·오늘의 가격·그룹·작은 타일 위젯.",
     "ar": "جديد: تجميع عدة نقاط شحن، وبطاقات Flow للسعر ونوع الموصل ومدة الامتلاء، وأدوات لساعات الازدحام وسعر اليوم والمجموعة وبلاطة صغيرة."
+  },
+  "1.0.2": {
+    "en": "New: follow all charge points around a place, find the cheapest free one, move the search area from a Flow and show a sorted list on your dashboard. Flows now also work when you check every 10 minutes or less often.",
+    "nl": "Nieuw: volg alle laadpalen rond een plek, vind de goedkoopste vrije paal, verplaats het zoekgebied vanuit een Flow en toon een gesorteerde lijst op je dashboard. Flows werken nu ook als je elke 10 minuten of minder vaak laat kijken.",
+    "de": "Neu: alle Ladesäulen rund um einen Ort verfolgen, die günstigste freie finden, das Suchgebiet per Flow verschieben und eine sortierte Liste im Dashboard zeigen. Flows funktionieren jetzt auch, wenn nur alle 10 Minuten oder seltener geprüft wird.",
+    "fr": "Nouveau : suivez toutes les bornes autour d’un lieu, trouvez la moins chère libre, déplacez la zone depuis un Flow et affichez une liste triée sur votre tableau de bord. Les Flows fonctionnent aussi avec une vérification toutes les 10 minutes ou moins souvent.",
+    "it": "Novità: segui tutte le colonnine intorno a un luogo, trova la più economica libera, sposta la zona da un Flow e mostra un elenco ordinato sulla dashboard. I Flow funzionano anche con controlli ogni 10 minuti o meno frequenti.",
+    "sv": "Nytt: följ alla laddstolpar runt en plats, hitta den billigaste lediga, flytta sökområdet från ett Flow och visa en sorterad lista på din dashboard. Flows fungerar nu även när du kontrollerar var 10:e minut eller mer sällan.",
+    "no": "Nytt: følg alle ladestasjoner rundt et sted, finn den billigste ledige, flytt søkeområdet fra en Flow og vis en sortert liste på dashbordet. Flows virker nå også når du sjekker hvert 10. minutt eller sjeldnere.",
+    "es": "Novedades: sigue todos los puntos alrededor de un lugar, encuentra el libre más barato, mueve la zona desde un Flow y muestra una lista ordenada en tu panel. Los Flows funcionan también si compruebas cada 10 minutos o menos a menudo.",
+    "da": "Nyt: følg alle ladestandere omkring et sted, find den billigste ledige, flyt søgeområdet fra et Flow og vis en sorteret liste på dit dashboard. Flows virker nu også, når du tjekker hvert 10. minut eller sjældnere.",
+    "ru": "Новое: следите за всеми станциями вокруг места, находите самую дешёвую свободную, меняйте район поиска из Flow и показывайте отсортированный список на панели. Flow теперь работают и при проверке раз в 10 минут или реже.",
+    "pl": "Nowość: śledź wszystkie ładowarki wokół miejsca, znajdź najtańszą wolną, przesuwaj obszar z poziomu Flow i pokaż posortowaną listę na pulpicie. Flow działają też przy sprawdzaniu co 10 minut lub rzadziej.",
+    "ko": "새 기능: 한 장소 주변의 모든 충전소를 확인하고, 가장 저렴한 빈 곳을 찾고, Flow에서 검색 지역을 옮기고, 정렬된 목록을 대시보드에 표시하세요. 10분 이상 간격으로 확인해도 Flow가 작동합니다.",
+    "ar": "جديد: تابع كل نقاط الشحن حول مكان ما، واعثر على أرخص نقطة شاغرة، وانقل منطقة البحث من Flow، واعرض قائمة مرتبة على لوحتك. تعمل Flows الآن أيضًا عند التحقق كل 10 دقائق أو أقل تكرارًا."
   }
 }

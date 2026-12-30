@@ -163,6 +163,26 @@
         "ko": "핀에 가격 표시",
         "ar": "إظهار الأسعار على الدبابيس"
       }
+    },
+    {
+      "id": "alleen_vrij",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Only free charge points",
+        "nl": "Alleen vrije laadpalen",
+        "de": "Nur freie Ladesäulen",
+        "fr": "Bornes libres uniquement",
+        "it": "Solo colonnine libere",
+        "sv": "Endast lediga laddstolpar",
+        "no": "Bare ledige ladestasjoner",
+        "es": "Solo puntos libres",
+        "da": "Kun ledige ladestandere",
+        "ru": "Только свободные станции",
+        "pl": "Tylko wolne ładowarki",
+        "ko": "빈 충전소만",
+        "ar": "النقاط الشاغرة فقط"
+      }
     }
   ],
   "api": {

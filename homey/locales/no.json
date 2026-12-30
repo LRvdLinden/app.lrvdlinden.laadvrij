@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Ingen ledig ladestasjon med kjent pris i nærheten.",
+    "bad_place": "Skriv en breddegrad og lengdegrad i Nederland, for eksempel 52.21 og 5.96.",
     "no_price": "Prisen på denne ladestasjonen er ukjent.",
     "offline": "Ingen ladestasjonsdata akkurat nå. Laadvrij fortsetter å prøve.",
     "gone": "Denne ladestasjonen er ikke lenger i de åpne dataene.",
@@ -7,16 +9,10 @@
     "none_fast": "Fant ingen ledig hurtiglader ved denne adressen.",
     "no_history": "Belegget ved denne ladestasjonen måles fortsatt."
   },
-  "notify": {
-    "group_free": "Det er en ledig ladestasjon i **__name__**: __charger__.",
-    "free": "Det er en ledig plass ved **__name__** (__free__ av __total__).",
-    "watch_free": "Det er en ledig plass ved **__name__**. Du ba om beskjed.",
-    "watch_over": "Ingen plass ble ledig ved **__name__** på 8 timer. Vi slutter å følge med.",
-    "full": "**__name__** er full.",
-    "full_tip": "**__name__** er full. **__tip__** er ledig, __distance__ unna.",
-    "fault": "Feil ved **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Velg et sted",
+    "area_intro": "Homey følger alle offentlige ladestasjoner rundt stedet. Avstanden stiller du inn etterpå i enhetsinnstillingene.",
+    "area_name": "Ladestasjoner i nærheten",
     "group_title": "Velg ladestasjoner",
     "group_pick": "Kryss av 2 til 20 ladestasjoner. Homey ser dem da som én enhet.",
     "group_name": "Navn, for eksempel Gata vår",
@@ -36,6 +32,8 @@
     "list_pending": "Nummerlisten lages. Prøv igjen om noen minutter."
   },
   "w": {
+    "area_empty": "Ingen søkeområder ennå",
+    "area_hint": "Legg til Ladestasjoner i nærheten under Enheter.",
     "group_empty": "Ingen gruppe ennå",
     "group_hint": "Legg til en ladestasjonsgruppe under Enheter.",
     "loading": "Henter data",
@@ -61,6 +59,15 @@
     "navigate": "Naviger",
     "close": "Lukk",
     "no_map": "Kartet er ikke tilgjengelig akkurat nå."
+  },
+  "notify": {
+    "group_free": "Det er en ledig ladestasjon i **__name__**: __charger__.",
+    "free": "Det er en ledig plass ved **__name__** (__free__ av __total__).",
+    "watch_free": "Det er en ledig plass ved **__name__**. Du ba om beskjed.",
+    "watch_over": "Ingen plass ble ledig ved **__name__** på 8 timer. Vi slutter å følge med.",
+    "full": "**__name__** er full.",
+    "full_tip": "**__name__** er full. **__tip__** er ledig, __distance__ unna.",
+    "fault": "Feil ved **__name__**: __fault__."
   },
   "meta": {
     "lang": "no"

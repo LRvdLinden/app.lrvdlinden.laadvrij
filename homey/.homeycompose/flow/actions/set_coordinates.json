@@ -1,0 +1,138 @@
+{
+  "id": "set_coordinates",
+  "title": {
+    "en": "Search around coordinates",
+    "nl": "Zoek rond coördinaten",
+    "de": "Rund um Koordinaten suchen",
+    "fr": "Chercher autour de coordonnées",
+    "it": "Cerca intorno a coordinate",
+    "sv": "Sök runt koordinater",
+    "no": "Søk rundt koordinater",
+    "es": "Buscar alrededor de unas coordenadas",
+    "da": "Søg omkring koordinater",
+    "ru": "Искать вокруг координат",
+    "pl": "Szukaj wokół współrzędnych",
+    "ko": "좌표 주변에서 검색",
+    "ar": "البحث حول إحداثيات"
+  },
+  "titleFormatted": {
+    "en": "Search around latitude [[lat]] and longitude [[lon]]",
+    "nl": "Zoek rond breedtegraad [[lat]] en lengtegraad [[lon]]",
+    "de": "Rund um Breitengrad [[lat]] und Längengrad [[lon]] suchen",
+    "fr": "Chercher autour de la latitude [[lat]] et de la longitude [[lon]]",
+    "it": "Cerca intorno a latitudine [[lat]] e longitudine [[lon]]",
+    "sv": "Sök runt latitud [[lat]] och longitud [[lon]]",
+    "no": "Søk rundt breddegrad [[lat]] og lengdegrad [[lon]]",
+    "es": "Buscar alrededor de la latitud [[lat]] y la longitud [[lon]]",
+    "da": "Søg omkring breddegrad [[lat]] og længdegrad [[lon]]",
+    "ru": "Искать вокруг широты [[lat]] и долготы [[lon]]",
+    "pl": "Szukaj wokół szerokości [[lat]] i długości [[lon]]",
+    "ko": "위도 [[lat]], 경도 [[lon]] 주변에서 검색",
+    "ar": "البحث حول خط العرض [[lat]] وخط الطول [[lon]]"
+  },
+  "hint": {
+    "en": "Use tags, for example the location of your car.",
+    "nl": "Gebruik tags, bijvoorbeeld de locatie van je auto.",
+    "de": "Nutze Tags, zum Beispiel den Standort deines Autos.",
+    "fr": "Utilisez des tags, par exemple la position de votre voiture.",
+    "it": "Usa i tag, ad esempio la posizione della tua auto.",
+    "sv": "Använd taggar, till exempel bilens position.",
+    "no": "Bruk tagger, for eksempel posisjonen til bilen.",
+    "es": "Usa etiquetas, por ejemplo la ubicación de tu coche.",
+    "da": "Brug tags, for eksempel bilens placering.",
+    "ru": "Используйте теги, например местоположение машины.",
+    "pl": "Użyj tagów, na przykład lokalizacji samochodu.",
+    "ko": "태그를 사용하세요. 예: 자동차 위치.",
+    "ar": "استخدم الوسوم، مثل موقع سيارتك."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "text",
+      "name": "lat",
+      "title": {
+        "en": "Latitude",
+        "nl": "Breedtegraad",
+        "de": "Breitengrad",
+        "fr": "Latitude",
+        "it": "Latitudine",
+        "sv": "Latitud",
+        "no": "Breddegrad",
+        "es": "Latitud",
+        "da": "Breddegrad",
+        "ru": "Широта",
+        "pl": "Szerokość",
+        "ko": "위도",
+        "ar": "خط العرض"
+      },
+      "placeholder": {
+        "en": "52.21",
+        "nl": "52.21",
+        "de": "52.21",
+        "fr": "52.21",
+        "it": "52.21",
+        "sv": "52.21",
+        "no": "52.21",
+        "es": "52.21",
+        "da": "52.21",
+        "ru": "52.21",
+        "pl": "52.21",
+        "ko": "52.21",
+        "ar": "52.21"
+      }
+    },
+    {
+      "type": "text",
+      "name": "lon",
+      "title": {
+        "en": "Longitude",
+        "nl": "Lengtegraad",
+        "de": "Längengrad",
+        "fr": "Longitude",
+        "it": "Longitudine",
+        "sv": "Longitud",
+        "no": "Lengdegrad",
+        "es": "Longitud",
+        "da": "Længdegrad",
+        "ru": "Долгота",
+        "pl": "Długość",
+        "ko": "경도",
+        "ar": "خط الطول"
+      },
+      "placeholder": {
+        "en": "5.96",
+        "nl": "5.96",
+        "de": "5.96",
+        "fr": "5.96",
+        "it": "5.96",
+        "sv": "5.96",
+        "no": "5.96",
+        "es": "5.96",
+        "da": "5.96",
+        "ru": "5.96",
+        "pl": "5.96",
+        "ko": "5.96",
+        "ar": "5.96"
+      }
+    }
+  ]
+}

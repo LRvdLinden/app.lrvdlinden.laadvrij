@@ -1,0 +1,40 @@
+{
+  "id": "set_home",
+  "title": {
+    "en": "Search around my Homey",
+    "nl": "Zoek rond mijn Homey",
+    "de": "Rund um meinen Homey suchen",
+    "fr": "Chercher autour de mon Homey",
+    "it": "Cerca intorno al mio Homey",
+    "sv": "Sök runt min Homey",
+    "no": "Søk rundt min Homey",
+    "es": "Buscar alrededor de mi Homey",
+    "da": "Søg omkring min Homey",
+    "ru": "Искать вокруг моего Homey",
+    "pl": "Szukaj wokół mojego Homey",
+    "ko": "내 Homey 주변에서 검색",
+    "ar": "البحث حول Homey"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ]
+}

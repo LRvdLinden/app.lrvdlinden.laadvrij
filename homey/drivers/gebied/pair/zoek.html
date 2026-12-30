@@ -1,0 +1,58 @@
+<style>
+#lv{--accent:#5B2CC9;--op:#fff;--inkt:var(--homey-text-color,#1C1533);--zacht:#6B6480;--lijn:rgba(120,110,150,.3);--veld:rgba(120,110,150,.1);padding:4px 2px 16px;color:var(--inkt);font-size:15px;line-height:1.4}
+.homey-dark-mode #lv{--accent:#CDF24E;--op:#1C1533;--zacht:#ABA3C0}
+#lv p{margin:0 0 14px;color:var(--zacht);font-size:14px}
+#lv label{display:block;margin:0 0 5px;font-size:13px;font-weight:600;color:var(--zacht);text-transform:none;letter-spacing:0}
+#lv .of{margin:14px 0;text-align:center;color:var(--zacht);font-size:13px}
+#lv input{display:block;box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:10px 13px;border:1px solid var(--lijn);border-radius:12px;background:var(--veld);color:var(--inkt);font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#lv input:focus{outline:2px solid var(--accent);outline-offset:1px}
+#lv button{display:block;width:100%;min-height:50px;margin:0;padding:12px 16px;border:0;border-radius:99px;background:var(--accent);color:var(--op);font:inherit;font-size:16px;font-weight:700;cursor:pointer;text-transform:none;-webkit-appearance:none;appearance:none}
+#lv button:disabled{opacity:.55}
+#lv .rij{display:flex;gap:8px}#lv .rij input{flex:1;min-width:0}#lv .rij button{width:auto;flex:none}
+#lv ul{list-style:none;margin:8px 0 0;padding:0;border-radius:12px;overflow:hidden;border:1px solid var(--lijn)}#lv ul:empty{display:none}
+#lv li button{border-radius:0;background:transparent;color:var(--inkt);text-align:start;font-weight:500;font-size:15px;border-bottom:1px solid var(--lijn)}
+#lv li:last-child button{border-bottom:0}
+#lv small{display:block;margin-top:5px;color:var(--zacht);font-size:12.5px}
+#lv .fout{margin:14px 0 0;padding:11px 13px;border-radius:12px;background:rgba(200,50,40,.13);color:var(--inkt);font-weight:600}#lv .fout:empty{display:none}
+</style>
+<div id="lv">
+  <p data-i18n="pair.area_intro"></p>
+  <button type="button" id="lvBuurt" data-i18n="pair.near"></button>
+  <div class="of" data-i18n="pair.or"></div>
+  <label for="lvAdres" data-i18n="pair.address"></label>
+  <input type="text" id="lvAdres" autocomplete="off" autocorrect="off" spellcheck="false">
+  <ul id="lvLijst"></ul>
+  <p class="fout" id="lvFout" role="alert"></p>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, klok = null, beurt = 0;
+  Homey.setTitle(Homey.__('pair.area_title'));
+  if (Homey.__('meta.lang') === 'ar') $('lv').setAttribute('dir', 'rtl');
+  function bezig(aan) { document.querySelectorAll('#lv button').forEach(function (b) { b.disabled = aan; }); }
+  function zoek(wat, arg) {
+    clearTimeout(klok); beurt++; bezig(true); $('lvFout').textContent = '';
+    Homey.emit(wat, arg).then(function (r) {
+      bezig(false);
+      if (r && r.aantal) return Homey.showView(r.naar);
+      $('lvFout').textContent = Homey.__(r && r.alles ? 'pair.all_added' : 'pair.nothing');
+    }).catch(function (e) { bezig(false); $('lvFout').textContent = (e && e.message) || String(e); });
+  }
+  $('lvBuurt').onclick = function () { zoek('near', null); };
+  $('lvAdres').oninput = function () {
+    var q = this.value.trim(), b = ++beurt; clearTimeout(klok);
+    if (q.length < 3) { $('lvLijst').innerHTML = ''; return; }
+    klok = setTimeout(function () {
+      Homey.emit('suggest', q).then(function (l) {
+        if (b !== beurt) return;
+        $('lvLijst').innerHTML = '';
+        (l || []).slice(0, 6).forEach(function (a) {
+          var li = document.createElement('li'), k = document.createElement('button');
+          k.type = 'button'; k.textContent = a.naam; k.onclick = function () { $('lvAdres').value = a.naam; $('lvLijst').innerHTML = ''; zoek('near', { lat: a.lat, lon: a.lon, naam: a.naam }); };
+          li.appendChild(k); $('lvLijst').appendChild(li);
+        });
+      }).catch(function () {});
+    }, 300);
+  };
+})();
+</script>

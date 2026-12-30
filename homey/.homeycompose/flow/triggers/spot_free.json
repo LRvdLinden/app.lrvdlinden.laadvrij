@@ -137,6 +137,26 @@
         "ar": "رابط المسار"
       },
       "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
     }
   ]
 }

@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Aucune borne libre avec un prix connu à proximité.",
+    "bad_place": "Saisissez une latitude et une longitude aux Pays-Bas, par exemple 52.21 et 5.96.",
     "no_price": "Le prix de cette borne est inconnu.",
     "offline": "Pas de données de bornes pour le moment. Laadvrij continue d’essayer.",
     "gone": "Cette borne ne figure plus dans les données ouvertes.",
@@ -7,16 +9,10 @@
     "none_fast": "Aucune borne rapide libre près de cette adresse.",
     "no_history": "L’affluence de cette borne est encore en cours de mesure."
   },
-  "notify": {
-    "group_free": "Une borne est libre dans **__name__** : __charger__.",
-    "free": "Une place est libre à **__name__** (__free__ sur __total__).",
-    "watch_free": "Une place s’est libérée à **__name__**. Vous vouliez être prévenu.",
-    "watch_over": "Aucune place ne s’est libérée à **__name__** en 8 heures. Nous arrêtons la surveillance.",
-    "full": "**__name__** est complète.",
-    "full_tip": "**__name__** est complète. **__tip__** est libre, à __distance__.",
-    "fault": "Panne à **__name__** : __fault__."
-  },
   "pair": {
+    "area_title": "Choisir un lieu",
+    "area_intro": "Homey suit toutes les bornes publiques autour de ce lieu. Vous réglez ensuite la distance dans les réglages de l’appareil.",
+    "area_name": "Bornes à proximité",
     "group_title": "Choisir les bornes",
     "group_pick": "Cochez 2 à 20 bornes. Homey les voit ensuite comme un seul appareil.",
     "group_name": "Nom, par exemple Notre rue",
@@ -36,6 +32,8 @@
     "list_pending": "La liste des numéros est en préparation. Réessayez dans quelques minutes."
   },
   "w": {
+    "area_empty": "Pas encore de zone",
+    "area_hint": "Ajoutez Bornes à proximité dans Appareils.",
     "group_empty": "Pas encore de groupe",
     "group_hint": "Ajoutez un groupe de bornes dans Appareils.",
     "loading": "Chargement des données",
@@ -61,6 +59,15 @@
     "navigate": "Itinéraire",
     "close": "Fermer",
     "no_map": "La carte n’est pas disponible pour le moment."
+  },
+  "notify": {
+    "group_free": "Une borne est libre dans **__name__** : __charger__.",
+    "free": "Une place est libre à **__name__** (__free__ sur __total__).",
+    "watch_free": "Une place s’est libérée à **__name__**. Vous vouliez être prévenu.",
+    "watch_over": "Aucune place ne s’est libérée à **__name__** en 8 heures. Nous arrêtons la surveillance.",
+    "full": "**__name__** est complète.",
+    "full_tip": "**__name__** est complète. **__tip__** est libre, à __distance__.",
+    "fault": "Panne à **__name__** : __fault__."
   },
   "meta": {
     "lang": "fr"

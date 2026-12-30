@@ -64,7 +64,7 @@ function onHomeyReady(Homey) {
   function hoog() { var h = Math.ceil(root.getBoundingClientRect().height); if (!klaar) { klaar = true; Homey.ready({ height: h }); } else Homey.setHeight(h); }
   function teken() { root.innerHTML = maak(laatste); if (typeof na === 'function') na(root, laatste, teken); hoog(); }
   function haal() {
-    return Homey.api('GET', '/?id=' + encodeURIComponent(id)).then(function (d) { laatste = d; teken(); })
+    return Homey.api('GET', '/?id=' + encodeURIComponent(id) + (typeof extra === 'function' ? extra(Homey) : '')).then(function (d) { laatste = d; teken(); })
       .catch(function () { if (!laatste) { root.innerHTML = L.leeg('Laadvrij', L.t('w.error')); hoog(); } });
   }
   haal(); setInterval(haal, 60000);

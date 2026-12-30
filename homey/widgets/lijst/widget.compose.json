@@ -1,0 +1,223 @@
+{
+  "name": {
+    "en": "Charge point list",
+    "nl": "Laadpalenlijst",
+    "de": "Ladesäulenliste",
+    "fr": "Liste des bornes",
+    "it": "Elenco colonnine",
+    "sv": "Lista över laddstolpar",
+    "no": "Liste over ladestasjoner",
+    "es": "Lista de puntos de carga",
+    "da": "Liste over ladestandere",
+    "ru": "Список станций",
+    "pl": "Lista ładowarek",
+    "ko": "충전소 목록",
+    "ar": "قائمة نقاط الشحن"
+  },
+  "height": 320,
+  "settings": [
+    {
+      "id": "sorteer",
+      "type": "dropdown",
+      "value": "nearest",
+      "title": {
+        "en": "Order",
+        "nl": "Volgorde",
+        "de": "Reihenfolge",
+        "fr": "Ordre",
+        "it": "Ordine",
+        "sv": "Ordning",
+        "no": "Rekkefølge",
+        "es": "Orden",
+        "da": "Rækkefølge",
+        "ru": "Порядок",
+        "pl": "Kolejność",
+        "ko": "순서",
+        "ar": "الترتيب"
+      },
+      "values": [
+        {
+          "id": "nearest",
+          "title": {
+            "en": "Nearest first",
+            "nl": "Dichtstbij eerst",
+            "de": "Nächste zuerst",
+            "fr": "Les plus proches d’abord",
+            "it": "Prima le più vicine",
+            "sv": "Närmast först",
+            "no": "Nærmest først",
+            "es": "Más cercanos primero",
+            "da": "Nærmeste først",
+            "ru": "Сначала ближайшие",
+            "pl": "Najbliższe najpierw",
+            "ko": "가까운 순",
+            "ar": "الأقرب أولًا"
+          }
+        },
+        {
+          "id": "cheapest",
+          "title": {
+            "en": "Cheapest first",
+            "nl": "Goedkoopst eerst",
+            "de": "Günstigste zuerst",
+            "fr": "Les moins chères d’abord",
+            "it": "Prima le più economiche",
+            "sv": "Billigast först",
+            "no": "Billigst først",
+            "es": "Más baratos primero",
+            "da": "Billigste først",
+            "ru": "Сначала дешёвые",
+            "pl": "Najtańsze najpierw",
+            "ko": "저렴한 순",
+            "ar": "الأرخص أولًا"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alleen_vrij",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Only free charge points",
+        "nl": "Alleen vrije laadpalen",
+        "de": "Nur freie Ladesäulen",
+        "fr": "Bornes libres uniquement",
+        "it": "Solo colonnine libere",
+        "sv": "Endast lediga laddstolpar",
+        "no": "Bare ledige ladestasjoner",
+        "es": "Solo puntos libres",
+        "da": "Kun ledige ladestandere",
+        "ru": "Только свободные станции",
+        "pl": "Tylko wolne ładowarki",
+        "ko": "빈 충전소만",
+        "ar": "النقاط الشاغرة فقط"
+      }
+    },
+    {
+      "id": "aantal",
+      "type": "dropdown",
+      "value": "5",
+      "title": {
+        "en": "Number of charge points",
+        "nl": "Aantal laadpalen",
+        "de": "Anzahl Ladesäulen",
+        "fr": "Nombre de bornes",
+        "it": "Numero di colonnine",
+        "sv": "Antal laddstolpar",
+        "no": "Antall ladestasjoner",
+        "es": "Número de puntos",
+        "da": "Antal ladestandere",
+        "ru": "Число станций",
+        "pl": "Liczba ładowarek",
+        "ko": "충전소 수",
+        "ar": "عدد النقاط"
+      },
+      "values": [
+        {
+          "id": "3",
+          "title": {
+            "en": "3",
+            "nl": "3",
+            "de": "3",
+            "fr": "3",
+            "it": "3",
+            "sv": "3",
+            "no": "3",
+            "es": "3",
+            "da": "3",
+            "ru": "3",
+            "pl": "3",
+            "ko": "3",
+            "ar": "3"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "5",
+            "nl": "5",
+            "de": "5",
+            "fr": "5",
+            "it": "5",
+            "sv": "5",
+            "no": "5",
+            "es": "5",
+            "da": "5",
+            "ru": "5",
+            "pl": "5",
+            "ko": "5",
+            "ar": "5"
+          }
+        },
+        {
+          "id": "8",
+          "title": {
+            "en": "8",
+            "nl": "8",
+            "de": "8",
+            "fr": "8",
+            "it": "8",
+            "sv": "8",
+            "no": "8",
+            "es": "8",
+            "da": "8",
+            "ru": "8",
+            "pl": "8",
+            "ko": "8",
+            "ar": "8"
+          }
+        },
+        {
+          "id": "12",
+          "title": {
+            "en": "12",
+            "nl": "12",
+            "de": "12",
+            "fr": "12",
+            "it": "12",
+            "sv": "12",
+            "no": "12",
+            "es": "12",
+            "da": "12",
+            "ru": "12",
+            "pl": "12",
+            "ko": "12",
+            "ar": "12"
+          }
+        },
+        {
+          "id": "20",
+          "title": {
+            "en": "20",
+            "nl": "20",
+            "de": "20",
+            "fr": "20",
+            "it": "20",
+            "sv": "20",
+            "no": "20",
+            "es": "20",
+            "da": "20",
+            "ru": "20",
+            "pl": "20",
+            "ko": "20",
+            "ar": "20"
+          }
+        }
+      ]
+    }
+  ],
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "nearest_charger"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

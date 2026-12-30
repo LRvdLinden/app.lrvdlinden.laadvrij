@@ -2,7 +2,7 @@
 
 const Homey = require('homey');
 const { Bron, BronFout, kaartLink, meters } = require('./lib/bron');
-const { stil, klok, past, dichtstbij, zakt } = require('./lib/regels');
+const { stil, klok, past, dichtstbij, zakt, leesPlek, kiesLijst } = require('./lib/regels');
 const { Volger } = require('./lib/volger');
 
 /** Standaardwaarden van de app-instellingen. */
@@ -20,11 +20,13 @@ module.exports = class LaadvrijApp extends Homey.App {
     });
     this.kaarten = {};
     for (const id of ['spot_free', 'charger_full', 'free_changed', 'price_changed', 'fault_reported', 'all_free', 'start_fee_changed', 'minute_fee_changed', 'price_below', 'type_free',
-      'full_for', 'group_free', 'group_full']) this.kaarten[id] = this.homey.flow.getDeviceTriggerCard(id);
+      'full_for', 'group_free', 'group_full', 'area_free', 'area_full', 'area_changed', 'cheapest_changed', 'area_price_below']) this.kaarten[id] = this.homey.flow.getDeviceTriggerCard(id);
     this.kaarten.price_below.registerRunListener((a, s) => zakt(s.oud, s.nieuw, a.price));
+    this.kaarten.area_price_below.registerRunListener((a, s) => zakt(s.oud, s.nieuw, a.price));
     this.kaarten.type_free.registerRunListener((a, s) => s.soorten.includes(a.type));
     this.kaarten.full_for.registerRunListener((a, s) => a.minutes > s.van && a.minutes <= s.tot);
     this._flows();
+    this._gebied();
     this.homey.dashboards.getWidget('palen_kaart').registerSettingAutocompleteListener('plek', async q => this._adressen(q));
     this.log('Laadvrij gestart');
   }
@@ -71,7 +73,7 @@ module.exports = class LaadvrijApp extends Homey.App {
   buurTokens(p) {
     return {
       name: p.naam, distance: p.afstand, distance_text: this.afstand(p.afstand), free: p.vrij, power: p.kw,
-      price: Number.isFinite(p.prijs) ? p.prijs : 0, link: kaartLink(p),
+      price: Number.isFinite(p.prijs) ? p.prijs : 0, link: kaartLink(p), operator: p.aanbieder || '-',
     };
   }
 
@@ -80,6 +82,8 @@ module.exports = class LaadvrijApp extends Homey.App {
     const lon = this.homey.geolocation.getLongitude();
     return Number.isFinite(lat) && Number.isFinite(lon) && lat > 50.5 && lat < 53.8 && lon > 3 && lon < 7.5 ? { lat, lon } : null;
   }
+
+  plekNaam(p) { return p.naam || `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`; }
 
   async _adressen(q) {
     const l = await this.bron.adres(q || '').catch(() => []);
@@ -141,6 +145,48 @@ module.exports = class LaadvrijApp extends Homey.App {
     snel.registerArgumentAutocompleteListener('address', q => this._adressen(q));
   }
 
+  /** Kaarten van het apparaat Laadpalen in de buurt. */
+  _gebied() {
+    const f = this.homey.flow;
+    f.getConditionCard('area_is_free').registerRunListener(({ device, count }) => (device.getCapabilityValue('measure_free_nearby') || 0) >= count);
+    f.getConditionCard('area_price_lower').registerRunListener(({ device, price }) => {
+      const v = device.getCapabilityValue('measure_charge_price');
+      if (!Number.isFinite(v)) throw new Error(this.t('errors.none_priced'));
+      return v < price;
+    });
+    const plek = f.getActionCard('set_place');
+    plek.registerRunListener(({ device, address }) => device.verplaats({ lat: address.lat, lon: address.lon, naam: address.name }));
+    plek.registerArgumentAutocompleteListener('address', q => this._adressen(q));
+    f.getActionCard('set_coordinates').registerRunListener(({ device, lat, lon }) => {
+      const p = leesPlek(lat, lon);
+      if (!p) throw new Error(this.t('errors.bad_place'));
+      return device.verplaats(p);
+    });
+    f.getActionCard('set_home').registerRunListener(({ device }) => {
+      const p = this.homeyPlek();
+      if (!p) throw new Error(this.t('pair.no_location'));
+      return device.verplaats({ ...p, naam: 'Homey' });
+    });
+    f.getActionCard('set_radius').registerRunListener(({ device, radius }) => device.zetStraal(radius));
+    f.getActionCard('find_cheapest').registerRunListener(({ device }) => this._net(async () => {
+      const s = await device.ververs();
+      if (!s.vrijePalen) throw new Error(this.t('errors.none_free'));
+      if (!s.goedkoop) throw new Error(this.t('errors.none_priced'));
+      return this.buurTokens(s.goedkoop);
+    }));
+    f.getActionCard('list_free').registerRunListener(({ device, sort, count }) => this._net(async () => {
+      const s = await device.ververs();
+      return { list: this.lijstTekst(s.lijst, { sorteer: sort, alleenVrij: true, aantal: count }), free_chargers: s.vrijePalen };
+    }));
+  }
+
+  geld(v) { return new Intl.NumberFormat(this.homey.i18n.getLanguage(), { style: 'currency', currency: 'EUR' }).format(v); }
+
+  /** Vrije palen als leesbare tekst, één per regel; een streepje als er niets vrij is. */
+  lijstTekst(palen, keuze) {
+    return kiesLijst(palen, keuze).map((p, i) => `${i + 1}. ${[p.naam, Number.isFinite(p.prijs) ? this.geld(p.prijs) : '', this.t('w.of', { free: p.vrij, total: p.totaal }), this.afstand(p.afstand)].filter(Boolean).join(', ')}`).join('\n') || '-';
+  }
+
   // ---------------------------------------------------------------- widgets en instellingen
 
   paalDevices() { return this.homey.drivers.getDriver('laadpaal').getDevices(); }
@@ -149,6 +195,10 @@ module.exports = class LaadvrijApp extends Homey.App {
 
   /** Eén apparaat voor een widget: het gekozen apparaat, anders het eerste. */
   _een(lijst, id) { return lijst.find(d => d.getId() === id) || lijst[0] || null; }
+
+  gebieden() { return this.homey.drivers.getDriver('gebied').getDevices(); }
+
+  widgetLijst(id, keuze) { const d = this._een(this.gebieden(), id); return d ? d.voorWidget(keuze) : { leeg: true }; }
 
   widgetGroep(id) { const d = this._een(this.groepen(), id); return d ? d.voorWidget() : { leeg: true }; }
 
@@ -173,12 +223,12 @@ module.exports = class LaadvrijApp extends Homey.App {
     return { palen: l.map(d => d.voorWidget()) };
   }
 
-  async widgetKaart({ lat, lon, straal }) {
+  async widgetKaart({ lat, lon, straal, vrij = false }) {
     const h = Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon } : this.homeyPlek();
     if (!h) return { fout: 'plek' };
     const s = Math.min(3000, Math.max(200, straal || this.straal()));
     const w = this.voorkeur();
-    const l = (await this.bron.bewaard(`w:${h.lat.toFixed(4)},${h.lon.toFixed(4)},${s}`, 45000, () => this.bron.rond(h.lat, h.lon, s))).filter(p => p.totaal > 0 && past(p, w)).slice(0, 40);
+    const l = (await this.bron.bewaard(`w:${h.lat.toFixed(4)},${h.lon.toFixed(4)},${s}`, 45000, () => this.bron.rond(h.lat, h.lon, s))).filter(p => p.totaal > 0 && past(p, w) && (!vrij || p.vrij > 0)).slice(0, 40);
     const prijs = await this.bron.prijzen(l).catch(() => ({}));
     const eigen = new Set(this.paalDevices().map(d => d.getData().id));
     return {

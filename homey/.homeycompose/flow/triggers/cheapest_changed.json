@@ -1,0 +1,162 @@
+{
+  "id": "cheapest_changed",
+  "title": {
+    "en": "The cheapest free charge point changed",
+    "nl": "De goedkoopste vrije laadpaal is veranderd",
+    "de": "Die günstigste freie Ladesäule hat sich geändert",
+    "fr": "La borne libre la moins chère a changé",
+    "it": "La colonnina libera più economica è cambiata",
+    "sv": "Den billigaste lediga laddstolpen ändrades",
+    "no": "Den billigste ledige ladestasjonen endret seg",
+    "es": "Ha cambiado el punto libre más barato",
+    "da": "Den billigste ledige ladestander ændrede sig",
+    "ru": "Изменилась самая дешёвая свободная станция",
+    "pl": "Zmieniła się najtańsza wolna ładowarka",
+    "ko": "가장 저렴한 빈 충전소가 바뀌었을 때",
+    "ar": "تغيّرت أرخص نقطة شاغرة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "area",
+      "type": "string",
+      "title": {
+        "en": "Search area",
+        "nl": "Zoekgebied",
+        "de": "Suchgebiet",
+        "fr": "Zone de recherche",
+        "it": "Zona di ricerca",
+        "sv": "Sökområde",
+        "no": "Søkeområde",
+        "es": "Zona de búsqueda",
+        "da": "Søgeområde",
+        "ru": "Район поиска",
+        "pl": "Obszar wyszukiwania",
+        "ko": "검색 지역",
+        "ar": "منطقة البحث"
+      },
+      "example": "Centrum"
+    },
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "distance",
+      "type": "number",
+      "title": {
+        "en": "Distance in metres",
+        "nl": "Afstand in meters",
+        "de": "Entfernung in Metern",
+        "fr": "Distance en mètres",
+        "it": "Distanza in metri",
+        "sv": "Avstånd i meter",
+        "no": "Avstand i meter",
+        "es": "Distancia en metros",
+        "da": "Afstand i meter",
+        "ru": "Расстояние в метрах",
+        "pl": "Odległość w metrach",
+        "ko": "거리(미터)",
+        "ar": "المسافة بالأمتار"
+      },
+      "example": 250
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { overgang, soortVrij, zakt, groepStand, stil, klok, groepeer, dichtstbij } = require('../lib/regels');
+const { versVoor, gebiedStand, gebiedOvergang, kiesLijst, leesPlek, overgang, soortVrij, zakt, groepStand, stil, klok, groepeer, dichtstbij } = require('../lib/regels');
 const { Bron, leesPaal } = require('../lib/bron');
 const { Volger } = require('../lib/volger');
 
@@ -80,4 +80,30 @@ test('tarief: start, minuut en dagprijzen; een oudere server zonder dagprijzen g
 test('stekkertypes worden opgeteld uit NDW', () => {
   const f = feat('x', 1); f.properties.availabilities.push({ available: 0, total: 1, connector_type: 'IEC_62196_T2_COMBO', power_max: 150000 }, { available: 1, total: 1, connector_type: 'IEC_62196_T2', power_max: 22000 });
   assert.deepEqual(leesPaal(f).soorten, { type2: [2, 3], ccs: [0, 1] });
+});
+test('overgang telt ook bij een lang interval', () => {
+  const oud = s(0, { at: nu - 30 * 60000 });
+  assert.deepEqual(overgang(oud, s(1), nu), []); assert.deepEqual(overgang(oud, s(1), nu, versVoor(30)), ['vrij', 'aantal']);
+  assert.equal(versVoor(2), 600000); assert.equal(versVoor('x'), 600000);
+});
+const gp = (id, vrij, afstand, prijs, x = {}) => ({ id, naam: id, vrij, totaal: 2, afstand, prijs, kw: 11, aanbieder: 'X', ...x });
+test('gebied: dichtstbijzijnde en goedkoopste vrije paal, volgens je voorkeuren', () => {
+  const l = [gp('a', 0, 50, 0.1), gp('b', 1, 100, 0.5), gp('c', 2, 200, 0.3), gp('d', 1, 300, 0.3), gp('e', 1, 400), gp('f', 1, 10, 0.2, { totaal: 0 })];
+  const g = gebiedStand(l, {}); assert.deepEqual([g.palen, g.vrijePalen, g.vrij, g.totaal, g.dichtst.id, g.goedkoop.id, g.prijs], [5, 4, 5, 10, 'b', 'c', 0.3]);
+  assert.equal(gebiedStand(l, { minKw: 50 }).palen, 0); const leeg = gebiedStand([l[0]], {}); assert.deepEqual([leeg.dichtst, leeg.goedkoop, leeg.prijs], [null, null, null]);
+});
+test('gebied: overgangen', () => {
+  const o = (vrijePalen, prijs, goedkoop, x = {}) => ({ palen: 5, vrijePalen, prijs, goedkoop, at: nu - 120000, ...x });
+  assert.deepEqual(gebiedOvergang(o(0, null, null), o(1, 0.3, 'a'), nu), ['vrij', 'aantal']); assert.deepEqual(gebiedOvergang(o(1, 0.3, 'a'), o(0, null, null), nu), ['vol', 'aantal']);
+  assert.deepEqual(gebiedOvergang(o(2, 0.4, 'a'), o(2, 0.3, 'b'), nu), ['goedkoopst', 'prijs']); assert.deepEqual(gebiedOvergang(o(2, 0.3, 'a'), o(2, 0.4, 'b'), nu), ['goedkoopst']);
+  assert.deepEqual(gebiedOvergang(null, o(1, 0.3, 'a'), nu), []); assert.deepEqual(gebiedOvergang(o(0, null, null, { palen: 0 }), o(1, 0.3, 'a'), nu), []);
+  assert.deepEqual(gebiedOvergang(o(0, null, null, { at: nu - 3600000 }), o(1, 0.3, 'a'), nu), []);
+});
+test('lijst sorteren, alleen vrij en inkorten', () => {
+  const l = [gp('a', 0, 50, 0.1), gp('b', 1, 100, 0.5), gp('c', 2, 200, 0.3), gp('e', 1, 400)]; const ids = k => kiesLijst(l, k).map(p => p.id).join('');
+  assert.equal(ids(), 'abce'); assert.equal(ids({ alleenVrij: true, aantal: 2 }), 'bc'); assert.equal(ids({ sorteer: 'cheapest' }), 'cbea'); assert.equal(l[0].id, 'a');
+});
+test('coördinaten uit een Flow', () => {
+  assert.deepEqual(leesPlek('52,21', ' 5.96 '), { lat: 52.21, lon: 5.96 }); assert.deepEqual(leesPlek(52.21, 5.96), { lat: 52.21, lon: 5.96 });
+  for (const [a, b] of [['', ''], ['5.96', '52.21'], ['x', '5'], [null, 5], [48.8, 2.3]]) assert.equal(leesPlek(a, b), null);
 });

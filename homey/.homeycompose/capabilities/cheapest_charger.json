@@ -1,0 +1,23 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Cheapest free",
+    "nl": "Goedkoopste vrij",
+    "de": "Günstigste freie",
+    "fr": "Libre la moins chère",
+    "it": "Libera più economica",
+    "sv": "Billigaste lediga",
+    "no": "Billigste ledige",
+    "es": "Libre más barato",
+    "da": "Billigste ledige",
+    "ru": "Самая дешёвая свободная",
+    "pl": "Najtańsza wolna",
+    "ko": "가장 저렴한 빈 곳",
+    "ar": "أرخص شاغرة"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/prijs.svg",
+  "insights": false
+}

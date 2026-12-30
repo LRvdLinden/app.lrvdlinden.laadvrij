@@ -1,0 +1,78 @@
+{
+  "id": "set_radius",
+  "title": {
+    "en": "Set the search distance",
+    "nl": "Stel de zoekafstand in",
+    "de": "Suchumkreis einstellen",
+    "fr": "Régler la distance de recherche",
+    "it": "Imposta la distanza di ricerca",
+    "sv": "Ställ in sökavståndet",
+    "no": "Still inn søkeavstanden",
+    "es": "Ajustar la distancia de búsqueda",
+    "da": "Indstil søgeafstanden",
+    "ru": "Задать расстояние поиска",
+    "pl": "Ustaw odległość wyszukiwania",
+    "ko": "검색 거리 설정",
+    "ar": "ضبط مسافة البحث"
+  },
+  "titleFormatted": {
+    "en": "Search within [[radius]] metres",
+    "nl": "Zoek binnen [[radius]] meter",
+    "de": "Im Umkreis von [[radius]] Metern suchen",
+    "fr": "Chercher dans un rayon de [[radius]] mètres",
+    "it": "Cerca entro [[radius]] metri",
+    "sv": "Sök inom [[radius]] meter",
+    "no": "Søk innen [[radius]] meter",
+    "es": "Buscar en un radio de [[radius]] metros",
+    "da": "Søg inden for [[radius]] meter",
+    "ru": "Искать в радиусе [[radius]] метров",
+    "pl": "Szukaj w promieniu [[radius]] metrów",
+    "ko": "[[radius]]미터 이내에서 검색",
+    "ar": "البحث ضمن [[radius]] متر"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "number",
+      "name": "radius",
+      "title": {
+        "en": "Distance",
+        "nl": "Afstand",
+        "de": "Umkreis",
+        "fr": "Distance",
+        "it": "Distanza",
+        "sv": "Avstånd",
+        "no": "Avstand",
+        "es": "Distancia",
+        "da": "Afstand",
+        "ru": "Расстояние",
+        "pl": "Odległość",
+        "ko": "거리",
+        "ar": "المسافة"
+      },
+      "min": 200,
+      "max": 3000,
+      "step": 50,
+      "value": 1000
+    }
+  ]
+}

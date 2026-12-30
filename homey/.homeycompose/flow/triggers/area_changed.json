@@ -1,0 +1,142 @@
+{
+  "id": "area_changed",
+  "title": {
+    "en": "The number of free charge points nearby changed",
+    "nl": "Het aantal vrije laadpalen in de buurt is veranderd",
+    "de": "Die Zahl der freien Ladesäulen in der Nähe hat sich geändert",
+    "fr": "Le nombre de bornes libres à proximité a changé",
+    "it": "Il numero di colonnine libere nelle vicinanze è cambiato",
+    "sv": "Antalet lediga laddstolpar i närheten ändrades",
+    "no": "Antall ledige ladestasjoner i nærheten endret seg",
+    "es": "Ha cambiado el número de puntos libres cercanos",
+    "da": "Antallet af ledige ladestandere i nærheden ændrede sig",
+    "ru": "Изменилось число свободных станций рядом",
+    "pl": "Zmieniła się liczba wolnych ładowarek w pobliżu",
+    "ko": "근처의 빈 충전소 수가 바뀌었을 때",
+    "ar": "تغيّر عدد النقاط الشاغرة القريبة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "area",
+      "type": "string",
+      "title": {
+        "en": "Search area",
+        "nl": "Zoekgebied",
+        "de": "Suchgebiet",
+        "fr": "Zone de recherche",
+        "it": "Zona di ricerca",
+        "sv": "Sökområde",
+        "no": "Søkeområde",
+        "es": "Zona de búsqueda",
+        "da": "Søgeområde",
+        "ru": "Район поиска",
+        "pl": "Obszar wyszukiwania",
+        "ko": "검색 지역",
+        "ar": "منطقة البحث"
+      },
+      "example": "Centrum"
+    },
+    {
+      "name": "free_chargers",
+      "type": "number",
+      "title": {
+        "en": "Free charge points",
+        "nl": "Vrije laadpalen",
+        "de": "Freie Ladesäulen",
+        "fr": "Bornes libres",
+        "it": "Colonnine libere",
+        "sv": "Lediga laddstolpar",
+        "no": "Ledige ladestasjoner",
+        "es": "Puntos de carga libres",
+        "da": "Ledige ladestandere",
+        "ru": "Свободные станции",
+        "pl": "Wolne ładowarki",
+        "ko": "빈 충전소",
+        "ar": "نقاط الشحن الشاغرة"
+      },
+      "example": 3
+    },
+    {
+      "name": "previous_free",
+      "type": "number",
+      "title": {
+        "en": "Free before",
+        "nl": "Eerder vrij",
+        "de": "Vorher frei",
+        "fr": "Libres avant",
+        "it": "Liberi prima",
+        "sv": "Lediga innan",
+        "no": "Ledige før",
+        "es": "Libres antes",
+        "da": "Ledige før",
+        "ru": "Было свободно",
+        "pl": "Wcześniej wolne",
+        "ko": "이전 빈자리",
+        "ar": "الشاغر سابقًا"
+      },
+      "example": 0
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "list",
+      "type": "string",
+      "title": {
+        "en": "Top 3 free",
+        "nl": "Top 3 vrij",
+        "de": "Top 3 frei",
+        "fr": "Top 3 libres",
+        "it": "Prime 3 libere",
+        "sv": "Topp 3 lediga",
+        "no": "Topp 3 ledige",
+        "es": "3 primeros libres",
+        "da": "Top 3 ledige",
+        "ru": "3 ближайшие свободные",
+        "pl": "3 najbliższe wolne",
+        "ko": "빈 충전소 상위 3",
+        "ar": "أقرب 3 شاغرة"
+      },
+      "example": "1. Beukstraat 3, € 0,37, 2 van 2 vrij, 120 m"
+    }
+  ]
+}

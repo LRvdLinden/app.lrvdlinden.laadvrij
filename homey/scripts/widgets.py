@@ -136,12 +136,12 @@ function onHomeyReady(Homey) {
     if (e.data.soort === 'kies') kies(e.data.id);
   });
   function haal() {
-    var q = '/?straal=' + encodeURIComponent(inst.straal || 500) + (plek ? '&lat=' + plek.lat + '&lon=' + plek.lon : '');
+    var q = '/?straal=' + encodeURIComponent(inst.straal || 500) + (plek ? '&lat=' + plek.lat + '&lon=' + plek.lon : '') + (inst.alleen_vrij ? '&vrij=1' : '');
     return Homey.api('GET', q).then(function (d) {
       data = d; $('leeg').hidden = !d.fout;
       if (d.fout) { $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.no_place')); $('tel').textContent = ''; return; }
       if (!$('kaart').src && kaart !== 'fout') { $('kaart').hidden = false; $('kaart').src = KAART + '?l=' + L.taal() + '&d=' + (L.donker() ? 1 : 0); klok = setTimeout(mis, 12000); }
-      $('tel').textContent = d.totaal ? L.t('w.nearby', { free: d.vrij, total: d.totaal }) : L.t('pair.nothing');
+      $('tel').textContent = d.totaal ? L.t('w.nearby', { free: d.vrij, total: d.totaal }) : L.t(inst.alleen_vrij ? 'errors.none_free' : 'pair.nothing');
       stuur(); lijst(); if (gekozen) kies(gekozen);
     }).catch(function () { if (!data) { $('leeg').hidden = false; $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.error')); } });
   }
@@ -164,7 +164,7 @@ function onHomeyReady(Homey) {
   function hoog() { var h = Math.ceil(root.getBoundingClientRect().height); if (!klaar) { klaar = true; Homey.ready({ height: h }); } else Homey.setHeight(h); }
   function teken() { root.innerHTML = maak(laatste); if (typeof na === 'function') na(root, laatste, teken); hoog(); }
   function haal() {
-    return Homey.api('GET', '/?id=' + encodeURIComponent(id)).then(function (d) { laatste = d; teken(); })
+    return Homey.api('GET', '/?id=' + encodeURIComponent(id) + (typeof extra === 'function' ? extra(Homey) : '')).then(function (d) { laatste = d; teken(); })
       .catch(function () { if (!laatste) { root.innerHTML = L.leeg('Laadvrij', L.t('w.error')); hoog(); } });
   }
   haal(); setInterval(haal, 60000);
@@ -197,6 +197,22 @@ function maak(d) {
   if (!d.bekend) return L.leeg(d.naam, L.t('w.loading'));
   return '<div class="hoofd">' + L.stand({ vrij: d.vrijePalen, totaal: d.aantal }) + '<span><b class="naam">' + L.esc(d.naam) + '</b><span class="info">' + L.esc(L.t('w.nearby', { free: d.vrijePalen, total: d.aantal })) + '</span></span></div>'
     + d.palen.map(function (p, i) { return '<button class="regel" data-i="' + i + '"><span class="tel' + (p.vrij > 0 ? ' vrij' : '') + '" aria-label="' + L.esc(L.t('w.of', { free: p.vrij, total: p.totaal })) + '">' + p.vrij + '/' + p.totaal + '</span><span><b class="naam">' + L.esc(p.naam) + '</b></span><span class="info">' + L.rij([L.euro(p.prijs)]) + '</span></button>'; }).join('');
+}
+function na(root, d) { root.querySelectorAll('.regel').forEach(function (b) { b.onclick = function () { L.open(d.palen[b.dataset.i].link); }; }); }
+""")
+LIJST = pagina("""
+#root{padding:14px}.hoofd{display:flex;align-items:center;gap:13px;margin-bottom:6px}.hoofd>span:last-child{flex:1;min-width:0}
+.regel{display:flex;align-items:center;gap:11px;width:100%;padding:9px 0;text-align:start;border-top:1px solid var(--lijn)}.regel>span:nth-child(2){flex:1;min-width:0}
+.regel .tel{flex:none;min-width:46px;padding:5px 8px;border-radius:99px;text-align:center;font-size:13px;font-weight:700;direction:ltr;font-variant-numeric:tabular-nums;background:var(--paars);color:#fff}.regel .tel.vrij{background:var(--limoen);color:#1C1533}
+.regel .naam{font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.regel>.info{flex:none}.geen{padding:12px 0 2px;border-top:1px solid var(--lijn);color:var(--zacht);font-size:13.5px}
+""", '<div id="root"></div>', KLEIN_JS + r"""
+function extra(H) { var i = (H.getSettings && H.getSettings()) || {}; return '&sorteer=' + encodeURIComponent(i.sorteer || 'nearest') + '&vrij=' + (i.alleen_vrij ? 1 : 0) + '&aantal=' + encodeURIComponent(i.aantal || 5); }
+function maak(d) {
+  if (d.leeg) return L.leeg(L.t('w.area_empty'), L.t('w.area_hint'));
+  if (!d.bekend) return L.leeg(d.naam, L.t('w.loading'));
+  return '<div class="hoofd">' + L.stand({ vrij: d.vrijePalen, totaal: d.aantal }) + '<span><b class="naam">' + L.esc(d.naam) + '</b><span class="info">' + L.esc(d.aantal ? L.t('w.nearby', { free: d.vrijePalen, total: d.aantal }) : L.t('pair.nothing')) + '</span></span></div>'
+    + (d.palen.length ? d.palen.map(function (p, i) { return '<button class="regel" data-i="' + i + '"><span class="tel' + (p.vrij > 0 ? ' vrij' : '') + '" aria-label="' + L.esc(L.t('w.of', { free: p.vrij, total: p.totaal })) + '">' + p.vrij + '/' + p.totaal + '</span><span><b class="naam">' + L.esc(p.naam) + '</b><span class="info">' + L.rij([p.afstand, p.kw ? p.kw + ' kW' : '']) + '</span></span><span class="info">' + L.rij([L.euro(p.prijs)]) + '</span></button>'; }).join('')
+      : d.aantal ? '<p class="geen">' + L.esc(L.t('errors.none_free')) + '</p>' : '');
 }
 function na(root, d) { root.querySelectorAll('.regel').forEach(function (b) { b.onclick = function () { L.open(d.palen[b.dataset.i].link); }; }); }
 """)
@@ -237,5 +253,5 @@ function maak(d) {
   return '<div class="kop"><b class="naam">' + L.esc(d.naam) + '</b><span class="nu-prijs"><bdi>' + L.esc(L.euro(d.prijs)) + '</bdi></span></div><span class="info">' + L.esc(tekst) + '</span>' + grafiek + (los.length ? '<span class="info extra">' + L.rij(los) + '</span>' : '');
 }
 """)
-for n, h in (("mijn_paal", MIJN), ("palen_kaart", KAART), ("tegel", TEGEL), ("groep", GROEP), ("drukte", DRUKTE), ("prijs", PRIJS)):
+for n, h in (("mijn_paal", MIJN), ("palen_kaart", KAART), ("tegel", TEGEL), ("groep", GROEP), ("drukte", DRUKTE), ("prijs", PRIJS), ("lijst", LIJST)):
     (H / f"widgets/{n}/public").mkdir(parents=True, exist_ok=True); (H / f"widgets/{n}/public/index.html").write_text(h, encoding="utf-8")

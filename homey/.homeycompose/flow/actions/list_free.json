@@ -1,0 +1,177 @@
+{
+  "id": "list_free",
+  "title": {
+    "en": "Make a list of free charge points",
+    "nl": "Maak een lijst van vrije laadpalen",
+    "de": "Liste freier Ladesäulen erstellen",
+    "fr": "Créer une liste des bornes libres",
+    "it": "Crea un elenco delle colonnine libere",
+    "sv": "Skapa en lista över lediga laddstolpar",
+    "no": "Lag en liste over ledige ladestasjoner",
+    "es": "Crear una lista de puntos libres",
+    "da": "Lav en liste over ledige ladestandere",
+    "ru": "Составить список свободных станций",
+    "pl": "Utwórz listę wolnych ładowarek",
+    "ko": "빈 충전소 목록 만들기",
+    "ar": "إنشاء قائمة بالنقاط الشاغرة"
+  },
+  "titleFormatted": {
+    "en": "Make a list of [[count]] free charge points, [[sort]]",
+    "nl": "Maak een lijst van [[count]] vrije laadpalen, [[sort]]",
+    "de": "Liste mit [[count]] freien Ladesäulen erstellen, [[sort]]",
+    "fr": "Créer une liste de [[count]] bornes libres, [[sort]]",
+    "it": "Crea un elenco di [[count]] colonnine libere, [[sort]]",
+    "sv": "Skapa en lista med [[count]] lediga laddstolpar, [[sort]]",
+    "no": "Lag en liste med [[count]] ledige ladestasjoner, [[sort]]",
+    "es": "Crear una lista de [[count]] puntos libres, [[sort]]",
+    "da": "Lav en liste med [[count]] ledige ladestandere, [[sort]]",
+    "ru": "Составить список из [[count]] свободных станций, [[sort]]",
+    "pl": "Utwórz listę [[count]] wolnych ładowarek, [[sort]]",
+    "ko": "빈 충전소 [[count]]곳 목록 만들기, [[sort]]",
+    "ar": "إنشاء قائمة بـ [[count]] نقاط شاغرة، [[sort]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "number",
+      "name": "count",
+      "title": {
+        "en": "Number",
+        "nl": "Aantal",
+        "de": "Anzahl",
+        "fr": "Nombre",
+        "it": "Numero",
+        "sv": "Antal",
+        "no": "Antall",
+        "es": "Número",
+        "da": "Antal",
+        "ru": "Количество",
+        "pl": "Liczba",
+        "ko": "개수",
+        "ar": "العدد"
+      },
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "value": 3
+    },
+    {
+      "type": "dropdown",
+      "name": "sort",
+      "title": {
+        "en": "Order",
+        "nl": "Volgorde",
+        "de": "Reihenfolge",
+        "fr": "Ordre",
+        "it": "Ordine",
+        "sv": "Ordning",
+        "no": "Rekkefølge",
+        "es": "Orden",
+        "da": "Rækkefølge",
+        "ru": "Порядок",
+        "pl": "Kolejność",
+        "ko": "순서",
+        "ar": "الترتيب"
+      },
+      "values": [
+        {
+          "id": "nearest",
+          "title": {
+            "en": "Nearest first",
+            "nl": "Dichtstbij eerst",
+            "de": "Nächste zuerst",
+            "fr": "Les plus proches d’abord",
+            "it": "Prima le più vicine",
+            "sv": "Närmast först",
+            "no": "Nærmest først",
+            "es": "Más cercanos primero",
+            "da": "Nærmeste først",
+            "ru": "Сначала ближайшие",
+            "pl": "Najbliższe najpierw",
+            "ko": "가까운 순",
+            "ar": "الأقرب أولًا"
+          }
+        },
+        {
+          "id": "cheapest",
+          "title": {
+            "en": "Cheapest first",
+            "nl": "Goedkoopst eerst",
+            "de": "Günstigste zuerst",
+            "fr": "Les moins chères d’abord",
+            "it": "Prima le più economiche",
+            "sv": "Billigast först",
+            "no": "Billigst først",
+            "es": "Más baratos primero",
+            "da": "Billigste først",
+            "ru": "Сначала дешёвые",
+            "pl": "Najtańsze najpierw",
+            "ko": "저렴한 순",
+            "ar": "الأرخص أولًا"
+          }
+        }
+      ]
+    }
+  ],
+  "tokens": [
+    {
+      "name": "list",
+      "type": "string",
+      "title": {
+        "en": "List",
+        "nl": "Lijst",
+        "de": "Liste",
+        "fr": "Liste",
+        "it": "Elenco",
+        "sv": "Lista",
+        "no": "Liste",
+        "es": "Lista",
+        "da": "Liste",
+        "ru": "Список",
+        "pl": "Lista",
+        "ko": "목록",
+        "ar": "القائمة"
+      },
+      "example": "1. Beukstraat 3, € 0,37, 2 van 2 vrij, 120 m"
+    },
+    {
+      "name": "free_chargers",
+      "type": "number",
+      "title": {
+        "en": "Free charge points",
+        "nl": "Vrije laadpalen",
+        "de": "Freie Ladesäulen",
+        "fr": "Bornes libres",
+        "it": "Colonnine libere",
+        "sv": "Lediga laddstolpar",
+        "no": "Ledige ladestasjoner",
+        "es": "Puntos de carga libres",
+        "da": "Ledige ladestandere",
+        "ru": "Свободные станции",
+        "pl": "Wolne ładowarki",
+        "ko": "빈 충전소",
+        "ar": "نقاط الشحن الشاغرة"
+      },
+      "example": 3
+    }
+  ]
+}

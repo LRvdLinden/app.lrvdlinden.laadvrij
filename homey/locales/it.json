@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Nessuna colonnina libera con prezzo noto nelle vicinanze.",
+    "bad_place": "Inserisci latitudine e longitudine nei Paesi Bassi, ad esempio 52.21 e 5.96.",
     "no_price": "Il prezzo di questa colonnina non è noto.",
     "offline": "Al momento nessun dato sulle colonnine. Laadvrij continua a provare.",
     "gone": "Questa colonnina non è più nei dati aperti.",
@@ -7,16 +9,10 @@
     "none_fast": "Nessuna colonnina rapida libera vicino a questo indirizzo.",
     "no_history": "L’affluenza di questa colonnina è ancora in fase di misurazione."
   },
-  "notify": {
-    "group_free": "In **__name__** c’è una colonnina libera: __charger__.",
-    "free": "C’è un posto libero a **__name__** (__free__ di __total__).",
-    "watch_free": "A **__name__** c’è un posto libero. Avevi chiesto di essere avvisato.",
-    "watch_over": "A **__name__** non si è liberato alcun posto in 8 ore. Smettiamo di controllare.",
-    "full": "**__name__** è al completo.",
-    "full_tip": "**__name__** è al completo. **__tip__** è libera, a __distance__.",
-    "fault": "Guasto a **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Scegli un luogo",
+    "area_intro": "Homey segue tutte le colonnine pubbliche intorno a questo luogo. La distanza si imposta poi nelle impostazioni del dispositivo.",
+    "area_name": "Colonnine nelle vicinanze",
     "group_title": "Scegli le colonnine",
     "group_pick": "Seleziona da 2 a 20 colonnine. Homey le vedrà come un unico dispositivo.",
     "group_name": "Nome, ad esempio La nostra via",
@@ -36,6 +32,8 @@
     "list_pending": "L’elenco dei numeri è in preparazione. Riprova tra qualche minuto."
   },
   "w": {
+    "area_empty": "Ancora nessuna zona",
+    "area_hint": "Aggiungi Colonnine nelle vicinanze in Dispositivi.",
     "group_empty": "Ancora nessun gruppo",
     "group_hint": "Aggiungi un gruppo di colonnine in Dispositivi.",
     "loading": "Recupero dei dati",
@@ -61,6 +59,15 @@
     "navigate": "Naviga",
     "close": "Chiudi",
     "no_map": "La mappa non è disponibile al momento."
+  },
+  "notify": {
+    "group_free": "In **__name__** c’è una colonnina libera: __charger__.",
+    "free": "C’è un posto libero a **__name__** (__free__ di __total__).",
+    "watch_free": "A **__name__** c’è un posto libero. Avevi chiesto di essere avvisato.",
+    "watch_over": "A **__name__** non si è liberato alcun posto in 8 ore. Smettiamo di controllare.",
+    "full": "**__name__** è al completo.",
+    "full_tip": "**__name__** è al completo. **__tip__** è libera, a __distance__.",
+    "fault": "Guasto a **__name__**: __fault__."
   },
   "meta": {
     "lang": "it"

@@ -1,0 +1,336 @@
+{
+  "name": {
+    "en": "Charge points nearby",
+    "nl": "Laadpalen in de buurt",
+    "de": "Ladesäulen in der Nähe",
+    "fr": "Bornes à proximité",
+    "it": "Colonnine nelle vicinanze",
+    "sv": "Laddstolpar i närheten",
+    "no": "Ladestasjoner i nærheten",
+    "es": "Puntos de carga cercanos",
+    "da": "Ladestandere i nærheden",
+    "ru": "Станции рядом",
+    "pl": "Ładowarki w pobliżu",
+    "ko": "근처 충전소",
+    "ar": "نقاط الشحن القريبة"
+  },
+  "class": "sensor",
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "energy": {
+    "approximation": {
+      "usageConstant": 0
+    }
+  },
+  "capabilities": [
+    "charge_point_status",
+    "measure_free_nearby",
+    "measure_free_spots",
+    "nearest_charger",
+    "measure_charge_price",
+    "cheapest_charger"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "zoek"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "prev": "zoek",
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "settings": [
+    {
+      "id": "radius",
+      "type": "number",
+      "value": 1000,
+      "min": 200,
+      "max": 3000,
+      "step": 50,
+      "units": {
+        "en": "m",
+        "nl": "m",
+        "de": "m",
+        "fr": "m",
+        "it": "m",
+        "sv": "m",
+        "no": "m",
+        "es": "m",
+        "da": "m",
+        "ru": "m",
+        "pl": "m",
+        "ko": "m",
+        "ar": "m"
+      },
+      "label": {
+        "en": "Search within",
+        "nl": "Zoek binnen",
+        "de": "Suche im Umkreis von",
+        "fr": "Rechercher dans un rayon de",
+        "it": "Cerca entro",
+        "sv": "Sök inom",
+        "no": "Søk innen",
+        "es": "Buscar en un radio de",
+        "da": "Søg inden for",
+        "ru": "Искать в радиусе",
+        "pl": "Szukaj w promieniu",
+        "ko": "검색 반경",
+        "ar": "ابحث ضمن"
+      },
+      "hint": {
+        "en": "From 200 to 3,000 metres. Above 1,500 metres Homey checks every 5 minutes at most.",
+        "nl": "Van 200 tot 3000 meter. Boven 1500 meter kijkt Homey hooguit elke 5 minuten.",
+        "de": "Von 200 bis 3000 Metern. Über 1500 Meter prüft Homey höchstens alle 5 Minuten.",
+        "fr": "De 200 à 3000 mètres. Au-delà de 1500 mètres, Homey vérifie au plus toutes les 5 minutes.",
+        "it": "Da 200 a 3000 metri. Oltre 1500 metri Homey controlla al massimo ogni 5 minuti.",
+        "sv": "Från 200 till 3000 meter. Över 1500 meter kontrollerar Homey högst var 5:e minut.",
+        "no": "Fra 200 til 3000 meter. Over 1500 meter sjekker Homey høyst hvert 5. minutt.",
+        "es": "De 200 a 3000 metros. Por encima de 1500 metros, Homey comprueba como máximo cada 5 minutos.",
+        "da": "Fra 200 til 3000 meter. Over 1500 meter tjekker Homey højst hvert 5. minut.",
+        "ru": "От 200 до 3000 метров. Свыше 1500 метров Homey проверяет не чаще раза в 5 минут.",
+        "pl": "Od 200 do 3000 metrów. Powyżej 1500 metrów Homey sprawdza najwyżej co 5 minut.",
+        "ko": "200~3000미터. 1500미터가 넘으면 최대 5분마다 확인합니다.",
+        "ar": "من 200 إلى 3000 متر. فوق 1500 متر يتحقق Homey كل 5 دقائق على الأكثر."
+      }
+    },
+    {
+      "id": "interval",
+      "type": "dropdown",
+      "value": "0",
+      "label": {
+        "en": "Check every",
+        "nl": "Kijk elke",
+        "de": "Prüfen alle",
+        "fr": "Vérifier toutes les",
+        "it": "Controlla ogni",
+        "sv": "Kontrollera var",
+        "no": "Sjekk hvert",
+        "es": "Comprobar cada",
+        "da": "Tjek hvert",
+        "ru": "Проверять каждые",
+        "pl": "Sprawdzaj co",
+        "ko": "확인 간격",
+        "ar": "تحقق كل"
+      },
+      "values": [
+        {
+          "id": "0",
+          "label": {
+            "en": "As in the app settings",
+            "nl": "Zoals in de app-instellingen",
+            "de": "Wie in den App-Einstellungen",
+            "fr": "Comme dans les réglages de l’app",
+            "it": "Come nelle impostazioni dell’app",
+            "sv": "Som i appens inställningar",
+            "no": "Som i appinnstillingene",
+            "es": "Como en los ajustes de la app",
+            "da": "Som i appens indstillinger",
+            "ru": "Как в настройках приложения",
+            "pl": "Jak w ustawieniach aplikacji",
+            "ko": "앱 설정과 동일",
+            "ar": "كما في إعدادات التطبيق"
+          }
+        },
+        {
+          "id": "1",
+          "label": {
+            "en": "1 min",
+            "nl": "1 min",
+            "de": "1 Min.",
+            "fr": "1 min",
+            "it": "1 min",
+            "sv": "1 min",
+            "no": "1 min",
+            "es": "1 min",
+            "da": "1 min",
+            "ru": "1 мин",
+            "pl": "1 min",
+            "ko": "1분",
+            "ar": "1 د"
+          }
+        },
+        {
+          "id": "2",
+          "label": {
+            "en": "2 min",
+            "nl": "2 min",
+            "de": "2 Min.",
+            "fr": "2 min",
+            "it": "2 min",
+            "sv": "2 min",
+            "no": "2 min",
+            "es": "2 min",
+            "da": "2 min",
+            "ru": "2 мин",
+            "pl": "2 min",
+            "ko": "2분",
+            "ar": "2 د"
+          }
+        },
+        {
+          "id": "5",
+          "label": {
+            "en": "5 min",
+            "nl": "5 min",
+            "de": "5 Min.",
+            "fr": "5 min",
+            "it": "5 min",
+            "sv": "5 min",
+            "no": "5 min",
+            "es": "5 min",
+            "da": "5 min",
+            "ru": "5 мин",
+            "pl": "5 min",
+            "ko": "5분",
+            "ar": "5 د"
+          }
+        },
+        {
+          "id": "10",
+          "label": {
+            "en": "10 min",
+            "nl": "10 min",
+            "de": "10 Min.",
+            "fr": "10 min",
+            "it": "10 min",
+            "sv": "10 min",
+            "no": "10 min",
+            "es": "10 min",
+            "da": "10 min",
+            "ru": "10 мин",
+            "pl": "10 min",
+            "ko": "10분",
+            "ar": "10 د"
+          }
+        },
+        {
+          "id": "15",
+          "label": {
+            "en": "15 min",
+            "nl": "15 min",
+            "de": "15 Min.",
+            "fr": "15 min",
+            "it": "15 min",
+            "sv": "15 min",
+            "no": "15 min",
+            "es": "15 min",
+            "da": "15 min",
+            "ru": "15 мин",
+            "pl": "15 min",
+            "ko": "15분",
+            "ar": "15 د"
+          }
+        },
+        {
+          "id": "30",
+          "label": {
+            "en": "30 min",
+            "nl": "30 min",
+            "de": "30 Min.",
+            "fr": "30 min",
+            "it": "30 min",
+            "sv": "30 min",
+            "no": "30 min",
+            "es": "30 min",
+            "da": "30 min",
+            "ru": "30 мин",
+            "pl": "30 min",
+            "ko": "30분",
+            "ar": "30 د"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "checkbox",
+      "value": true,
+      "label": {
+        "en": "Timeline notifications for this area",
+        "nl": "Tijdlijnmeldingen voor dit gebied",
+        "de": "Timeline-Meldungen für dieses Gebiet",
+        "fr": "Notifications de cette zone dans la timeline",
+        "it": "Notifiche nella timeline per questa zona",
+        "sv": "Aviseringar på tidslinjen för det här området",
+        "no": "Tidslinjevarsler for dette området",
+        "es": "Notificaciones en la cronología de esta zona",
+        "da": "Tidslinjenotifikationer for dette område",
+        "ru": "Уведомления в ленте для этого района",
+        "pl": "Powiadomienia na osi czasu dla tego obszaru",
+        "ko": "이 지역의 타임라인 알림",
+        "ar": "إشعارات الجدول الزمني لهذه المنطقة"
+      },
+      "hint": {
+        "en": "Choose which notifications you want in the app settings.",
+        "nl": "Welke meldingen je wilt, kies je in de app-instellingen.",
+        "de": "Welche Meldungen du möchtest, wählst du in den App-Einstellungen.",
+        "fr": "Choisissez les notifications souhaitées dans les réglages de l’app.",
+        "it": "Scegli quali notifiche ricevere nelle impostazioni dell’app.",
+        "sv": "Välj vilka aviseringar du vill ha i appens inställningar.",
+        "no": "Velg hvilke varsler du vil ha i appinnstillingene.",
+        "es": "Elige qué notificaciones quieres en los ajustes de la app.",
+        "da": "Vælg hvilke notifikationer du vil have i appens indstillinger.",
+        "ru": "Нужные уведомления выбираются в настройках приложения.",
+        "pl": "Rodzaje powiadomień wybierzesz w ustawieniach aplikacji.",
+        "ko": "원하는 알림은 앱 설정에서 선택하세요.",
+        "ar": "اختر الإشعارات التي تريدها من إعدادات التطبيق."
+      }
+    },
+    {
+      "id": "place",
+      "type": "label",
+      "value": "-",
+      "label": {
+        "en": "Centre",
+        "nl": "Middelpunt",
+        "de": "Mittelpunkt",
+        "fr": "Centre",
+        "it": "Centro",
+        "sv": "Mittpunkt",
+        "no": "Midtpunkt",
+        "es": "Centro",
+        "da": "Midtpunkt",
+        "ru": "Центр",
+        "pl": "Środek",
+        "ko": "중심",
+        "ar": "المركز"
+      }
+    }
+  ],
+  "capabilitiesOptions": {
+    "measure_charge_price": {
+      "title": {
+        "en": "Lowest price per kWh",
+        "nl": "Laagste prijs per kWh",
+        "de": "Niedrigster Preis pro kWh",
+        "fr": "Prix le plus bas par kWh",
+        "it": "Prezzo più basso per kWh",
+        "sv": "Lägsta pris per kWh",
+        "no": "Laveste pris per kWh",
+        "es": "Precio más bajo por kWh",
+        "da": "Laveste pris pr. kWh",
+        "ru": "Самая низкая цена за кВт⋅ч",
+        "pl": "Najniższa cena za kWh",
+        "ko": "kWh당 최저가",
+        "ar": "أدنى سعر لكل كيلوواط ساعة"
+      }
+    }
+  }
+}

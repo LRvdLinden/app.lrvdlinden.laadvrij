@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Brak wolnej ładowarki ze znaną ceną w pobliżu.",
+    "bad_place": "Podaj szerokość i długość geograficzną w Holandii, na przykład 52.21 i 5.96.",
     "no_price": "Cena tej ładowarki jest nieznana.",
     "offline": "Brak danych o ładowarkach. Laadvrij próbuje dalej.",
     "gone": "Tej ładowarki nie ma już w otwartych danych.",
@@ -7,16 +9,10 @@
     "none_fast": "Brak wolnej szybkiej ładowarki przy tym adresie.",
     "no_history": "Obłożenie tej ładowarki jest jeszcze mierzone."
   },
-  "notify": {
-    "group_free": "W grupie **__name__** jest wolna ładowarka: __charger__.",
-    "free": "Wolne miejsce przy **__name__** (__free__ z __total__).",
-    "watch_free": "Przy **__name__** jest wolne miejsce. Chciałeś o tym wiedzieć.",
-    "watch_over": "Przez 8 godzin przy **__name__** nie zwolniło się miejsce. Kończymy obserwację.",
-    "full": "**__name__**: brak wolnych miejsc.",
-    "full_tip": "**__name__** jest zajęta. Wolna jest **__tip__**, __distance__ dalej.",
-    "fault": "Usterka przy **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Wybierz miejsce",
+    "area_intro": "Homey śledzi wszystkie publiczne ładowarki wokół tego miejsca. Odległość ustawisz potem w ustawieniach urządzenia.",
+    "area_name": "Ładowarki w pobliżu",
     "group_title": "Wybierz ładowarki",
     "group_pick": "Zaznacz od 2 do 20 ładowarek. Homey zobaczy je jako jedno urządzenie.",
     "group_name": "Nazwa, na przykład Nasza ulica",
@@ -36,6 +32,8 @@
     "list_pending": "Lista numerów jest tworzona. Spróbuj za kilka minut."
   },
   "w": {
+    "area_empty": "Brak obszaru",
+    "area_hint": "Dodaj Ładowarki w pobliżu w sekcji Urządzenia.",
     "group_empty": "Brak grupy",
     "group_hint": "Dodaj grupę ładowarek w sekcji Urządzenia.",
     "loading": "Pobieranie danych",
@@ -61,6 +59,15 @@
     "navigate": "Nawiguj",
     "close": "Zamknij",
     "no_map": "Mapa jest teraz niedostępna."
+  },
+  "notify": {
+    "group_free": "W grupie **__name__** jest wolna ładowarka: __charger__.",
+    "free": "Wolne miejsce przy **__name__** (__free__ z __total__).",
+    "watch_free": "Przy **__name__** jest wolne miejsce. Chciałeś o tym wiedzieć.",
+    "watch_over": "Przez 8 godzin przy **__name__** nie zwolniło się miejsce. Kończymy obserwację.",
+    "full": "**__name__**: brak wolnych miejsc.",
+    "full_tip": "**__name__** jest zajęta. Wolna jest **__tip__**, __distance__ dalej.",
+    "fault": "Usterka przy **__name__**: __fault__."
   },
   "meta": {
     "lang": "pl"

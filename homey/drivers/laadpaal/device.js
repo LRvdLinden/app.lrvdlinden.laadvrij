@@ -1,7 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
-const { overgang, soortVrij, WACHT_MAX } = require('../../lib/regels');
+const { overgang, soortVrij, versVoor, WACHT_MAX } = require('../../lib/regels');
 const { kaartLink } = require('../../lib/bron');
 
 const WEG_NA = 30 * 60000;      // pas na een half uur zonder gegevens is het apparaat onbeschikbaar
@@ -14,11 +14,13 @@ module.exports = class Laadpaal extends Homey.Device {
     for (const c of ['measure_charge_start', 'measure_charge_minute']) if (!this.hasCapability(c)) await this.addCapability(c).catch(e => this.error(c, e.message));   // toegevoegd in 1.0.1
     this.homey.app.volger.erbij(this.getData().id, {
       lat, lon,
-      interval: () => Number(this.getSetting('interval')) || Number(this.homey.app.instelling('interval')) || 2,
+      interval: () => this.minuten(),
       nieuw: p => this._nieuw(p),
       fout: () => this._fout(),
     });
   }
+
+  minuten() { return Number(this.getSetting('interval')) || Number(this.homey.app.instelling('interval')) || 2; }
 
   async onUninit() { if (this.homey.app.volger) this.homey.app.volger.weg(this.getData().id); }
 
@@ -76,7 +78,7 @@ module.exports = class Laadpaal extends Homey.Device {
     if (p.gewijzigd) await this._zet('last_change', this._tijd(p.gewijzigd));
     await this.setStoreValue('stand', nieuw);
     this.homey.api.realtime('stand', { id });
-    await this._gebeurd(overgang(oud, nieuw, nu), p, nieuw, oud);
+    await this._gebeurd(overgang(oud, nieuw, nu, versVoor(this.minuten())), p, nieuw, oud);
     await this._vol(nieuw, nu);
   }
 
@@ -102,7 +104,7 @@ module.exports = class Laadpaal extends Homey.Device {
   async _gebeurd(wat, p, n, oud) {
     const { app } = this.homey;
     const naam = this.getName();
-    const basis = { charger: naam, free: n.vrij, total: n.totaal, price: n.prijs || 0, link: kaartLink(p) };
+    const basis = { charger: naam, free: n.vrij, total: n.totaal, price: n.prijs || 0, link: kaartLink(p), operator: p.aanbieder || '-' };
     const vuur = (id, tokens, state) => app.kaarten[id].trigger(this, tokens, state).catch(e => this.error(id, e.message));
     const mag = this.getSetting('notifications') !== false;
 
@@ -130,10 +132,10 @@ module.exports = class Laadpaal extends Homey.Device {
       vuur('charger_full', { charger: naam, tip: b ? b.naam : '-', distance: b ? b.afstand : 0, tip_link: b ? kaartLink(b) : kaartLink(p) });
       if (mag) await app.meld('full', this.homey.__(b ? 'notify.full_tip' : 'notify.full', { name: naam, tip: b ? b.naam : '', distance: b ? app.afstand(b.afstand) : '' }));
     }
-    if (wat.includes('aantal')) vuur('free_changed', basis);
+    if (wat.includes('aantal')) vuur('free_changed', { ...basis, previous_free: oud.vrij });
     if (wat.includes('helemaal')) vuur('all_free', basis);
     if (wat.includes('aantal')) { const s = soortVrij(oud.soorten, n.soorten); if (s.length) vuur('type_free', basis, { soorten: s }); }
-    if (wat.includes('prijs')) { vuur('price_changed', { charger: naam, price: n.prijs }); vuur('price_below', { charger: naam, price: n.prijs }, { oud: oud.prijs, nieuw: n.prijs }); }
+    if (wat.includes('prijs')) { vuur('price_changed', { charger: naam, price: n.prijs, previous_price: oud.prijs }); vuur('price_below', { charger: naam, price: n.prijs, previous_price: oud.prijs }, { oud: oud.prijs, nieuw: n.prijs }); }
     if (wat.includes('start')) vuur('start_fee_changed', { charger: naam, start_fee: n.start });
     if (wat.includes('minuut')) vuur('minute_fee_changed', { charger: naam, minute_fee: n.minuut });
     if (wat.includes('storing')) {

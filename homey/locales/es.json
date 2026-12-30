@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Ningún punto libre con precio conocido cerca.",
+    "bad_place": "Introduce una latitud y una longitud en los Países Bajos, por ejemplo 52.21 y 5.96.",
     "no_price": "No se conoce el precio de este punto de carga.",
     "offline": "Ahora no hay datos de los puntos de carga. Laadvrij sigue intentándolo.",
     "gone": "Este punto de carga ya no figura en los datos abiertos.",
@@ -7,16 +9,10 @@
     "none_fast": "No hay ningún cargador rápido libre cerca de esta dirección.",
     "no_history": "La ocupación de este punto de carga aún se está midiendo."
   },
-  "notify": {
-    "group_free": "Hay un punto de carga libre en **__name__**: __charger__.",
-    "free": "Hay una plaza libre en **__name__** (__free__ de __total__).",
-    "watch_free": "Hay una plaza libre en **__name__**. Pediste que te avisáramos.",
-    "watch_over": "En 8 horas no quedó ninguna plaza libre en **__name__**. Dejamos de vigilar.",
-    "full": "**__name__** está completo.",
-    "full_tip": "**__name__** está completo. **__tip__** está libre, a __distance__.",
-    "fault": "Avería en **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Elige un lugar",
+    "area_intro": "Homey sigue todos los puntos de carga públicos alrededor de este lugar. La distancia se ajusta después en los ajustes del dispositivo.",
+    "area_name": "Puntos de carga cercanos",
     "group_title": "Elige puntos de carga",
     "group_pick": "Marca de 2 a 20 puntos de carga. Homey los verá como un solo dispositivo.",
     "group_name": "Nombre, por ejemplo Nuestra calle",
@@ -36,6 +32,8 @@
     "list_pending": "Se está creando la lista de números. Inténtalo en unos minutos."
   },
   "w": {
+    "area_empty": "Aún no hay zona",
+    "area_hint": "Añade Puntos de carga cercanos en Dispositivos.",
     "group_empty": "Aún no hay grupo",
     "group_hint": "Añade un grupo de puntos de carga en Dispositivos.",
     "loading": "Obteniendo datos",
@@ -61,6 +59,15 @@
     "navigate": "Navegar",
     "close": "Cerrar",
     "no_map": "El mapa no está disponible ahora."
+  },
+  "notify": {
+    "group_free": "Hay un punto de carga libre en **__name__**: __charger__.",
+    "free": "Hay una plaza libre en **__name__** (__free__ de __total__).",
+    "watch_free": "Hay una plaza libre en **__name__**. Pediste que te avisáramos.",
+    "watch_over": "En 8 horas no quedó ninguna plaza libre en **__name__**. Dejamos de vigilar.",
+    "full": "**__name__** está completo.",
+    "full_tip": "**__name__** está completo. **__tip__** está libre, a __distance__.",
+    "fault": "Avería en **__name__**: __fault__."
   },
   "meta": {
     "lang": "es"

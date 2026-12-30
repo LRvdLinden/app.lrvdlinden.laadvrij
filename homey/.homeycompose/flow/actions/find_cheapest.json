@@ -1,0 +1,202 @@
+{
+  "id": "find_cheapest",
+  "title": {
+    "en": "Find the cheapest free charge point",
+    "nl": "Zoek de goedkoopste vrije laadpaal",
+    "de": "Günstigste freie Ladesäule suchen",
+    "fr": "Trouver la borne libre la moins chère",
+    "it": "Trova la colonnina libera più economica",
+    "sv": "Hitta den billigaste lediga laddstolpen",
+    "no": "Finn den billigste ledige ladestasjonen",
+    "es": "Buscar el punto libre más barato",
+    "da": "Find den billigste ledige ladestander",
+    "ru": "Найти самую дешёвую свободную станцию",
+    "pl": "Znajdź najtańszą wolną ładowarkę",
+    "ko": "가장 저렴한 빈 충전소 찾기",
+    "ar": "ابحث عن أرخص نقطة شاغرة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "name",
+      "type": "string",
+      "title": {
+        "en": "Name",
+        "nl": "Naam",
+        "de": "Name",
+        "fr": "Nom",
+        "it": "Nome",
+        "sv": "Namn",
+        "no": "Navn",
+        "es": "Nombre",
+        "da": "Navn",
+        "ru": "Название",
+        "pl": "Nazwa",
+        "ko": "이름",
+        "ar": "الاسم"
+      },
+      "example": "Beukstraat 3"
+    },
+    {
+      "name": "distance",
+      "type": "number",
+      "title": {
+        "en": "Distance in metres",
+        "nl": "Afstand in meters",
+        "de": "Entfernung in Metern",
+        "fr": "Distance en mètres",
+        "it": "Distanza in metri",
+        "sv": "Avstånd i meter",
+        "no": "Avstand i meter",
+        "es": "Distancia en metros",
+        "da": "Afstand i meter",
+        "ru": "Расстояние в метрах",
+        "pl": "Odległość w metrach",
+        "ko": "거리(미터)",
+        "ar": "المسافة بالأمتار"
+      },
+      "example": 250
+    },
+    {
+      "name": "distance_text",
+      "type": "string",
+      "title": {
+        "en": "Distance",
+        "nl": "Afstand",
+        "de": "Entfernung",
+        "fr": "Distance",
+        "it": "Distanza",
+        "sv": "Avstånd",
+        "no": "Avstand",
+        "es": "Distancia",
+        "da": "Afstand",
+        "ru": "Расстояние",
+        "pl": "Odległość",
+        "ko": "거리",
+        "ar": "المسافة"
+      },
+      "example": "250 m"
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "power",
+      "type": "number",
+      "title": {
+        "en": "Power in kW",
+        "nl": "Vermogen in kW",
+        "de": "Leistung in kW",
+        "fr": "Puissance en kW",
+        "it": "Potenza in kW",
+        "sv": "Effekt i kW",
+        "no": "Effekt i kW",
+        "es": "Potencia en kW",
+        "da": "Effekt i kW",
+        "ru": "Мощность в кВт",
+        "pl": "Moc w kW",
+        "ko": "출력(kW)",
+        "ar": "القدرة بالكيلوواط"
+      },
+      "example": 11
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
+    }
+  ]
+}

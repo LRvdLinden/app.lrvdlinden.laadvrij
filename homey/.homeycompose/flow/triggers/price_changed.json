@@ -77,6 +77,26 @@
         "ar": "السعر لكل كيلوواط ساعة"
       },
       "example": 0.37
+    },
+    {
+      "name": "previous_price",
+      "type": "number",
+      "title": {
+        "en": "Previous price",
+        "nl": "Vorige prijs",
+        "de": "Vorheriger Preis",
+        "fr": "Prix précédent",
+        "it": "Prezzo precedente",
+        "sv": "Tidigare pris",
+        "no": "Forrige pris",
+        "es": "Precio anterior",
+        "da": "Forrige pris",
+        "ru": "Прежняя цена",
+        "pl": "Poprzednia cena",
+        "ko": "이전 가격",
+        "ar": "السعر السابق"
+      },
+      "example": 0.42
     }
   ]
 }

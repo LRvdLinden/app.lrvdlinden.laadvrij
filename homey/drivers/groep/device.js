@@ -1,7 +1,7 @@
 'use strict';
 
 const Homey = require('homey');
-const { groepStand, VERS } = require('../../lib/regels');
+const { groepStand, versVoor } = require('../../lib/regels');
 const { kaartLink } = require('../../lib/bron');
 
 const WEG_NA = 30 * 60000;
@@ -17,11 +17,13 @@ module.exports = class Groep extends Homey.Device {
     for (const p of this.palen) {
       this.homey.app.volger.erbij(this._sleutel(p), {
         paal: p.id, lat: p.lat, lon: p.lon,
-        interval: () => Number(this.getSetting('interval')) || Number(this.homey.app.instelling('interval')) || 2,
+        interval: () => this.minuten(),
         nieuw: x => this._paal(p, x), fout: () => this._fout(),
       });
     }
   }
+
+  minuten() { return Number(this.getSetting('interval')) || Number(this.homey.app.instelling('interval')) || 2; }
 
   _sleutel(p) { return `${this.getData().id}|${p.id}`; }
 
@@ -51,7 +53,7 @@ module.exports = class Groep extends Homey.Device {
     const { app } = this.homey;
     const nu = Date.now();
     if (this.standen.size < this.palen.length && nu - this.begin < 90000) return;      // na de start eerst alle palen afwachten
-    const l = this.palen.map(p => this.standen.get(p.id)).filter(p => p && nu - p.at < WEG_NA);
+    const l = this.palen.map(p => this.standen.get(p.id)).filter(p => p && nu - p.at < Math.max(WEG_NA, versVoor(this.minuten())));
     if (!l.length) { if (nu - this.goed > WEG_NA) await this.setUnavailable(this.homey.__('errors.gone')); return; }
     if (!this.getAvailable()) await this.setAvailable();
     const eigen = app.eigenPrijs();
@@ -68,7 +70,7 @@ module.exports = class Groep extends Homey.Device {
     await zet('measure_charge_price', Number.isFinite(s.prijs) ? s.prijs : null);
     await this.setStoreValue('stand', { vrijePalen: s.vrijePalen, palen: s.palen, at: nu });
     this.homey.api.realtime('stand', { id: this.getData().id });
-    if (!oud || !oud.palen || !s.palen || nu - oud.at > VERS) return;
+    if (!oud || !oud.palen || !s.palen || nu - oud.at > versVoor(this.minuten())) return;
     const naam = this.getName();
     if (!oud.vrijePalen && s.eerste) {
       app.kaarten.group_free.trigger(this, {

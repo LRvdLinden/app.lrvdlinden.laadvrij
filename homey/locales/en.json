@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "No free charge point with a known price nearby.",
+    "bad_place": "Enter a latitude and longitude in the Netherlands, for example 52.21 and 5.96.",
     "no_price": "The price of this charge point is unknown.",
     "offline": "No charge point data right now. Laadvrij keeps trying.",
     "gone": "This charge point is no longer in the open data.",
@@ -7,16 +9,10 @@
     "none_fast": "No free fast charger found near this address.",
     "no_history": "Busy times for this charge point are still being measured."
   },
-  "notify": {
-    "group_free": "There is a free charge point in **__name__**: __charger__.",
-    "free": "A spot is free at **__name__** (__free__ of __total__).",
-    "watch_free": "**__name__** has a free spot. You asked to be told.",
-    "watch_over": "**__name__** did not get a free spot in 8 hours. We stopped watching.",
-    "full": "**__name__** is full.",
-    "full_tip": "**__name__** is full. **__tip__** is free, __distance__ away.",
-    "fault": "Fault at **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Choose a place",
+    "area_intro": "Homey follows all public charge points around this place. You set the distance later in the device settings.",
+    "area_name": "Charge points nearby",
     "group_title": "Choose charge points",
     "group_pick": "Tick 2 to 20 charge points. Homey then sees them as one device.",
     "group_name": "Name, for example Our street",
@@ -36,6 +32,8 @@
     "list_pending": "The list of numbers is being made. Try again in a few minutes."
   },
   "w": {
+    "area_empty": "No area yet",
+    "area_hint": "Add Charge points nearby under Devices.",
     "group_empty": "No group yet",
     "group_hint": "Add a charge point group under Devices.",
     "loading": "Fetching data",
@@ -61,6 +59,15 @@
     "navigate": "Navigate",
     "close": "Close",
     "no_map": "The map is not available right now."
+  },
+  "notify": {
+    "group_free": "There is a free charge point in **__name__**: __charger__.",
+    "free": "A spot is free at **__name__** (__free__ of __total__).",
+    "watch_free": "**__name__** has a free spot. You asked to be told.",
+    "watch_over": "**__name__** did not get a free spot in 8 hours. We stopped watching.",
+    "full": "**__name__** is full.",
+    "full_tip": "**__name__** is full. **__tip__** is free, __distance__ away.",
+    "fault": "Fault at **__name__**: __fault__."
   },
   "meta": {
     "lang": "en"

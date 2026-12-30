@@ -1,0 +1,62 @@
+{
+  "id": "area_full",
+  "title": {
+    "en": "All charge points nearby are full",
+    "nl": "Alle laadpalen in de buurt zijn vol",
+    "de": "Alle Ladesäulen in der Nähe sind belegt",
+    "fr": "Toutes les bornes à proximité sont complètes",
+    "it": "Tutte le colonnine nelle vicinanze sono al completo",
+    "sv": "Alla laddstolpar i närheten är fulla",
+    "no": "Alle ladestasjonene i nærheten er fulle",
+    "es": "Todos los puntos cercanos están completos",
+    "da": "Alle ladestandere i nærheden er fulde",
+    "ru": "Все станции рядом заняты",
+    "pl": "Wszystkie ładowarki w pobliżu są zajęte",
+    "ko": "근처의 모든 충전소가 만석일 때",
+    "ar": "كل نقاط الشحن القريبة ممتلئة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "area",
+      "type": "string",
+      "title": {
+        "en": "Search area",
+        "nl": "Zoekgebied",
+        "de": "Suchgebiet",
+        "fr": "Zone de recherche",
+        "it": "Zona di ricerca",
+        "sv": "Sökområde",
+        "no": "Søkeområde",
+        "es": "Zona de búsqueda",
+        "da": "Søgeområde",
+        "ru": "Район поиска",
+        "pl": "Obszar wyszukiwania",
+        "ko": "검색 지역",
+        "ar": "منطقة البحث"
+      },
+      "example": "Centrum"
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Geen vrije laadpaal met een bekende prijs in de buurt.",
+    "bad_place": "Vul een breedtegraad en lengtegraad in Nederland in, bijvoorbeeld 52.21 en 5.96.",
     "no_price": "De prijs van deze paal is niet bekend.",
     "offline": "Nu geen laadpaalgegevens. Laadvrij blijft het proberen.",
     "gone": "Deze paal staat niet meer in de open data.",
@@ -7,16 +9,10 @@
     "none_fast": "Geen vrije snellader bij dit adres gevonden.",
     "no_history": "De drukte bij deze paal wordt nog gemeten."
   },
-  "notify": {
-    "group_free": "In **__name__** is een paal vrij: __charger__.",
-    "free": "Er is een plek vrij bij **__name__** (__free__ van __total__).",
-    "watch_free": "Bij **__name__** is een plek vrij. Je vroeg om een seintje.",
-    "watch_over": "Bij **__name__** kwam in 8 uur geen plek vrij. We kijken niet meer.",
-    "full": "**__name__** is vol.",
-    "full_tip": "**__name__** is vol. Bij **__tip__** is wel plek, __distance__ verderop.",
-    "fault": "Storing bij **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Kies een plek",
+    "area_intro": "Homey volgt alle openbare laadpalen rond deze plek. De afstand stel je daarna in bij de apparaatinstellingen.",
+    "area_name": "Laadpalen in de buurt",
     "group_title": "Kies laadpalen",
     "group_pick": "Vink 2 tot 20 laadpalen aan. Homey ziet ze daarna als één apparaat.",
     "group_name": "Naam, bijvoorbeeld Onze straat",
@@ -36,6 +32,8 @@
     "list_pending": "De lijst met paalnummers wordt gemaakt. Probeer het over een paar minuten opnieuw."
   },
   "w": {
+    "area_empty": "Nog geen gebied",
+    "area_hint": "Voeg Laadpalen in de buurt toe bij Apparaten.",
     "group_empty": "Nog geen groep",
     "group_hint": "Voeg een laadpleingroep toe bij Apparaten.",
     "loading": "Gegevens ophalen",
@@ -61,6 +59,15 @@
     "navigate": "Navigeer",
     "close": "Sluiten",
     "no_map": "De kaart is nu niet beschikbaar."
+  },
+  "notify": {
+    "group_free": "In **__name__** is een paal vrij: __charger__.",
+    "free": "Er is een plek vrij bij **__name__** (__free__ van __total__).",
+    "watch_free": "Bij **__name__** is een plek vrij. Je vroeg om een seintje.",
+    "watch_over": "Bij **__name__** kwam in 8 uur geen plek vrij. We kijken niet meer.",
+    "full": "**__name__** is vol.",
+    "full_tip": "**__name__** is vol. Bij **__tip__** is wel plek, __distance__ verderop.",
+    "fault": "Storing bij **__name__**: __fault__."
   },
   "meta": {
     "lang": "nl"

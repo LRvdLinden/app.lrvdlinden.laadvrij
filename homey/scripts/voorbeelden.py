@@ -37,6 +37,12 @@ def groep(c):
     for i, vrij in enumerate((True, True, False, False)):
         r = y + 252 + i * 134; o += f'<rect x="{x+52}" y="{r}" width="616" height="3" fill="{c["a"]}"/>' + balk(x + 52, r + 38, 128, 60, c["limoen"] if vrij else c["paars"]) + balk(x + 216, r + 52, (260, 210, 290, 230)[i], 32, c["b"]) + balk(x + 566, r + 55, 102, 26, c["a"])
     return o
+def lijst(c):
+    x, y, w, h = 152, 102, 720, 820; o = kaart(c, x, y, w, h) + f'<rect x="{x+52}" y="{y+52}" width="150" height="150" rx="42" fill="{c["limoen"]}"/><path d="M{x+127} {y+82}a38 38 0 0 1 38 38c0 26-26 40-38 58c-12-18-38-32-38-58a38 38 0 0 1 38-38z" fill="{c["inkt"]}"/><circle cx="{x+127}" cy="{y+119}" r="14" fill="{c["limoen"]}"/>'
+    o += balk(x + 240, y + 80, 300, 40, c["b"]) + balk(x + 240, y + 146, 200, 28, c["a"])
+    for i in range(4):
+        r = y + 252 + i * 134; o += f'<rect x="{x+52}" y="{r}" width="616" height="3" fill="{c["a"]}"/>' + balk(x + 52, r + 38, 128, 60, c["limoen"] if i < 3 else c["paars"]) + balk(x + 216, r + 34, (250, 210, 280, 230)[i], 30, c["b"]) + balk(x + 216, r + 80, (120, 150, 110, 140)[i], 22, c["a"]) + balk(x + 566, r + 55, 102, 26, c["a"])
+    return o
 UREN = [.3,.24,.2,.18,.2,.3,.42,.5,.4,.32,.3,.34,.4,.42,.46,.6,.78,.95,1,.96,.86,.7,.54,.4]
 def drukte(c):
     x, y, w, h = 92, 212, 840, 600; o = kaart(c, x, y, w, h) + balk(x + 60, y + 60, 340, 40, c["b"]) + balk(x + 60, y + 122, 460, 26, c["a"]) + staven(c, x + 60, y + 190, 720, 220, UREN, 13, c["paars"])
@@ -46,7 +52,7 @@ def prijs(c):
     return kaart(c, x, y, w, h) + balk(x + 60, y + 60, 340, 40, c["b"]) + balk(x + 610, y + 54, 170, 52, c["limoen"]) + balk(x + 60, y + 126, 420, 26, c["a"]) + staven(c, x + 60, y + 200, 720, 260, [.95] * 7 + [.55] * 11 + [.95] * 6, 10, c["paars"])
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); g = b.new_page(viewport={"width": 1024, "height": 1024})
-    for naam, teken in (("mijn_paal", mijn_paal), ("palen_kaart", palen_kaart), ("tegel", tegel), ("groep", groep), ("drukte", drukte), ("prijs", prijs)):
+    for naam, teken in (("mijn_paal", mijn_paal), ("palen_kaart", palen_kaart), ("tegel", tegel), ("groep", groep), ("drukte", drukte), ("prijs", prijs), ("lijst", lijst)):
         for m, c in K.items():
             f = lambda i, dy, s: f'<filter id="{i}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="{dy}" stdDeviation="{s}" flood-color="{c["schaduw"]}"/></filter>'
             g.set_content(f'<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" style="display:block"><defs>{f("s",14,22)}{f("k",6,9)}</defs>{teken(c)}</svg>')

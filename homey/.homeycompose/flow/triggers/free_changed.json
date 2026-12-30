@@ -137,6 +137,46 @@
         "ar": "رابط المسار"
       },
       "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
+    },
+    {
+      "name": "previous_free",
+      "type": "number",
+      "title": {
+        "en": "Free before",
+        "nl": "Eerder vrij",
+        "de": "Vorher frei",
+        "fr": "Libres avant",
+        "it": "Liberi prima",
+        "sv": "Lediga innan",
+        "no": "Ledige før",
+        "es": "Libres antes",
+        "da": "Ledige før",
+        "ru": "Было свободно",
+        "pl": "Wcześniej wolne",
+        "ko": "이전 빈자리",
+        "ar": "الشاغر سابقًا"
+      },
+      "example": 0
     }
   ]
 }

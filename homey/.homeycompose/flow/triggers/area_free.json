@@ -1,0 +1,237 @@
+{
+  "id": "area_free",
+  "title": {
+    "en": "A charge point nearby became free",
+    "nl": "Er komt een laadpaal in de buurt vrij",
+    "de": "Eine Ladesäule in der Nähe wird frei",
+    "fr": "Une borne à proximité se libère",
+    "it": "Si libera una colonnina nelle vicinanze",
+    "sv": "En laddstolpe i närheten blev ledig",
+    "no": "En ladestasjon i nærheten ble ledig",
+    "es": "Queda libre un punto de carga cercano",
+    "da": "En ladestander i nærheden blev ledig",
+    "ru": "Рядом освободилась станция",
+    "pl": "Zwolniła się ładowarka w pobliżu",
+    "ko": "근처 충전소가 비었을 때",
+    "ar": "شغرت نقطة شحن قريبة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    }
+  ],
+  "hint": {
+    "en": "Starts when everything nearby was full and there is room again.",
+    "nl": "Start als alles in de buurt vol was en er weer plek is.",
+    "de": "Startet, wenn alles in der Nähe voll war und wieder Platz ist.",
+    "fr": "Se déclenche quand tout était complet à proximité et qu’une place se libère.",
+    "it": "Si avvia quando nelle vicinanze era tutto al completo e torna un posto.",
+    "sv": "Startar när allt i närheten var fullt och det finns plats igen.",
+    "no": "Starter når alt i nærheten var fullt og det er plass igjen.",
+    "es": "Se activa cuando todo lo cercano estaba completo y vuelve a haber plaza.",
+    "da": "Starter, når alt i nærheden var fuldt, og der er plads igen.",
+    "ru": "Срабатывает, когда всё рядом было занято и место появилось.",
+    "pl": "Uruchamia się, gdy wszystko w pobliżu było zajęte i znów jest miejsce.",
+    "ko": "근처가 모두 만석이었다가 자리가 나면 시작됩니다.",
+    "ar": "يبدأ عندما كان كل ما في الجوار ممتلئًا وشغر مكان."
+  },
+  "tokens": [
+    {
+      "name": "area",
+      "type": "string",
+      "title": {
+        "en": "Search area",
+        "nl": "Zoekgebied",
+        "de": "Suchgebiet",
+        "fr": "Zone de recherche",
+        "it": "Zona di ricerca",
+        "sv": "Sökområde",
+        "no": "Søkeområde",
+        "es": "Zona de búsqueda",
+        "da": "Søgeområde",
+        "ru": "Район поиска",
+        "pl": "Obszar wyszukiwania",
+        "ko": "검색 지역",
+        "ar": "منطقة البحث"
+      },
+      "example": "Centrum"
+    },
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "distance",
+      "type": "number",
+      "title": {
+        "en": "Distance in metres",
+        "nl": "Afstand in meters",
+        "de": "Entfernung in Metern",
+        "fr": "Distance en mètres",
+        "it": "Distanza in metri",
+        "sv": "Avstånd i meter",
+        "no": "Avstand i meter",
+        "es": "Distancia en metros",
+        "da": "Afstand i meter",
+        "ru": "Расстояние в метрах",
+        "pl": "Odległość w metrach",
+        "ko": "거리(미터)",
+        "ar": "المسافة بالأمتار"
+      },
+      "example": 250
+    },
+    {
+      "name": "free_chargers",
+      "type": "number",
+      "title": {
+        "en": "Free charge points",
+        "nl": "Vrije laadpalen",
+        "de": "Freie Ladesäulen",
+        "fr": "Bornes libres",
+        "it": "Colonnine libere",
+        "sv": "Lediga laddstolpar",
+        "no": "Ledige ladestasjoner",
+        "es": "Puntos de carga libres",
+        "da": "Ledige ladestandere",
+        "ru": "Свободные станции",
+        "pl": "Wolne ładowarki",
+        "ko": "빈 충전소",
+        "ar": "نقاط الشحن الشاغرة"
+      },
+      "example": 3
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    },
+    {
+      "name": "operator",
+      "type": "string",
+      "title": {
+        "en": "Operator",
+        "nl": "Aanbieder",
+        "de": "Betreiber",
+        "fr": "Opérateur",
+        "it": "Gestore",
+        "sv": "Operatör",
+        "no": "Operatør",
+        "es": "Operador",
+        "da": "Operatør",
+        "ru": "Оператор",
+        "pl": "Operator",
+        "ko": "운영사",
+        "ar": "المشغّل"
+      },
+      "example": "Vattenfall"
+    },
+    {
+      "name": "list",
+      "type": "string",
+      "title": {
+        "en": "Top 3 free",
+        "nl": "Top 3 vrij",
+        "de": "Top 3 frei",
+        "fr": "Top 3 libres",
+        "it": "Prime 3 libere",
+        "sv": "Topp 3 lediga",
+        "no": "Topp 3 ledige",
+        "es": "3 primeros libres",
+        "da": "Top 3 ledige",
+        "ru": "3 ближайшие свободные",
+        "pl": "3 najbliższe wolne",
+        "ko": "빈 충전소 상위 3",
+        "ar": "أقرب 3 شاغرة"
+      },
+      "example": "1. Beukstraat 3, € 0,37, 2 van 2 vrij, 120 m"
+    }
+  ]
+}

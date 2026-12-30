@@ -1,0 +1,89 @@
+{
+  "id": "set_place",
+  "title": {
+    "en": "Search around an address",
+    "nl": "Zoek rond een adres",
+    "de": "Rund um eine Adresse suchen",
+    "fr": "Chercher autour d’une adresse",
+    "it": "Cerca intorno a un indirizzo",
+    "sv": "Sök runt en adress",
+    "no": "Søk rundt en adresse",
+    "es": "Buscar alrededor de una dirección",
+    "da": "Søg omkring en adresse",
+    "ru": "Искать вокруг адреса",
+    "pl": "Szukaj wokół adresu",
+    "ko": "주소 주변에서 검색",
+    "ar": "البحث حول عنوان"
+  },
+  "titleFormatted": {
+    "en": "Search around [[address]]",
+    "nl": "Zoek rond [[address]]",
+    "de": "Rund um [[address]] suchen",
+    "fr": "Chercher autour de [[address]]",
+    "it": "Cerca intorno a [[address]]",
+    "sv": "Sök runt [[address]]",
+    "no": "Søk rundt [[address]]",
+    "es": "Buscar alrededor de [[address]]",
+    "da": "Søg omkring [[address]]",
+    "ru": "Искать вокруг [[address]]",
+    "pl": "Szukaj wokół [[address]]",
+    "ko": "[[address]] 주변에서 검색",
+    "ar": "البحث حول [[address]]"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=gebied",
+      "title": {
+        "en": "Charge points nearby",
+        "nl": "Laadpalen in de buurt",
+        "de": "Ladesäulen in der Nähe",
+        "fr": "Bornes à proximité",
+        "it": "Colonnine nelle vicinanze",
+        "sv": "Laddstolpar i närheten",
+        "no": "Ladestasjoner i nærheten",
+        "es": "Puntos de carga cercanos",
+        "da": "Ladestandere i nærheden",
+        "ru": "Станции рядом",
+        "pl": "Ładowarki w pobliżu",
+        "ko": "근처 충전소",
+        "ar": "نقاط الشحن القريبة"
+      }
+    },
+    {
+      "type": "autocomplete",
+      "name": "address",
+      "title": {
+        "en": "Address",
+        "nl": "Adres",
+        "de": "Adresse",
+        "fr": "Adresse",
+        "it": "Indirizzo",
+        "sv": "Adress",
+        "no": "Adresse",
+        "es": "Dirección",
+        "da": "Adresse",
+        "ru": "Адрес",
+        "pl": "Adres",
+        "ko": "주소",
+        "ar": "العنوان"
+      },
+      "placeholder": {
+        "en": "Street or town in the Netherlands",
+        "nl": "Straat of plaats in Nederland",
+        "de": "Straße oder Ort in den Niederlanden",
+        "fr": "Rue ou ville aux Pays-Bas",
+        "it": "Via o città nei Paesi Bassi",
+        "sv": "Gata eller ort i Nederländerna",
+        "no": "Gate eller sted i Nederland",
+        "es": "Calle o localidad en los Países Bajos",
+        "da": "Gade eller by i Holland",
+        "ru": "Улица или город в Нидерландах",
+        "pl": "Ulica lub miejscowość w Holandii",
+        "ko": "네덜란드의 거리 또는 도시",
+        "ar": "شارع أو مدينة في هولندا"
+      }
+    }
+  ]
+}

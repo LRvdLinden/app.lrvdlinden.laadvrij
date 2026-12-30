@@ -1,5 +1,7 @@
 {
   "errors": {
+    "none_priced": "Ingen ledig ladestander med kendt pris i nærheden.",
+    "bad_place": "Angiv en bredde- og længdegrad i Holland, for eksempel 52.21 og 5.96.",
     "no_price": "Prisen på denne ladestander er ukendt.",
     "offline": "Ingen ladestanderdata lige nu. Laadvrij bliver ved med at prøve.",
     "gone": "Denne ladestander er ikke længere i de åbne data.",
@@ -7,16 +9,10 @@
     "none_fast": "Ingen ledig lynlader ved denne adresse.",
     "no_history": "Belægningen ved denne ladestander måles stadig."
   },
-  "notify": {
-    "group_free": "Der er en ledig ladestander i **__name__**: __charger__.",
-    "free": "Der er en ledig plads ved **__name__** (__free__ af __total__).",
-    "watch_free": "Der er en ledig plads ved **__name__**. Du bad om besked.",
-    "watch_over": "Der blev ingen plads ledig ved **__name__** på 8 timer. Vi holder ikke længere øje.",
-    "full": "**__name__** er fuld.",
-    "full_tip": "**__name__** er fuld. **__tip__** er ledig, __distance__ væk.",
-    "fault": "Fejl ved **__name__**: __fault__."
-  },
   "pair": {
+    "area_title": "Vælg et sted",
+    "area_intro": "Homey følger alle offentlige ladestandere omkring stedet. Afstanden indstiller du bagefter i enhedens indstillinger.",
+    "area_name": "Ladestandere i nærheden",
     "group_title": "Vælg ladestandere",
     "group_pick": "Sæt flueben ved 2 til 20 ladestandere. Homey ser dem så som én enhed.",
     "group_name": "Navn, for eksempel Vores gade",
@@ -36,6 +32,8 @@
     "list_pending": "Nummerlisten bliver lavet. Prøv igen om et par minutter."
   },
   "w": {
+    "area_empty": "Intet område endnu",
+    "area_hint": "Tilføj Ladestandere i nærheden under Enheder.",
     "group_empty": "Ingen gruppe endnu",
     "group_hint": "Tilføj en ladestandergruppe under Enheder.",
     "loading": "Henter data",
@@ -61,6 +59,15 @@
     "navigate": "Naviger",
     "close": "Luk",
     "no_map": "Kortet er ikke tilgængeligt lige nu."
+  },
+  "notify": {
+    "group_free": "Der er en ledig ladestander i **__name__**: __charger__.",
+    "free": "Der er en ledig plads ved **__name__** (__free__ af __total__).",
+    "watch_free": "Der er en ledig plads ved **__name__**. Du bad om besked.",
+    "watch_over": "Der blev ingen plads ledig ved **__name__** på 8 timer. Vi holder ikke længere øje.",
+    "full": "**__name__** er fuld.",
+    "full_tip": "**__name__** er fuld. **__tip__** er ledig, __distance__ væk.",
+    "fault": "Fejl ved **__name__**: __fault__."
   },
   "meta": {
     "lang": "da"

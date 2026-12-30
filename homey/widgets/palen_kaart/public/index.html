@@ -103,12 +103,12 @@ function onHomeyReady(Homey) {
     if (e.data.soort === 'kies') kies(e.data.id);
   });
   function haal() {
-    var q = '/?straal=' + encodeURIComponent(inst.straal || 500) + (plek ? '&lat=' + plek.lat + '&lon=' + plek.lon : '');
+    var q = '/?straal=' + encodeURIComponent(inst.straal || 500) + (plek ? '&lat=' + plek.lat + '&lon=' + plek.lon : '') + (inst.alleen_vrij ? '&vrij=1' : '');
     return Homey.api('GET', q).then(function (d) {
       data = d; $('leeg').hidden = !d.fout;
       if (d.fout) { $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.no_place')); $('tel').textContent = ''; return; }
       if (!$('kaart').src && kaart !== 'fout') { $('kaart').hidden = false; $('kaart').src = KAART + '?l=' + L.taal() + '&d=' + (L.donker() ? 1 : 0); klok = setTimeout(mis, 12000); }
-      $('tel').textContent = d.totaal ? L.t('w.nearby', { free: d.vrij, total: d.totaal }) : L.t('pair.nothing');
+      $('tel').textContent = d.totaal ? L.t('w.nearby', { free: d.vrij, total: d.totaal }) : L.t(inst.alleen_vrij ? 'errors.none_free' : 'pair.nothing');
       stuur(); lijst(); if (gekozen) kies(gekozen);
     }).catch(function () { if (!data) { $('leeg').hidden = false; $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.error')); } });
   }
