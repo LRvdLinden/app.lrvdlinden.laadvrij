@@ -128,6 +128,14 @@ struct RitScherm: View {
 
     // MARK: Onder
 
+    /// Alleen voor de voorbeeldschermen: begin onderaan, zodat de laadstop of de derde route in beeld staat.
+    private var beginOnder: Bool {
+        #if DEBUG
+        ["naviladen", "navikeuze"].contains(Demo.scherm ?? "")
+        #else
+        false
+        #endif
+    }
     @ViewBuilder private var onderkant: some View {
         VStack(alignment: .leading, spacing: 14) {
             switch rit.fase {
@@ -135,7 +143,7 @@ struct RitScherm: View {
             case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
             case .kiezen:
                 // zo hoog als nodig, maar er blijft kaart over; de startknop staat altijd in beeld
-                ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen }.meet { keuzehoogte = $0 } }.scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize).frame(height: min(keuzehoogte, breed ? 560 : max(250, hoogte * 0.5)))
+                ScrollView { VStack(alignment: .leading, spacing: 14) { kiezen }.meet { keuzehoogte = $0 } }.defaultScrollAnchor(beginOnder ? .bottom : .top).scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize).frame(height: min(keuzehoogte, breed ? 560 : max(250, hoogte * 0.5)))
                 Button("Start navigatie") { rit.start() }.buttonStyle(Knop()).disabled(rit.zoekt)
             case .rijden: if rit.gepauzeerd { gepauzeerd } else if let q = Melder.shared.vraag { VraagKaart(vraag: q) } else if let v = rit.voorstel { voorstel(v) } else { voet }
             case .er: Aankomst { blad = .garages }

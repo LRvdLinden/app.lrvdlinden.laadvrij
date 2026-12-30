@@ -89,7 +89,7 @@ struct Instellingen: View {
                     Link(destination: Laadvrij.site.appending(path: "support/")) { Label("Support", systemImage: "questionmark.circle") }
                     Button { nieuw = true } label: { Label("Wat is nieuw", systemImage: "sparkles") }
                     Button { withAnimation { klaar = false } } label: { Label("Toon het welkomstscherm", systemImage: "hand.wave") }
-                } footer: { Text("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart en routes: Apple Kaarten. Autogegevens: [Open EV Data](https://github.com/KilowattApp/open-ev-data).") }
+                } footer: { Text("Status en tarieven komen uit de open data van het Nationaal Dataportaal Wegverkeer (NDW). Kaart: Apple Kaarten. Navigatie: © [OpenStreetMap-bijdragers](https://www.openstreetmap.org/copyright), via FOSSGIS. Autogegevens: [Open EV Data](https://github.com/KilowattApp/open-ev-data).") }
                 Section { MoreAppsCard().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) } header: { Text(MoreAppsText.current.section) }
                 Section { AppInfoFooter().listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
             }

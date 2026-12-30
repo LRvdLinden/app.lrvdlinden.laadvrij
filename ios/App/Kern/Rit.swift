@@ -111,7 +111,14 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     var bezig: Bool { fase != .uit }
     var huidig: NaviStap? { route.flatMap { $0.stappen.indices.contains(stap) ? $0.stappen[stap] : $0.stappen.last } }
     var daarna: NaviStap? { route.flatMap { $0.stappen.indices.contains(stap + 1) ? $0.stappen[stap + 1] : nil } }
-    var aankomst: Date { .now.addingTimeInterval(Double(restSeconden)) }
+    var aankomst: Date { Self.nu.addingTimeInterval(Double(restSeconden)) }
+    /// In de voorbeeldschermen is het 09:41, net als in de statusbalk.
+    static var nu: Date {
+        #if DEBUG
+        if Demo.scherm != nil { return Calendar.current.date(bySettingHour: 9, minute: 41, second: 0, of: .now) ?? .now }
+        #endif
+        return .now
+    }
     var vertraagd: Bool { komend.contains { $0.soort == "file" } }
     /// Files en meldingen die nog komen.
     var komend: [NaviMelding] { (route?.verkeer ?? []).filter { Double($0.op + ($0.lengte ?? 0)) > op && NaviInstellingen.shared.toont($0) && !Melder.shared.isEigen($0.mid) } }
@@ -598,7 +605,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     #if DEBUG
     /// Voor schermafbeeldingen en de proefrit in de simulator.
     func demo(_ r: [NaviRoute], doel d: Plek, paal p: Paal?, op m: Double, rijden: Bool, kmu: Double = 96) {
-        stop(); doel = d; paal = p; routes = r; verkeerIn = ["NL"]; stil = true; fase = .kiezen; laatsteFix = nil; keuze = 0; zet(0); guard rijden, let spoor else { return }
+        stop(); doel = d; paal = p; routes = r; verkeerIn = ["NL"]; stil = false; fase = .kiezen; laatsteFix = nil; keuze = 0; zet(0); guard rijden, let spoor else { return }
         laatstePaal = .distantFuture; laatsteVerkeer = .distantFuture; fase = .rijden; op = m; plek = spoor.plek(m); koers = Spoor.koers(spoor.plek(m), spoor.plek(m + 15)); snelheid = kmu; stap = 1; reken()
     }
     func demoBereik(_ b: [Int: Bereik]) { planTaak?.cancel(); bereik = b; versie += 1 }
@@ -621,6 +628,9 @@ final class Stem: NSObject {
     /// Een waarschuwing klinkt ook als je alleen waarschuwingen wilt horen.
     func zeg(_ t: String, waarschuwing: Bool = false) {
         let i = NaviInstellingen.shared
+        #if DEBUG
+        if Demo.scherm != nil { return }
+        #endif
         guard !i.stil, waarschuwing || !i.alleenWaarschuwen else { return }
         let a = AVAudioSession.sharedInstance()
         try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]); try? a.setActive(true)
