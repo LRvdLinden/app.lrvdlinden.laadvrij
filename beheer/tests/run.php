@@ -318,6 +318,21 @@ $push = []; lvPalenTick(); ok(!$push, 'zelfde wacht opnieuw gemeld: niet nog een
 $kl = lvPalenSync(['token' => lvOne('SELECT token FROM volg WHERE klaar = 1'), 'wachten' => [$A + ['begonnen' => (int)lvOne("SELECT begonnen FROM volg WHERE soort = 'wacht' AND klaar = 1")]], 'favorieten' => []]);
 ok($kl['klaar'] === [$A['id']], 'app hoort dat het wachten klaar is');
 $sync(); ok((int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'wacht'") === 0, 'weggelaten wacht wordt gewist');
+// wachten op een groep: één melding, voor de paal die vrij is
+$B = ['id' => 'NL-B', 'lat' => 52.21, 'lon' => 5.963, 'naam' => 'Straat B']; $gb = lvNow() - 60;
+$groep = function () use ($sync, &$gb, $L, $A, $B) { return $sync(['voorkeuren' => ['vrij' => true], 'groepen' => [['begonnen' => $gb, 'liveToken' => $L, 'palen' => [$A, $B]]]]); };
+$tekst = function () use (&$push) { return array_values(array_filter($push, fn($p) => isset($p['b']['aps']['alert']))); };
+$ndw['A'] = [0, 2]; $ndw['B'] = [0, 2]; lvPalenTick(); $push = [];
+ok($groep()['gevolgd'] === 3, 'groep van twee palen gevolgd'); lvPalenTick(); ok(!$tekst() && count($push) === 1 && $push[0]['b']['aps']['event'] === 'update', 'groep: geen melding zolang alles vol is'); $push = [];
+$ndw['B'] = [1, 2]; lvPalenTick(); $live = array_values(array_filter($push, fn($p) => str_contains($p['url'], $L)));
+ok(count($push) === 2 && $push[0]['b']['aps']['alert'] === ['title' => 'Er is een laadpaal vrij', 'body' => 'Er is nu 1 plek vrij bij Straat B.'] && str_contains($push[0]['b']['url'], 'NL-B'), 'groep: één melding met de vrije paal');
+ok(count($live) === 1 && $live[0]['b']['aps']['event'] === 'end' && $live[0]['b']['aps']['content-state']['totaal'] === 4, 'groep: Live Activity telt alle plekken');
+$push = []; lvPalenTick(); ok(!$push && $groep()['groepKlaar'] === [$gb], 'groep: niet nog eens, en de app hoort dat het klaar is');
+$ndw['A'] = [1, 2]; lvPalenTick(); ok(count($push) === 1 && $push[0]['b']['aps']['alert']['title'] === 'Je laadpaal is vrij', 'vaste paal meldt weer gewoon na de groep');
+$ndw['A'] = [0, 2]; $ndw['B'] = [0, 2]; lvPalenTick(); $push = []; $gb = lvNow() - LV_WACHT_MAX - 5; $groep(); lvPalenTick();
+ok(count($push) === 1 && $push[0]['b']['aps']['event'] === 'end' && $groep()['groepKlaar'] === [$gb], 'groep: stopt na 8 uur');
+$gb = lvNow(); $groep(); $push = []; $ndw['A'] = [2, 2]; lvPalenTick(); ok(count($tekst()) === 1, 'vaste paal in de groep geeft geen dubbele melding');
+$sync(); ok((int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'groep'") === 0, 'weggelaten groep wordt gewist');
 $E = str_repeat('e', 64); lvPalenSync(['token' => $E, 'wachten' => [$A + ['begonnen' => 5]], 'favorieten' => []]); lvPalenTick();
 ok((int)lvOne('SELECT COUNT(*) FROM volg_apparaten WHERE token = ?', [$E]) === 0, 'dood token opgeruimd');
 $di = strtotime('2026-12-29T18:30:00+01:00');

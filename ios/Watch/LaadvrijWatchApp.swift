@@ -16,7 +16,7 @@ struct Begin: View {
     var body: some View {
         NavigationStack {
             Group {
-                if staat.favorieten.isEmpty {
+                if staat.favorieten.isEmpty && staat.groepen.isEmpty {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 8) {
                             Image(systemName: "ev.charger").font(.title2).foregroundStyle(Theme.limoen).accessibilityHidden(true)
@@ -25,12 +25,14 @@ struct Begin: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
                     }
-                } else if staat.favorieten.count == 1, let f = staat.favorieten.first {
+                } else if staat.favorieten.count == 1, staat.groepen.isEmpty, let f = staat.favorieten.first {
                     PaalScherm(plek: f)
                 } else {
-                    List(staat.favorieten) { f in
-                        NavigationLink(value: f) { Rij(plek: f, paal: staat.status[f.id]) }
+                    List {
+                        ForEach(staat.groepen) { g in NavigationLink(value: g) { Rij(plek: g.plek, paal: g.samen(staat.status)) } }
+                        ForEach(staat.favorieten) { f in NavigationLink(value: f) { Rij(plek: f, paal: staat.status[f.id]) } }
                     }
+                    .navigationDestination(for: PaalGroep.self) { GroepScherm(groep: $0) }
                     .navigationTitle("Mijn palen")
                     .navigationDestination(for: Plek.self) { PaalScherm(plek: $0) }
                 }
@@ -43,6 +45,21 @@ struct Begin: View {
                 try? await Task.sleep(for: .seconds(60))
             }
         }
+    }
+}
+
+/// De palen van een groep, vrije palen bovenaan. Tikken opent de paal.
+private struct GroepScherm: View {
+    let groep: PaalGroep
+    @Environment(WatchStaat.self) private var staat
+    var body: some View {
+        List(groep.opVrij(staat.status)) { p in
+            NavigationLink(value: p) { Rij(plek: p, paal: staat.status[p.id]) }
+        }
+        .navigationTitle(groep.naam)
+        .toolbar { ToolbarItem(placement: .topBarTrailing) {
+            Button { Task { await staat.ververs(groep) } } label: { Image(systemName: "arrow.clockwise").foregroundStyle(Theme.inkt) }.disabled(staat.laden).accessibilityLabel("Vernieuwen")
+        } }
     }
 }
 

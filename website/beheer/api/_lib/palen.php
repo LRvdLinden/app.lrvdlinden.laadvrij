@@ -15,7 +15,8 @@ declare(strict_types=1);
 /**
  * Laadpalen: volgen, pushmeldingen, Live Activities en tarieven.
  *
- *   POST /api/palen/sync   de Apple-app zet hier zijn hele stand neer (favorieten, wachten, voorkeuren)
+ *   POST /api/palen/sync   de Apple-app zet hier zijn hele stand neer (favorieten, wachten, groepen, voorkeuren)
+ *                          groepen: [{begonnen, liveToken, palen: [...]}], één melding zodra één van de palen vrij is
  *   POST /api/palen/weg    alles van dit apparaat wissen
  *   GET  /api/tarieven?ids=a,b   prijs per kWh (incl. btw als de aanbieder die opgeeft) uit de NDW-tarieven
  *
@@ -75,9 +76,22 @@ function lvPalenSync(array $b): array {
         $houden['wacht|' . $r['paal']] = true;
         if ($zelfde && (int)$was['klaar']) $klaar[] = $r['paal'];
     }
+    // Wachten op een groep: elke paal is een rij met soort 'groep'; 'begonnen' houdt de rijen van één groep bij elkaar.
+    $groepKlaar = [];
+    foreach (array_slice(is_array($b['groepen'] ?? null) ? $b['groepen'] : [], 0, 1) as $g) {
+        if (!is_array($g) || !is_numeric($g['begonnen'] ?? null) || !is_array($g['palen'] ?? null)) continue;
+        $begonnen = (int)$g['begonnen']; $live = lvToken($g['liveToken'] ?? null); $af = false; $rijen = [];
+        foreach (array_slice($g['palen'], 0, 20) as $p) if ($r = lvPaalInvoer($p)) $rijen[$r['paal']] = $r;
+        foreach ($oud as $o) if ($o['soort'] === 'groep' && (int)$o['begonnen'] === $begonnen) { $af = $af || (int)$o['klaar'] === 1; $live ??= $o['live_token']; }
+        foreach ($rijen as $r) {
+            lvUpsert('volg', ['token' => $token, 'soort' => 'groep', 'begonnen' => $begonnen, 'klaar' => $af ? 1 : 0, 'live_token' => $live] + $r, ['token', 'paal', 'soort']);
+            $houden['groep|' . $r['paal']] = true;
+        }
+        if ($af) $groepKlaar[] = $begonnen;
+    }
     foreach ($oud as $k => $r) if (!isset($houden[$k]))
         db()->prepare('DELETE FROM volg WHERE token = ? AND paal = ? AND soort = ?')->execute([$token, $r['paal'], $r['soort']]);
-    return ['ok' => true, 'gevolgd' => count($houden), 'klaar' => $klaar]; // klaar: melding is al verstuurd of 8 uur voorbij
+    return ['ok' => true, 'gevolgd' => count($houden), 'klaar' => $klaar, 'groepKlaar' => $groepKlaar]; // klaar: melding is al verstuurd of 8 uur voorbij
 }
 function lvPalenWeg(array $b): array {
     $token = lvToken($b['token'] ?? null);
@@ -152,6 +166,7 @@ function lvPalenTick(): array {
             if (!$nu) continue;                      // paal (tijdelijk) niet in de data
             $was = $oud[$v['paal']] ?? null;
             $gedaan[$v['paal']] = $nu;
+            if ($v['soort'] === 'groep') continue;   // hieronder, als alle palen van de groep bekend zijn
             $kwamVrij = $nu['vrij'] > 0 && $was && (int)$was['vrij'] === 0;
             $raakteVol = $nu['vrij'] === 0 && $was && (int)$was['vrij'] > 0;
             $melding = null;
@@ -164,9 +179,7 @@ function lvPalenTick(): array {
                 elseif ($raakteVol && $v['w_vol']) $melding = lvMeldingVol($v, $nu, $v['w_tip'] ? lvTip($v, $palen) : null);
             }
             if (!$melding) continue;
-            $res = lvApnsSend(['token' => $v['token'], 'env' => $v['env']], $melding, 'paal-' . substr(hash('sha256', $v['paal']), 0, 20), $apns);
-            lvUpsert('paal_meldingen', ['day' => lvDay(), 'soort' => $melding['soort'], 'ok' => $res['ok'] ? 1 : 0, 'fout' => $res['ok'] ? 0 : 1],
-                ['day', 'soort'], ['ok', 'fout']);
+            $res = lvPaalPush($v, $melding, 'paal-' . substr(hash('sha256', $v['paal']), 0, 20), $apns);
             if ($res['ok']) $gestuurd++; else $fouten++;
             if (lvDeadToken($res)) { lvApparaatWeg($v['token']); continue; }
             // een mislukte wacht-melding (geen dood token) proberen we de volgende minuut opnieuw
@@ -174,6 +187,26 @@ function lvPalenTick(): array {
         }
         $rust = 0.13 - (microtime(true) - $t0);       // NDW: hooguit 10 verzoeken per seconde
         if ($rust > 0 && !isset($GLOBALS['LV_HTTP_MOCK'])) usleep((int)($rust * 1e6));
+    }
+    $groepen = [];
+    foreach ($rijen as $v) if ($v['soort'] === 'groep') $groepen[$v['token'] . '|' . $v['begonnen']][] = $v;
+    foreach ($groepen as $leden) {
+        $v = $leden[0]; $som = ['vrij' => 0, 'totaal' => 0]; $beste = null; $bekend = 0; $anders = false;
+        foreach ($leden as $l) {
+            if (!$n = $gedaan[$l['paal']] ?? null) continue;
+            $bekend++; $som['vrij'] += $n['vrij']; $som['totaal'] += $n['totaal'];
+            $was = $oud[$l['paal']] ?? null; $anders = $anders || !$was || (int)$was['vrij'] !== $n['vrij'];
+            if ($n['vrij'] > 0 && (!$beste || $n['vrij'] > $beste[1]['vrij'])) $beste = [$l, $n];
+        }
+        if (!$beste) {
+            if (lvNow() - (int)$v['begonnen'] > LV_WACHT_MAX) { lvLiveEinde($v, $som, $apns); lvWachtKlaar($v); }
+            elseif ($bekend && $anders) lvLiveBij($v, $som, $apns);
+            continue;
+        }
+        $res = lvPaalPush($v, lvMeldingGroep($beste[0], $beste[1]), 'groep-' . $v['begonnen'], $apns);
+        if ($res['ok']) $gestuurd++; else $fouten++;
+        if (lvDeadToken($res)) lvApparaatWeg($v['token']);
+        elseif ($res['ok']) { lvLiveEinde($v, $som, $apns); lvWachtKlaar($v); }
     }
     foreach ($gedaan as $id => $n) lvUpsert('paal_status', ['paal' => $id, 'vrij' => $n['vrij'], 'totaal' => $n['totaal'], 'gezien' => lvNow()], ['paal']);
     if (lvNow() - kvAt('palen_opruimen') > 86400) {
@@ -187,11 +220,17 @@ function lvPalenTick(): array {
     return $uit;
 }
 function lvWachtOok(array $rijen, array $v): bool {
-    foreach ($rijen as $r) if ($r['soort'] === 'wacht' && $r['token'] === $v['token'] && $r['paal'] === $v['paal']) return true;
+    foreach ($rijen as $r) if ($r['soort'] !== 'favoriet' && $r['token'] === $v['token'] && $r['paal'] === $v['paal']) return true;
     return false;
 }
 function lvWachtKlaar(array $v): void {
-    db()->prepare("UPDATE volg SET klaar = 1 WHERE token = ? AND paal = ? AND soort = 'wacht'")->execute([$v['token'], $v['paal']]);
+    if ($v['soort'] === 'groep') db()->prepare("UPDATE volg SET klaar = 1 WHERE token = ? AND soort = 'groep' AND begonnen = ?")->execute([$v['token'], $v['begonnen']]);
+    else db()->prepare("UPDATE volg SET klaar = 1 WHERE token = ? AND paal = ? AND soort = 'wacht'")->execute([$v['token'], $v['paal']]);
+}
+function lvPaalPush(array $v, array $melding, string $samen, mixed $apns): array {
+    $res = lvApnsSend(['token' => $v['token'], 'env' => $v['env']], $melding, $samen, $apns);
+    lvUpsert('paal_meldingen', ['day' => lvDay(), 'soort' => $melding['soort'], 'ok' => $res['ok'] ? 1 : 0, 'fout' => $res['ok'] ? 0 : 1], ['day', 'soort'], ['ok', 'fout']);
+    return $res;
 }
 function lvTip(array $v, array $palen): ?array {
     $beste = null;
@@ -208,6 +247,10 @@ function lvMeldingVrij(array $v, array $nu): array {
     $n = $nu['vrij'] === 1 ? 'Er is nu 1 plek vrij' : "Er zijn nu {$nu['vrij']} plekken vrij";
     return ['aps' => ['alert' => ['title' => 'Je laadpaal is vrij', 'body' => "$n bij {$v['naam']}."], 'sound' => 'default',
         'thread-id' => 'paal', 'interruption-level' => 'time-sensitive'], 'soort' => 'vrij', 'url' => lvPaalUrl($v['paal'], (float)$v['lat'], (float)$v['lon'])];
+}
+function lvMeldingGroep(array $v, array $nu): array {
+    $m = lvMeldingVrij($v, $nu); $m['aps']['alert']['title'] = 'Er is een laadpaal vrij';
+    return $m;
 }
 function lvMeldingVol(array $v, array $nu, ?array $tip): array {
     $body = "Alle plekken bij {$v['naam']} zijn bezet.";
@@ -384,7 +427,7 @@ function lvPalenBeheer(): array {
     $from = lvDaysAgo(29);
     return ['drukte' => lvDrukteBeheer(), 'apparaten' => (int)lvOne('SELECT COUNT(*) FROM volg_apparaten'),
         'favorieten' => (int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'favoriet'"),
-        'wachtNu' => (int)lvOne("SELECT COUNT(*) FROM volg WHERE soort = 'wacht' AND klaar = 0"),
+        'wachtNu' => (int)lvOne("SELECT COUNT(DISTINCT token) FROM volg WHERE soort IN ('wacht', 'groep') AND klaar = 0"),
         'palen' => (int)lvOne('SELECT COUNT(DISTINCT paal) FROM volg'),
         'tarieven' => (int)(kvGet('tarieven') ?? 0), 'tarievenAt' => kvAt('tarieven') ?: null,
         'laatste' => kvJson('palen_tick'), 'laatsteAt' => kvAt('palen_tick') ?: null,

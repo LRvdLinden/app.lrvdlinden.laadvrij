@@ -2,32 +2,42 @@ import SwiftUI
 
 struct MijnPaal: View {
     @Environment(Staat.self) private var staat
-    @State private var id: String?
-    private var plek: Plek? { staat.favorieten.first { $0.id == id } ?? staat.favorieten.first }
+    @State private var bewerk: PaalGroep?
+    private var groep: PaalGroep? { staat.groepen.first { $0.plek.id == staat.mijn } ?? (staat.favorieten.isEmpty ? staat.groepen.first : nil) }
+    private var plek: Plek? { staat.favorieten.first { $0.id == staat.mijn } ?? staat.favorieten.first }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                if let f = plek { inhoud(f) } else { leeg }
+                if groep != nil || plek != nil { keuze }
+                if let g = groep { GroepInhoud(groep: g) { bewerk = g } } else if let f = plek { inhoud(f) } else { leeg }
                 let r = staat.recent.filter { $0.id != plek?.id }.prefix(4)
                 if !r.isEmpty { recent(Array(r)) }
             }
             .frame(maxWidth: 640).padding(20).frame(maxWidth: .infinity)
         }
         #if DEBUG
-        .defaultScrollAnchor(["drukte", "passen"].contains(Demo.scherm ?? "") ? .bottom : .top)
+        .defaultScrollAnchor(["drukte", "passen", "prijsdag"].contains(Demo.scherm ?? "") ? .bottom : .top)
         #endif
         .background(Theme.grond.ignoresSafeArea())
         .refreshable { await staat.ververs() }
+        .sheet(item: $bewerk) { g in GroepBewerken(groep: g, rond: g.palen.first ?? plek) }
+    }
+
+    private var keuze: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                if staat.favorieten.count + staat.groepen.count > 1 {
+                    ForEach(staat.groepen) { g in Pil(tekst: g.naam, icoon: "square.stack.3d.up", aan: g.id == groep?.id) { withAnimation { staat.mijn = g.plek.id } } }
+                    ForEach(staat.favorieten) { x in Pil(tekst: x.naam, aan: groep == nil && x.id == plek?.id) { withAnimation { staat.mijn = x.id } } }
+                }
+                Pil(tekst: String(localized: "Groep maken"), icoon: "plus", aan: false) { bewerk = PaalGroep(palen: plek.map { [$0] } ?? []) }
+            }
+        }
     }
 
     @ViewBuilder private func inhoud(_ f: Plek) -> some View {
         let p = staat.status[f.id], wacht = staat.wacht?.plek.id == f.id
-        if staat.favorieten.count > 1 {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) { ForEach(staat.favorieten) { x in Pil(tekst: x.naam, aan: x.id == f.id) { withAnimation { id = x.id } } } }
-            }
-        }
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(f.naam).font(.groot(31, .largeTitle)).accessibilityAddTraits(.isHeader)
@@ -50,6 +60,7 @@ struct MijnPaal: View {
                 Button { staat.open(t.plek) } label: { PaalRij(paal: t, onder: String(localized: "Wel vrij, \(afstand(meters(f.lat, f.lon, t.lat, t.lon))) verderop")).vak() }.buttonStyle(.plain)
             }
             Cijfers(paal: p, prijs: staat.effectief(p))
+            PrijsKaart(tarief: staat.prijs(p))
             DrukteKaart(paal: p)
             Kosten(paal: p)
         }
@@ -82,10 +93,10 @@ struct MijnPaal: View {
 }
 
 struct Pil: View {
-    let tekst: String; let aan: Bool; let klik: () -> Void
+    let tekst: String; var icoon: String?; let aan: Bool; let klik: () -> Void
     var body: some View {
         Button(action: klik) {
-            Text(tekst).font(.subheadline.weight(.semibold)).padding(.horizontal, 15).frame(minHeight: 44).foregroundStyle(aan ? Theme.opKnop : Theme.tekst)
+            HStack(spacing: 6) { if let icoon { Image(systemName: icoon).imageScale(.small) }; Text(tekst) }.font(.subheadline.weight(.semibold)).padding(.horizontal, 15).frame(minHeight: 44).foregroundStyle(aan ? Theme.opKnop : Theme.tekst)
                 .background(aan ? Theme.knop : Theme.vlak, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }.buttonStyle(.plain).accessibilityAddTraits(aan ? .isSelected : []).sensoryFeedback(.selection, trigger: aan)
     }

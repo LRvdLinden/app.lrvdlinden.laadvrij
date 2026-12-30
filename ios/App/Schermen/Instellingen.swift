@@ -61,6 +61,7 @@ struct Instellingen: View {
     @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
     @AppStorage("onboarding.done") private var klaar = true
     @State private var nieuw = false
+    @State private var bewerk: PaalGroep?
 
     var body: some View {
         NavigationStack {
@@ -68,7 +69,14 @@ struct Instellingen: View {
                 if !staat.favorieten.isEmpty {
                     Section {
                         ForEach(staat.favorieten) { Label($0.naam, systemImage: "ev.charger") }.onMove { staat.verplaats($0, $1) }.onDelete { staat.verwijder($0) }
-                    } header: { HStack { Text("Vaste palen"); Spacer(); EditButton().font(.subheadline).textCase(nil) } } footer: { Text("De bovenste paal staat vooraan, in de widget en bij Siri.") }
+                    } header: { HStack { Text("Vaste palen"); Spacer(); EditButton().font(.subheadline).textCase(nil) } } footer: { Text("De bovenste paal staat vooraan en bij Siri. De widget toont hem ook, tenzij je daar zelf een paal of groep kiest.") }
+                }
+                if !staat.groepen.isEmpty {
+                    Section {
+                        ForEach(staat.groepen) { g in
+                            Button { bewerk = g } label: { Label { HStack { Text(g.naam).foregroundStyle(Theme.tekst); Spacer(); Text("\(g.palen.count) palen").foregroundStyle(.secondary) } } icon: { Image(systemName: "square.stack.3d.up") } }
+                        }.onDelete { i in i.map { staat.groepen[$0].id }.forEach { staat.verwijder(groep: $0) } }
+                    } header: { Text("Groepen") } footer: { Text("Een groep telt als één plek. Je krijgt één melding zodra er ergens in de groep een plek vrijkomt.") }
                 }
                 Section {
                     NavigationLink { AutoKeuze() } label: { Label { HStack { Text("Mijn auto"); Spacer(); Text(staat.auto?.titel ?? String(localized: "Kies")).foregroundStyle(.secondary).lineLimit(1) } } icon: { Image(systemName: "car") } }
@@ -86,12 +94,13 @@ struct Instellingen: View {
             }
             .scrollContentBackground(.hidden).background(Theme.grond).navigationTitle("Instellingen")
             .sensoryFeedback(.selection, trigger: weergave)
+            .sheet(item: $bewerk) { GroepBewerken(groep: $0, rond: $0.palen.first) }
             .sheet(isPresented: $nieuw) {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.0").font(.headline)
-                    Text("De eerste versie van Laadvrij. Je ziet of je vaste laadpaal vrij is, krijgt een melding als er een plek vrijkomt, en vindt op de kaart andere palen met hun prijs en verwachte drukte.\n\nPlan een reis met laadstops voor jouw auto, scan de QR-code op een paal, filter op aanbieder en meld een storing."); Spacer()
+                    Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.1").font(.headline)
+                    ScrollView { Text("Zet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nRekent de paal een prijs per minuut, dan staat het bedrag erbij.\n\nIn de widget kies je nu zelf welke paal of groep je ziet. Houd de widget ingedrukt en tik op Wijzig widget.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
                     Button("Sluiten") { nieuw = false }.buttonStyle(Knop())
-                }.padding(24).presentationDetents([.medium]).background(Theme.grond.ignoresSafeArea())
+                }.padding(24).presentationDetents([.medium, .large]).background(Theme.grond.ignoresSafeArea())
             }
         }
     }

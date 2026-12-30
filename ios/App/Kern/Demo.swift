@@ -2,7 +2,7 @@
 import MapKit
 import SwiftUI
 
-/// Voorbeeldgegevens voor schermafbeeldingen: start de app met `-scherm vrij|bezet|kaart|prijzen|blad|meldingen|drukte|passen|reis|reisplan|auto|scan|storing|filter`.
+/// Voorbeeldgegevens voor schermafbeeldingen: start de app met `-scherm vrij|bezet|kaart|prijzen|blad|meldingen|drukte|passen|groep|groepmaken|prijsdag|reis|reisplan|auto|scan|storing|filter`.
 /// Zit niet in de App Store-versie.
 @MainActor
 enum Demo {
@@ -30,6 +30,7 @@ enum Demo {
         let l = [paal("1", "Lindelaan 12", 52.2150, 5.9530, bezet ? 0 : 1, 2), paal("2", "Beukstraat 3", 52.2130, 5.9566, 2, 2), paal("3", "Esdoornplein", 52.2120, 5.9522, 1, 2),
                  paal("4", "Parkweg 40", 52.2160, 5.9572, 0, 2), paal("5", "Marktstraat 8", 52.2110, 5.9556, 2, 4, kw: 22, wie: "Allego"), paal("6", "Havenkade 21", 52.2139, 5.9505, 1, 2)]
         for (i, p) in zip(l, [0.37, 0.42, 0.35, 0.59, 0.69, 0.45]) { s.tarieven["t" + i.id] = Tarief(kwh: p, start: 0, tijdkosten: false, btwBekend: true); s.status[i.id] = i }
+        if scherm == "prijsdag" { s.tarieven["t1"] = Tarief(kwh: 0.49, start: 0, tijdkosten: true, btwBekend: true, minuut: 0.02, dag: (0..<24).map { u in u < 7 ? 0.31 : u < 17 ? 0.49 : u < 21 ? 0.59 : 0.36 }) }
         let dag: [Int?] = [78, 80, 80, 78, 75, 70, 62, 45, 32, 24, 20, 22, 26, 28, 30, 38, 52, 68, 82, 88, 90, 88, 85, 80]
         let week: [Int?] = [70, 72, 72, 70, 70, 68, 66, 60, 52, 46, 44, 48, 55, 58, 56, 54, 58, 64, 70, 74, 76, 75, 74, 72]
         s.drukte["1"] = Drukte(sinds: 1, dagen: 35, uren: Array(repeating: dag, count: 5) + [week, week])

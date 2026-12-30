@@ -16,6 +16,9 @@ final class Staat {
 
     var tab: Tab = .paal
     private(set) var favorieten: [Plek] = Winkel.favorieten
+    private(set) var groepen: [PaalGroep] = Winkel.groepen
+    /// Wat er op Mijn paal openstaat: het id van een vaste paal of van een groep.
+    var mijn: String?
     private(set) var recent: [Plek] = Winkel.lees("palen.recent") ?? []
     private(set) var wacht: Wacht? = Winkel.lees("palen.wacht")
     private(set) var passen: [Pas] = Winkel.passen
@@ -57,7 +60,7 @@ final class Staat {
             Task { @MainActor in Staat.shared.uitCloud() }
         }
         kvs.synchronize()
-        if favorieten.isEmpty { uitCloud() } else if Winkel.cloud == nil { Winkel.cloud = favorieten }
+        if favorieten.isEmpty || (groepen.isEmpty && Winkel.cloudGroepen?.isEmpty == false) { uitCloud() } else if Winkel.cloud == nil { Winkel.cloud = favorieten }
         horloge.start()
     }
 
@@ -72,6 +75,10 @@ final class Staat {
         if d == "storingblad" { storingen["1"] = Storing(n: 2, soort: "kabel", at: Int(Date.now.timeIntervalSince1970) - 7200, defect: 0) }
         tab = d.hasPrefix("reis") ? .reis : ["kaart", "prijzen", "blad", "scan", "filter", "auto", "storing"].contains(d) ? .kaart : d == "meldingen" ? .meldingen : .paal
         teVer = false
+        if d.hasPrefix("groep") || d == "prijsdag" {
+            groepen = [PaalGroep(id: "g", naam: "Mijn straat", palen: [l[3], l[0], l[1], l[2]].map(\.plek))]
+            if d != "prijsdag" { mijn = groepen[0].plek.id }
+        }
         if tab == .kaart { doel = .region(.init(center: .init(latitude: 52.2135, longitude: 5.9540), span: .init(latitudeDelta: 0.0105, longitudeDelta: 0.0105))) }
         if d == "blad" { Task { try? await Task.sleep(for: .seconds(3)); kies(l[0], zoom: 0.0105) } }
     }
@@ -81,11 +88,12 @@ final class Staat {
 
     private func uitCloud() {
         if let p = Winkel.cloudPassen, p != passen { passen = p; Winkel.passen = p }
+        if let g = Winkel.cloudGroepen, g != groepen { groepen = g; Winkel.groepen = g; na(); Task { await ververs() } }
         guard let c = Winkel.cloud, c != favorieten else { return }
         favorieten = c; Winkel.favorieten = c; na(); Task { await ververs() }
     }
     private func zetFavorieten(_ n: [Plek]) { favorieten = n; Winkel.favorieten = n; Winkel.cloud = n; na() }
-    private func na() { horloge.stuur(favorieten); WidgetCenter.shared.reloadAllTimelines(); stuur() }
+    private func na() { horloge.stuur(favorieten, groepen); WidgetCenter.shared.reloadAllTimelines(); stuur() }
 
     func isFavoriet(_ id: String) -> Bool { favorieten.contains { $0.id == id } }
     func wissel(_ p: Plek) {
@@ -94,6 +102,32 @@ final class Staat {
     }
     func verplaats(_ van: IndexSet, _ naar: Int) { var f = favorieten; f.move(fromOffsets: van, toOffset: naar); zetFavorieten(f); Task { await ververs() } }
     func verwijder(_ i: IndexSet) { var f = favorieten; f.remove(atOffsets: i); zetFavorieten(f) }
+
+    // MARK: Groepen
+
+    func bewaar(_ g: PaalGroep) {
+        var l = groepen
+        if let i = l.firstIndex(where: { $0.id == g.id }) { l[i] = g } else { l.append(g) }
+        mijn = g.plek.id; zetGroepen(Array(l.prefix(10)))
+        if var w = wacht, w.groep?.id == g.id { w.groep = g; zetWacht(w); stuur() }
+        Task { await ververs() }
+    }
+    func verwijder(groep id: String) {
+        if wacht?.groep?.id == id { Task { await stopWacht() } }
+        zetGroepen(groepen.filter { $0.id != id })
+    }
+    private func zetGroepen(_ l: [PaalGroep]) { groepen = l; Winkel.groepen = l; Winkel.cloudGroepen = l; na() }
+    private func verversGroepen() async {
+        for g in groepen {
+            guard let s = try? await Net.stand(g.palen) else {
+                if favorieten.isEmpty, !Task.isCancelled { fout = String(localized: "Geen verbinding met de laadpaaldata. Trek omlaag om het opnieuw te proberen.") }
+                continue
+            }
+            if favorieten.isEmpty { fout = nil }
+            status.merge(s) { $1 }
+            await haalTarieven(s.values.flatMap(\.tarieven))
+        }
+    }
 
     // MARK: Laadpassen
 
@@ -141,8 +175,9 @@ final class Staat {
         #if DEBUG
         if Demo.scherm != nil { return }
         #endif
-        guard !favorieten.isEmpty else { return }
+        guard !favorieten.isEmpty || !groepen.isEmpty else { return }
         laden = true; defer { laden = false }
+        await verversGroepen()
         for (i, f) in favorieten.enumerated() {
             do {
                 let l = try await Net.rond(f.lat, f.lon, straal: i == 0 ? 600 : 60)
@@ -226,7 +261,7 @@ final class Staat {
             } catch { fout = error.localizedDescription }
         }
     }
-    func open(url: URL) { if url.scheme == "laadvrij", url.host() == "reis" { tab = .reis } else if let p = Plek(url: url) { open(p) } }
+    func open(url: URL) { if url.scheme == "laadvrij", url.host() == "reis" { tab = .reis } else if let p = Plek(url: url) { if p.id.hasPrefix(PaalGroep.voor) { mijn = p.id; tab = .paal } else { open(p) } } }
 
     static func navigeer(_ p: Plek, google: Bool = false) {
         if google { UIApplication.shared.open(URL(string: "https://www.google.com/maps/dir/?api=1&destination=\(p.lat),\(p.lon)&travelmode=driving")!); return }
@@ -236,10 +271,11 @@ final class Staat {
 
     // MARK: Wachten op een plek
 
-    func wachtOp(_ p: Paal) async {
+    func wachtOp(_ g: PaalGroep) async { if let p = g.samen(status) { await wachtOp(p, groep: g) } }
+    func wachtOp(_ p: Paal, groep: PaalGroep? = nil) async {
         guard await Push.vraag() else { fout = String(localized: "Zet meldingen voor Laadvrij aan bij Instellingen op je iPhone."); return }
         await beeindigActiviteiten()
-        zetWacht(Wacht(plek: p.plek, begonnen: .now, liveToken: nil))
+        zetWacht(Wacht(plek: p.plek, begonnen: .now, liveToken: nil, groep: groep))
         stuur()
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
         let stand = WachtAttributes.ContentState(vrij: p.vrij, totaal: p.totaal, bijgewerkt: Int(Date.now.timeIntervalSince1970))
@@ -263,8 +299,12 @@ final class Staat {
     private func kijkWacht() async {
         guard let w = wacht else { return }
         if Date.now.timeIntervalSince(w.begonnen) > Laadvrij.wachtMax { await stopWacht(); return }
-        guard let p = try? await Net.paal(w.plek) else { return }
-        status[p.id] = p
+        let vers: Paal?
+        if let g = w.groep {
+            guard let s = try? await Net.stand(g.palen) else { return }
+            status.merge(s) { $1 }; vers = g.samen(s)
+        } else { vers = try? await Net.paal(w.plek); if let v = vers { status[v.id] = v } }
+        guard let p = vers else { return }
         let stand = ActivityContent(state: WachtAttributes.ContentState(vrij: p.vrij, totaal: p.totaal, bijgewerkt: Int(Date.now.timeIntervalSince1970)), staleDate: nil)
         for a in Activity<WachtAttributes>.activities where a.attributes.plek.id == p.id {
             if p.isVrij { await a.end(stand, dismissalPolicy: .after(.now + 1800)) } else { await a.update(stand) }
@@ -280,9 +320,10 @@ final class Staat {
     private struct Zending: Encodable {
         struct V: Encodable { let vrij, vol, tip: Bool; let dagen: String; let van, tot: Int }
         struct W: Encodable { let id: String; let lat, lon: Double; let naam: String; let begonnen: Int; let liveToken: String? }
-        let token, env: String; let voorkeuren: V; let favorieten: [Plek]; let wachten: [W]
+        struct G: Encodable { let begonnen: Int; let liveToken: String?; let palen: [Plek] }
+        let token, env: String; let voorkeuren: V; let favorieten: [Plek]; let wachten: [W]; let groepen: [G]
     }
-    private struct Klaar: Decodable { let klaar: [String]? }
+    private struct Klaar: Decodable { let klaar: [String]?; let groepKlaar: [Int]? }
 
     func stuurNu() async {
         #if DEBUG
@@ -294,13 +335,15 @@ final class Staat {
             if Winkel.d.bool(forKey: "push.aangemeld"), await Net.stuur("palen/weg", ["token": token]) { Winkel.d.set(false, forKey: "push.aangemeld") }
             return
         }
-        let v = voorkeuren
+        let v = voorkeuren, losse = wacht?.groep == nil ? wacht : nil, samen = wacht?.groep == nil ? nil : wacht
         let z = Zending(token: token, env: Push.omgeving, voorkeuren: .init(vrij: v.vrij, vol: v.vol, tip: v.tip, dagen: v.dagen, van: v.van, tot: v.tot), favorieten: vast ? favorieten : [],
-                        wachten: wacht.map { [.init(id: $0.plek.id, lat: $0.plek.lat, lon: $0.plek.lon, naam: $0.plek.naam, begonnen: Int($0.begonnen.timeIntervalSince1970), liveToken: $0.liveToken)] } ?? [])
+                        wachten: losse.map { [.init(id: $0.plek.id, lat: $0.plek.lat, lon: $0.plek.lon, naam: $0.plek.naam, begonnen: Int($0.begonnen.timeIntervalSince1970), liveToken: $0.liveToken)] } ?? [],
+                        groepen: samen.map { w in [.init(begonnen: Int(w.begonnen.timeIntervalSince1970), liveToken: w.liveToken, palen: w.groep?.palen ?? [])] } ?? [])
         var r = URLRequest(url: Laadvrij.api.appending(path: "palen/sync")); r.httpMethod = "POST"; r.setValue("application/json", forHTTPHeaderField: "Content-Type"); r.httpBody = try? JSONEncoder().encode(z)
         guard let d = try? await Net.haal(r) else { return }
         Winkel.d.set(true, forKey: "push.aangemeld")
-        if let k = try? JSONDecoder().decode(Klaar.self, from: d).klaar, let w = wacht, k.contains(w.plek.id) { zetWacht(nil) }
+        if let k = try? JSONDecoder().decode(Klaar.self, from: d), let w = wacht,
+           w.groep == nil ? k.klaar?.contains(w.plek.id) == true : k.groepKlaar?.contains(Int(w.begonnen.timeIntervalSince1970)) == true { zetWacht(nil) }
         await Push.meldVersie()
     }
 }
@@ -331,8 +374,11 @@ final class Locatie: NSObject, CLLocationManagerDelegate {
 /// Geeft de vaste palen door aan de Apple Watch, ook zonder iCloud.
 final class Horloge: NSObject, WCSessionDelegate {
     func start() { if WCSession.isSupported() { WCSession.default.delegate = self; WCSession.default.activate() } }
-    func stuur(_ f: [Plek]) { guard WCSession.isSupported(), WCSession.default.activationState == .activated, let d = try? JSONEncoder().encode(f) else { return }; try? WCSession.default.updateApplicationContext(["favorieten": d]) }
-    func session(_ s: WCSession, activationDidCompleteWith a: WCSessionActivationState, error: Error?) { stuur(Winkel.favorieten) }
+    func stuur(_ f: [Plek], _ g: [PaalGroep]) {
+        guard WCSession.isSupported(), WCSession.default.activationState == .activated, let d = try? JSONEncoder().encode(f), let e = try? JSONEncoder().encode(g) else { return }
+        try? WCSession.default.updateApplicationContext(["favorieten": d, "groepen": e])
+    }
+    func session(_ s: WCSession, activationDidCompleteWith a: WCSessionActivationState, error: Error?) { stuur(Winkel.favorieten, Winkel.groepen) }
     func sessionDidBecomeInactive(_ s: WCSession) {}
     func sessionDidDeactivate(_ s: WCSession) { s.activate() }
 }

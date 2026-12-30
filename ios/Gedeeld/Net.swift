@@ -38,7 +38,7 @@ enum Net {
                 let deel = Array(mist[i..<min(i + 50, mist.count)])
                 g.addTask {
                     struct Uit: Decodable { let tarieven: [String: Tarief] }
-                    let u = Laadvrij.api.appending(path: "tarieven").appending(queryItems: [.init(name: "ids", value: deel.joined(separator: ","))])
+                    let u = Laadvrij.api.appending(path: "tarieven").appending(queryItems: [.init(name: "ids", value: deel.joined(separator: ",")), .init(name: "dag", value: "1")])
                     return (deel, try? JSONDecoder().decode(Uit.self, from: await haal(URLRequest(url: u))).tarieven)
                 }
             }

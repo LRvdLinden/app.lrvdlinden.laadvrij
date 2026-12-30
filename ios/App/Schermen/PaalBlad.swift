@@ -44,6 +44,7 @@ struct PaalBlad: View {
             if let r = staat.reis, r.paal == p.id {
                 Button { detent = .height(Self.laag); staat.toonReis() } label: { Label("Bekijk de route in 3D, \(afstand(r.meters))", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent).frame(minHeight: 44)
             }
+            PrijsKaart(tarief: staat.prijs(p))
             DrukteKaart(paal: p)
             Kosten(paal: p)
             Laadtijd(paal: p) { autoKiezen = true }

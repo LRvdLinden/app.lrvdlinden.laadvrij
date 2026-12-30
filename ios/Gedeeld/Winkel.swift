@@ -10,6 +10,14 @@ enum Winkel {
         get { lees("palen.favorieten") ?? [] }
         set { zet("palen.favorieten", newValue) }
     }
+    static var groepen: [PaalGroep] {
+        get { lees("palen.groepen") ?? [] }
+        set { zet("palen.groepen", newValue) }
+    }
+    static var cloudGroepen: [PaalGroep]? {
+        get { NSUbiquitousKeyValueStore.default.data(forKey: "groepen").flatMap { try? JSONDecoder().decode([PaalGroep].self, from: $0) } }
+        set { if let v = newValue, let x = try? JSONEncoder().encode(v) { NSUbiquitousKeyValueStore.default.set(x, forKey: "groepen") } }
+    }
     static var passen: [Pas] {
         get { lees("passen") ?? [] }
         set { zet("passen", newValue) }

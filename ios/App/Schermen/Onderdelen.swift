@@ -121,7 +121,8 @@ struct Kosten: View {
         var u: [String] = []
         if let t {
             if t.start > 0 { u.append(String(localized: "Het paaltarief is inclusief \(euro(t.start)) starttarief.")) }
-            if t.tijdkosten { u.append(String(localized: "Er kunnen kosten per minuut bij komen.")) }
+            if let m = t.minuut, m > 0 { u.append(String(localized: "Daar komt \(euroMinuut(m)) per minuut bij. Dat telt niet mee in het bedrag hierboven.")) }
+            else if t.tijdkosten { u.append(String(localized: "Er kunnen kosten per minuut bij komen.")) }
             if !t.btwBekend { u.append(String(localized: "De aanbieder geeft niet aan of btw is inbegrepen.")) }
         }
         if staat.passen.isEmpty { u.append(String(localized: "Je laadpas kan een andere prijs rekenen.")) }

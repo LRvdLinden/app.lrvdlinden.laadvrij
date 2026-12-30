@@ -70,6 +70,8 @@ struct Tarief: Codable, Hashable, Sendable {
     let start: Double
     let tijdkosten: Bool
     let btwBekend: Bool
+    var minuut: Double? = nil      // euro per minuut tijdens het laden
+    var dag: [Double?]? = nil       // prijs per kWh per uur van vandaag, alleen als die wisselt
     func kosten(_ n: Double) -> Double { start + kwh * n }
 }
 
@@ -105,7 +107,7 @@ struct Voorkeuren: Codable, Equatable, Sendable {
     mutating func wissel(_ dag: Int) { var d = Array(dagen); d[dag] = d[dag] == "1" ? "0" : "1"; dagen = String(d) }
 }
 
-struct Wacht: Codable, Equatable, Sendable { let plek: Plek; let begonnen: Date; var liveToken: String? }
+struct Wacht: Codable, Equatable, Sendable { let plek: Plek; let begonnen: Date; var liveToken: String?; var groep: PaalGroep? = nil }
 
 func meters(_ a: Double, _ b: Double, _ c: Double, _ d: Double) -> Double {
     let r = Double.pi / 180, x = (d - b) * r * cos((a + c) / 2 * r), y = (c - a) * r

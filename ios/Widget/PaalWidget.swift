@@ -29,20 +29,49 @@ struct PaalEntry: TimelineEntry {
     }
 }
 
-struct PaalBron: TimelineProvider {
+/// Een vaste paal of een groep, om in de widget te kiezen.
+struct WidgetPaal: AppEntity {
+    let id: String
+    let naam: String
+    let soort: String
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Laadpaal of groep"
+    static let defaultQuery = WidgetPaalLijst()
+    var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(naam)", subtitle: "\(soort)") }
+
+    static var alle: [WidgetPaal] {
+        Winkel.groepen.map { WidgetPaal(id: $0.plek.id, naam: $0.naam, soort: String(localized: "Groep van \($0.palen.count) palen")) }
+            + Winkel.favorieten.map { WidgetPaal(id: $0.id, naam: $0.naam, soort: String(localized: "Vaste paal")) }
+    }
+}
+struct WidgetPaalLijst: EntityQuery {
+    func entities(for ids: [String]) async throws -> [WidgetPaal] { WidgetPaal.alle.filter { ids.contains($0.id) } }
+    func suggestedEntities() async throws -> [WidgetPaal] { WidgetPaal.alle }
+}
+struct KiesPaalIntent: WidgetConfigurationIntent {
+    static let title: LocalizedStringResource = "Kies een paal of groep"
+    static let description = IntentDescription("Kies welke laadpaal of groep de widget toont. Kies je niets, dan is dat je bovenste vaste paal.")
+    @Parameter(title: "Laadpaal of groep") var paal: WidgetPaal?
+}
+
+struct PaalBron: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PaalEntry { .voorbeeld }
-    func getSnapshot(in context: Context, completion: @escaping (PaalEntry) -> Void) {
-        if context.isPreview, Winkel.favorieten.isEmpty { completion(.voorbeeld); return }
-        Task { completion(await Self.haal()) }
+    func snapshot(for keuze: KiesPaalIntent, in context: Context) async -> PaalEntry {
+        if context.isPreview, Winkel.favorieten.isEmpty, Winkel.groepen.isEmpty { return .voorbeeld }
+        return await Self.haal(keuze.paal?.id)
     }
-    func getTimeline(in context: Context, completion: @escaping (Timeline<PaalEntry>) -> Void) {
-        Task {
-            let e = await Self.haal()
-            completion(Timeline(entries: [e], policy: .after(.now + 15 * 60)))
+    func timeline(for keuze: KiesPaalIntent, in context: Context) async -> Timeline<PaalEntry> {
+        Timeline(entries: [await Self.haal(keuze.paal?.id)], policy: .after(.now + 15 * 60))
+    }
+    /// Zonder keuze, of als de gekozen paal is verwijderd: de bovenste vaste paal, en anders de eerste groep.
+    static func haal(_ id: String?) async -> PaalEntry {
+        let fav = Winkel.favorieten, groepen = Winkel.groepen
+        let f = fav.first { $0.id == id }
+        let g = f == nil ? groepen.first { $0.plek.id == id } ?? (fav.isEmpty ? groepen.first : nil) : nil
+        if let g {
+            guard let s = try? await Net.stand(g.palen), let p = g.samen(s) else { return PaalEntry(date: .now, plek: g.plek, toestand: .geenStand) }
+            return PaalEntry(date: .now, plek: g.plek, toestand: .stand(vrij: p.vrij, totaal: p.totaal))
         }
-    }
-    static func haal() async -> PaalEntry {
-        guard let f = Winkel.favorieten.first else { return PaalEntry(date: .now, plek: nil, toestand: .leeg) }
+        guard let f = f ?? fav.first else { return PaalEntry(date: .now, plek: nil, toestand: .leeg) }
         guard let p = try? await Net.paal(f) else { return PaalEntry(date: .now, plek: f, toestand: .geenStand) }
         return PaalEntry(date: .now, plek: f, toestand: .stand(vrij: p.vrij, totaal: p.totaal))
     }
@@ -50,9 +79,9 @@ struct PaalBron: TimelineProvider {
 
 struct PaalWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "PaalWidget", provider: PaalBron()) { PaalWidgetView(entry: $0) }
+        AppIntentConfiguration(kind: "PaalWidget", intent: KiesPaalIntent.self, provider: PaalBron()) { PaalWidgetView(entry: $0) }
             .configurationDisplayName("Mijn paal")
-            .description("Zie of er een plek vrij is bij je vaste laadpaal.")
+            .description("Zie of er een plek vrij is bij je laadpaal of in je groep.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular, .accessoryInline])
     }
 }

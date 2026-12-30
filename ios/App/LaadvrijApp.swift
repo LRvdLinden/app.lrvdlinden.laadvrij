@@ -51,10 +51,11 @@ struct Hoofd: View {
             if splash { Splash().transition(.opacity) }
         }
         #if DEBUG
-        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing"].contains(Demo.scherm ?? "") }, set: { _ in })) {
+        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing", "groepmaken"].contains(Demo.scherm ?? "") }, set: { _ in })) {
             switch Demo.scherm {
             case "scan": ScanScherm()
             case "filter": Filters()
+            case "groepmaken": if let g = staat.groepen.first { GroepBewerken(groep: g, rond: g.palen.first) }
             case "auto": NavigationStack { AutoKeuze(sluitbaar: true) }
             default: if let p = staat.palen.first { StoringMelden(paal: p) }
             }
