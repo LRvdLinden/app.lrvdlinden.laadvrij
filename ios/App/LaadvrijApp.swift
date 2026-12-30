@@ -5,6 +5,7 @@ struct LaadvrijApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
     @State private var staat = Staat.shared
+    init() { SnelStart.start() }
 
     var body: some Scene {
         WindowGroup {
@@ -66,7 +67,7 @@ struct Hoofd: View {
         #if DEBUG
         .task { DemoRit.start(Demo.scherm) }
         #endif
-        .onOpenURL { staat.open(url: $0) }
+        .snelStart()
         .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig)
         .task {
             try? await Task.sleep(for: .milliseconds(900))
