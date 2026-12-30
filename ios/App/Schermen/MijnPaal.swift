@@ -51,7 +51,7 @@ struct MijnPaal: View {
             Button { Task { await staat.stopWacht() } } label: { Label("Stop met wachten", systemImage: "bell.slash") }.buttonStyle(Knop(stil: true))
             Text("We kijken elke minuut, tot er een plek vrij is of 8 uur voorbij zijn.").font(.subheadline).foregroundStyle(Theme.grijs)
         } else if let p, p.isVrij {
-            Button { Staat.navigeer(f) } label: { Label("Navigeren", systemImage: "location.north.fill") }.buttonStyle(Knop())
+            Button { staat.rijd(f) } label: { Label("Navigeren", systemImage: "location.north.fill") }.buttonStyle(Knop())
         } else {
             Button { if let p { Task { await staat.wachtOp(p) } } } label: { Label("Waarschuw mij als hij vrijkomt", systemImage: "bell") }.buttonStyle(Knop()).disabled(p == nil)
         }

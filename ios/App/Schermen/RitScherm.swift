@@ -1,0 +1,206 @@
+import MapKit
+import SwiftUI
+
+/// Navigeren in Laadvrij: route kiezen, rijden, aankomen.
+struct RitScherm: View {
+    @Environment(Staat.self) private var staat
+    @Environment(\.horizontalSizeClass) private var breedte
+    @State private var los = false
+    @State private var terug = 0
+    @State private var boven: CGFloat = 200
+    @State private var onder: CGFloat = 200
+    private let rit = Rit.shared
+
+    var body: some View {
+        ZStack {
+            RitKaart(rand: EdgeInsets(top: breed ? 60 : boven + 90, leading: breed ? 460 : 44, bottom: breed ? 60 : onder + 30, trailing: 44), los: $los, terug: terug).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 12) {
+                Group { if rit.fase == .rijden { kop } else if rit.fase == .er { aangekomen } }.meet { boven = $0 }
+                Spacer(minLength: 0)
+                if rit.fase == .rijden { rijknoppen }
+                onderkant.meet { onder = $0 }
+            }
+            .frame(maxWidth: breed ? 420 : .infinity).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, breed ? 20 : 0).padding(.bottom, breed ? 12 : 0)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .animation(.spring(duration: 0.4), value: rit.fase).animation(.spring(duration: 0.4), value: rit.voorstel?.id).animation(.easeInOut(duration: 0.25), value: rit.stap)
+        .sensoryFeedback(.selection, trigger: rit.stap).sensoryFeedback(.warning, trigger: rit.voorstel?.id)
+        .persistentSystemOverlays(.hidden)
+    }
+    private var breed: Bool { breedte == .regular }
+
+    // MARK: Boven
+
+    @ViewBuilder private var kop: some View {
+        let kruis = rit.straks.flatMap { $0.soort == "kruis" && Double($0.op) - rit.op < min(1500, rit.totStap) ? $0 : nil }
+        VStack(alignment: .leading, spacing: 8) {
+            if rit.zoekt { regel { HStack(spacing: 14) { ProgressView().tint(.white); Text("Nieuwe route zoeken").font(.title3.weight(.semibold)) }.frame(maxWidth: .infinity, alignment: .leading) } }
+            else if let k = kruis, let l = k.stroken {
+                regel {
+                    HStack(spacing: 16) {
+                        Image("verkeer_kruis").resizable().frame(width: 60, height: 60)
+                        VStack(alignment: .leading, spacing: 4) { Text(NaviTekst.afstand(Double(k.op) - rit.op)).font(.groot(38, .largeTitle)); Text(NaviTekst.kruis(l)).font(.title3.weight(.semibold)) }
+                    }
+                    KruisBalk(stroken: l)
+                }
+            } else if let s = rit.huidig {
+                regel {
+                    HStack(spacing: 16) {
+                        StapPijl(stap: s)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(NaviTekst.afstand(rit.totStap)).font(.groot(38, .largeTitle)).contentTransition(.numericText())
+                            Text(rit.totStap > 4000 && s.soort != "aankomst" ? "Blijf op deze weg" : s.kop).font(.title3.weight(.semibold))
+                            if !s.sub.isEmpty || s.bord != nil { HStack(spacing: 6) { if let b = s.bord { Schild(weg: b) } else if !s.weg.isEmpty, s.weg != s.sub { Schild(weg: s.weg) }; Text(s.sub).font(.headline).lineLimit(2) } }
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    if let l = s.stroken, rit.totStap < 2500 { StrokenBalk(stroken: l) }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            HStack(spacing: 8) {
+                if let d = rit.daarna, rit.totStap < 600, d.m >= 0, let h = rit.huidig, h.m < 400, d.soort != "aankomst" { hap { Text("Daarna").foregroundStyle(Theme.grijs); StapPijl(stap: d, maat: 24, kleur: Theme.tekst, accent: Theme.accent); Text(d.kop).lineLimit(1) } }
+                if let x = rit.straks, kruis == nil { hap { Image("verkeer_" + x.soort).resizable().frame(width: 30, height: 30); Text(Double(x.op) > rit.op ? "\(NaviTekst.melding(x)), over \(NaviTekst.afstand(Double(x.op) - rit.op))" : NaviTekst.melding(x)).lineLimit(2) } }
+            }
+        }
+        .padding(.horizontal, breed ? 0 : 12)
+    }
+    private func regel(@ViewBuilder _ v: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 14, content: v).foregroundStyle(.white).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(vast: 0x44209A), in: RoundedRectangle(cornerRadius: 30, style: .continuous)).shadow(color: .black.opacity(0.22), radius: 16, y: 8)
+    }
+    private func hap(@ViewBuilder _ v: () -> some View) -> some View { HStack(spacing: 8, content: v).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.tekst).padding(.horizontal, 12).padding(.vertical, 8).background(Theme.vlak, in: Capsule()).shadow(color: .black.opacity(0.12), radius: 8, y: 3) }
+    private var aangekomen: some View {
+        regel { HStack(spacing: 16) { Image(systemName: "bolt.fill").font(.system(size: 30)).foregroundStyle(Theme.inkt).frame(width: 60, height: 60).background(Theme.limoen, in: RoundedRectangle(cornerRadius: 20, style: .continuous)); VStack(alignment: .leading, spacing: 2) { Text("Je bent er").font(.groot(34, .largeTitle)); if let d = rit.doel { Text(d.naam).font(.title3.weight(.semibold)) } } } }.padding(.horizontal, breed ? 0 : 12)
+    }
+
+    private var rijknoppen: some View {
+        HStack(alignment: .bottom) {
+            HStack(spacing: 10) {
+                if let l = rit.limiet, l < 999 { Text(l, format: .number).font(.system(size: 20, weight: .bold)).foregroundStyle(.black).frame(width: 54, height: 54).background(.white, in: Circle()).overlay(Circle().strokeBorder(Color(vast: 0xD3242C), lineWidth: 6)).accessibilityLabel("Maximumsnelheid \(l)") }
+                VStack(alignment: .leading, spacing: -2) { Text(Int(rit.snelheid.rounded()), format: .number).font(.groot(25, .title2)).foregroundStyle((rit.limiet.map { rit.snelheid > Double($0) + 4 } ?? false) ? Theme.bezetTekst : Theme.tekst); Text("km/u").font(.caption.weight(.semibold)).foregroundStyle(Theme.grijs) }.padding(.trailing, 12).padding(.leading, rit.limiet.map { $0 < 999 } ?? false ? 0 : 14)
+            }
+            .padding(5).background(Theme.vlak, in: Capsule()).shadow(color: .black.opacity(0.14), radius: 10, y: 4).accessibilityElement(children: .combine)
+            Spacer()
+            VStack(spacing: 12) {
+                RondeKnop(icoon: rit.stil ? "speaker.slash.fill" : "speaker.wave.2.fill", uitleg: rit.stil ? "Stem aan" : "Stem uit") { rit.stil.toggle() }
+                if los || rit.overzicht { RondeKnop(icoon: "location.north.fill", uitleg: "Terug naar de rit", actief: true) { terug += 1 } }
+                else { RondeKnop(icoon: "map", uitleg: "Hele route") { rit.overzicht = true } }
+            }
+        }.padding(.horizontal, breed ? 0 : 16)
+    }
+
+    // MARK: Onder
+
+    @ViewBuilder private var onderkant: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            switch rit.fase {
+            case .zoeken: HStack(spacing: 14) { ProgressView(); Text("Route zoeken").font(.headline); Spacer(); sluit }
+            case .fout(let t): Text(t).font(.headline); HStack { if let d = rit.doel { Button("Opnieuw") { rit.begin(d) }.buttonStyle(Knop()); Button("Apple Kaarten") { Staat.navigeer(d); rit.stop() }.buttonStyle(Knop(stil: true)) }; Button("Sluit") { rit.stop() }.buttonStyle(Knop(stil: true)) }
+            case .kiezen: kiezen
+            case .rijden: if let v = rit.voorstel { voorstel(v) } else { voet }
+            case .er: er
+            case .uit: EmptyView()
+            }
+        }
+        .foregroundStyle(Theme.tekst).padding(18).frame(maxWidth: .infinity, alignment: .leading)
+        .background { UnevenRoundedRectangle(topLeadingRadius: 32, bottomLeadingRadius: breed ? 32 : 0, bottomTrailingRadius: breed ? 32 : 0, topTrailingRadius: 32, style: .continuous).fill(Theme.vlak).ignoresSafeArea(edges: breed ? [] : .bottom).shadow(color: .black.opacity(0.14), radius: 18, y: -4) }
+    }
+    private var sluit: some View { Button { rit.stop() } label: { Image(systemName: "xmark").font(.headline).frame(width: 44, height: 44).background(Theme.grond, in: Circle()) }.buttonStyle(.plain).accessibilityLabel("Sluit") }
+
+    @ViewBuilder private var kiezen: some View {
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: 3) { Text("Naar \(rit.doel?.naam ?? "")").font(.groot(26, .title2)); paalstand }
+            Spacer(); sluit
+        }
+        ForEach(Array(rit.routes.enumerated()), id: \.offset) { i, r in
+            let aan = rit.keuze == i
+            Button { rit.keuze = i } label: {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) { Text(r.via.isEmpty ? "Route \(i + 1)" : "Via \(r.via)").font(.headline).multilineTextAlignment(.leading); Text(onderschrift(r, eerste: i == 0)).font(.subheadline).foregroundStyle(aan ? Theme.vrijKlein : Theme.grijs).multilineTextAlignment(.leading) }
+                    Spacer()
+                    VStack(alignment: .trailing, spacing: 2) { Text(NaviScherm.duur(r.totaal)).font(.groot(23, .title3)).foregroundStyle(aan ? Theme.vrijTekst : Theme.tekst); Text(NaviTekst.afstand(Double(r.m))).font(.subheadline).foregroundStyle(aan ? Theme.vrijKlein : Theme.grijs) }
+                }.padding(14).background(aan ? Theme.vrijVlak : Theme.grond, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            }.buttonStyle(.plain).accessibilityAddTraits(aan ? .isSelected : [])
+        }
+        if let t = zonderVerkeer { Text(t).font(.footnote).foregroundStyle(Theme.grijs) }
+        Button("Start navigatie") { rit.start() }.buttonStyle(Knop())
+    }
+    private func onderschrift(_ r: NaviRoute, eerste: Bool) -> String {
+        let file = r.verkeer.filter { $0.soort == "file" }.count, ong = r.verkeer.contains { $0.soort == "ongeval" }, dicht = r.verkeer.contains { $0.soort == "dicht" }
+        var d: [String] = eerste ? ["Snelste"] : []
+        if dicht { d.append("weg afgesloten") }
+        if r.vertraging >= 60 { d.append("\(r.vertraging / 60) min file") } else if file == 0 { d.append("geen files") }
+        if ong { d.append("ongeval") }
+        let t = d.joined(separator: ", "); return t.prefix(1).uppercased() + t.dropFirst()
+    }
+    private var zonderVerkeer: String? {
+        guard let r = rit.route else { return nil }
+        let l = r.landen.filter { !rit.verkeerIn.contains($0) }.compactMap { Locale(identifier: "nl").localizedString(forRegionCode: $0) }
+        return l.isEmpty ? nil : "Live files en ongevallen hebben we niet voor \(l.formatted(.list(type: .and).locale(Locale(identifier: "nl"))))."
+    }
+    @ViewBuilder private var paalstand: some View {
+        if let p = rit.paal { HStack(spacing: 7) { Image(systemName: "bolt.fill"); Text("\(standTekst(p.vrij, p.totaal)), \(p.maxKw) kW") }.font(.subheadline.weight(.semibold)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst) }
+    }
+    private var voet: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) { Text(rit.aankomst, format: .dateTime.hour().minute()).font(.groot(30, .title)).contentTransition(.numericText()); Text("\(NaviScherm.duur(rit.restSeconden)), \(NaviTekst.afstand(rit.restMeters))").font(.callout.weight(.semibold)).foregroundStyle(Theme.grijs) }
+                Spacer()
+                Button("Stop") { rit.stop() }.font(.headline).foregroundStyle(Theme.bezetTekst).padding(.horizontal, 22).frame(minHeight: 50).background(Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).buttonStyle(.plain)
+            }.accessibilityElement(children: .contain)
+            if let p = rit.paal { HStack(spacing: 9) { Image(systemName: "bolt.fill"); Text(standTekst(p.vrij, p.totaal)); Spacer() }.font(.callout.weight(.bold)).foregroundStyle(p.isVrij ? Theme.vrijTekst : Theme.bezetTekst).padding(.horizontal, 14).padding(.vertical, 11).background(p.isVrij ? Theme.vrijVlak : Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 16, style: .continuous)) }
+        }
+    }
+    @ViewBuilder private func voorstel(_ v: Rit.Voorstel) -> some View {
+        VStack(alignment: .leading, spacing: 4) { Text(v.kop).font(.groot(26, .title2)); Text(v.tekst).foregroundStyle(Theme.grijs) }.accessibilityElement(children: .combine)
+        Button { rit.neemVoorstel() } label: {
+            HStack(spacing: 10) { Text(v.ja); if let t = v.tot { TimelineView(.periodic(from: .now, by: 1)) { x in Text("\(max(0, Int(t.timeIntervalSince(x.date).rounded())))").monospacedDigit().opacity(0.75) } } }
+        }.buttonStyle(Knop())
+        Button(v.nee) { rit.wijsAf() }.buttonStyle(Knop(stil: true))
+    }
+    @ViewBuilder private var er: some View {
+        paalstand
+        if let p = rit.paal, !p.isVrij { Button { Task { await staat.wachtOp(p) }; rit.stop() } label: { Label("Waarschuw mij", systemImage: "bell") }.buttonStyle(Knop()) }
+        Button("Klaar") { rit.stop() }.buttonStyle(Knop(stil: rit.paal.map { !$0.isVrij } ?? false))
+    }
+}
+enum NaviScherm { static func duur(_ s: Int) -> String { let m = max(1, Int((Double(s) / 60).rounded())); return m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 60) uur" : "\(m / 60) u \(m % 60) min" } }
+
+struct Schild: View {
+    let weg: String
+    var body: some View {
+        let k = weg.uppercased()
+        Text(weg).font(.subheadline.weight(.bold)).foregroundStyle(k.hasPrefix("N") ? .black : .white).padding(.horizontal, 7).padding(.vertical, 2)
+            .background(k.hasPrefix("E") ? Color(vast: 0x1E7A46) : k.hasPrefix("N") ? Color(vast: 0xFFD43B) : Color(vast: 0xC8202B), in: RoundedRectangle(cornerRadius: 6, style: .continuous)).fixedSize()
+    }
+}
+private extension View { func meet(_ f: @escaping (CGFloat) -> Void) -> some View { background(GeometryReader { g in Color.clear.onAppear { f(g.size.height) }.onChange(of: g.size.height) { _, h in f(h) } }) } }
+
+/// Navigeren naar een willekeurig adres, ook buiten Nederland.
+struct NaviZoek: View {
+    @Environment(\.dismiss) private var dicht
+    @State private var tekst = ""
+    @State private var l: [MKMapItem] = []
+    @State private var bezig = false
+    @FocusState private var actief: Bool
+    var body: some View {
+        NavigationStack {
+            List(l, id: \.self) { m in
+                Button { let c = m.placemark.coordinate; dicht(); Rit.shared.begin(Plek(id: "adres", naam: m.name ?? "Bestemming", lat: c.latitude, lon: c.longitude)) } label: { VStack(alignment: .leading, spacing: 2) { Text(m.name ?? "").font(.headline).foregroundStyle(Theme.tekst); Text(m.placemark.title ?? "").font(.subheadline).foregroundStyle(Theme.grijs) } }
+            }
+            .overlay { if l.isEmpty { ContentUnavailableView(bezig ? "Zoeken" : tekst.isEmpty ? "Waar wil je heen?" : "Niets gevonden", systemImage: "location.magnifyingglass", description: Text("Zoek een adres, plaats of locatie, ook in het buitenland.")) } }
+            .searchable(text: $tekst, placement: .navigationBarDrawer(displayMode: .always), prompt: "Adres of plaats")
+            .navigationTitle("Navigeren").navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Sluit") { dicht() } } }
+            .task(id: tekst) {
+                guard tekst.count > 2 else { l = []; return }
+                bezig = true; defer { bezig = false }; try? await Task.sleep(for: .milliseconds(350)); guard !Task.isCancelled else { return }
+                let q = MKLocalSearch.Request(); q.naturalLanguageQuery = tekst; q.resultTypes = [.address, .pointOfInterest]
+                if let p = Staat.shared.locatie.plek { q.region = .init(center: p.coordinate, latitudinalMeters: 300_000, longitudinalMeters: 300_000) }
+                if let r = try? await MKLocalSearch(request: q).start(), !Task.isCancelled { l = r.mapItems }
+            }
+        }
+    }
+}

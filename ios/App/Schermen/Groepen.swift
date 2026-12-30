@@ -21,7 +21,7 @@ struct GroepInhoud: View {
             Button { Task { await staat.stopWacht() } } label: { Label("Stop met wachten", systemImage: "bell.slash") }.buttonStyle(Knop(stil: true))
             Text("We kijken elke minuut, tot er een plek vrij is of 8 uur voorbij zijn.").font(.subheadline).foregroundStyle(Theme.grijs)
         } else if let v = vrij.first {
-            Button { Staat.navigeer(v) } label: { Label("Navigeer naar \(v.naam)", systemImage: "location.north.fill") }.buttonStyle(Knop())
+            Button { staat.rijd(v) } label: { Label("Navigeer naar \(v.naam)", systemImage: "location.north.fill") }.buttonStyle(Knop())
         } else {
             Button { Task { await staat.wachtOp(groep) } } label: { Label("Waarschuw mij zodra er één vrij is", systemImage: "bell") }.buttonStyle(Knop()).disabled(s == nil)
         }

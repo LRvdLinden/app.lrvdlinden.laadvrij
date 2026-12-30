@@ -48,6 +48,7 @@ struct Hoofd: View {
             if !klaar && !demo {
                 Welkom { withAnimation { klaar = true }; if staat.favorieten.isEmpty { staat.tab = .kaart } }.transition(.opacity)
             }
+            if Rit.shared.bezig { RitScherm().transition(.move(edge: .bottom).combined(with: .opacity)).zIndex(1) }
             if splash { Splash().transition(.opacity) }
         }
         #if DEBUG
@@ -61,8 +62,12 @@ struct Hoofd: View {
             }
         }
         #endif
+        .animation(.spring(duration: 0.45), value: Rit.shared.bezig)
+        #if DEBUG
+        .task { DemoRit.start(Demo.scherm) }
+        #endif
         .onOpenURL { staat.open(url: $0) }
-        .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen)
+        .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig)
         .task {
             try? await Task.sleep(for: .milliseconds(900))
             withAnimation(.easeOut(duration: 0.3)) { splash = false }

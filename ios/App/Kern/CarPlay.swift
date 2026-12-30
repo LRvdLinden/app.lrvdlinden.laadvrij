@@ -39,6 +39,15 @@ final class CarPlayScene: UIResponder, CPTemplateApplicationSceneDelegate, CPPoi
             }
         }
     }
+    // Alleen met het navigatierecht van Apple: dan krijgen we een eigen kaartvenster.
+    private var navi: CarPlayNavi?
+    func templateApplicationScene(_ s: CPTemplateApplicationScene, didConnect c: CPInterfaceController, to w: CPWindow) {
+        scene = s; Staat.shared.locatie.inAuto = true; Staat.shared.locatie.start(); navi = CarPlayNavi(c, w)
+    }
+    func templateApplicationScene(_ s: CPTemplateApplicationScene, didDisconnect c: CPInterfaceController, from w: CPWindow) {
+        navi?.weg(); navi = nil; Staat.shared.locatie.inAuto = false
+        if UIApplication.shared.applicationState != .active { Staat.shared.locatie.stop() }
+    }
     func templateApplicationScene(_ s: CPTemplateApplicationScene, didDisconnectInterfaceController c: CPInterfaceController) {
         klok?.cancel(); taak?.cancel(); regelaar = nil
         Staat.shared.locatie.inAuto = false

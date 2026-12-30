@@ -2,8 +2,8 @@
 """Maakt Laadvrij.xcodeproj. Versie en build staan hieronder en gelden voor alle targets.  python3 maak_project.py
 De mappen App, Widget, Watch en Gedeeld zijn gesynchroniseerd (Xcode 16+): nieuwe bestanden komen vanzelf in het project."""
 import hashlib, pathlib
-VERSIE, BUILD = "1.0.0", 5
-CARPLAY = True   # recht van Apple is er sinds 30-12-2026, zie CARPLAY.md
+VERSIE, BUILD = "1.0.0", 6
+CARPLAY = "laden"   # "laden" (recht sinds 30-12-2026), "navigatie" (nog niet toegekend) of "", zie CARPLAY.md. Nooit beide: Apple staat één soort per app toe.
 TEAM, BUNDLE = "EU3UY476T6", "app.lrvdlinden.laadvrij"
 HIER = pathlib.Path(__file__).resolve().parent
 objecten = {}
@@ -89,6 +89,8 @@ for t in ("Laadvrij", "LaadvrijWatch"):
    <ArchiveAction buildConfiguration="Release" revealArchiveInOrganizer="YES"></ArchiveAction>
 </Scheme>
 ''', encoding="utf-8")
-e = HIER / "Config/App.entitlements"; t = e.read_text(encoding="utf-8"); recht = "\t<key>com.apple.developer.carplay-charging</key>\n\t<true/>\n"
-e.write_text(t.replace(recht, "").replace("<dict>\n", "<dict>\n" + (recht if CARPLAY else ""), 1), encoding="utf-8")
+e = HIER / "Config/App.entitlements"; t = e.read_text(encoding="utf-8"); rechten = {"laden": "carplay-charging", "navigatie": "carplay-maps"}
+recht = lambda n: f"\t<key>com.apple.developer.{n}</key>\n\t<true/>\n"
+for n in rechten.values(): t = t.replace(recht(n), "")
+e.write_text(t.replace("<dict>\n", "<dict>\n" + (recht(rechten[CARPLAY]) if CARPLAY else ""), 1), encoding="utf-8")
 print(f"Laadvrij {VERSIE} ({BUILD}): {len(objecten)} objecten")
