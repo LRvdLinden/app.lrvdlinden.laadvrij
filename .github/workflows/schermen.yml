@@ -11,6 +11,10 @@ on:
       schermen:
         description: Welke schermen (leeg = allemaal)
         default: ""
+      snel:
+        description: Alleen de iPhone 6,3 inch
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/schermen.yml"]
@@ -72,9 +76,11 @@ jobs:
           P="$RUNNER_TEMP/dd/Build/Products"; APP="$P/Debug-iphonesimulator/Laadvrij.app"; W="$(find "$P/Debug-watchsimulator" -maxdepth 1 -name '*.app' | head -1)"
           I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="${{ inputs.schermen }}"; S="${S:-vrij bezet kaart prijzen blad drukte passen groep groepmaken prijsdag meldingen reis reisplan auto scan storing filter}"
           neem iphone-6.3 "$(type '^iPhone 1[67] Pro \(')" "$I" "$APP" $B "$S"
+          if [ "${{ inputs.snel }}" != true ]; then
           neem iphone-6.1 "$(type '^iPhone 1(5|6) \(')" "$I" "$APP" $B "$S"
           neem ipad-13 "$(type '^iPad Pro 13-inch')" "$I" "$APP" $B "$S"
           neem watch "$(type '^Apple Watch Series 1[01] \(46mm\)')" "$O" "$W" $B.watchkitapp "vrij bezet lijst groep"
+          fi
           find ~/Library/Logs/DiagnosticReports -name "Laadvrij*" -newer "$RUNNER_TEMP/rt.txt" -exec sh -c 'head -c 6000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \; 2> /dev/null
           cat "$log"; for f in uit/*/*.png; do echo "$f $(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/{print $2}' | xargs)"; done | tee -a "$log"
       - name: Beelden op branch schermen zetten
