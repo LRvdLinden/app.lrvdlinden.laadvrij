@@ -134,7 +134,7 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     $$("[data-f]").forEach(function (e) { if (f[e.dataset.f]) e.textContent = f[e.dataset.f]; });
   }).catch(function () {});
 
-  // tellen zonder cookies of IP-adres; niets bij Do Not Track
+  // eigen telling, los van Google (zie consent.js): zonder cookies of IP-adres; niets bij Do Not Track
   if (navigator.doNotTrack !== "1" && !/^(localhost|127\.)/.test(location.hostname)) {
     var stuur = function (b) { try { navigator.sendBeacon(API + "/track", new Blob([JSON.stringify(b)], { type: "text/plain" })); } catch (e) {} };
     stuur({ event: "pageview", platform: "web", page: location.pathname, lang: "nl", ref: document.referrer });

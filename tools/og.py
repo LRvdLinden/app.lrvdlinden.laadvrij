@@ -17,7 +17,7 @@ A = (W / "assets").as_uri()
 P = {"laadvrij": ("Laden en", "navigatie", "Zie of je laadpaal vrij is en rijd erheen", ["navigatie", "paal-vrij"], ""),
      "android": ("Laadvrij voor Android", "op zak", "Laden en navigatie, helemaal gratis", ["paal-vrij"], ""),
      "support": ("Hulp nodig?", "wij kijken mee", "Uitleg over meldingen, status en tarieven", ["meldingen"], ""),
-     "privacy": ("Geen account,", "geen tracking", "Zo gaat Laadvrij met je gegevens om", ["paal-donker"], "donker")}
+     "privacy": ("Geen account,", "geen reclame", "Zo gaat Laadvrij met je gegevens om", ["paal-donker"], "donker")}
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path="/usr/bin/google-chrome"); g = b.new_page(viewport={"width": 1200, "height": 630})
     for n, (a, e, o, tel, k) in P.items():
