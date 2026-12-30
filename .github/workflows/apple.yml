@@ -7,18 +7,22 @@ on:
     branches: [main]
     paths: ["ios/**", ".github/workflows/apple.yml"]
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Soort Mac (bij drukte een ander type, bijvoorbeeld macos-15 of macos-15-intel)
+        default: macos-latest
 
 permissions:
   contents: write
 
 concurrency:
-  group: apple-${{ github.ref }}
+  group: apple-${{ github.ref }}-${{ inputs.mac || 'push' }}
   cancel-in-progress: true
 
 jobs:
   build:
     name: ${{ matrix.name }}
-    runs-on: macos-latest
+    runs-on: ${{ inputs.mac || 'macos-latest' }}
     timeout-minutes: 40
     strategy:
       fail-fast: false
