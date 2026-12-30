@@ -11,19 +11,19 @@ on:
       schermen:
         description: Welke schermen (leeg = allemaal)
         default: ""
+      toestel:
+        description: Eén toestel (iphone-6.3, iphone-6.1, ipad-13 of watch); de beelden komen dan op branch schermen-<toestel>
+        default: ""
       snel:
         description: Alleen de iPhone 6,3 inch
         type: boolean
         default: false
-  push:
-    branches: [main]
-    paths: [".github/workflows/schermen.yml"]
 
 permissions:
   contents: write
 
 concurrency:
-  group: schermen-${{ inputs.mac || 'macos-latest' }}
+  group: schermen-${{ inputs.toestel || inputs.mac || 'macos-latest' }}
   cancel-in-progress: true
 
 jobs:
@@ -53,6 +53,7 @@ jobs:
           type() { grep -E "$1" "$RUNNER_TEMP/types.txt" | tail -1 | sed -E 's/.*\((com\.apple[^)]*)\).*/\1/'; }
           rt() { grep "^$1 " "$RUNNER_TEMP/rt.txt" | grep -v unavailable | tail -1 | grep -oE "com\.apple\.CoreSimulator\.SimRuntime[^ ]*"; }
           neem() { # map, type, runtime, app, bundle, schermen
+            [ -n "${{ inputs.toestel }}" ] && [ "$1" != "${{ inputs.toestel }}" ] && return
             local id; id=$(xcrun simctl create "$1" "$2" "$3") || { echo "$1: geen simulator ($2)" >> "$log"; return; }
             mkdir -p "uit/$1"; xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b > /dev/null
             xcrun simctl spawn "$id" defaults write -g AppleLanguages -array nl; xcrun simctl spawn "$id" defaults write -g AppleLocale nl_NL   # statusbalk ook Nederlands
@@ -90,4 +91,4 @@ jobs:
         run: |
           cd uit; git init -q -b schermen; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "Schermafbeeldingen uit de simulator"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" schermen
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "schermen:refs/heads/schermen${{ inputs.toestel && format('-{0}', inputs.toestel) }}"
