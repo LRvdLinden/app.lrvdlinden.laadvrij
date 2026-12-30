@@ -50,7 +50,7 @@ enum SiriFout: Error, CustomLocalizedStringResourceConvertible {
         case .nietGevonden(let a): "Ik kan \(a) niet vinden."
         case .geenPaal: "Er is nu geen vrije laadpaal bij je in de buurt."
         case .geenVerbinding: "De laadpalen zijn nu niet op te halen. Controleer je internet."
-        case .nietGemeld: "Melden lukt nu niet. Dat kan alleen in Nederland, tijdens het navigeren of meerijden."
+        case .nietGemeld: "Melden lukt nu niet. Probeer het zo nog eens."
         case .tekst(let t): "\(t)"
         }
     }
@@ -215,7 +215,7 @@ struct MeldIntent: AppIntent {
     static var parameterSummary: some ParameterSummary { Summary("Meld \(\.$soort)") }
 
     @MainActor func perform() async throws -> some IntentResult & ProvidesDialog {
-        guard await Rit.shared.meld(soort) else { throw SiriFout.nietGemeld }
+        guard await Rit.shared.meld(soort) else { throw Melder.shared.bericht.map { SiriFout.tekst($0) } ?? SiriFout.nietGemeld }
         return .result(dialog: "Dank je, gemeld.")
     }
 }

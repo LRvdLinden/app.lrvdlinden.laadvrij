@@ -67,7 +67,7 @@ struct Hoofd: View {
         #if DEBUG
         .task { DemoRit.start(Demo.scherm) }
         #endif
-        .snelStart()
+        .onOpenURL { staat.open(url: $0) }
         .reviewPrompt(isCalm: klaar && !splash && !staat.bladOpen && !Rit.shared.bezig)
         .task {
             try? await Task.sleep(for: .milliseconds(900))

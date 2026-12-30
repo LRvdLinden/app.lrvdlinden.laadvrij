@@ -80,9 +80,17 @@ final class RitActiviteit {
                      aankomst: er, duur: NaviScherm.duur(rit.restSeconden), rest: NaviTekst.afstand(rit.restMeters), letOp: letOp())
     }
     private func letOp() -> RitAttributen.ContentState.LetOp? {
+        if let t = rit.traject {
+            let g = t.gemiddeld.map { String(localized: "Gemiddeld \($0) km/u") + (t.limiet.map { String(localized: ", maximaal \($0)") } ?? "") }
+            return .init(icoon: NaviTekst.symbool("traject"), tekst: g ?? String(localized: "Trajectcontrole"), afstand: nil, fel: t.teHard)
+        }
+        if let f = rit.flits {
+            let d = Double(f.op) - rit.op
+            return .init(icoon: NaviTekst.symbool(f.soort), tekst: NaviTekst.standaard(f.soort), afstand: NaviTekst.afstand(d), fel: d < 600)
+        }
         guard let x = rit.straks else { return nil }
         let d = Double(x.op) - rit.op
-        return .init(icoon: NaviTekst.symbool(x.soort), tekst: NaviTekst.melding(x), afstand: d > 50 ? NaviTekst.afstand(d) : nil)
+        return .init(icoon: NaviTekst.symbool(x.soort), tekst: NaviTekst.melding(x), afstand: d > 50 && x.soort != "hulpdienst" ? NaviTekst.afstand(d) : nil, fel: x.soort == "hulpdienst")
     }
 }
 
