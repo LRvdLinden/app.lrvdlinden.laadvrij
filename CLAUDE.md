@@ -10,3 +10,5 @@
 - Controle: `php beheer/tests/run.php`, `node --check website/assets/site.js`, in `android/`: `./gradlew testDebugUnitTest`.
 - Geen geheimen in de repo of in een ZIP. Online zetten doet Léon zelf; geen GitHub Pages. Commits in het Nederlands.
 - Elke uitgave: Android `versionCode` (`android/version.properties`) en iOS-build (`ios/maak_project.py`) omhoog.
+- Navigatie: server `navi.php`, iOS `Kern/Navi.swift`+`Rit.swift`, Android `Navi.kt`+`Rit.kt` (zelfde regels, houd ze gelijk). Android Auto: `AutoDienst.kt`.
+  CarPlay-navigatie wacht op Apple, zie `ios/CARPLAY.md`. Voorbeeldritten: workflows *Schermen* en *Schermen Android*.

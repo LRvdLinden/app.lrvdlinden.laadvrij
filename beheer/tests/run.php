@@ -410,6 +410,7 @@ ok($r['routes'][0] === ['m' => 125384, 's' => 6136, 'lijn' => 'abc'] && count($r
 throwsStatus(fn() => lvRoute('52.2,5.9', '40.7,-74.0'), 400, 'route buiten Europa'); throwsStatus(fn() => lvRoute('x', '51.9,4.4'), 400, 'route zonder plek');
 
 // --- navigatie
+function array_all_ok(array $l, callable $f): bool { foreach ($l as $x) if (!$f($x)) return false; return true; }
 $l = [[52.0, 5.0], [52.01, 5.0], [52.02, 5.001], [52.02, 5.05]];
 ok(lvLijnUit(lvLijnIn($l)) === $l && lvLijnIn([[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]) === '_p~iF~ps|U_ulLnnqC_mqNvxq`@', 'lijn heen en terug');
 $sp = new LvSpoor($l); $op = $sp->op(52.005, 5.0001, 0.0);
@@ -449,6 +450,9 @@ $st = $r['routes'][1]['stappen']; ok(count($st) === 3 && $st[0]['m'] === 2010 &&
 ok(in_array($r['routes'][1]['limiet'][0][1], [100, 130], true) && $r['routes'][1]['limiet'][1] === [2, 0], 'maximumsnelheid, overdag hooguit 100');
 $v = lvNaviVerkeer(['lijn' => lvLijnIn($l), 'landen' => ['NL'], 'wegen' => []]); ok($v['vertraging'] >= 895 && $v['verkeer'][0]['soort'] === 'file', 'verkeer op het stuk dat nog komt');
 throwsStatus(fn() => lvNavi(['van' => [99, 5], 'naar' => [52, 5]]), 400, 'navigatie met een onmogelijke plek'); throwsStatus(fn() => lvNaviVerkeer(['lijn' => '']), 400, 'verkeer zonder route');
+$l = lvNaviLaders(['lijn' => lvLijnIn([[51.03, 6.75], [50.94, 6.96]]), 'stekker' => 'ccs', 'kw' => 100]); $x = $l['palen'][0];
+ok(in_array('DE', $l['landen'], true) && count($l['palen']) > 20 && array_all_ok($l['palen'], fn($r) => $r[5] >= 100 && $r[8] === -1 && abs($r[3] - 51) < .2), 'Duitse snelladers langs de route, bezetting onbekend');
+ok(lvNaviLaders(['lijn' => lvLijnIn([[51.03, 6.75], [50.94, 6.96]]), 'stekker' => 'chademo'])['palen'] === [], 'geen chademo-gegevens buiten Nederland'); throwsStatus(fn() => lvNaviLaders(['lijn' => '']), 400, 'laders zonder route');
 
 // --- storingen
 $st = fn($soort, $i, $paal = 'NL-NUO-2') => lvStoring(['paal' => $paal, 'soort' => $soort, 'install' => str_repeat((string)$i, 8) . '-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'naam' => 'Lindelaan 12', 'lat' => 52.2, 'lon' => 5.9]);

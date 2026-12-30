@@ -1,9 +1,19 @@
 # Start de Android-app in een emulator met een voorbeeldrit (android/app/src/debug) en maakt schermafbeeldingen, ook van de
-# kaart zoals Android Auto hem krijgt. De beelden komen op de aparte branch "schermen-android", niet op main. Publiceert niets.
+# kaart zoals Android Auto hem krijgt. De beelden komen op de aparte branch "schermen-android-…", niet op main. Publiceert niets.
 name: Schermen Android
 
 on:
   workflow_dispatch:
+    inputs:
+      gpu:
+        description: Tekenwijze van de emulator
+        default: swangle_indirect
+      api:
+        description: Android-versie (API)
+        default: "34"
+      schermen:
+        description: Welke schermen (leeg = allemaal)
+        default: ""
   push:
     branches: [main]
     paths: [".github/workflows/schermen-android.yml"]
@@ -26,15 +36,16 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ inputs.api || '34' }}
+          emulator-options: -no-window -gpu ${{ inputs.gpu || 'swangle_indirect' }} -noaudio -no-boot-anim -camera-back none
           arch: x86_64
           target: google_apis
           profile: pixel_7
           disable-animations: true
-          script: bash tools/schermen_android.sh
+          script: SCHERMEN='${{ inputs.schermen }}' bash tools/schermen_android.sh
       - name: Naar de branch schermen-android
         if: always()
         run: |
           [ -d uit ] || exit 0
           cd uit; git init -q -b schermen-android; git config user.name laadvrij; git config user.email laadvrij@users.noreply.github.com
-          git add -A; git commit -qm "Schermen van ${GITHUB_SHA::7}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" schermen-android
+          git add -A; git commit -qm "Schermen van ${GITHUB_SHA::7}"; git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" schermen-android:schermen-android-${{ inputs.gpu || 'swangle_indirect' }}-${{ inputs.api || '34' }}

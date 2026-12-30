@@ -1,7 +1,7 @@
 # CarPlay
 
 Apple heeft het recht **CarPlay EV Charging App** (`com.apple.developer.carplay-charging`) op 30-12-2026 toegekend aan team
-EU3UY476T6. Het staat sinds 1.0.0 (build 5) aan in `maak_project.py` (`CARPLAY = True`) en `Config/App.entitlements`, alleen voor
+EU3UY476T6. Het staat sinds 1.0.0 (build 5) aan in `maak_project.py` (`CARPLAY = "laden"`) en `Config/App.entitlements`, alleen voor
 de iPhone-app, niet voor de widget of de Watch. De code zit in `App/Kern/CarPlay.swift`.
 
 ## Nog te doen door Léon, vóór het archiveren
@@ -24,3 +24,21 @@ Simulator: I/O > External Displays > CarPlay. Kijk daarna in een echte auto, ook
 - Geef `pushTemplate`, `presentTemplate` en `dismissTemplate` altijd een completion mee, anders crasht de app bij een fout.
 - CarPlay bestaat niet op de iPad; daarom staat de scène niet in `UIApplicationSceneManifest~ipad`.
 - Een melding komt alleen op het autoscherm als de server `"category": "laadpaal"` in `aps` meestuurt.
+
+## Eigen navigatie op CarPlay
+
+De code staat klaar in `App/Kern/CarPlayNavi.swift` (kaart, rijstroken, afslagen, melding bij file), maar Apple laat een app met alleen
+het laadrecht geen eigen kaart tekenen. Tot die tijd opent "Navigeer" op CarPlay de route in Apple Kaarten. Op de iPhone zelf werkt
+de eigen navigatie wel.
+
+Aanvragen op https://developer.apple.com/contact/carplay/, soort app: **Navigation**. Tekst om te plakken:
+
+> Laadvrij is a turn-by-turn navigation app for drivers of electric cars. It provides its own routes with spoken instructions, lane
+> guidance, exits, speed limits, live traffic, automatic rerouting and charging stops based on the battery level and the car model.
+> The team already has the EV charging entitlement for this app (com.apple.developer.carplay-charging). We would like to add
+> com.apple.developer.carplay-maps so the same navigation can run on the CarPlay screen. If both entitlements cannot be combined in one
+> app, please tell us which one we should use.
+
+Zegt Apple ja: zet in `maak_project.py` `CARPLAY = "navigatie"`, draai het script, zet het recht aan bij de App ID en verhoog de build.
+Let op: volgens de CarPlay-handleiding van oktober 2026 mogen rechten niet samen, behalve laden met tanken. Dan vervalt de losse
+laadlijst en doet de navigatie-app allebei.

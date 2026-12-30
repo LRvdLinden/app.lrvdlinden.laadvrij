@@ -49,6 +49,17 @@ alleen apparaten met een oudere build/versie krijgen de melding.
    Dezelfde cronjob meet elk half uur de drukte (zie hieronder).
 5. *Beheer-tick* (elke 15 min, OIDC) loopt vanzelf zodra dit op main staat en doet alleen App Store Connect en de rest.
 
+## Navigatie (`_lib/navi.php`)
+
+- `POST /navi` {van, naar, koers, via}: routes met stappen, rijstroken, afslagen en maximumsnelheid, plus het verkeer erlangs.
+  `POST /navi/verkeer` {lijn, wegen, landen}: alleen het verkeer opnieuw. `POST /navi/laders` {lijn, stekker, kw}: snelladers langs de route.
+- Routes komen van Valhalla op OpenStreetMap, wereldwijd. Standaard `valhalla1.openstreetmap.de` van FOSSGIS. Dat is een server van
+  vrijwilligers: hooguit 4000 aanvragen per dag. Bij veel gebruikers een eigen of betaalde server zetten met `VALHALLA_URL` en
+  `VALHALLA_KEY` in de config.
+- Verkeer: NDW (files, situaties, matrixborden) en de Autobahn-API. Wordt opgehaald als iemand rijdt, hooguit elke 90 seconden.
+- `_lib/laders_eu.json.gz` (snelladers in 20 landen) komt uit `python3 tools/laders_eu.py <werkmap>`. Draai het een paar keer per jaar.
+- Van en naar worden niet bewaard.
+
 ## Paalnummers, snelladers, routes en storingen (`_lib/reis.php`)
 - De meting van elk half uur leest ook de **gids**: alle EVSE-nummers en paalnummers (één keer per dag), de snelladers vanaf
   50 kW en de punten die de aanbieder als defect meldt. Opslag: `gids.sqlite` in de privémap, ongeveer 25 MB.
