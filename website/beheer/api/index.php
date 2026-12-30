@@ -32,7 +32,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/navi/laders', '/storing', '/storingen', '/mapkit'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/navi/laders', '/navi/rond', '/navi/melding', '/navi/melding/stem', '/navi/langs', '/parkeren', '/storing', '/storingen', '/mapkit'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -78,6 +78,11 @@ try {
         case $route === 'POST /navi': $verkeer = true; lvRespond(200, lvNavi(lvBody())); break;
         case $route === 'POST /navi/laders': lvRespond(200, lvNaviLaders(lvBody())); break;
         case $route === 'POST /navi/verkeer': $verkeer = true; lvRespond(200, lvNaviVerkeer(lvBody())); break;
+        case $route === 'POST /navi/rond': $verkeer = true; lvRespond(200, lvNaviRond(lvBody())); break;
+        case $route === 'POST /navi/melding': lvRespond(200, lvMelding(lvBody())); break;
+        case $route === 'POST /navi/melding/stem': lvRespond(200, lvMeldingStem(lvBody())); break;
+        case $route === 'POST /navi/langs': @set_time_limit(70); lvRespond(200, lvNaviLangs(lvBody())); break;
+        case $route === 'POST /parkeren': lvRespond(200, lvParkeren(lvBody())); break;
         case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;
         case $route === 'GET /storingen': lvRespond(200, lvStoringen((string)($_GET['ids'] ?? ''))); break;
         case $route === 'GET /health': lvRespond(200, lvHealth()); break;
@@ -119,6 +124,8 @@ try {
                 case 'GET /beheer/palen': lvRespond(200, lvPalenBeheer()); break;
                 case 'GET /beheer/storingen': lvRespond(200, lvReisBeheer()); break;
                 case 'POST /beheer/storingen/wis': lvRespond(200, lvStoringWis(lvBody())); break;
+                case 'GET /beheer/weg': lvRespond(200, lvWegBeheer()); break;
+                case 'POST /beheer/weg': lvRespond(200, lvWegZet(lvBody())); break;
                 case 'GET /beheer/website': lvRespond(200, lvWebsiteStats((int)($_GET['days'] ?? 30))); break;
                 case 'POST /beheer/push/register': lvRespond(200, lvAdminRegister(lvBody())); break;
                 case 'GET /beheer/push/notices': lvRespond(200, ['notices' => lvAdminNotices(), 'kinds' => LV_ADMIN_KINDS]); break;

@@ -75,3 +75,8 @@ CREATE TABLE IF NOT EXISTS tarieven (id VARCHAR(120) NOT NULL PRIMARY KEY, data 
 -- Gemelde storingen: hooguit één melding per toestel per paal, na 30 dagen gewist. 'melder' is een niet-herleidbare code.
 CREATE TABLE IF NOT EXISTS storingen (paal VARCHAR(120) NOT NULL, melder VARCHAR(32) NOT NULL, soort VARCHAR(16) NOT NULL, naam VARCHAR(80) NOT NULL,
   lat DOUBLE PRECISION NOT NULL, lon DOUBLE PRECISION NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (paal, melder));
+
+-- (1.0.0 build 7) Meldingen van gebruikers onderweg. Geen toestel of internetadres: 'melder' en 'wie' zijn codes per melding. Binnen 24 uur gewist.
+CREATE TABLE IF NOT EXISTS wegmeldingen (mid VARCHAR(16) NOT NULL PRIMARY KEY, soort VARCHAR(16) NOT NULL, lat DOUBLE PRECISION NOT NULL, lon DOUBLE PRECISION NOT NULL,
+  koers INT, at BIGINT NOT NULL, laatst BIGINT NOT NULL, tot BIGINT NOT NULL, bij INT NOT NULL DEFAULT 1, af INT NOT NULL DEFAULT 0, melder VARCHAR(32) NOT NULL, weg INT NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS wegstemmen (mid VARCHAR(16) NOT NULL, wie VARCHAR(32) NOT NULL, ja INT NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (mid, wie));

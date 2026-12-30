@@ -20,6 +20,8 @@ declare(strict_types=1);
  *   POST /api/navi/laders    {"lijn":"<polyline5>","stekker":"ccs"|"chademo","kw":50}: snelladers langs de route, ook in het buitenland
  *   POST /api/navi/verkeer   {"lijn":"<polyline5>","wegen":["A3"],"landen":["DE"]}: verkeer op het stuk dat nog komt
  *
+ * Met "v": 2 kan er meer: vermijden, fiets, tussenstops, flitspalen, bruggen en meldingen van gebruikers. Dat staat in weg.php.
+ *
  * Routes: Valhalla op OpenStreetMap, hele wereld. Standaard de vrijwilligersserver van FOSSGIS; met VALHALLA_URL (en VALHALLA_KEY) in de config
  * schakel je zonder app-update over op een eigen of betaalde server.
  * Verkeer: Nederland uit de open data van NDW (files uit meetlussen, ongevallen, pech, afsluitingen, matrixborden), Duitsland uit de open
@@ -29,6 +31,7 @@ require_once __DIR__ . '/reis.php';
 
 const LV_VALHALLA = 'https://valhalla1.openstreetmap.de/route';
 const LV_NAVI_DAG = 4000;
+const LV_SOORT_V2 = ['brug', 'zicht', 'glad'];     // oudere apps kennen deze soorten niet
 const LV_NDW_OPEN = 'https://opendata.ndw.nu/';
 const LV_AUTOBAHN = 'https://verkehr.autobahn.de/o/autobahn/';
 const LV_UA = 'user-agent: Laadvrij/1.0 (+https://laadvrij.lrvdlinden.app; https://lrvdlinden.app/contact)';
@@ -77,7 +80,7 @@ final class LvSpoor {
     }
     private static function cel(float $a, float $b): int { return (int)floor($a * 200) * 100_000 + (int)floor($b * 130); }
     /** Meters vanaf het begin, of null als het punt niet op de route ligt (of aan de andere kant van de vangrail). */
-    public function op(float $la, float $lo, ?float $koers = null, float $marge = 35): ?float {
+    public function op(float $la, float $lo, ?float $koers = null, float $marge = 35, ?float &$ernaast = null): ?float {
         $best = null; $bd = $marge; $c = self::cel($la, $lo); $gezien = [];
         foreach ([-100_000, 0, 100_000] as $y) foreach ([-1, 0, 1] as $x) foreach ($this->vak[$c + $y + $x] ?? [] as $i => $_) {
             if (isset($gezien[$i])) continue; $gezien[$i] = true;
@@ -86,7 +89,7 @@ final class LvSpoor {
             $t = max(0, min(1, (($lo - $b) * $k * $dx + ($la - $a) * $dy) / $l));
             $d = 111_194.9 * hypot(($lo - $b) * $k - $t * $dx, $la - $a - $t * $dy);
             if ($d >= $bd || ($koers !== null && lvHoek($koers, lvKoers($a, $b, $e, $f)) > 60)) continue;
-            $bd = $d; $best = $this->af[$i - 1] + $t * ($this->af[$i] - $this->af[$i - 1]);
+            $bd = $ernaast = $d; $best = $this->af[$i - 1] + $t * ($this->af[$i] - $this->af[$i - 1]);
         }
         return $best;
     }
@@ -128,6 +131,8 @@ function lvLeesBeeld(string $xml, int $nu): array {
         elseif (in_array($type, ['GeneralObstruction', 'AnimalPresenceObstruction', 'EnvironmentalObstruction'], true)) { $soort = 'obstakel'; $tekst = 'Voorwerp op de weg'; }
         elseif ($type === 'RoadOrCarriagewayOrLaneManagement' && in_array($beheer, ['roadClosed', 'carriagewayClosures'], true)) { $soort = 'dicht'; $tekst = 'Weg dicht'; }
         elseif ($type === 'MaintenanceWorks' || ($type === 'RoadOrCarriagewayOrLaneManagement' && $beheer === 'laneClosures')) { $soort = 'werk'; $tekst = 'Wegwerkzaamheden'; }
+        elseif (str_starts_with($type, 'WeatherRelatedRoadCondition')) { $soort = 'glad'; $tekst = 'Gladde weg'; }
+        elseif (str_starts_with($type, 'PoorEnvironment') && preg_match('#fog|smoke|visibility|snow|spray|heavyRain|sand#i', (string)lvTag($r, 'poorEnvironmentType'))) { $soort = 'zicht'; $tekst = 'Slecht zicht'; }
         if (!$soort || !lvSituatieNu($r, $nu)) continue;
         // bij een lijn het begin: een posList of het eerste punt
         $eind = null;
@@ -216,9 +221,9 @@ function lvVerkeerVers(int $maxOud = 90): void {
     try {
         $haal = function (string $f): string { $r = lvHttp('GET', LV_NDW_OPEN . $f . '.xml.gz', [LV_UA], null, 25); return $r['status'] === 200 ? $r['body'] : ''; };
         $oud = json_decode((string)lvGidsMeta('verkeer')['v'], true) ?: []; $nu = lvNow(); $l = [];
-        foreach (['beeld' => 'actueel_beeld', 'matrix' => 'Matrixsignaalinformatie', 'files' => 'snelheden_en_intensiteiten_meetgegevens'] as $k => $f) {
+        foreach (['beeld' => 'actueel_beeld', 'matrix' => 'Matrixsignaalinformatie', 'files' => 'snelheden_en_intensiteiten_meetgegevens', 'bruggen' => 'planningsfeed_brugopeningen'] as $k => $f) {
             $gz = $haal($f); $d = null;
-            if ($gz !== '') $d = $k === 'files' ? lvLeesFiles($gz) : ($k === 'beeld' ? lvLeesBeeld((string)@gzdecode($gz), $nu) : lvLeesMatrix((string)@gzdecode($gz)));
+            if ($gz !== '') $d = $k === 'files' ? lvLeesFiles($gz) : match ($k) { 'beeld' => lvLeesBeeld((string)@gzdecode($gz), $nu), 'bruggen' => lvLeesBruggen((string)@gzdecode($gz), $nu), default => lvLeesMatrix((string)@gzdecode($gz)) };
             // valt een bestand even weg, dan houden we het vorige hooguit 10 minuten vast
             if ($d === null && $nu - (int)($oud[$k . 'At'] ?? 0) < 600) { $l[$k] = $oud[$k] ?? []; $l[$k . 'At'] = $oud[$k . 'At']; } else { $l[$k] = $d ?? []; $l[$k . 'At'] = $d === null ? 0 : $nu; }
         }
@@ -228,7 +233,7 @@ function lvVerkeerVers(int $maxOud = 90): void {
 function lvVerkeerNl(): array {
     $r = lvGidsMeta('verkeer'); if (lvNow() - (int)$r['at'] > 900) { lvVerkeerVers(); $r = lvGidsMeta('verkeer'); }
     if (lvNow() - (int)$r['at'] > 900) return [];
-    $j = json_decode((string)$r['v'], true) ?: []; return array_merge($j['files'] ?? [], $j['beeld'] ?? [], $j['matrix'] ?? []);
+    $j = json_decode((string)$r['v'], true) ?: []; return array_merge($j['files'] ?? [], array_values(array_filter($j['beeld'] ?? [], fn($x) => !in_array($x['soort'], LV_SOORT_V2, true))), $j['matrix'] ?? []);
 }
 
 // ------------------------------------------------------------------ verkeer in Duitsland
@@ -299,6 +304,7 @@ function lvVerkeerVoor(array $landen, array $wegen): array {
     return [$l, $in];
 }
 function lvNaviVerkeer(array $b): array {
+    if (lvV2($b)) return lvNaviVerkeer2($b);
     $s = $b['lijn'] ?? null; if (!is_string($s) || strlen($s) < 4 || strlen($s) > 60000) throw new HttpError(400, 'Ongeldige route');
     $lijn = fn($x) => array_values(array_filter(is_array($x) ? $x : [], 'is_string'));
     $p = lvLijnUit($s); if (count($p) < 2) throw new HttpError(400, 'Ongeldige route');
@@ -345,8 +351,8 @@ function lvAfslag(array $st): array {
 function lvStrokenUit(array $lanes): array {
     return array_map(fn($l) => ['p' => array_values(array_unique(array_map(fn($x) => LV_PIJL[$x] ?? 'recht', $l['indications'] ?: ['straight']))), 'g' => !empty($l['valid'])] + (isset($l['valid_indication'], LV_PIJL[$l['valid_indication']]) ? ['k' => LV_PIJL[$l['valid_indication']]] : []), $lanes);
 }
-/** Maakt van een Valhalla-route (OSRM-vorm) het antwoord voor de apps. */
-function lvNaviLees(array $r): array {
+/** Maakt van een Valhalla-route (OSRM-vorm) het antwoord voor de apps. $via (alleen v2): de tussenstops, voor hun naam en soort. */
+function lvNaviLees(array $r, ?array $via = null): array {
     $been = lvBenen($r['legs']); $p = lvLijnUit((string)$r['geometry'], 1e6); $stap = []; $wegen = []; $laatste = null;
     foreach ($been['steps'] as $st) {
         $t = (string)$st['maneuver']['type']; $mod = $st['maneuver']['modifier'] ?? ''; $kr = $st['intersections'] ?? [];
@@ -359,10 +365,12 @@ function lvNaviLees(array $r): array {
             unset($v); if ($kr) $laatste = end($kr); continue;
         }
         $a = lvAfslag($st) + ['i' => (int)($kr[0]['geometry_index'] ?? 0), 'm' => $st['distance'], 's' => $st['duration']];
-        if (!empty($st['tussen'])) $a = ['soort' => 'laadstop', 'kop' => 'Laadstop', 'zin' => 'Je bent bij de laadstop'] + $a;
+        $stop = !empty($st['tussen']) && $via !== null ? $via[$st['tussen'] - 1] ?? null : null;
+        if ($stop) $a = ($stop['soort'] === 'stop' ? ['soort' => 'stop', 'kop' => 'Tussenstop', 'zin' => 'Je bent bij je tussenstop'] : ['soort' => 'laadstop', 'kop' => 'Laadstop', 'zin' => 'Je bent bij de laadstop']) + ($stop['naam'] !== '' ? ['sub' => $stop['naam']] : []) + $a;
+        elseif (!empty($st['tussen'])) $a = ['soort' => 'laadstop', 'kop' => 'Laadstop', 'zin' => 'Je bent bij de laadstop'] + $a;
         $lanes = $kr[0]['lanes'] ?? null;
         if (!$lanes && !empty($laatste['lanes']) && lvAfstand($laatste['location'][1], $laatste['location'][0], $st['maneuver']['location'][1], $st['maneuver']['location'][0]) < 700) $lanes = $laatste['lanes'];
-        if ($lanes && count($lanes) > 1 && count($lanes) < 9 && !in_array($a['soort'], ['vertrek', 'aankomst', 'laadstop', 'rotonde'], true)) { $x = lvStrokenUit($lanes); if (array_filter($x, fn($l) => $l['g'])) $a['stroken'] = $x; }
+        if ($lanes && count($lanes) > 1 && count($lanes) < 9 && !in_array($a['soort'], ['vertrek', 'aankomst', 'laadstop', 'stop', 'rotonde'], true)) { $x = lvStrokenUit($lanes); if (array_filter($x, fn($l) => $l['g'])) $a['stroken'] = $x; }
         $stap[] = $a; if ($kr) $laatste = end($kr);
     }
     foreach ($stap as &$x) { $x['m'] = (int)round($x['m']); $x['s'] = (int)round($x['s']); } unset($x);
@@ -372,7 +380,18 @@ function lvNaviLees(array $r): array {
     $lim = []; $vorig = null;
     foreach ($been['annotation']['maxspeed'] ?? [] as $i => $x) { $hier = $land[$i] ?? $hier; $v = !empty($x['none']) ? 999 : (int)round(($x['speed'] ?? 0) * (($x['unit'] ?? '') === 'mph' ? 1.609 : 1)); if ($v !== $vorig) { $lim[] = [$i, $v]; $vorig = $v; } }
     return ['m' => (int)round($r['distance']), 's' => (int)round($r['duration']), 'lijn' => lvLijnIn($p), 'stappen' => $stap, 'limiet' => $lim, 'wegen' => array_map('strval', array_keys($wegen)), 'landen' => array_values(array_unique(array_filter(array_map(fn($x) => (string)($x['iso_3166_1'] ?? ''), $been['admins'] ?? [])))),
-        'via' => (string)($been['summary'] ?? ''), '_p' => $p];
+        'via' => (string)($been['summary'] ?? ''), '_p' => $p] + ($via === null ? [] : lvNaviSoorten($been['steps'], $p));
+}
+/** Tol, veer en snelweg zoals ze echt in de route zitten; '_snel' = de stukken snelweg in meters. */
+function lvNaviSoorten(array $steps, array $p): array {
+    $punt = []; foreach ($steps as $st) foreach ($st['intersections'] ?? [] as $k) if (isset($k['geometry_index'])) $punt[(int)$k['geometry_index']] = $k['classes'] ?? [];
+    ksort($punt); $af = [0.0]; for ($i = 1, $n = count($p); $i < $n; $i++) $af[$i] = $af[$i - 1] + lvAfstand(...$p[$i - 1], ...$p[$i]);
+    $snel = []; $tol = $veer = false; $ks = array_keys($punt);
+    foreach ($ks as $j => $i) {
+        $c = $punt[$i]; $tol = $tol || in_array('toll', $c, true) && !in_array('ferry', $c, true); $veer = $veer || in_array('ferry', $c, true); if (!in_array('motorway', $c, true)) continue;
+        $a = $af[$i] ?? 0; $b = $af[$ks[$j + 1] ?? $n - 1] ?? end($af); if ($snel && $a - $snel[count($snel) - 1][1] < 1) $snel[count($snel) - 1][1] = $b; else $snel[] = [$a, $b];
+    }
+    return ['tol' => $tol, 'veer' => $veer, 'snelweg' => (bool)$snel, '_snel' => $snel];
 }
 /** Plakt de stukken tussen laadstops aan elkaar; nummers van punten en landen tellen per stuk. */
 function lvBenen(array $l): array {
@@ -382,7 +401,7 @@ function lvBenen(array $l): array {
         $pi = count($uit['annotation']['maxspeed']); $ai = count($uit['admins']);
         foreach ($b['steps'] as $st) {
             foreach ($st['intersections'] ?? [] as $i => $x) { $st['intersections'][$i]['geometry_index'] = $pi + (int)($x['geometry_index'] ?? 0); if (isset($x['admin_index'])) $st['intersections'][$i]['admin_index'] = $ai + $x['admin_index']; }
-            if ($k < $n - 1 && $st['maneuver']['type'] === 'arrive') $st['tussen'] = true;
+            if ($k < $n - 1 && $st['maneuver']['type'] === 'arrive') $st['tussen'] = $k + 1;
             $uit['steps'][] = $st;
         }
         array_push($uit['annotation']['maxspeed'], ...($b['annotation']['maxspeed'] ?? [])); array_push($uit['admins'], ...($b['admins'] ?? []));
@@ -390,16 +409,17 @@ function lvBenen(array $l): array {
     usort($l, fn($a, $b) => $b['distance'] <=> $a['distance']); $uit['summary'] = $l[0]['summary'] ?? '';
     return $uit;
 }
-function lvValhalla(array $vraag): array {
+function lvValhalla(array $vraag, ?int &$status = null): array {
     $dag = 'routes_navi:' . lvDay(); if ((int)kvGet($dag) >= LV_NAVI_DAG) throw new HttpError(503, 'De navigatie is vandaag te druk. Probeer het later opnieuw.');
     $url = setting('VALHALLA_URL') ?: LV_VALHALLA; if (setting('VALHALLA_KEY') !== '') $url .= (str_contains($url, '?') ? '&' : '?') . 'api_key=' . rawurlencode(setting('VALHALLA_KEY'));
     $doe = fn() => lvHttp('POST', $url, ['content-type: application/json', LV_UA], lvJson($vraag), 20);
     $r = $doe(); if ($r['status'] === 0 || $r['status'] === 429 || $r['status'] >= 500) { usleep(1_100_000); $r = $doe(); }
     kvSet($dag, (string)((int)kvGet($dag) + 1));
-    $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
+    $status = $r['status']; $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
     return ($j['code'] ?? '') === 'Ok' ? array_slice($j['routes'], 0, 3) : [];
 }
 function lvNavi(array $b): array {
+    if (lvV2($b)) return lvNavi2($b);
     [$a, $c] = lvNaviPunt($b['van'] ?? null); [$d, $e] = lvNaviPunt($b['naar'] ?? null);
     $van = ['lat' => $a, 'lon' => $c]; if (is_numeric($b['koers'] ?? null)) $van += ['heading' => ((int)$b['koers'] % 360 + 360) % 360, 'heading_tolerance' => 50];
     $tus = array_map(function ($p) { [$x, $y] = lvNaviPunt($p); return ['lat' => $x, 'lon' => $y, 'type' => 'break', 'radius' => 60]; }, array_slice(array_values((array)($b['via'] ?? [])), 0, 10));
@@ -446,3 +466,4 @@ function lvNaviLaders(array $b): array {
     return ['palen' => array_slice($uit, 0, 3000), 'landen' => array_keys($landen)];
 }
 function lvLadersEu(): array { $f = __DIR__ . '/laders_eu.json.gz'; return is_file($f) ? (json_decode((string)gzdecode((string)file_get_contents($f)), true) ?: [])['palen'] ?? [] : []; }
+require_once __DIR__ . '/weg.php';

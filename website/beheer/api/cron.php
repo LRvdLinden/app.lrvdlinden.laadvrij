@@ -21,7 +21,7 @@ $slot = fopen(sys_get_temp_dir() . '/laadvrij-cron-' . md5(__DIR__) . '.lock', '
 if (!$slot || !flock($slot, LOCK_EX | LOCK_NB)) exit; // vorige minuut is nog bezig
 $force = in_array('--force', $argv, true);
 $uit = ['palen' => lvPalenTick()];
-lvReisOpruimen();
+lvReisOpruimen(); lvWegOpruimen();
 if ($force || lvNow() - kvAt('tick') >= 15 * 60) $uit['tick'] = lvTick($force);
 flock($slot, LOCK_UN); fclose($slot);   // vanaf hier mag de volgende minuut gewoon beginnen
 $uit['drukte'] = lvDrukteTick();         // elk half uur, met een eigen slot

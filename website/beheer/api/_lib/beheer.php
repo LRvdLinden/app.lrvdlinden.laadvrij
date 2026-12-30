@@ -244,7 +244,8 @@ function lvTick(bool $force = false): array {
                  'android' => function () use ($force) { $r = lvAndroidRemote($force) ? 'ok' : 'geen android.json'; lvAndroidWatch(); return $r; },
                  'feedback' => fn() => lvSyncFeedback($force), 'reviews' => fn() => lvSyncReviews($force),
                  'testflight' => fn() => isset(lvTestflight($force)['error']) ? 'fout' : 'ok', 'report' => fn() => lvMaybeWeekReport(),
-                 'statsProef' => fn() => lvStatsProef(), 'stats' => fn() => lvStatsMigrate(), 'tarieven' => fn() => lvTarievenImport($force)] as $k => $fn) {
+                 'statsProef' => fn() => lvStatsProef(), 'stats' => fn() => lvStatsMigrate(), 'tarieven' => fn() => lvTarievenImport($force),
+                 'opruimen' => function () { lvReisOpruimen(); lvWegOpruimen(); return 'ok'; }] as $k => $fn) {
         try { $out[$k] = $fn(); } catch (Throwable $e) { $out[$k] = ['error' => $e->getMessage()]; }
         $err = is_array($out[$k]) ? ($out[$k]['error'] ?? null) : null;
         if (is_string($err)) lvNotifyError($k, $err);

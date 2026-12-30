@@ -1,0 +1,68 @@
+{
+    "verkeer": [
+        {
+            "op": 41391,
+            "id": "4410c1bab4",
+            "soort": "pech",
+            "tekst": "Stilstaand voertuig",
+            "lat": 52.17165,
+            "lon": 5.42398,
+            "n": 2,
+            "mid": "31ee6ce0a042",
+            "at": 1798651211
+        },
+        {
+            "op": 42000,
+            "id": "a1ca01d60f05",
+            "tekst": "Voorwerp op de weg",
+            "gebruiker": true,
+            "mid": "a1ca01d60f05",
+            "soort": "obstakel",
+            "lat": 52.16634,
+            "lon": 5.42171,
+            "n": 2,
+            "at": 1798651211
+        },
+        {
+            "op": 70447,
+            "id": "da33e596f5",
+            "soort": "werk",
+            "tekst": "Wegwerkzaamheden",
+            "lat": 52.03403,
+            "lon": 5.13713
+        }
+    ],
+    "vertraging": 0,
+    "verkeerIn": [
+        "NL"
+    ],
+    "flits": [
+        {
+            "id": "80ef4a6499b6",
+            "soort": "flitser",
+            "op": 30000,
+            "n": 2,
+            "at": 1798651211,
+            "mid": "80ef4a6499b6"
+        },
+        {
+            "id": "r18778742",
+            "soort": "roodlicht",
+            "op": 78637
+        },
+        {
+            "id": "r17017994",
+            "soort": "traject",
+            "op": 84442,
+            "lengte": 1714,
+            "limiet": 80
+        },
+        {
+            "id": "r17018058",
+            "soort": "traject",
+            "op": 86156,
+            "lengte": 1538,
+            "limiet": 80
+        }
+    ]
+}
