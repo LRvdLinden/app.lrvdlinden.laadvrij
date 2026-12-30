@@ -374,6 +374,7 @@ throwsStatus(fn() => lvDrukte('x y'), 400, 'drukte: ongeldige id');
 ok(lvPalenBeheer()['drukte']['palen'] === 2, 'beheeroverzicht drukte');
 
 // --- gids: paalnummers, snelladers en defecte punten
+ok(lvVermogen(['max_electric_power' => null, 'max_voltage' => 1000, 'max_amperage' => 300]) === 300000 && lvVermogen(['max_electric_power' => 50000, 'max_voltage' => 1000, 'max_amperage' => 300]) === 50000 && lvVermogen([]) === 0, 'vermogen uit volt en ampère als de aanbieder het niet opgeeft');
 $con = fn($w, $st = 'IEC_62196_T2_COMBO') => ['max_electric_power' => $w, 'standard' => $st];
 $gz = tempnam($tmp, 'g'); file_put_contents($gz, gzencode(json_encode([
     ['country_code' => 'NL', 'party_id' => 'UFC', 'id' => '1', 'address' => 'Rijksweg A1', 'operator' => ['name' => 'Fastned'], 'coordinates' => ['latitude' => '52.18538', 'longitude' => '5.89106'], 'evses' => [

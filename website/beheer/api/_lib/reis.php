@@ -27,6 +27,7 @@ require_once __DIR__ . '/palen.php';
 require_once __DIR__ . '/drukte.php';
 
 const LV_SNEL_W = 50000;
+const LV_SNEL_MAX = 1500000;          // meer bestaat niet: een tikfout van de aanbieder
 const LV_ROUTE = 'https://routing.openstreetmap.de/routed-car/route/v1/driving/';
 const LV_ROUTE_DAG = 3000;            // de routeserver is van vrijwilligers: niet zwaar belasten
 const LV_STORING = ['laadt_niet', 'scherm', 'kabel', 'pas', 'geblokkeerd', 'werkt'];
@@ -54,6 +55,12 @@ function lvGidsZet(string $k, string $v): void {
 }
 function lvCode(?string $s): string { return preg_replace('/[^A-Z0-9]/', '', strtoupper((string)$s)) ?? ''; }
 
+/** Vermogen in watt. Allego, Circle K en anderen geven alleen volt en ampère door; NDW rekent het voor de kaart net zo uit. */
+function lvVermogen(array $c): int {
+    $p = (int)($c['max_electric_power'] ?? 0);
+    return $p > 0 ? $p : (int)($c['max_voltage'] ?? 0) * (int)($c['max_amperage'] ?? 0);
+}
+
 /** Leest mee met de drukte-meting. Eén keer per dag de hele gids, elke keer de snelladers en defecte punten. */
 final class LvGids {
     private array $snel = []; private array $defect = []; private bool $alles;
@@ -77,8 +84,8 @@ final class LvGids {
             if ($s === 'OUTOFORDER' || $s === 'INOPERATIVE') $def++;
             $w = 0;
             foreach (($e['connectors'] ?? []) as $c) {
-                $p = (int)($c['max_electric_power'] ?? 0);
-                if ($p < LV_SNEL_W) continue;
+                $p = lvVermogen($c);
+                if ($p < LV_SNEL_W || $p > LV_SNEL_MAX) continue;
                 $n = (string)($c['standard'] ?? '');
                 $soort = str_contains($n, 'COMBO') ? 'ccs' : (str_starts_with($n, 'CHADEMO') ? 'chademo' : '');
                 if ($soort === '') continue;
@@ -89,7 +96,7 @@ final class LvGids {
         }
         if ($def) $this->defect[$id] = $def;
         // Milence is alleen voor vrachtwagens
-        $wie = (string)($l['operator']['name'] ?? $l['owner']['name'] ?? '');
+        $wie = ($l['party_id'] ?? '') === 'CKE' ? 'Circle K' : (string)($l['operator']['name'] ?? $l['owner']['name'] ?? '');   // Circle K staat er als zijn softwareleverancier in
         $naam = lvStr($l['address'] ?? null, 80) ?? 'Laadpaal';
         if ($tot && !str_contains($wie, 'Milence')) $this->snel[] = [$id, $naam, $wie, round($lat, 5), round($lon, 5), intdiv($kw, 1000), array_map(fn($w) => intdiv($w, 1000), $st), $tot, $vrij];
         if ($codes) { $this->zetPlek->execute([$id, $naam, $lat, $lon, $wie]); foreach ($codes as $c => $_) $this->zetCode->execute([(string)$c, $id]); }
