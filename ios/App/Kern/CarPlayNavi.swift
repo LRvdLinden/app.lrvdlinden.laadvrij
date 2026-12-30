@@ -8,8 +8,11 @@ import SwiftUI
 @MainActor
 final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private let regelaar: CPInterfaceController, venster: CPWindow, sjabloon = CPMapTemplate(), kaart = RitKaartView(), rit = Rit.shared
-    private var sessie: CPNavigationSession?, rijdt = false, stap = -1, versie = -1, stroken: CPManeuver?, voorstel: UUID?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = []
-    private var fase = Rit.Fase.uit, actief = true
+    private var sessie: CPNavigationSession?, rijdt = false, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = []
+    private var fase = Rit.Fase.uit, knopstand = "", actief = true, pauze = false
+    private let mee = Meerijden.shared, melder = Melder.shared
+    /// De melding die nu in beeld staat, met een sleutel om hem te herkennen, en wat al gezien of weggetikt is.
+    private var alarm: (sleutel: String, beeld: CPNavigationAlert)?, gezien: Set<String> = []
 
     init(_ c: CPInterfaceController, _ w: CPWindow) {
         regelaar = c; venster = w; super.init()
@@ -22,39 +25,90 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     }
     func weg() { klok?.cancel(); sessie?.cancelTrip(); actief = false; venster.rootViewController = nil }
 
+    /// Hooguit twee knoppen links en twee rechts.
     private func knoppen() {
-        let palen = CPBarButton(title: "Laadpalen") { [weak self] _ in self?.toonPalen() }
-        let stop = CPBarButton(title: "Stop") { [weak self] _ in self?.rit.stop() }
-        let stem = CPBarButton(image: UIImage(systemName: rit.stil ? "speaker.slash.fill" : "speaker.wave.2.fill")!) { [weak self] _ in self?.rit.stil.toggle(); self?.knoppen() }
-        sjabloon.leadingNavigationBarButtons = rit.fase == .uit ? [palen] : [stop]
-        sjabloon.trailingNavigationBarButtons = rit.fase == .rijden ? [stem] : []
-        let heel = CPMapButton { [weak self] _ in guard let self else { return }; self.rit.overzicht.toggle(); if !self.rit.overzicht { self.kaart.terug() } }
-        heel.image = UIImage(systemName: "map"); sjabloon.mapButtons = rit.fase == .rijden ? [heel] : []
+        func knop(_ t: String, _ f: @escaping @MainActor (CarPlayNavi) -> Void) -> CPBarButton { CPBarButton(title: t) { [weak self] _ in if let self { f(self) } } }
+        func beeldknop(_ n: String, _ f: @escaping @MainActor (CarPlayNavi) -> Void) -> CPMapButton { let b = CPMapButton { [weak self] _ in if let self { f(self) } }; b.image = UIImage(systemName: n); return b }
+        let melden = knop("Melden") { $0.toonMelden() }
+        if rit.fase == .rijden {
+            sjabloon.leadingNavigationBarButtons = [knop("Stop") { $0.rit.stop() }, rit.gepauzeerd ? knop("Hervat") { $0.rit.hervat() } : knop("Pauze") { $0.rit.pauzeer() }]
+            sjabloon.trailingNavigationBarButtons = [melden]
+            sjabloon.mapButtons = [beeldknop("magnifyingglass") { $0.toonLangs() }, beeldknop(rit.stil ? "speaker.slash.fill" : "speaker.wave.2.fill") { $0.rit.stil.toggle(); $0.knoppen() },
+                                   beeldknop("map") { $0.rit.overzicht.toggle(); if !$0.rit.overzicht { $0.kaart.terug() } }]
+        } else if rit.bezig {
+            sjabloon.leadingNavigationBarButtons = [knop("Stop") { $0.rit.stop() }]; sjabloon.trailingNavigationBarButtons = []; sjabloon.mapButtons = []
+        } else {
+            sjabloon.leadingNavigationBarButtons = [knop("Bestemming") { $0.toonBestemmingen() }, knop("Laadpalen") { $0.toonPalen() }]
+            sjabloon.trailingNavigationBarButtons = mee.aan ? [knop("Stop") { $0.mee.stop() }, melden] : [knop("Meerijden") { $0.mee.start() }]
+            sjabloon.mapButtons = []
+        }
     }
 
-    // MARK: Bestemming
+    // MARK: Lijsten
 
+    private func rij(_ naam: String, _ onder: String?, _ icoon: String, _ kies: @escaping @MainActor () async -> Void) -> CPListItem {
+        let i = CPListItem(text: naam, detailText: onder, image: UIImage(systemName: icoon))
+        i.handler = { _, klaar in Task { @MainActor in await kies(); klaar() } }       // zolang het loopt toont CarPlay een draaiend wieltje
+        return i
+    }
+    private func deel(_ l: [CPListItem], _ kop: String?) -> CPListSection? { l.isEmpty ? nil : CPListSection(items: l, header: kop, sectionIndexTitle: nil) }
+    private func open(_ titel: String, _ delen: [CPListSection?], leeg: String) {
+        let t = CPListTemplate(title: titel, sections: delen.compactMap { $0 }); t.emptyViewTitleVariants = [leeg]
+        regelaar.pushTemplate(t, animated: true) { _, _ in }
+    }
+    private func terugNaarKaart() { regelaar.popToRootTemplate(animated: true) { _, _ in } }
+    private func rijd(_ p: Plek) { terugNaarKaart(); rit.begin(p) }
+
+    private func toonBestemmingen() {
+        let p = Plaatsen.shared, max = CPListTemplate.maximumItemCount
+        var vast: [CPListItem] = []
+        if let t = p.thuis { vast.append(rij("Thuis", p.thuisAdres, "house.fill") { [weak self] in self?.rijd(t) }) }
+        if let w = p.werk { vast.append(rij("Werk", p.werkAdres, "briefcase.fill") { [weak self] in self?.rijd(w) }) }
+        func rijen(_ l: [Plek], _ icoon: String, _ n: Int) -> [CPListItem] { l.prefix(Swift.max(0, n)).map { x in rij(x.naam, nil, icoon) { [weak self] in self?.rijd(x) } } }
+        let fav = rijen(p.favorieten, "star.fill", min(6, max - vast.count))
+        open("Bestemming", [deel(vast, nil), deel(fav, "Favorieten"), deel(rijen(p.recent.filter { !p.isFavoriet($0) }, "clock", max - vast.count - fav.count), "Recent")], leeg: "Nog geen bestemmingen")
+    }
     private func toonPalen() {
         Task {
             let s = Staat.shared; var l: [Paal] = []
             if let p = s.locatie.plek?.coordinate { l = ((try? await Net.rond(p.latitude, p.longitude, straal: 6000)) ?? []).filter { $0.isVrij && s.filter.past($0) } }
-            @MainActor func rij(_ naam: String, _ onder: String, _ p: Plek) -> CPListItem {
-                let i = CPListItem(text: naam, detailText: onder, image: UIImage(systemName: "bolt.fill")); i.handler = { [weak self] _, k in self?.regelaar.popToRootTemplate(animated: true) { _, _ in }; Rit.shared.begin(p); k() }; return i
+            let vast = s.favorieten.prefix(6).map { f in rij(f.naam, s.status[f.id].map { standTekst($0.vrij, $0.totaal) } ?? "Status onbekend", "bolt.fill") { [weak self] in self?.rijd(f) } }
+            let dicht = l.prefix(max(0, CPListTemplate.maximumItemCount - vast.count)).prefix(12).map { p in
+                rij(p.naam, [s.locatie.meters(p.lat, p.lon).map(afstand), standTekst(p.vrij, p.totaal), "\(p.maxKw) kW"].compactMap { $0 }.joined(separator: ", "), "bolt.fill") { [weak self] in self?.rijd(p.plek) }
             }
-            let vast = s.favorieten.prefix(6).map { rij($0.naam, s.status[$0.id].map { standTekst($0.vrij, $0.totaal) } ?? "Status onbekend", $0) }
-            let dicht = l.prefix(max(0, CPListTemplate.maximumItemCount - vast.count)).prefix(12).map { p in rij(p.naam, [s.locatie.meters(p.lat, p.lon).map(afstand), standTekst(p.vrij, p.totaal), "\(p.maxKw) kW"].compactMap { $0 }.joined(separator: ", "), p.plek) }
-            var delen: [CPListSection] = []; if !vast.isEmpty { delen.append(CPListSection(items: Array(vast), header: "Vaste palen", sectionIndexTitle: nil)) }; if !dicht.isEmpty { delen.append(CPListSection(items: Array(dicht), header: "Vrij in de buurt", sectionIndexTitle: nil)) }
-            let t = CPListTemplate(title: "Laadpalen", sections: delen); t.emptyViewTitleVariants = ["Geen vrije paal gevonden"]
-            regelaar.pushTemplate(t, animated: true) { _, _ in }
+            open("Laadpalen", [deel(Array(vast), "Vaste palen"), deel(Array(dicht), "Vrij in de buurt")], leeg: "Geen vrije paal gevonden")
         }
+    }
+    private func toonMelden() {
+        open("Wat zie je?", [deel(MeldSoort.allCases.map { s in rij(s.naam, nil, s.symbool) { [weak self] in _ = await Rit.shared.meld(s); self?.terugNaarKaart() } }, nil)], leeg: "")
+    }
+    /// Een tussenstop langs het stuk dat nog komt.
+    private func toonLangs() {
+        var stop: [CPListItem] = []
+        if let h = rit.halten.first { stop.append(rij("Volgende stop overslaan", h.plek.naam, "forward.end.fill") { [weak self] in self?.rit.slaStopOver(); self?.terugNaarKaart() }) }
+        let soorten = LangsSoort.allCases.map { s in
+            rij(s.naam, nil, s.symbool) { [weak self] in
+                let l = await Langs.zoek(s); guard let self else { return }
+                let rijen = (l ?? []).prefix(CPListTemplate.maximumItemCount).map { x in
+                    self.rij(x.plek.naam, ["over \(NaviTekst.afstand(x.over))", x.extra].filter { !$0.isEmpty }.joined(separator: ", "), s.symbool) { [weak self] in self?.terugNaarKaart(); self?.rit.voegStopToe(x.plek) }
+                }
+                self.open(s.naam, [self.deel(Array(rijen), nil)], leeg: l == nil ? "Zoeken lukt nu niet" : "Niets gevonden langs je route")
+            }
+        }
+        open("Langs de route", [deel(stop, nil), deel(soorten, nil)], leeg: "")
     }
 
     // MARK: Volgen
 
     private func ververs() {
         guard actief else { return }
-        if fase != rit.fase { let oud = fase; fase = rit.fase; knoppen(); wissel(oud) }
+        let k = "\(rit.fase)\(rit.gepauzeerd)\(rit.stil)\(mee.aan)"
+        if k != knopstand { knopstand = k; knoppen() }
+        if fase != rit.fase { let oud = fase; fase = rit.fase; wissel(oud) }
+        alarmen()
         guard rit.fase == .rijden, let route = rit.route else { return }
+        if rit.gepauzeerd { if !pauze { pauze = true; sessie?.pauseTrip(for: .proceedToRoute, description: "Gepauzeerd") }; return }
+        if pauze { pauze = false; sessie?.cancelTrip(); sessie = nil }      // na een pauze begint CarPlay met een nieuwe sessie
         if versie != rit.versie { versie = rit.versie; stap = -1 }
         if sessie == nil { begin() }
         guard let sessie, let s = rit.huidig else { return }
@@ -67,8 +121,6 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         }
         if let m = manoeuvres.first { sessie.updateEstimates(CPTravelEstimates(distanceRemaining: maat(rit.totStap), timeRemaining: rit.snelheid > 5 ? rit.totStap / (rit.snelheid / 3.6) : 0), for: m) }
         sjabloon.update(CPTravelEstimates(distanceRemaining: maat(rit.restMeters), timeRemaining: Double(rit.restSeconden)), for: sessie.trip, with: rit.vertraagd ? .orange : .green)
-        if let v = rit.voorstel, v.id != voorstel { voorstel = v.id; toon(v) }
-        if rit.voorstel == nil, voorstel != nil { voorstel = nil; sjabloon.dismissNavigationAlert(animated: true) { _ in } }
     }
     private func maat(_ m: Double) -> Measurement<UnitLength> { m >= 950 ? .init(value: (m / 100).rounded() / 10, unit: .kilometers) : .init(value: (m / 10).rounded() * 10, unit: .meters) }
     private func beeld(_ v: some View) -> UIImage { let r = ImageRenderer(content: v); r.scale = 3; return r.uiImage ?? UIImage() }
@@ -76,27 +128,80 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private func reis() -> CPTrip? {
         guard let d = rit.doel, !rit.routes.isEmpty else { return nil }
         let van = MKMapItem(placemark: MKPlacemark(coordinate: rit.plek ?? .init())), naar = MKMapItem(placemark: MKPlacemark(coordinate: .init(latitude: d.lat, longitude: d.lon))); naar.name = d.naam
-        let k = rit.routes.enumerated().map { i, r in let c = CPRouteChoice(summaryVariants: [r.via.isEmpty ? "Route \(i + 1)" : "Via \(r.via)"], additionalInformationVariants: [r.vertraging >= 60 ? "\(r.vertraging / 60) min file" : "Geen files"], selectionSummaryVariants: [NaviScherm.duur(r.totaal)]); c.userInfo = i; return c }
+        let k = rit.routes.enumerated().map { i, r in let c = CPRouteChoice(summaryVariants: [r.via.isEmpty ? "Route \(i + 1)" : "Via \(r.via)"], additionalInformationVariants: [kenmerk(r)], selectionSummaryVariants: [NaviScherm.duur(r.totaal)]); c.userInfo = i; return c }
         return CPTrip(origin: van, destination: naar, routeChoices: k)
+    }
+    private func kenmerk(_ r: NaviRoute) -> String {
+        let l = [r.kenmerk, r.vertraging >= 60 ? "\(r.vertraging / 60) min file" : "geen files", r.tol ? "bevat tol" : "", r.veer ? "met veerpont" : ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        return l.prefix(1).uppercased() + l.dropFirst()
     }
     private func wissel(_ oud: Rit.Fase) {
         switch fase {
         case .kiezen: if let t = reis() { sjabloon.showTripPreviews([t], selectedTrip: t, textConfiguration: CPTripPreviewTextConfiguration(startButtonTitle: "Start", additionalRoutesButtonTitle: "Andere routes", overviewButtonTitle: "Overzicht")); if let r = rit.route { sjabloon.updateEstimates(CPTravelEstimates(distanceRemaining: maat(Double(r.m)), timeRemaining: Double(r.totaal)), for: t) } }
         case .rijden: sjabloon.hideTripPreviews(); begin()
-        case .er: sessie?.finishTrip(); sessie = nil; melding("Je bent er")
+        case .er: sessie?.finishTrip(); sessie = nil; melding("Je bent er", parkeren: rit.vervoer == .auto && !rit.geparkeerd)
         case .fout(let t): melding(t)
-        case .uit: sjabloon.hideTripPreviews(); if oud != .er { sessie?.cancelTrip() }; sessie = nil; stap = -1
+        case .uit: pauze = false; sjabloon.hideTripPreviews(); if oud != .er { sessie?.cancelTrip() }; sessie = nil; stap = -1
         case .zoeken: break
         }
     }
     private func begin() { guard sessie == nil, let t = reis() else { return }; stap = -1; sessie = sjabloon.startNavigationSession(for: t) }
-    private func melding(_ t: String) {
+    private func melding(_ t: String, parkeren: Bool = false) {
         guard regelaar.presentedTemplate == nil else { return }
-        regelaar.presentTemplate(CPAlertTemplate(titleVariants: [t], actions: [CPAlertAction(title: "Oké", style: .default) { [weak self] _ in self?.regelaar.dismissTemplate(animated: true) { _, _ in }; self?.rit.stop() }]), animated: true) { _, _ in }
+        func klaar(_ titel: String, _ f: @escaping @MainActor () -> Void) -> CPAlertAction { CPAlertAction(title: titel, style: .default) { [weak self] _ in f(); self?.regelaar.dismissTemplate(animated: true) { _, _ in }; self?.rit.stop() } }
+        let knoppen = (parkeren ? [klaar("Onthoud waar ik sta") { Rit.shared.parkeer() }] : []) + [klaar("Oké") {}]
+        regelaar.presentTemplate(CPAlertTemplate(titleVariants: [t], actions: knoppen), animated: true) { _, _ in }
     }
-    private func toon(_ v: Rit.Voorstel) {
-        let ja = CPAlertAction(title: v.ja, style: .default) { [weak self] _ in self?.rit.neemVoorstel() }, nee = CPAlertAction(title: "Blijf", style: .cancel) { [weak self] _ in self?.rit.wijsAf() }
-        sjabloon.present(navigationAlert: CPNavigationAlert(titleVariants: [v.kop], subtitleVariants: [v.tekst], image: UIImage(systemName: v.soort == .vol ? "bolt.slash.fill" : "arrow.triangle.branch"), primaryAction: ja, secondaryAction: nee, duration: 20), animated: true)
+
+    // MARK: Waarschuwingen
+
+    /// Er past er één tegelijk in beeld. Een vraag gaat voor een waarschuwing; het gemiddelde van een trajectcontrole vult de rest van de tijd.
+    private func alarmen() {
+        if melder.bericht == nil { gezien = gezien.filter { !$0.hasPrefix("bericht") } }
+        let nieuw = wens()
+        if let nieuw, nieuw.sleutel == alarm?.sleutel {
+            if nieuw.sleutel.hasPrefix("traject"), let a = alarm?.beeld, a.titleVariants != [nieuw.kop] || a.subtitleVariants != [nieuw.tekst] { a.updateTitleVariants([nieuw.kop], subtitleVariants: [nieuw.tekst]) }
+            return
+        }
+        guard nieuw != nil || alarm != nil else { return }
+        let stond = alarm != nil
+        let beeld = nieuw.map { n in CPNavigationAlert(titleVariants: [n.kop], subtitleVariants: [n.tekst], image: UIImage(systemName: n.icoon), primaryAction: n.ja, secondaryAction: n.nee, duration: n.duur) }
+        alarm = nieuw.flatMap { n in beeld.map { (n.sleutel, $0) } }
+        guard stond else { if let beeld { sjabloon.present(navigationAlert: beeld, animated: true) }; return }
+        sjabloon.dismissNavigationAlert(animated: false) { _ in Task { @MainActor [weak self] in if let self, let beeld, self.alarm?.beeld === beeld { self.sjabloon.present(navigationAlert: beeld, animated: true) } } }
+    }
+    private struct Wens { let sleutel, kop, tekst, icoon: String; let ja: CPAlertAction; var nee: CPAlertAction?; var duur: TimeInterval = 8 }
+    private func wens() -> Wens? {
+        func knop(_ t: String, _ stijl: CPAlertAction.Style = .default, _ f: @escaping @MainActor () -> Void = {}) -> CPAlertAction { CPAlertAction(title: t, style: stijl) { _ in f() } }
+        func nieuw(_ s: String) -> Bool { !gezien.contains(s) }
+        if let v = rit.voorstel, nieuw("voorstel\(v.id)") {
+            return Wens(sleutel: "voorstel\(v.id)", kop: v.kop, tekst: v.tekst, icoon: v.soort == .sneller ? "arrow.triangle.branch" : v.soort == .vol ? "bolt.slash.fill" : "bolt.fill", ja: knop(v.ja) { Rit.shared.neemVoorstel() }, nee: knop("Blijf", .cancel) { Rit.shared.wijsAf() }, duur: 20)
+        }
+        if let v = melder.vraag, nieuw("vraag\(v.id)") {
+            return Wens(sleutel: "vraag\(v.id)", kop: "Is dit er nog?", tekst: v.tekst, icoon: NaviTekst.symbool(v.soort), ja: knop("Ja") { Melder.shared.antwoord(true) }, nee: knop("Nee", .cancel) { Melder.shared.antwoord(false) })
+        }
+        if let b = melder.bericht, nieuw("bericht\(b)") { return Wens(sleutel: "bericht\(b)", kop: b, tekst: "", icoon: "checkmark.bubble.fill", ja: knop("Oké"), duur: 5) }
+        if rit.gepauzeerd { return nil }
+        if rit.fase == .rijden, let f = rit.flits, nieuw("flits\(f.id)") {
+            let d = Double(f.op) - rit.op
+            if d < 600 || alarm?.sleutel == "flits\(f.id)" { return flitsWens(f.id, f.soort, f.limiet, d) }
+        }
+        let rijdt = rit.fase == .rijden, x = rijdt ? rit.straks : mee.aan ? mee.straks : nil, kmu = rijdt ? rit.snelheid : mee.snelheid
+        if let x, nieuw("flits\(x.id)"), nieuw("weg\(x.id)") {
+            let d = Double(x.op) - (rijdt ? rit.op : 0)
+            if NaviTekst.isFlits(x.soort) { if d < 600 { return flitsWens(x.id, x.soort, x.limiet, d) } }
+            else if x.soort != "werk", d > 0, d < max(600, kmu * 15) || alarm?.sleutel == "weg\(x.id)" {
+                return Wens(sleutel: "weg\(x.id)", kop: NaviTekst.melding(x), tekst: x.soort == "hulpdienst" ? "" : "Over \(NaviTekst.afstand(d))", icoon: NaviTekst.symbool(x.soort), ja: knop("Oké"))
+            }
+        }
+        if let t = rijdt ? rit.traject : mee.traject, nieuw("traject\(t.id)") {
+            return Wens(sleutel: "traject\(t.id)", kop: t.gemiddeld.map { "Gemiddeld \($0) km/u" } ?? "Trajectcontrole", tekst: [t.limiet.map { t.teHard ? "Te hard, maximaal \($0)" : "Maximaal \($0)" }, "nog \(NaviTekst.afstand(t.rest))"].compactMap { $0 }.joined(separator: ", "),
+                        icoon: NaviTekst.symbool("traject"), ja: knop("Sluit"), duur: 0)      // 0: blijft staan tot het traject voorbij is
+        }
+        return nil
+    }
+    private func flitsWens(_ id: String, _ soort: String, _ limiet: Int?, _ d: Double) -> Wens {
+        Wens(sleutel: "flits\(id)", kop: NaviTekst.standaard(soort), tekst: ["Over \(NaviTekst.afstand(d))", limiet.map { "maximaal \($0)" }].compactMap { $0 }.joined(separator: ", "), icoon: NaviTekst.symbool(soort), ja: CPAlertAction(title: "Oké", style: .default) { _ in })
     }
 
     // MARK: CPMapTemplateDelegate
@@ -104,6 +209,9 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     nonisolated func mapTemplate(_ t: CPMapTemplate, selectedPreviewFor trip: CPTrip, using r: CPRouteChoice) { let i = r.userInfo as? Int ?? 0; Task { @MainActor in Rit.shared.keuze = i } }
     nonisolated func mapTemplate(_ t: CPMapTemplate, startedTrip trip: CPTrip, using r: CPRouteChoice) { let i = r.userInfo as? Int ?? 0; Task { @MainActor in Rit.shared.keuze = i; Rit.shared.start() } }
     nonisolated func mapTemplateDidCancelNavigation(_ t: CPMapTemplate) { Task { @MainActor in Rit.shared.stop() } }
+    /// Zelf vervangen we `alarm` eerst; staat hij er nog, dan tikte de bestuurder hem weg of was de tijd om.
+    nonisolated func mapTemplate(_ t: CPMapTemplate, didDismiss a: CPNavigationAlert, dismissalContext c: CPNavigationAlert.DismissalContext) { Task { @MainActor in if let x = self.alarm, x.beeld === a { self.gezien.insert(x.sleutel); self.alarm = nil } } }
+    nonisolated func mapTemplate(_ t: CPMapTemplate, shouldShowNotificationFor a: CPNavigationAlert) -> Bool { true }
     nonisolated func mapTemplate(_ t: CPMapTemplate, displayStyleFor m: CPManeuver) -> CPManeuverDisplayStyle { MainActor.assumeIsolated { m === stroken ? .symbolOnly : [] } }
     nonisolated func mapTemplate(_ t: CPMapTemplate, shouldShowNotificationFor m: CPManeuver) -> Bool { true }
 }

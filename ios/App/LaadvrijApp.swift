@@ -5,6 +5,7 @@ struct LaadvrijApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
     @State private var staat = Staat.shared
+    init() { SnelStart.start() }
 
     var body: some Scene {
         WindowGroup {
