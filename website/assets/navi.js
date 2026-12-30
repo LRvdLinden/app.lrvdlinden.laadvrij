@@ -87,7 +87,7 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     d.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (e) { e[1].length > 2 ? huis(e[1]) : boom(e[1], e[0]); });
     // waas bij de horizon
     var w = c.createLinearGradient(0, hor - 2, 0, hor + H * .2); w.addColorStop(0, "rgba(241,236,252,1)"); w.addColorStop(1, "rgba(241,236,252,0)"); c.fillStyle = w; c.fillRect(0, hor - 2, B, H * .2 + 2);
-    paal(klaar, t);
+    pech(op, t); vlag(klaar, t); paal(klaar, t);
     if (nieuwRoute < 1 || wissel > 0) bord(plek(oud, LO, FILE[0] + 26), 1 - Math.max(0, nieuwRoute - .6) * 2.5);
     auto(plek(nieuw, LN, op));
   }
@@ -107,6 +107,19 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
   function paal(klaar, t) { var x = DOEL[0] + 8, y = DOEL[1] + 6, p = punt(x, y, 0), q = punt(x, y, 7.5); if (!p || !q || zie(x, y, 0)[2] > 330) return; var h = Math.max(30, Math.min(H * .34, p[1] - q[1])), b = h * .46, l = p[0] - b / 2, o = p[1] - h;
     if (klaar > 0) for (var i = 0; i < 2; i++) { var g = (t / 1600 + i / 2) % 1; c.globalAlpha = (1 - g) * .8 * klaar; c.beginPath(); c.ellipse(p[0], p[1], b * (.6 + g * 1.9), b * (.6 + g * 1.9) * .42, 0, 0, 7); c.strokeStyle = "#5B2CC9"; c.lineWidth = b * .1; c.stroke(); } c.globalAlpha = 1;
     c.fillStyle = "#1C1533"; c.beginPath(); c.roundRect(l, o, b, h, b * .26); c.fill(); c.fillStyle = "#CDF24E"; c.beginPath(); c.roundRect(l + b * .18, o + h * .09, b * .64, h * .06, h * .03); c.fill(); rond([p[0], o + h * .4], b * .3, "#CDF24E"); rond([p[0], o + h * .4], b * .13, "#1C1533"); }
+  // stilstaande auto in de berm, met knipperende alarmlichten en het bordje van de melding
+  var PECH = [10.4, 96, 0], PECHOP = 196;
+  function pech(op, t) { if (op > PECHOP + 30) return; doos3(PECH, 2, 4.4, 1.5, "#1C1533"); var aan = t % 900 < 520; if (aan) [-.8, .8].forEach(function (z) { var p = punt(PECH[0] + z, PECH[1] - 2.2, .9); if (p) rond(p, Math.max(1.6, .42 * p[2]), "#FF9A4D"); });
+    var q = punt(PECH[0], PECH[1], 7.5); if (!q) return; var r = Math.max(14, Math.min(28, 6 * q[2])), g = punt(PECH[0], PECH[1], 1.5); c.strokeStyle = "#1C1533"; c.lineWidth = r * .14; if (g) { c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(q[0], q[1]); c.stroke(); }
+    rond(q, r * 1.14, "#fff"); rond(q, r, "#5B2CC9"); c.fillStyle = "#fff"; c.beginPath(); c.roundRect(q[0] - r * .56, q[1] - r * .08, r * 1.12, r * .4, r * .12); c.roundRect(q[0] - r * .34, q[1] - r * .42, r * .68, r * .44, r * .14); c.fill(); rond([q[0] - r * .32, q[1] + r * .36], r * .15, "#CDF24E"); rond([q[0] + r * .32, q[1] + r * .36], r * .15, "#CDF24E"); }
+  // finishvlag naast de paal: inkt en wit geblokt, limoen stok; bij aankomst gaat hij omhoog
+  function vlag(klaar, t) { var x = DOEL[0] + 13, y = DOEL[1] + 9, p = punt(x, y, 0), q = punt(x, y, 7.5); if (!p || !q || zie(x, y, 0)[2] > 330) return;
+    var u = klaar > 0 ? Math.min(1, Math.max(0, (t - RIJ + 250) / 700)) : 0, op_ = 1 + 1.7 * Math.pow(u - 1, 3) + .7 * Math.pow(u - 1, 2), h = Math.max(30, Math.min(H * .34, p[1] - q[1])) * (1.35 + .75 * (u ? op_ : 0)), d = Math.max(3, h * .045), b = Math.min(h * .62, Math.max(24, B - p[0] - 12)), v = h * .4, K = 6, R = 4;
+    var golf = function (i) { return Math.sin(i * .95 - t / 240) * h * .028 * (i / K + .15) + i * h * .004; }, X = function (i) { return p[0] + d * .5 + b * i / K; }, Y = function (i, j) { return p[1] - h + h * .03 + v * j / R + golf(i); };
+    c.lineCap = "round"; c.strokeStyle = "#1C1533"; c.lineWidth = d * 1.9; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], p[1] - h); c.stroke();
+    c.beginPath(); for (var i = 0; i <= K; i++) c.lineTo(X(i), Y(i, 0)); for (i = K; i >= 0; i--) c.lineTo(X(i), Y(i, R)); c.closePath(); c.fillStyle = "#fff"; c.fill(); c.lineJoin = "round"; c.lineWidth = Math.max(1.5, d * .45); c.stroke();
+    c.fillStyle = "#1C1533"; for (i = 0; i < K; i++) for (var j = 0; j < R; j++) if ((i + j) % 2 === 0) { c.beginPath(); c.moveTo(X(i), Y(i, j)); c.lineTo(X(i + 1), Y(i + 1, j)); c.lineTo(X(i + 1), Y(i + 1, j + 1)); c.lineTo(X(i), Y(i, j + 1)); c.closePath(); c.fill(); }
+    c.strokeStyle = "#CDF24E"; c.lineWidth = d; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0], p[1] - h); c.stroke(); c.lineCap = "butt"; }
   function auto(q) { var s = Math.sin(q[2]), k = Math.cos(q[2]), v = function (a, e, z) { return [q[0] + k * a + s * e, q[1] - s * a + k * e, z]; }, g = Math.max(1, cam.h / 34);
     var vorm = function (m, z) { m *= g; return [v(0, 4.4 * m, z), v(3 * m, -3.6 * m, z), v(0, -2 * m, z), v(-3 * m, -3.6 * m, z)]; };
     c.save(); c.filter = "none"; vlak(vorm(1.5, .02), "rgba(28,21,51,.16)"); vlak(vorm(1.34, .3), "#FFFFFF"); vlak(vorm(1.04, .5), "#1C1533"); vlak(vorm(.5, .6), "#CDF24E"); c.restore(); }
@@ -131,7 +144,7 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     var fase = er ? "er" : op < AF + 8 ? "afrit" : op < SPLITS + 6 ? (n > .5 ? "links" : "door") : "doel";
     if (laatst.fase !== fase) { laatst.fase = fase; doos.dataset.fase = fase; $(".rs-kop").textContent = { afrit: "Neem afslag 8", door: "Blijf op deze weg", links: "Sla linksaf", doel: "Je bestemming", er: "Lindelaan 12" }[fase]; $(".rs-sub").textContent = { afrit: "Amersfoort", door: "Stationsweg", links: "Lindelaan", doel: "Lindelaan 12", er: "2 van 4 plekken vrij" }[fase]; }
     tekst(".rs-af", er ? "Je bent er" : af(fase === "afrit" ? AF - op : fase === "door" ? SPLITS + 232 - op : fase === "links" ? SPLITS - op : EIND - op));
-    klas("omweg", op > HERZIEN && her < .12); klas("gekozen", her > -.25 && her < .12); klas("filepil", op > HERZIEN - 30 && op <= HERZIEN);
+    klas("omweg", op > HERZIEN && her < .12); klas("gekozen", her > -.25 && her < .12); var gemeld = op > 12 && op < PECHOP; if (gemeld || op > PECHOP + 60) { tekst(".rs-pil span", gemeld ? "Stilstaande auto, gemeld door 3 rijders" : "File over 300 m"); klas("gemeld", gemeld); } klas("filepil", gemeld || op > HERZIEN - 30 && op <= HERZIEN);
     tekst(".rs-kmu", String(t >= RIJ ? 0 : Math.round(kmu(op)))); tekst(".rs-max", op < AF + 60 ? "100" : "50");
     var rest = Math.max(0, EIND - op); tekst(".rs-tijd", er ? "Klaar om te laden" : "18:" + (n > .5 ? "24" : "28")); tekst(".rs-rest", er ? "11 kW, € 0,37 per kWh" : (n > .5 ? Math.max(1, Math.round(rest / 110)) : Math.max(1, Math.round(rest / 110)) + 4) + " min, " + (rest / 100).toFixed(1).replace(".", ",") + " km");
   }
