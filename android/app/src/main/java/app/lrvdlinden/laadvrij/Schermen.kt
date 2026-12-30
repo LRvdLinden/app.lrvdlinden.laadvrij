@@ -207,7 +207,7 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
     Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.DirectionsCar, s.auto?.titel ?: "Kies je auto", s.auto?.let { "${getal(it.kWh)} kWh, ongeveer ${it.bereik.toInt()} km bereik" } ?: "Voor laadtijden en de routeplanner") { auto = true } }
     if (auto) AutoBlad(staat, s) { auto = false }
     Groot("Navigatie", maat = 22)
-    Vlak { Schakel("Zelf omrijden bij file", "Als een andere route minstens 3 minuten scheelt", staat.rit.omrijden) { staat.rit.wisselOmrijden() } }
+    Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.Navigation, "Navigatie", "Jouw icoon, routes, stem en waarschuwingen") { staat.naviPagina = true } }
     Groot("Weergave", maat = 22)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { listOf("system" to "Automatisch", "light" to "Licht", "dark" to "Donker").forEach { (w, t) -> Pil(t, s.weergave == w, Modifier.weight(1f)) { staat.opslag.wijzig { it.copy(weergave = w) } } } }
     Groot("Over Laadvrij", maat = 22)
@@ -224,7 +224,7 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
         Box(Modifier.size(64.dp).clip(RoundedCornerShape(15.dp)).background(Paars)) { Image(androidx.compose.ui.res.painterResource(R.drawable.ic_voor), null, Modifier.fillMaxSize().scale96()) }
         Spacer(Modifier.height(5.dp)); Klein("Versie: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})"); Klein("© ${Year.now().value} Laadvrij")
     }
-    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Zet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nRekent de paal een prijs per minuut, dan staat het bedrag erbij.\n\nIn de widget kies je nu zelf welke paal of groep je ziet. Houd de widget ingedrukt en tik op het potlood of tandwiel.", Modifier.verticalScroll(rememberScrollState())) })
+    if (nieuw) AlertDialog({ nieuw = false }, { TextButton({ nieuw = false }) { Text("Sluiten") } }, title = { Groot("Wat is nieuw", maat = 26) }, containerColor = K.vlak, text = { Text("Navigeren kan nu veel meer. Kies uit drie routes, voeg stops toe, pauzeer je rit en stel je vertrek in. Vermijd tol, snelwegen of veerponten.\n\nMeld onderweg files, ongevallen en flitsers, en zie wat anderen melden. Meerijden waarschuwt je ook zonder route.\n\nKies je eigen icoon bij Instellingen, Navigatie. Bij aankomst onthouden we waar je auto staat.\n\nZet de palen in je straat samen in een groep. Je krijgt één melding zodra er ergens een plek vrijkomt.\n\nWisselt de prijs in de loop van de dag? Dan zie je per uur wat je betaalt en wanneer het goedkoper wordt.\n\nRekent de paal een prijs per minuut, dan staat het bedrag erbij.\n\nIn de widget kies je nu zelf welke paal of groep je ziet. Houd de widget ingedrukt en tik op het potlood of tandwiel.", Modifier.verticalScroll(rememberScrollState())) })
 }
 private fun Modifier.scale96() = this.then(androidx.compose.ui.Modifier.requiredSize(96.dp))
 

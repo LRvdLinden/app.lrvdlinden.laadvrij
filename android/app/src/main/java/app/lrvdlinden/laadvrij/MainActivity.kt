@@ -83,8 +83,25 @@ class MainActivity : ComponentActivity() {
             Box(Modifier.fillMaxSize().haze(waas).background(K.grond)) { when (staat.tab) { 0 -> MijnPaal(staat, s); 1 -> KaartScherm(staat, s, kaart); TAB_REIS -> ReisScherm(staat, s, routeKaart); 3 -> MeldingenScherm(staat, s); else -> InstellingenScherm(staat, s) } }
             Balk(staat.tab, waas, Modifier.align(Alignment.BottomCenter)) { staat.tab = it }
             if (staat.rit.bezig) { if (ritKaart != null) RitScherm(staat, s, ritKaart) else RitScherm(staat, s) }
+            NaviLagen(staat)
         }
     }
+}
+
+/** Wat bij navigatie boven elk scherm kan komen: instellingen, bestemming kiezen, melden en vragen. */
+@Composable fun BoxScope.NaviLagen(staat: Staat) { val rit = staat.rit; val navi = staat.navi
+    if (staat.naviPagina) NaviPagina(staat) { staat.naviPagina = false }
+    if (staat.naviZoek) NaviZoek(staat) { staat.naviZoek = false }
+    staat.eigen?.let { w -> EigenPlekBlad(staat, w) { staat.eigen = null } }
+    if (staat.meldt) Blad({ staat.meldt = false }) { MeldInhoud { staat.meldt = false; rit.meld(it) } }
+    if (!rit.bezig || staat.naviPagina) rit.bericht?.let { Bericht(it, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp, 0.dp, 20.dp, BALK_HOOGTE + 8.dp)) }
+    staat.wacht?.let { o -> androidx.compose.material3.AlertDialog({ staat.wacht = null }, { androidx.compose.material3.TextButton({ staat.voer(o) }) { Text("Stop en ga verder", fontWeight = FontWeight.Bold) } }, dismissButton = { androidx.compose.material3.TextButton({ staat.wacht = null }) { Text("Blijf rijden") } },
+        title = { Groot("Je bent al onderweg", maat = 24) }, text = { Text("Je rijdt naar ${rit.doel?.naam.orEmpty()}. Wil je die rit stoppen?") }, containerColor = K.vlak) }
+    var bewaard by remember { mutableStateOf(navi.rit) }
+    bewaard?.takeIf { !rit.bezig }?.let { b -> val weg = { bewaard = null; navi.bewaarRit(null) }
+        if (!b.geldig(System.currentTimeMillis())) SideEffect { weg() }
+        else androidx.compose.material3.AlertDialog(weg, { androidx.compose.material3.TextButton({ bewaard = null; rit.verder(b) }) { Text("Verder", fontWeight = FontWeight.Bold) } }, dismissButton = { androidx.compose.material3.TextButton(weg) { Text("Nee") } },
+            title = { Groot("Verder met je rit naar ${b.doel.naam}?", maat = 24) }, text = if (b.via.isEmpty()) null else ({ Text("Met ${b.via.size} ${if (b.via.size == 1) "stop" else "stops"} onderweg.") }), containerColor = K.vlak) }
 }
 
 const val TAB_REIS = 2

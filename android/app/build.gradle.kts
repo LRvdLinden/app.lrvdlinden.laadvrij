@@ -12,7 +12,7 @@ val versie = Properties().apply { rootProject.file("version.properties").inputSt
 
 android {
     namespace = "app.lrvdlinden.laadvrij"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "app.lrvdlinden.laadvrij"
         minSdk = 26

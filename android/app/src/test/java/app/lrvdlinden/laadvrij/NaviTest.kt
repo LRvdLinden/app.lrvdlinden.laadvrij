@@ -19,7 +19,7 @@ class NaviTest {
             val kmu = if (m in 5500.0..42500.0) 100.0 else 45.0; m += kmu / 3.6; val p = s.plek(m); val q = s.plek(m + 10)
             v.gps(p.lat + gek.nextDouble(-8.0, 8.0) / 111_000, p.lon + gek.nextDouble(-8.0, 8.0) / 68_000, kmu / 3.6, koersVan(p, q), 8.0, true)
             assertEquals("plek", minOf(m, s.lengte), v.op, 40.0); assertTrue(v.restSeconden <= rest + 25); rest = v.restSeconden
-            v.zeggen.forEach { gezegd += v.op.toInt() to it }; v.zeggen.clear()
+            (v.zeggen + v.waarschuwen).forEach { gezegd += v.op.toInt() to it }; v.zeggen.clear(); v.waarschuwen.clear()
         }
         gezegd.forEach { println("${it.first} ${it.second}") }
         assertTrue(v.er); assertEquals(0, v.ernaast)

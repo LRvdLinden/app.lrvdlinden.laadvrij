@@ -82,19 +82,38 @@ object Net {
         }
     }
 
+    /** Zoekt straten (weg) of adressen bij PDOK. Filters gaan als losse voorwaarden mee; aanhalingstekens in een naam horen daar niet in. */
+    suspend fun pdok(q: String, type: String, vararg filters: String): List<Treffer> = withContext(Dispatchers.IO) {
+        val u = StringBuilder("https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?rows=50&fl=weergavenaam,straatnaam,huis_nlt,woonplaatsnaam,centroide_ll"); (listOf("type:$type") + filters).forEach { u.append("&fq=").append(URLEncoder.encode(it, "UTF-8")) }
+        leesTreffers(vraag(u.append("&q=").append(URLEncoder.encode(q, "UTF-8")).toString()))
+    }
+    fun leesTreffers(j: String): List<Treffer> { val l = JSONObject(j).getJSONObject("response").getJSONArray("docs")
+        return (0 until l.length()).map(l::getJSONObject).mapNotNull { d -> val m = Regex("""POINT\(([\d.]+) ([\d.]+)\)""").find(d.optString("centroide_ll")) ?: return@mapNotNull null; Treffer(d.optString("straatnaam"), d.optString("huis_nlt"), d.optString("woonplaatsnaam"), d.optString("weergavenaam"), m.groupValues[2].toDouble(), m.groupValues[1].toDouble()) } }
+
     suspend fun snelladers(): List<Snellader> = withContext(Dispatchers.IO) { leesSnelladers(vraag("$API/snelladers")) }
     suspend fun routes(van: Adres, naar: Adres): List<Weg> = withContext(Dispatchers.IO) {
         fun p(a: Adres) = String.format(Locale.ROOT, "%.3f,%.3f", a.lat, a.lon)      // op 100 meter: genoeg voor de planner
         leesRoutes(vraag("$API/route?van=${p(van)}&naar=${p(naar)}"))
     }
     private fun plek(p: Punt) = JSONArray(listOf(p.lat, p.lon))
-    suspend fun navi(van: Punt, naar: Punt, koers: Int?, via: List<Punt>): NaviAntwoord = withContext(Dispatchers.IO) {
-        leesNavi(vraag("$API/navi", JSONObject().put("van", plek(van)).put("naar", plek(naar)).put("via", JSONArray(via.map(::plek))).apply { if (koers != null) put("koers", koers) }.toString(), 40_000)).also { if (it.routes.isEmpty()) throw IOException("leeg") }
+    /** Vraag aan de navigatieserver, versie 2. Een oudere server kent de velden niet en slaat ze over. */
+    fun naviVraag(van: Punt, naar: Punt, koers: Int?, via: List<Via>, modus: String, k: NaviKeuzes, ook: Set<String>, install: String, oud: Boolean = false): JSONObject = JSONObject().put("v", 2).put("van", plek(van)).put("naar", plek(naar)).apply { if (koers != null) put("koers", koers) }
+        .put("via", JSONArray(via.take(MAX_VIA).map { x -> plek(Punt(x.lat, x.lon)).let { p -> if (oud) p else JSONObject().put("p", p).put("soort", if (x.laad != null) "laad" else "stop").put("naam", x.naam.take(80)) } }))
+        .put("vermijd", JSONArray((k.vermijd + ook).distinct())).put("modus", modus).put("rustig", k.rustig).put("flits", k.flits && modus == "auto").put("install", install)
+    suspend fun navi(van: Punt, naar: Punt, koers: Int?, via: List<Via>, modus: String, k: NaviKeuzes, ook: Set<String>, install: String): NaviAntwoord = withContext(Dispatchers.IO) {
+        fun haal(oud: Boolean) = leesNavi(vraag("$API/navi", naviVraag(van, naar, koers, via, modus, k, ook, install, oud).toString(), 40_000))
+        // een oudere server wil tussenstops als kale coördinaten
+        (try { haal(false) } catch (e: ServerFout) { if (via.isEmpty() || e.code != 400) throw e; haal(true) }).also { if (it.routes.isEmpty()) throw IOException("leeg") }
     }
-    suspend fun naviVerkeer(lijn: List<Punt>, wegen: List<String>, landen: List<String>, bij: Int): Pair<List<NaviMelding>, List<String>> = withContext(Dispatchers.IO) {
-        val o = JSONObject(vraag("$API/navi/verkeer", JSONObject().put("lijn", vercijfer(lijn)).put("wegen", JSONArray(wegen)).put("landen", JSONArray(landen)).toString(), 30_000))
-        leesMeldingen(o.optJSONArray("verkeer"), bij) to (o.optJSONArray("verkeerIn")?.let { a -> (0 until a.length()).map(a::getString) } ?: emptyList())
+    suspend fun naviVerkeer(lijn: List<Punt>, wegen: List<String>, landen: List<String>, bij: Int, flits: Boolean, install: String): NaviStand = withContext(Dispatchers.IO) {
+        leesStand(vraag("$API/navi/verkeer", JSONObject().put("v", 2).put("lijn", vercijfer(lijn)).put("wegen", JSONArray(wegen)).put("landen", JSONArray(landen)).put("flits", flits).put("install", install).toString(), 30_000), bij)
     }
+    suspend fun rond(p: Punt, koers: Int?, flits: Boolean, install: String): Rondom = withContext(Dispatchers.IO) { leesRond(vraag("$API/navi/rond", JSONObject().put("v", 2).put("lat", p.lat).put("lon", p.lon).put("straal", 15_000).put("flits", flits).put("install", install).apply { if (koers != null) put("koers", koers) }.toString(), 20_000)) }
+    /** Geeft het nummer van de melding terug. Alleen soort, plek en richting gaan mee. */
+    suspend fun melding(soort: String, p: Punt, koers: Int?, install: String): String = withContext(Dispatchers.IO) { JSONObject(vraag("$API/navi/melding", JSONObject().put("soort", soort).put("lat", p.lat).put("lon", p.lon).put("install", install).apply { if (koers != null) put("koers", koers) }.toString())).optString("mid") }
+    suspend fun stem(mid: String, ja: Boolean, install: String) { withContext(Dispatchers.IO) { vraag("$API/navi/melding/stem", JSONObject().put("mid", mid).put("ja", ja).put("install", install).toString()) } }
+    suspend fun garages(p: Punt): List<Garage> = withContext(Dispatchers.IO) { leesGarages(vraag("$API/parkeren", JSONObject().put("lat", p.lat).put("lon", p.lon).put("straal", 1500).toString())) }
+    suspend fun langs(lijn: List<Punt>, soort: String): List<LangsPlek> = withContext(Dispatchers.IO) { leesLangs(vraag("$API/navi/langs", JSONObject().put("lijn", vercijfer(lijn)).put("soort", soort).toString(), 30_000)) }
     /** Snelladers langs een route, ook in het buitenland. Daar is de stand onbekend (vrij is -1). */
     suspend fun naviLaders(lijn: List<Punt>, stekker: String): List<Snellader> = withContext(Dispatchers.IO) { leesSnelladers(vraag("$API/navi/laders", JSONObject().put("lijn", vercijfer(lijn)).put("stekker", stekker).put("kw", 50).toString(), 30_000)) }
     /** Zoekt de paal bij een gescande QR-code of een getypt paalnummer. */
