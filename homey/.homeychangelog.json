@@ -13,5 +13,20 @@
     "pl": "Pierwsza wersja Laadvrij dla Homey.",
     "ko": "Homey용 Laadvrij 첫 버전입니다.",
     "ar": "الإصدار الأول من Laadvrij لـ Homey."
+  },
+  "0.0.2": {
+    "en": "New widget previews that follow Homey’s guidelines.",
+    "nl": "Nieuwe widgetvoorbeelden volgens de richtlijnen van Homey.",
+    "de": "Neue Widget-Vorschauen nach den Richtlinien von Homey.",
+    "fr": "Nouveaux aperçus de widgets conformes aux directives de Homey.",
+    "it": "Nuove anteprime dei widget secondo le linee guida di Homey.",
+    "sv": "Nya widgetförhandsvisningar enligt Homeys riktlinjer.",
+    "no": "Nye forhåndsvisninger av widgetene etter Homeys retningslinjer.",
+    "es": "Nuevas vistas previas de los widgets según las directrices de Homey.",
+    "da": "Nye forhåndsvisninger af widgets efter Homeys retningslinjer.",
+    "ru": "Новые изображения виджетов по правилам Homey.",
+    "pl": "Nowe podglądy widżetów zgodne z wytycznymi Homey.",
+    "ko": "Homey 가이드라인에 맞춘 새 위젯 미리보기입니다.",
+    "ar": "معاينات جديدة للأدوات وفق إرشادات Homey."
   }
 }
