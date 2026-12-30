@@ -97,7 +97,7 @@ class MainActivity : ComponentActivity() {
     if (!rit.bezig || staat.naviPagina) rit.bericht?.let { Bericht(it, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(20.dp, 0.dp, 20.dp, BALK_HOOGTE + 8.dp)) }
     staat.wacht?.let { o -> androidx.compose.material3.AlertDialog({ staat.wacht = null }, { androidx.compose.material3.TextButton({ staat.voer(o) }) { Text("Stop en ga verder", fontWeight = FontWeight.Bold) } }, dismissButton = { androidx.compose.material3.TextButton({ staat.wacht = null }) { Text("Blijf rijden") } },
         title = { Groot("Je bent al onderweg", maat = 24) }, text = { Text("Je rijdt naar ${rit.doel?.naam.orEmpty()}. Wil je die rit stoppen?") }, containerColor = K.vlak) }
-    var bewaard by remember { mutableStateOf(navi.rit) }
+    var bewaard by remember { mutableStateOf(navi.rit.takeIf { !rit.bezig }) }      // draait het scherm onderweg, dan is dit de rit van nu
     bewaard?.takeIf { !rit.bezig }?.let { b -> val weg = { bewaard = null; navi.bewaarRit(null) }
         if (!b.geldig(System.currentTimeMillis())) SideEffect { weg() }
         else androidx.compose.material3.AlertDialog(weg, { androidx.compose.material3.TextButton({ bewaard = null; rit.verder(b) }) { Text("Verder", fontWeight = FontWeight.Bold) } }, dismissButton = { androidx.compose.material3.TextButton(weg) { Text("Nee") } },

@@ -24,7 +24,8 @@ data class NaviRoute(val m: Int, val s: Int, val lijn: String, val stappen: List
 data class NaviAntwoord(val routes: List<NaviRoute>, val verkeerIn: List<String>)
 /** Verse stand langs de rest van de route. Flits en lichten zijn null als de server ze niet meestuurt. */
 data class NaviStand(val verkeer: List<NaviMelding>, val verkeerIn: List<String>, val flits: List<NaviFlits>?, val lichten: List<Int>?)
-data class Rondom(val inNl: Boolean, val verkeer: List<NaviMelding>, val flits: List<NaviFlits>)
+/** Vers is onwaar als de server zelf even geen verkeer van NDW heeft. */
+data class Rondom(val inNl: Boolean, val verkeer: List<NaviMelding>, val flits: List<NaviFlits>, val vers: Boolean = true)
 data class Garage(val id: String, val naam: String, val lat: Double, val lon: Double, val m: Int, val plekken: Int?, val vrij: Int?, val open: Boolean?)
 data class LangsPlek(val naam: String, val lat: Double, val lon: Double, val op: Int, val m: Int)
 
@@ -38,7 +39,7 @@ private fun JSONArray?.getallen(bij: Int = 0): List<Int> = if (this == null) emp
 fun leesFlits(a: JSONArray?, bij: Int = 0) = a.lijst { NaviFlits(it.getString("id"), it.getString("soort"), it.optInt("op") + bij, it.optInt("lengte"), it.optInt("limiet"), it.optInt("n"), it.optDouble("lat").takeIf { x -> !x.isNaN() }, it.optDouble("lon").takeIf { x -> !x.isNaN() },
     if (it.isNull("koers")) null else it.optInt("koers"), it.tekst("lijn"), it.tekst("mid")) }
 fun leesStand(j: String, bij: Int): NaviStand { val o = JSONObject(j); return NaviStand(leesMeldingen(o.optJSONArray("verkeer"), bij), o.optJSONArray("verkeerIn").teksten(), o.optJSONArray("flits")?.let { leesFlits(it, bij) }, o.optJSONArray("lichten")?.getallen(bij)) }
-fun leesRond(j: String): Rondom { val o = JSONObject(j); return Rondom(o.optBoolean("inNl"), leesMeldingen(o.optJSONArray("verkeer")), leesFlits(o.optJSONArray("flits"))) }
+fun leesRond(j: String): Rondom { val o = JSONObject(j); return Rondom(o.optBoolean("inNl"), leesMeldingen(o.optJSONArray("verkeer")), leesFlits(o.optJSONArray("flits")), o.optJSONArray("verkeerIn")?.length() != 0) }
 fun leesGarages(j: String): List<Garage> = JSONObject(j).optJSONArray("garages").lijst { Garage(it.getString("id"), it.getString("naam"), it.getDouble("lat"), it.getDouble("lon"), it.optInt("m"), it.optInt("plekken").takeIf { x -> x > 0 }, if (it.isNull("vrij")) null else it.optInt("vrij"), if (it.isNull("open")) null else it.optBoolean("open")) }
 fun leesLangs(j: String): List<LangsPlek> = JSONObject(j).optJSONArray("plekken").lijst { LangsPlek(it.getString("naam"), it.getDouble("lat"), it.getDouble("lon"), it.optInt("op"), it.optInt("m")) }
 fun leesNavi(j: String): NaviAntwoord { val o = JSONObject(j)

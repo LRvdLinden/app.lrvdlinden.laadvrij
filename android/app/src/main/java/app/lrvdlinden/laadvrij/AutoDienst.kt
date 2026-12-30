@@ -137,6 +137,7 @@ private class AutoScherm(c: CarContext, private val staat: Staat) : Screen(c), D
     }
     override fun onDestroy(owner: LifecycleOwner) { if (bezig) runCatching { nav.navigationEnded() } }
     private fun meldStand() {
+        if (rit.fase == Fase.UIT) { getoond.clear(); teHard = null }      // een volgende rit waarschuwt weer
         val nu = rit.fase == Fase.RIJDEN; if (nu != bezig) { bezig = nu; runCatching { if (nu) nav.navigationStarted() else nav.navigationEnded() } }
         val x = rit.voorstel; if (x != null && x !== gemeld) { gemeld = x
             val a = Alert.Builder(x.hashCode(), CarText.create(x.kop), 20_000).setSubtitle(CarText.create(x.tekst)).setIcon(beeld(teken(96, 96) { DrawScopeStap(NaviStap("laadstop", "recht", "", "", "", "", null, 0, null, 0, 0, 0), this, Color.White, Limoen) }))

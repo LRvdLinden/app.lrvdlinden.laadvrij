@@ -8,6 +8,11 @@ class Mee(private val meting: TrajectMeting = TrajectMeting(), private val keuze
     var koers = 0.0; private set
     var kmu = 0.0; private set
     var rond = Rondom(true, emptyList(), emptyList()); private set
+    /** Het verkeer van de laatste vijf minuten is binnen; zonder dat zeggen we niet dat de weg vrij is. */
+    var bekend = false; private set
+    private var gehaald = 0L
+    fun mislukt(nu: Long = System.currentTimeMillis()) { if (nu - gehaald > 300_000) bekend = false }
+    val regel get() = if (!rond.inNl) "Buiten Nederland hebben we hier geen verkeer en geen meldingen" else if (straks != null || flits != null) "Let op je weg" else if (!bekend) "Verkeer ophalen" else "Niets bijzonders op je weg"
     /** Het eerste dat eraan komt, met de afstand in meters (hemelsbreed). */
     var straks: Pair<NaviMelding, Double>? = null; private set
     var flits: Pair<NaviFlits, Double>? = null; private set
@@ -18,7 +23,7 @@ class Mee(private val meting: TrajectMeting = TrajectMeting(), private val keuze
 
     val verkeer get() = rond.verkeer.filter { keuzes().toont(it) }
     val flitsen get() = keuzes().let { k -> if (!k.flits) emptyList() else if (k.anderen) rond.flits else rond.flits.filter { it.soort != "flitser" } }
-    fun nieuw(r: Rondom) { rond = r; sporen = r.flits.filter { it.soort == "traject" && it.lijn != null }.associate { it.id to Spoor(ontcijfer(it.lijn!!)) }.filterValues { it.punten.size > 1 }
+    fun nieuw(r: Rondom) { rond = r; if (r.vers) { bekend = true; gehaald = System.currentTimeMillis() } else mislukt(); sporen = r.flits.filter { it.soort == "traject" && it.lijn != null }.associate { it.id to Spoor(ontcijfer(it.lijn!!)) }.filterValues { it.punten.size > 1 }
         // trajecten die op elkaar aansluiten melden we één keer
         vervolg = sporen.filter { (i, s) -> sporen.any { (j, v) -> i != j && meters(v.punten.last().lat, v.punten.last().lon, s.punten.first().lat, s.punten.first().lon) < 100 } }.keys }
 

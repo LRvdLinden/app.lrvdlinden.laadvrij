@@ -77,6 +77,8 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
     private var fix: Location? = null; val hier: Punt? get() = fix?.let { Punt(it.latitude, it.longitude) }
     private var haal: Job? = null; private var klok: Job? = null; private var planTaak: Job? = null; private var berichtTaak: Job? = null; private var vraagTaak: Job? = null; private var garageTaak: Job? = null
     private var laatsteZoek = 0L; private var laatsteVerkeer = 0L; private var laatsteAnders = 0L; private var laatstePaal = 0L; private var laatsteAccu = 0L; private var laatsteBewaar = 0L; private var laatsteRond = 0L; private var rondBij: Punt? = null
+    /** De bewaarde rit die we weer oppakken: blijft staan tot de route er is. */
+    private var verderMet: BewaardeRit? = null
     private var moet = false; private var inRoute = 0; private var begonnen = 0L; private var pauzeVan = 0L; private var gereden = 0.0
     private val gezegd = HashSet<String>(); private val gemeld = HashSet<String>(); private val eigen = HashSet<String>(); private val meting = TrajectMeting()
     private val laders = HashMap<String, List<Snellader>>(); private var langs: List<Snellader> = emptyList()
@@ -97,7 +99,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
         if (p.id == "adres") navi.bezocht(p)
         haal = scope.launch { zoekRoutes() }
     }
-    fun opnieuw() { val d = doel; if (d == null) meerijden() else begin(d, via, modus, vermijdOok, vertrek) }
+    fun opnieuw() { verderMet?.let { verder(it); return }; val d = doel; if (d == null) meerijden() else begin(d, via, modus, vermijdOok, vertrek) }
     private fun mislukt(t: String) { fout = t; fase = Fase.FOUT }
     /** Wacht op een verse plek; null (en een uitleg in beeld) als die niet komt. */
     private suspend fun plek(): Location? {
@@ -128,6 +130,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
         } else vertrek()
     }
     private fun vertrek() {
+        verderMet = null
         fase = Fase.RIJDEN; overzicht = false; laatsteVerkeer = nuSec(); laatsteAnders = nuSec(); if (navi.gepland?.doel == doel) Herinnering.wis(c)
         dienst(); v?.let { zeg("${if (modus == "auto") "Rijd" else if (modus == "fiets") "Fiets" else "Loop"} ${NaviTekst.gesproken(it.route.stappen.first().m.toDouble())} door. ${it.huidig.zin}.") }
         bewaar(); tikker()
@@ -137,7 +140,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
         if (gepauzeerd) { if (System.currentTimeMillis() - pauzeVan > 6 * 3600_000L) stop() } else if (fase == Fase.RIJDEN) bewaak() else if (fase == Fase.MEERIJDEN) haalRond() } } }
     /** Verder met een rit die nog liep toen de app werd afgesloten. */
     fun verder(b: BewaardeRit) {
-        stop(); doel = b.doel; paal = staat.status[b.doel.id]; via = b.via; modus = b.modus; accuNu = b.accu; loopDoel = null; fase = Fase.ZOEKEN
+        stop(); verderMet = b; doel = b.doel; paal = staat.status[b.doel.id]; via = b.via; modus = b.modus; accuNu = b.accu; loopDoel = null; fase = Fase.ZOEKEN
         haal = scope.launch {
             val h = plek() ?: return@launch
             runCatching { vraag(h, via) }.onSuccess { a -> routes = a.routes; verkeerIn = a.verkeerIn; begonnen = System.currentTimeMillis() - (b.at - b.begonnen); gereden = b.gereden; neem(a.routes.first()); vertrek() }
@@ -146,7 +149,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
     }
     fun stop() {
         haal?.cancel(); klok?.cancel(); planTaak?.cancel(); vraagTaak?.cancel(); garageTaak?.cancel(); stem.stop(); stopGps()
-        c.stopService(Intent(c, RitService::class.java)); if (fase != Fase.UIT) navi.bewaarRit(null)
+        c.stopService(Intent(c, RitService::class.java)); if (fase != Fase.UIT && verderMet == null) navi.bewaarRit(null); verderMet = null
         fase = Fase.UIT; routes = emptyList(); v = null; mee = null; voorstel = null; zoekt = false; paal = null; doel = null; via = emptyList(); modus = "auto"; vermijdOok = emptySet(); vertrek = null; bijStop = null; accuNu = null; gepauzeerd = false; bevestig = null; aankomstVan = null; loopDoel = null; garages = null
         bereik.clear(); laders.clear(); langs = emptyList(); gezegd.clear(); gemeld.clear(); meting.weg(); overzicht = false; moet = false; inRoute = 0; laatstePaal = 0; laatsteAccu = 0; laatsteRond = 0; rondBij = null; lijn++
     }
@@ -203,8 +206,8 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
     }
     private suspend fun zoekSneller(g: Voortgang) {
         val h = fix ?: return; if (voorstel != null || nuSec() - laatsteAnders < 180) return
-        laatsteAnders = nuSec(); val b = runCatching { vraag(h, via) }.getOrNull()?.routes?.firstOrNull() ?: return
-        val winst = g.restSeconden - b.totaal; if (v !== g || fase != Fase.RIJDEN || gepauzeerd || winst < 180) return
+        laatsteAnders = nuSec(); val met = via; val b = runCatching { vraag(h, via) }.getOrNull()?.routes?.firstOrNull() ?: return
+        val winst = g.restSeconden - b.totaal; if (v !== g || via != met || fase != Fase.RIJDEN || gepauzeerd || winst < 180) return
         val min = Math.round(winst / 60.0)
         voorstel = Voorstel(Voorstel.SNELLER, "$min minuten sneller", (if (b.via.isEmpty()) "" else "Via ${b.via}. ") + if (omrijden) "We rijden zo om, tenzij je blijft." else "Wil je omrijden?", "Rijd om", "Blijf op deze route", route = b, tot = if (omrijden) System.currentTimeMillis() + 20_000 else 0)
         zeg("Er is een snellere route. Die scheelt $min minuten.")
@@ -227,6 +230,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
     fun wijsAf() { if (voorstel?.soort == Voorstel.SNELLER) laatsteAnders = nuSec() + 600; voorstel = null }
     /** Zelf: de gebruiker veranderde iets. Dan telt de lopende vraag niet meer, en proberen we het opnieuw als er geen verbinding is. */
     private fun herbereken(zelf: Boolean = false) {
+        if (zelf && voorstel?.paal == null) voorstel = null      // dat voorstel kent de nieuwe stops of voorkeuren niet en zou ze terugdraaien
         val h = fix ?: return; if (zoekt && !zelf) return; if (zelf) { haal?.cancel(); moet = true }; if (gepauzeerd) return; zoekt = true; laatsteZoek = nuSec()
         haal = scope.launch { val ik = coroutineContext[Job]
             try { val a = vraag(h, via); if (fase == Fase.RIJDEN) { moet = false; verkeerIn = a.verkeerIn; neem(a.routes.first()); laatsteVerkeer = nuSec(); v?.let { zeg("Over ${NaviTekst.gesproken(it.totStap)}, ${NaviTekst.straks(it.huidig) ?: it.huidig.zin.klein()}.") } } }
@@ -305,6 +309,8 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
         bijStop?.let { if (meters(p.latitude, p.longitude, it.lader.lat, it.lader.lon) > 250) bijStop = null else return }
         via.firstOrNull()?.takeIf { it.laad == null }?.let { s -> val o = viaOp(g)
             if (meters(p.latitude, p.longitude, s.lat, s.lon) < (if (modus == "auto") 90 else 40) && snel < 4 || o != null && g.op > o + 100) { val er = o == null || g.op <= o + 100; gehad(s); if (er) zeg("Je bent bij je tussenstop, ${s.naam}.") } }
+        // een laadstop waar je ruim een kilometer voorbij bent wilde je niet: anders stuurt een nieuwe route je terug
+        via.firstOrNull()?.takeIf { it.laad != null }?.let { s -> val o = viaOp(g); if (o != null && g.op > o + 1000) { gehad(s); zegBericht("${s.naam} overgeslagen.") } }
         if (g.er) { fase = Fase.ER; klok?.cancel(); vraagTaak?.cancel(); bevestig = null; voorstel = null; navi.bewaarRit(null); aankomstVan = Aankomst(((System.currentTimeMillis() - begonnen) / 1000).toInt(), gereden); if (modus == "auto") haalGarages()
             if (naarAuto()) { navi.parkeer(null); zeg("Je bent bij je auto.") } else zeg(if (paal == null) "Je bent er." else "Je bent er. De laadpaal is vlakbij."); c.stopService(Intent(c, RitService::class.java)); return }
         spreek(g.zeggen, g.waarschuwen); g.zeggen.clear(); g.waarschuwen.clear(); vraagNog(g.voorbij)
@@ -324,7 +330,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
     }
     private fun haalRond() { val h = fix ?: return; val m = mee ?: return; val ver = rondBij?.let { meters(it.lat, it.lon, h.latitude, h.longitude) > 4000 } ?: true
         if (!ver && nuSec() - laatsteRond < 60 || nuSec() - laatsteRond < 5) return; laatsteRond = nuSec(); rondBij = Punt(h.latitude, h.longitude)
-        scope.launch { runCatching { Net.rond(Punt(h.latitude, h.longitude), if (h.hasBearing()) h.bearing.toInt() else null, k.flits, navi.nummer) }.onSuccess { if (mee === m) { m.nieuw(it); lijn++; tik++ } } } }
+        scope.launch { runCatching { Net.rond(Punt(h.latitude, h.longitude), if (h.hasBearing()) h.bearing.toInt() else null, k.flits, navi.nummer) }.onSuccess { if (mee === m) { m.nieuw(it); lijn++; tik++ } }.onFailure { if (mee === m) { m.mislukt(); tik++ } } } }
 
     // ---- melden en bevestigen
 

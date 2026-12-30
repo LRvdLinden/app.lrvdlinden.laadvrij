@@ -25,7 +25,7 @@ ROUTE = wat er al was (`m,s,lijn,stappen,limiet,wegen,landen,via,verkeer,vertrag
 
 `POST /navi/verkeer` {"v":2, lijn, wegen, landen, flits, install} → {verkeer, vertraging, verkeerIn, flits, lichten?}
 
-`POST /navi/rond` {"lat","lon","koers"?,"straal": tot 15000,"flits":bool,"install"} → {"inNl":bool,"verkeer":[{... lat, lon, koers?}],"flits":[{id,soort,lat,lon,koers?,limiet?,lijn?,lengte?,n?,at?,mid?}]}
+`POST /navi/rond` {"lat","lon","koers"?,"straal": tot 15000,"flits":bool,"install"} → {"inNl":bool,"verkeerIn":["NL"] (leeg als NDW even niets geeft),"verkeer":[{... lat, lon, koers?}],"flits":[{id,soort,lat,lon,koers?,limiet?,lijn?,lengte?,n?,at?,mid?}]}
   Voor rijden zonder route. Buiten Nederland: flits leeg, inNl false.
 
 `POST /navi/melding` {"soort":"flitser"|"file"|"ongeval"|"pech"|"obstakel"|"zicht"|"glad","lat","lon","koers"?,"install"} → {"ok":true,"mid":"..."}  (alleen in NL; flitser is een snelheidscontrole, nooit een alcoholcontrole)

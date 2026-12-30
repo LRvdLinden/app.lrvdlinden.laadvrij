@@ -103,7 +103,7 @@ object AdresZoeker {
     EigenPlekInhoud(wat, if (thuis) n.thuisAdres else n.werkAdres, (if (thuis) n.thuis else n.werk) != null, staat.hier?.let { Punt(it.first, it.second) }, rijdtNu(staat.rit),
         { p, a -> val x = Plek(wat.lowercase(), wat, p.lat, p.lon); if (thuis) n.zetThuis(x, a) else n.zetWerk(x, a); weg(); staat.rit.zegBericht("$wat is opgeslagen.") },
         { if (thuis) n.zetThuis(null) else n.zetWerk(null); weg() }) }
-fun rijdtNu(r: Rit) = r.onderweg && (r.v?.kmu ?: r.mee?.kmu ?: 0.0) > 10
+fun rijdtNu(r: Rit) = r.onderweg && (r.v?.kmu ?: r.mee?.kmu ?: 0.0) > 8
 
 @Composable fun ColumnScope.EigenPlekInhoud(wat: String, begin: EigenAdres?, bestaat: Boolean, hier: Punt?, rijdt: Boolean, bewaar: (Punt, EigenAdres) -> Unit, verwijder: () -> Unit, demo: AdresUitslag? = null, kaart: @Composable (Punt, Modifier) -> Unit = { p, m -> PlekKaartje(p, m) }) {
     val c = LocalContext.current; val focus = LocalFocusManager.current; var a by remember { mutableStateOf(begin ?: EigenAdres()) }; var uit by remember { mutableStateOf(demo) }; var zoekt by remember { mutableStateOf(false) }; var ineens by remember { mutableStateOf(false) }; var landen by remember { mutableStateOf(false) }

@@ -155,7 +155,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
     }
     fun openUri(u: Uri?) {
         Links.lees(u?.toString())?.let { doe(it); return }
-        if (u?.scheme != "laadvrij") return
+        if (u?.scheme != "laadvrij" || u.isOpaque) return      // van "laadvrij:iets" zijn geen velden te lezen
         if (u.host == "update") { naar(c, Uri.parse("${Net.SITE}/android/")); return }
         val lat = u.getQueryParameter("lat")?.toDoubleOrNull(); val lon = u.getQueryParameter("lon")?.toDoubleOrNull(); val id = u.getQueryParameter("id")
         if (u.host == "paal" && id?.startsWith(GROEP) == true) { mijn = id; tab = 0; return }
