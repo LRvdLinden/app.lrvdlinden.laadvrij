@@ -32,7 +32,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/storing', '/storingen', '/mapkit'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/storing', '/storingen', '/mapkit'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -40,7 +40,7 @@ header('Access-Control-Allow-Headers: content-type, authorization');
 header('X-Robots-Tag: noindex');
 if ($method === 'OPTIONS') { lvRespond(204, null, ['Access-Control-Max-Age: 86400']); exit; }
 
-$tick = false; $gids = false;
+$tick = false; $gids = false; $verkeer = false;
 $forward = null; // [pad, body]: na het antwoord doorsturen naar stats.lrvdlinden.app (zie _lib/stats.php)
 try {
     $route = "$method $path";
@@ -75,6 +75,8 @@ try {
         case $route === 'GET /route':
             $r = lvRoute($_GET['van'] ?? null, $_GET['naar'] ?? null);
             lvRespond(200, $r); break;
+        case $route === 'POST /navi': $verkeer = true; lvRespond(200, lvNavi(lvBody())); break;
+        case $route === 'POST /navi/verkeer': $verkeer = true; lvRespond(200, lvNaviVerkeer(lvBody())); break;
         case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;
         case $route === 'GET /storingen': lvRespond(200, lvStoringen((string)($_GET['ids'] ?? ''))); break;
         case $route === 'GET /health': lvRespond(200, lvHealth()); break;
@@ -140,6 +142,10 @@ try {
 if ($forward) {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     lvStatsForward($forward[0], $forward[1]);
+}
+if ($verkeer) {   // er rijdt iemand: het verkeer alvast verversen voor de volgende vraag
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    ignore_user_abort(true); @set_time_limit(90); lvVerkeerVers();
 }
 if ($gids || ($public && $method === 'GET')) {   // de gids de eerste keer vullen; en bijspringen als de cronjob stilstaat
     $oud = lvNow() - max(kvAt('drukte'), kvAt('drukte_poging')) > 35 * 60;

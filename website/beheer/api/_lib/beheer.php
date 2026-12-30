@@ -17,6 +17,7 @@ declare(strict_types=1);
  * 30 dagen geldig, zelfde vorm als api.a-alerts.nl. Wijzigen van het wachtwoord logt iedereen uit.
  */
 require_once __DIR__ . '/public.php';
+require_once __DIR__ . '/navi.php';
 require_once __DIR__ . '/apple.php';
 
 function lvClientKey(): string { return hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'x')); } // alleen gehasht, voor de inlogrem

@@ -409,6 +409,47 @@ $r = lvRoute('52.21119,5.96991', '51.9244,4.4777'); lvRoute('52.2112,5.9699', '5
 ok($r['routes'][0] === ['m' => 125384, 's' => 6136, 'lijn' => 'abc'] && count($r['routes']) === 2 && $vragen === 1, 'route met alternatief, tweede keer uit de cache');
 throwsStatus(fn() => lvRoute('52.2,5.9', '48.85,2.35'), 400, 'route buiten Nederland'); throwsStatus(fn() => lvRoute('x', '51.9,4.4'), 400, 'route zonder plek');
 
+// --- navigatie
+$l = [[52.0, 5.0], [52.01, 5.0], [52.02, 5.001], [52.02, 5.05]];
+ok(lvLijnUit(lvLijnIn($l)) === $l && lvLijnIn([[38.5, -120.2], [40.7, -120.95], [43.252, -126.453]]) === '_p~iF~ps|U_ulLnnqC_mqNvxq`@', 'lijn heen en terug');
+$sp = new LvSpoor($l); $op = $sp->op(52.005, 5.0001, 0.0);
+ok($op !== null && abs($op - 556) < 3 && $sp->op(52.005, 5.0001, 180.0) === null && $sp->op(52.005, 5.002) === null, 'plek op de route, niet aan de andere kant van de weg of ernaast');
+$h = lvHectoPlek('A1', 'Re', 855); $h2 = lvHectoPlek('A1', 'Li', 855);
+ok($h && $h2 && lvHoek($h[2], $h2[2]) > 150 && lvAfstand($h[0], $h[1], $h2[0], $h2[1]) < 100 && lvHectoPlek('A999', 'Re', 1) === null, 'hectometerpaal met rijrichting');
+$rec = fn($t, $x, $g = '') => "<sit:situationRecord xsi:type=\"sit:$t\" id=\"" . md5($t . $x . $g) . "\" version=\"1\"><com:validityStatus>active</com:validityStatus>$g<loc:bearing>5</loc:bearing><loc:latitude>52.005</loc:latitude><loc:longitude>5.0001</loc:longitude>$x</sit:situationRecord>";
+$b = lvLeesBeeld('<a>' . $rec('Accident', '') . $rec('VehicleObstruction', '<sit:vehicleObstructionType>brokenDownVehicle</sit:vehicleObstructionType><loc:lane>hardShoulder</loc:lane>') . $rec('Accident', '', '<com:overallEndTime>2020-01-01T00:00:00Z</com:overallEndTime>')
+    . $rec('RoadOrCarriagewayOrLaneManagement', '<sit:roadOrCarriagewayOrLaneManagementType>roadClosed</sit:roadOrCarriagewayOrLaneManagementType>') . $rec('SpeedManagement', '') . '</a>', time());
+ok(array_column($b, 'tekst') === ['Ongeval', 'Pechgeval op de vluchtstrook'] && $b[0]['koers'] === 5, 'situaties: verlopen, zonder eind en andere soorten vallen af');
+$bord = fn($i, $l, $d) => "<event><ts_event>x</ts_event><sign_id><uuid>u$i</uuid></sign_id><lanelocation><road>A1</road><carriageway>R</carriageway><lane>$l</lane><km>85.5</km></lanelocation></event><event><ts_event>x</ts_event><sign_id><uuid>u$i</uuid></sign_id><display>$d</display></event>";
+$m = lvLeesMatrix($bord(1, 2, '<lane_closed flashing="false"/>') . $bord(2, 1, '<speedlimit flashing="false" red_ring="true">70</speedlimit>'));
+ok(count($m) === 1 && $m[0]['stroken'] === ['70', 'x'] && $m[0]['soort'] === 'kruis' && $m[0]['limiet'] === 70, 'matrixborden van links naar rechts');
+$meet = fn($h, $v) => "<roa:siteMeasurements><roa:measurementSiteReference id=\"RWS01_MONIBAS_0011hrr{$h}ra\"/><com:vehicleFlowRate>60</com:vehicleFlowRate><com:speed>$v</com:speed><com:vehicleFlowRate>0</com:vehicleFlowRate><com:speed>1</com:speed></roa:siteMeasurements>";
+$f = lvLeesFiles(gzencode($meet('0850', 90) . $meet('0855', 20) . $meet('0860', 24) . $meet('0865', 22) . $meet('0870', 95) . $meet('0900', 30)));
+ok(count($f) === 1 && $f[0]['lengte'] === 1400 && $f[0]['kmu'] === 22 && $f[0]['vertraging'] > 150 && $f[0]['tekst'] === 'Stilstaand verkeer', 'file uit meetlussen, één traag punt is geen file');
+$d = lvLeesAutobahn(['identifier' => 'x', 'future' => false, 'isBlocked' => 'false', 'title' => 'A3', 'description' => [], 'abnormalTrafficType' => 'QUEUING_TRAFFIC', 'delayTimeValue' => '12', 'coordinate' => ['lat' => 51, 'long' => 6.8], 'geometry' => "{'type': 'LineString', 'coordinates': [[6.8, 51.0], [6.81, 50.99]]}"], 'A3');
+ok($d['soort'] === 'file' && $d['vertraging'] === 720 && $d['eind'] === [50.99, 6.81], 'Duitse file'); ok(lvLeesAutobahn(['coordinate' => ['lat' => 51, 'long' => 6.8], 'title' => 'iets'], 'A3') === null, 'onbekende Duitse melding valt af');
+$o = lvOpRoute($sp, [['soort' => 'file', 'lat' => 52.003, 'lon' => 5.0, 'koers' => 0, 'eind' => [52.013, 5.0003], 'lengte' => 1112, 'vertraging' => 100], ['soort' => 'pech', 'lat' => 52.001, 'lon' => 5.0], ['soort' => 'pech', 'lat' => 52.5, 'lon' => 5.0], ['soort' => 'dicht', 'lat' => 52.004, 'lon' => 5.0, 'eind' => [52.004, 5.02]]]);
+ok(array_column($o['verkeer'], 'soort') === ['pech', 'file'] && abs($o['vertraging'] - 100) <= 1 && abs($o['verkeer'][1]['lengte'] - 1112) < 15, 'verkeer op de route, een dichte zijweg telt niet mee');
+$a = lvAfslag(['maneuver' => ['type' => 'off ramp', 'modifier' => 'slight right'], 'exits' => '8', 'destinations' => 'Amersfoort, Hoevelaken', 'ref' => 'A28']);
+ok($a['zin'] === 'Neem afslag 8, richting Amersfoort en Hoevelaken' && $a['pijl'] === 'licht_rechts' && $a['afrit'] === '8', 'zin voor een afslag');
+$a = lvAfslag(['maneuver' => ['type' => 'fork', 'modifier' => 'slight right'], 'destinations' => 'A 28: Zwolle, Amersfoort, Utrecht']); ok($a['kop'] === 'Houd rechts aan' && $a['bord'] === 'A28' && $a['sub'] === 'Zwolle, Amersfoort', 'splitsing met wegnummer');
+ok(lvAfslag(['maneuver' => ['type' => 'roundabout', 'modifier' => 'right', 'exit' => 3], 'name' => 'Kamp'])['zin'] === 'Op de rotonde: neem de derde afslag', 'rotonde'); ok(lvAfslag(['maneuver' => ['type' => 'turn', 'modifier' => 'left'], 'name' => 'Hogeweg'])['zin'] === 'Sla linksaf naar Hogeweg', 'bocht');
+$weg = fn(array $p, $s) => ['distance' => 3000, 'duration' => $s, 'geometry' => (function ($p) { return lvLijnIn(array_map(fn($q) => [$q[0] * 10, $q[1] * 10], $p)); })($p), 'legs' => [['summary' => 'A1', 'admins' => [['iso_3166_1' => 'NL']], 'annotation' => ['maxspeed' => [['speed' => 130, 'unit' => 'km/h'], ['speed' => 130, 'unit' => 'km/h'], ['unknown' => true]]], 'steps' => [
+    ['distance' => 2000, 'duration' => 100, 'name' => 'A1', 'ref' => 'A1', 'maneuver' => ['type' => 'depart', 'location' => [5.0, 52.0]], 'intersections' => [['geometry_index' => 0, 'admin_index' => 0, 'location' => [5.0, 52.0]]]],
+    ['distance' => 10, 'duration' => 1, 'maneuver' => ['type' => 'new name', 'modifier' => 'straight', 'location' => [5.0, 52.01]], 'intersections' => []],
+    ['distance' => 1000, 'duration' => 50, 'name' => 'Kamp', 'maneuver' => ['type' => 'turn', 'modifier' => 'right', 'location' => [5.001, 52.02]], 'intersections' => [['geometry_index' => 2, 'location' => [5.001, 52.02], 'lanes' => [['indications' => ['straight'], 'valid' => false], ['indications' => ['straight', 'right'], 'valid' => true, 'valid_indication' => 'right']]]]],
+    ['distance' => 0, 'duration' => 0, 'maneuver' => ['type' => 'arrive', 'location' => [5.05, 52.02]], 'intersections' => [['geometry_index' => 3, 'location' => [5.05, 52.02]]]]]]]];
+$omweg = [[52.0, 5.0], [52.0, 5.03], [52.02, 5.05]]; $gevraagd = [];
+lvGidsZet('verkeer', lvJson(['files' => [['id' => 'f', 'soort' => 'file', 'tekst' => 'Stilstaand verkeer', 'lat' => 52.003, 'lon' => 5.0, 'koers' => 0, 'eind' => [52.013, 5.0003], 'lengte' => 1112, 'vertraging' => 900]], 'filesAt' => time()]));
+$GLOBALS['LV_HTTP_MOCK'] = function ($m, $u, $h, $b) use (&$gevraagd, $weg, $l, $omweg) { $v = json_decode((string)$b, true); $gevraagd[] = $v; return ['status' => 200, 'error' => null, 'body' => json_encode(['code' => 'Ok', 'routes' => [isset($v['exclude_polygons']) ? $weg($omweg, 400) : $weg($l, 150)]])]; };
+$r = lvNavi(['van' => [52.0, 5.0], 'naar' => [52.02, 5.05], 'koers' => 370]);
+ok(count($gevraagd) === 2 && $gevraagd[0]['locations'][0]['heading'] === 10 && count($gevraagd[1]['exclude_polygons']) === 1, 'file op de beste route: ook om de file heen vragen');
+ok(count($r['routes']) === 2 && $r['routes'][0]['s'] === 400 && $r['routes'][1]['vertraging'] >= 895 && $r['verkeerIn'] === ['NL'] && !isset($r['routes'][0]['_p']), 'snelste route met het verkeer van nu voorop');
+$st = $r['routes'][1]['stappen']; ok(count($st) === 3 && $st[0]['m'] === 2010 && $st[1]['stroken'] === [['p' => ['recht'], 'g' => false], ['p' => ['recht', 'rechts'], 'g' => true, 'k' => 'rechts']] && $st[2]['kop'] === 'Je bent er', 'stappen met rijstroken, doorrijden is geen stap');
+ok(in_array($r['routes'][1]['limiet'][0][1], [100, 130], true) && $r['routes'][1]['limiet'][1] === [2, 0], 'maximumsnelheid, overdag hooguit 100');
+$v = lvNaviVerkeer(['lijn' => lvLijnIn($l), 'landen' => ['NL'], 'wegen' => []]); ok($v['vertraging'] >= 895 && $v['verkeer'][0]['soort'] === 'file', 'verkeer op het stuk dat nog komt');
+throwsStatus(fn() => lvNavi(['van' => [99, 5], 'naar' => [52, 5]]), 400, 'navigatie met een onmogelijke plek'); throwsStatus(fn() => lvNaviVerkeer(['lijn' => '']), 400, 'verkeer zonder route');
+
 // --- storingen
 $st = fn($soort, $i, $paal = 'NL-NUO-2') => lvStoring(['paal' => $paal, 'soort' => $soort, 'install' => str_repeat((string)$i, 8) . '-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'naam' => 'Lindelaan 12', 'lat' => 52.2, 'lon' => 5.9]);
 $st('scherm', 1); $st('laadt_niet', 1); $r = $st('kabel', 2);
