@@ -12,6 +12,7 @@
  */
 // Laadvrij-beheer (laadvrij.lrvdlinden.app/beheer): dashboard op de eigen API in /api (zelfde server).
 // De API staat naast deze pagina: /beheer/api (location.pathname eindigt op /beheer/).
+import { kaart } from "./kaart.js?v=20261230b";
 const API = (/^(localhost|127\.)/.test(location.hostname) && new URLSearchParams(location.search).get("api")) || location.pathname.replace(/[^/]*$/, "") + "api";
 const EN = !/^nl\b/i.test(navigator.language || "nl");
 
@@ -46,6 +47,13 @@ const T_EN = {
   "Conversie": "Conversion", "Minimumversie": "Minimum version", "Dringende tekst (NL)": "Urgent text (NL)", "Dringende tekst (EN)": "Urgent text (EN)",
   "Notities voor deze versie": "Notes for this version", "Exporteren (CSV)": "Export (CSV)", "Deze week": "This week", "Vorige week": "Previous week",
   "Nu versturen": "Send now", "Leeg = live versie uit App Store Connect. Alleen apparaten met een oudere versie of build krijgen de melding.": "Empty = live version from App Store Connect. Only devices on an older version or build get the notification.", "Eerdere weken": "Earlier weeks", "Meldingen aan beheerder": "Notifications to the admin", "Alles": "All",
+  "Bronnen": "Sources", "Navigatie": "Navigation", "Paal opzoeken": "Look up charge point", "Schakelaars": "Switches", "Daglimieten": "Daily limits",
+  "Goed": "OK", "Traag": "Slow", "Storing": "Failing", "Niet gebruikt": "Not used", "Reactietijd": "Response time", "Laatst gebruikt": "Last used", "Vandaag goed": "OK today", "Vandaag fout": "Errors today",
+  "Laatste fout": "Last error", "Routes": "Routes", "Auto": "Car", "Fiets": "Bike", "Lopen": "Walking", "Mislukte vragen": "Failed requests", "Stemmen": "Votes", "Meerijden": "Free driving", "Langs de route": "Along the route", "Parkeren": "Parking",
+  "Routes per dag": "Routes per day", "Mislukte vragen per dag": "Failed requests per day", "Meldingen en stemmen per dag": "Reports and votes per day", "Wat ging er mis": "What went wrong", "Vandaag": "Today", "7 dagen": "7 days",
+  "Kaart": "Map", "Dag": "Day", "Melding": "Report", "Melder": "Reporter", "Ja": "Yes", "Nee": "No", "Wanneer": "When", "Melders": "Reporters", "Gewist": "Deleted", "Geblokkeerd": "Blocked", "Sinds": "Since", "Tot": "Until", "Wissen": "Delete", "Blokkeren": "Block", "Deblokkeren": "Unblock",
+  "Zichtbaar": "Shown", "Verlopen": "Expired", "Alles wissen": "Delete all", "Zoeken": "Search", "Paal": "Charge point", "Aanbieder": "Operator", "Aansluiting": "Connector", "Vrij": "Free", "Prijs per kWh": "Price per kWh", "Start": "Start fee", "Per minuut": "Per minute",
+  "Volgers": "Followers", "Storingen": "Faults", "Verwachte drukte vandaag": "Expected occupancy today", "Geen verbinding": "No connection", "Duurde te lang": "Took too long", "Onleesbaar antwoord": "Unreadable response", "Staat stil": "Stopped",
 };
 const t = (s) => (EN && T_EN[s]) || s;
 document.querySelectorAll("[data-t]").forEach((el) => (el.textContent = t(el.textContent.trim())));
@@ -89,7 +97,7 @@ const when = (sec) => {
   if (!sec) return t("Nooit");
   const s = Math.round(Date.now() / 1000 - sec);
   if (s < 60) return EN ? "just now" : "zojuist";
-  if (s < 3600) return `${Math.floor(s / 60)} min`;
+  if (s < 3600) return `${Math.floor(s / 60)} min ${EN ? "ago" : "geleden"}`;
   if (s < 86400) return `${Math.floor(s / 3600)} ${EN ? "h ago" : "uur geleden"}`;
   const d = Math.floor(s / 86400);
   return EN ? `${d} day${d === 1 ? "" : "s"} ago` : `${d} ${d === 1 ? "dag" : "dagen"} geleden`;
@@ -172,12 +180,13 @@ for (const o of $("range").options) o.textContent = `${o.value} ${EN ? "days" : 
 $("range").addEventListener("change", () => { store.set("btbeheer.days", $("range").value); cache = {}; route(); });
 window.addEventListener("hashchange", route);
 
-const VIEWS = { dashboard: viewDashboard, apple: viewApple, android: viewAndroid, palen: viewPalen, website: viewWebsite, updates: viewUpdates, status: viewStatus,
+const VIEWS = { dashboard: viewDashboard, apple: viewApple, android: viewAndroid, palen: viewPalen, bronnen: viewBronnen, navigatie: viewNavigatie, paal: viewPaal, website: viewWebsite, updates: viewUpdates, status: viewStatus,
   feedback: viewFeedback, reviews: viewReviews, testflight: viewTestflight, report: viewReport };
 async function route() {
   const name = (location.hash.slice(1) || "dashboard").split("?")[0];
   const view = VIEWS[name] ? name : "dashboard";
   document.querySelectorAll("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.view === view));
+  if (matchMedia("(max-width: 820px)").matches) { const a = document.querySelector("#nav a.on"), s = document.querySelector(".side"); s.scrollLeft = a.offsetLeft - (s.clientWidth - a.offsetWidth) / 2; }
   $("title").textContent = document.querySelector(`#nav a[data-view="${view}"]`).textContent;
   $("error").hidden = true;
   try { await VIEWS[view](); $("updated").textContent = new Date().toLocaleTimeString(EN ? "en-GB" : "nl-NL", { hour: "2-digit", minute: "2-digit" }); }
@@ -192,11 +201,12 @@ async function overview() {
 // ------------------------------------------------------------------ dashboard
 
 async function viewDashboard() {
-  const o = await overview();
+  const [o, bron] = await Promise.all([overview(), api("GET", "/beheer/bronnen").catch(() => null)]);
   const tt = o.totals;
   const live = (pf) => o.live[pf]?.live?.version ? `${o.live[pf].live.version} (${o.live[pf].live.build ?? "?"})` : t("nog niet");
   const a = o.android;
   $("view").innerHTML = `
+    ${bronAlarm(bron)}
     <div class="grid">
       ${tile("Downloads (App Store)", tt.appleDownloads, `${num(tt.appleUpdates)} ${t("Updates").toLowerCase()} · ${num(tt.appleRedownloads)} ${t("Opnieuw gedownload").toLowerCase()}`)}
       ${tile("Android-kliks", tt.androidClicks, `laadvrij.lrvdlinden.app`, PF.android[1])}
@@ -328,8 +338,7 @@ async function viewAndroid() {
 async function viewPalen() {
   const tijd = (s) => new Date(s * 1000).toLocaleString(EN ? "en-GB" : "nl-NL", { dateStyle: "medium", timeStyle: "short" });
   const [p, r, w] = await Promise.all([api("GET", "/beheer/palen"), api("GET", "/beheer/storingen"), api("GET", "/beheer/weg")]);
-  const soort = { laadt_niet: ["Laadt niet", "Does not charge"], scherm: ["Scherm of lampje stuk", "Screen or light broken"], kabel: ["Kabel of stekker stuk", "Cable or plug broken"], pas: ["Laadpas werkt niet", "Card not accepted"], geblokkeerd: ["Plek geblokkeerd", "Spot blocked"], werkt: ["Werkt weer", "Works again"] };
-  const wegSoort = { flitser: ["Snelheidscontrole", "Speed check"], file: ["File", "Traffic jam"], ongeval: ["Ongeval", "Accident"], pech: ["Stilstaand voertuig", "Stopped vehicle"], obstakel: ["Voorwerp op de weg", "Object on road"], zicht: ["Slecht zicht", "Poor visibility"], glad: ["Gladde weg", "Slippery road"] };
+  const soort = STORING;
   const ago = p.laatsteAt ? Math.round((Date.now() / 1000 - p.laatsteAt) / 60) : null;
   const goed = ago !== null && ago <= 3;
   const days = {}; p.meldingen.forEach((m) => { days[m.day] = m; });
@@ -356,25 +365,171 @@ async function viewPalen() {
       <dt>${EN ? "Android routes today" : "Android-routes vandaag"}</dt><dd>${num(r.routesVandaag)} ${EN ? "of" : "van"} ${num(r.routesMax)}</dd></dl></div>
     <div class="card"><h2>${EN ? "Reported faults" : "Gemelde storingen"}<small>${EN ? "Shown in the app for 72 hours, deleted after 30 days" : "72 uur zichtbaar in de app, na 30 dagen gewist"}</small></h2>
       ${r.storingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Charge point" : "Paal"}</th><th>${EN ? "Report" : "Melding"}</th><th></th></tr></thead><tbody>${r.storingen.map((x, i) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc(x.naam)}</a></td><td>${esc((soort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</td><td><button class="btn" type="button" data-wis="${i}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>
-    <div class="card"><h2>${EN ? "Navigation: reports from drivers" : "Navigatie: meldingen van gebruikers"}<small>${EN ? "Last 24 hours, deleted automatically after that" : "Laatste 24 uur, daarna vanzelf gewist"}</small></h2>
-      <dl class="kv"><dt>${EN ? "Routes requested today" : "Routes vandaag opgevraagd"}</dt><dd>${num(w.routesVandaag)} ${EN ? "of" : "van"} ${num(w.routesMax)}</dd>
-      <dt>${EN ? "Reports today" : "Meldingen vandaag"}</dt><dd>${num(w.meldingenVandaag)}</dd>
-      <dt>${EN ? "Places searched abroad today" : "Zoeken in het buitenland vandaag"}</dt><dd>${num(w.langsVandaag)} ${EN ? "of" : "van"} ${num(w.langsMax)}</dd>
-      <dt>${EN ? "Speed cameras updated" : "Flitspalen bijgewerkt"}</dt><dd>${w.flitsAt ? esc(dayLabel(w.flitsAt)) : "–"}</dd></dl>
-      <label class="row" style="margin:12px 0"><input type="checkbox" id="wegAan" ${w.aan ? "checked" : ""}> ${EN ? "Accept and show reports from drivers" : "Meldingen van gebruikers aannemen en tonen"}</label>
-      ${w.meldingen.length ? `<div style="overflow-x:auto"><table><thead><tr><th>${EN ? "When" : "Wanneer"}</th><th>${EN ? "Report" : "Melding"}</th><th class="num">${EN ? "Yes" : "Ja"}</th><th class="num">${EN ? "No" : "Nee"}</th><th>Status</th><th></th></tr></thead><tbody>${w.meldingen.map((x) => `<tr><td>${tijd(x.at)}</td><td><a href="https://www.google.com/maps?q=${x.lat},${x.lon}" target="_blank" rel="noopener">${esc((wegSoort[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</a></td><td class="num">${num(x.bij)}</td><td class="num">${num(x.af)}</td><td>${x.actief ? `<span class="pill on">${EN ? "Shown" : "Zichtbaar"}</span>` : `<span class="muted">${EN ? "Expired" : "Verlopen"}</span>`}</td><td><button class="btn" type="button" data-wegwis="${esc(x.mid)}">${EN ? "Delete" : "Wissen"}</button></td></tr>`).join("")}</tbody></table></div>` : `<p>${EN ? "No reports yet." : "Nog geen meldingen."}</p>`}</div>`;
-  $("view").querySelectorAll("[data-wegwis]").forEach((k) => k.addEventListener("click", async () => {
-    k.disabled = true;
-    try { await api("POST", "/beheer/weg", { wis: k.dataset.wegwis }); viewPalen(); } catch (err) { k.disabled = false; toast(err.message); }
-  }));
-  $("wegAan").addEventListener("change", async (e) => {
-    const aan = e.target.checked;
-    try { await api("POST", "/beheer/weg", { aan }); toast(t("Opgeslagen")); } catch (err) { e.target.checked = !aan; toast(err.message); }
-  });
+    <div class="card"><h2>${t("Navigatie")}</h2><p style="margin:0">${EN ? "Reports from drivers" : "Meldingen van gebruikers"}: <a href="#navigatie">${t("Navigatie")}</a>. ${EN ? "Switches" : "Aan- en uitzetten"}: <a href="#bronnen">${t("Bronnen")}</a>.
+      ${EN ? "Speed cameras updated" : "Flitspalen bijgewerkt"}: ${w.flitsAt ? esc(dayLabel(w.flitsAt)) : "–"}.</p></div>`;
   $("view").querySelectorAll("[data-wis]").forEach((k) => k.addEventListener("click", async () => {
     const x = r.storingen[+k.dataset.wis]; k.disabled = true;
     await api("POST", "/beheer/storingen/wis", { paal: x.paal, melder: x.melder }); viewPalen();
   }));
+}
+
+// ------------------------------------------------------------------ bronnen en schakelaars
+
+const STAND = { goed: ["✓", "Goed", "on"], traag: ["!", "Traag", "warn"], fout: ["✕", "Storing", "stuk"], onbekend: ["–", "Niet gebruikt", ""] };
+const BRON_EN = { cron: "Charge point check", "ndw-palen": "NDW charge points", "ndw-verkeer": "NDW traffic", autobahn: "Autobahn traffic (Germany)", routes: "Routes (Valhalla)", planner: "Android route planner (OSRM)", overpass: "Search abroad (Overpass)", parkeren: "Parking garages (RDW)", tarieven: "Tariffs (NDW)", apns: "Notifications via Apple", homey: "Homey app" };
+const GRENS_EN = { routes: "Routes today", langs: "Searches abroad", planner: "Android route planner" };
+const SCHAKEL_EN = { flits: ["Speed cameras and average speed checks", "Off: no cameras, average speed checks or reported speed checks in the app."], melden: ["Reports from drivers", "Off: reporting and voting is not possible and existing reports are hidden."],
+  verkeer: ["Live traffic", "Off: no jams, closures, bridges and matrix signs, and routes ignore them. Reports from drivers have their own switch."], parkeren: ["Parking garages", "Off: the app finds no garages at the destination."], langs: ["Search along the route", "Off: coffee, toilets, food and supermarkets return nothing on Android. The iPhone searches through Apple."] };
+const naamVan = (x, en) => (EN && en[x.id]) || x.naam || x.id;
+const stand = (s) => { const [i, n, k] = STAND[s] || STAND.onbekend; return `<span class="pill ${k}"><span aria-hidden="true">${i}</span> ${esc(t(n))}</span>`; };
+const foutTekst = (s) => (s || "").split(", ").map((x) => t(x)).join(", ");
+const duur = (ms) => (!ms ? "–" : ms < 1000 ? `${num(ms)} ms` : `${nf.format(Math.round(ms / 100) / 10)} s`);
+const hier = (naam) => (location.hash.slice(1) || "dashboard").split("?")[0] === naam;   // intussen naar een ander scherm? Dan niet meer tekenen
+const scrol = (h) => `<div class="scroll">${h}</div>`;
+/** Tabel die op een telefoon onder elkaar komt te staan: elk vakje krijgt dan zijn kop ervoor, en de knoppen blijven in beeld. */
+const stapel = (kop, rijen) => { const d = document.createElement("div"); d.className = "scroll stapel"; d.innerHTML = table(kop, rijen); d.querySelectorAll("tbody tr").forEach((r) => [...r.children].forEach((c, i) => { if (i && kop[i]?.[0]) c.dataset.l = t(kop[i][0]); })); return d.outerHTML; };
+function meter(g) {
+  const deel = Math.min(100, Math.round((g.nu / Math.max(1, g.max)) * 100));
+  return `<div class="adopt"><div class="adopt-head"><b>${esc(naamVan(g, GRENS_EN))}</b><span>${num(g.nu)} ${EN ? "of" : "van"} ${num(g.max)} <span class="muted">${deel}%</span></span></div>
+    <div class="adopt-bar" role="meter" aria-valuemin="0" aria-valuemax="${+g.max}" aria-valuenow="${+g.nu}" aria-label="${esc(naamVan(g, GRENS_EN))}"><span class="${deel >= 100 ? "vol" : deel >= 80 ? "bijna" : ""}" style="width:${deel}%"></span></div></div>`;
+}
+/** Regel op het dashboard, alleen als er iets op rood staat of een daglimiet op is. */
+function bronAlarm(b) {
+  if (!b) return "";
+  const l = b.bronnen.filter((x) => x.status === "fout").map((x) => `${naamVan(x, BRON_EN)}: ${foutTekst(x.fout) || t("Storing").toLowerCase()}`).concat(b.grenzen.filter((g) => g.nu >= g.max).map((g) => `${naamVan(g, GRENS_EN)}: ${EN ? "limit reached" : "op voor vandaag"}`));
+  return l.length ? `<a class="banner stuk" href="#bronnen"><b>${EN ? "Something is failing" : "Er is een storing"}</b> ${esc(l.join(" · "))}</a>` : "";
+}
+async function viewBronnen() {
+  const [b, s] = await Promise.all([api("GET", "/beheer/bronnen"), api("GET", "/beheer/schakelaars")]);
+  if (!hier("bronnen")) return;
+  const orde = { fout: 0, traag: 1, goed: 2, onbekend: 3 }, l = [...b.bronnen].sort((x, y) => (orde[x.status] ?? 3) - (orde[y.status] ?? 3)), stuk = l.filter((x) => x.status === "fout").length;
+  $("view").innerHTML = `
+    <div class="card"><h2>${t("Bronnen")}<small>${stuk ? (EN ? `${stuk} failing` : `${stuk} met storing`) : EN ? "No failures" : "Geen storingen"}</small></h2>
+      ${stapel([["Bron"], ["Status"], ["Reactietijd", "num"], ["Laatst gebruikt"], ["Vandaag goed", "num"], ["Vandaag fout", "num"], ["Laatste fout"]], l.map((x) => `<tr><td><b>${esc(naamVan(x, BRON_EN))}</b></td><td>${stand(x.status)}</td><td class="num">${duur(x.ms)}</td><td>${when(x.gezien)}</td>
+        <td class="num">${num(x.vandaag?.goed)}</td><td class="num">${num(x.vandaag?.fout)}</td><td>${x.fout ? `${esc(foutTekst(x.fout))} <span class="muted">${when(x.foutAt)}</span>` : "–"}</td></tr>`))}
+      <p class="muted" style="margin-bottom:0">${EN ? "Measured from real requests; we never send test requests. Failing = 3 errors in a row. Not used = no request today." : "Gemeten met echte vragen, we doen zelf geen proefvragen. Storing = 3 fouten op rij. Niet gebruikt = vandaag nog geen vraag."}</p></div>
+    <div class="cols">
+      <div class="card"><h2>${t("Daglimieten")}</h2>${b.grenzen.map(meter).join("")}</div>
+      <div class="card"><h2>${t("Meldingen")}</h2><label class="schakel"><input type="checkbox" role="switch" id="waarsch" ${b.waarschuwen ? "checked" : ""}><span><b>${EN ? "Notify me about failures" : "Melding bij storingen"}</b>
+        <span class="muted">${EN ? "In LRbeheer: when the charge point check stops, a source fails for 10 minutes, or routes reach 80% and 100%. One when it works again. At most 6 a day." : "In LRbeheer: als de controle van de palen stilstaat, een bron 10 minuten stuk is, of de routes op 80% en 100% zitten. En één als het weer werkt. Hooguit 6 per dag."}</span></span></label></div>
+    </div>
+    <div class="card"><h2>${t("Schakelaars")}<small>${EN ? "Applies to all apps at once, no update needed" : "Geldt meteen voor alle apps, zonder update"}</small></h2>
+      ${s.schakelaars.map((x) => { const [n, u] = (EN && SCHAKEL_EN[x.id]) || [x.naam, x.uitleg]; return `<label class="schakel"><input type="checkbox" role="switch" data-schakel="${esc(x.id)}" data-naam="${esc(n)}" ${x.aan ? "checked" : ""}><span><b>${esc(n)}</b> ${x.aan ? "" : `<span class="pill stuk">${EN ? "Off" : "Uit"}</span>`}
+        <span class="muted">${esc(u)}${x.at ? ` ${EN ? "Changed" : "Gewijzigd"} ${esc(when(x.at))}.` : ""}</span></span></label>`; }).join("")}</div>`;
+  $("waarsch").addEventListener("change", async (e) => { const aan = e.target.checked; try { await api("POST", "/beheer/bronnen", { waarschuwen: aan }); toast(t("Opgeslagen")); } catch (err) { e.target.checked = !aan; toast(err.message); } });
+  $("view").querySelectorAll("[data-schakel]").forEach((k) => k.addEventListener("change", async () => {
+    const aan = k.checked, naam = k.dataset.naam;
+    if (!aan && !confirm(EN ? `Turn off "${naam}" for everyone?` : `"${naam}" uitzetten voor iedereen?`)) { k.checked = true; return; }
+    k.disabled = true; try { await api("POST", "/beheer/schakelaars", { id: k.dataset.schakel, aan }); toast(t("Opgeslagen")); viewBronnen(); } catch (err) { k.checked = !aan; k.disabled = false; toast(err.message); }
+  }));
+}
+
+// ------------------------------------------------------------------ navigatie: dagtotalen, meldingen op de kaart, melders
+
+const WEGSOORT = { flitser: ["Snelheidscontrole", "Speed check"], file: ["File", "Traffic jam"], ongeval: ["Ongeval", "Accident"], pech: ["Stilstaand voertuig", "Stopped vehicle"], obstakel: ["Voorwerp op de weg", "Object on road"], zicht: ["Slecht zicht", "Poor visibility"], glad: ["Gladde weg", "Slippery road"] };
+const FOUT_EN = { "geen route": "no route found", "routeserver reageert niet": "route server not responding", "daglimiet bereikt": "daily limit reached", "fout in onze server": "error on our server", "zoeken langs de route mislukt": "search along the route failed", "antwoord mislukt": "request failed" };
+const wegNaam = (s) => (WEGSOORT[s] || [s, s])[EN ? 1 : 0];
+const maps = (x) => `https://www.google.com/maps?q=${encodeURIComponent(`${+x.lat},${+x.lon}`)}`;
+async function viewNavigatie() {
+  const dagen = $("range").value, pad = `/beheer/navigatie?dagen=${dagen}`, b = await api("GET", pad);
+  if (hier("navigatie")) tekenNavigatie(b, pad);
+}
+const GEMELD = EN ? "Reports" : "Meldingen";   // onderweg gemeld, dus geen pushmeldingen
+function tekenNavigatie(b, pad, kies = null) {
+  const d = b.dagen.map((x) => ({ ...x, day: x.dag })), nu = d[d.length - 1] || {}, C = (n) => `var(--s${n})`, somR = d.reduce((s, x) => s + x.routes, 0), msGem = somR ? d.reduce((s, x) => s + x.ms * x.routes, 0) / somR : 0;
+  const code = (c, dicht) => (c ? `<code>${esc(c)}</code>${dicht ? ` <span class="pill stuk">${t("Geblokkeerd")}</span>` : ""}` : `<span class="muted">–</span>`);
+  $("view").innerHTML = `
+    <div class="grid">${tile("Routes", nu.routes, `${EN ? "today" : "vandaag"} · ${num(somR)} ${EN ? "in" : "in"} ${d.length} ${EN ? "days" : "dagen"}`)}
+      <div class="card tile"><div class="label">${EN ? "Wait for a route" : "Wachten op een route"}</div><div class="value">${duur(nu.ms)}</div><div class="note">${EN ? "average today" : "gemiddeld vandaag"} · ${duur(Math.round(msGem))} ${EN ? "over the period" : "over de periode"}</div></div>
+      ${tile("Mislukte vragen", nu.fouten, EN ? "today" : "vandaag")}${tile(GEMELD, nu.meldingen, `${EN ? "today" : "vandaag"} · ${num(nu.stemmen)} ${t("Stemmen").toLowerCase()}`)}</div>
+    <div class="card"><h2>${t("Kaart")}<small>${EN ? "Reports from drivers, last 24 hours" : "Meldingen van gebruikers, laatste 24 uur"}</small></h2>
+      <div class="legend" style="margin:0 0 10px"><span><i class="stip aan"></i>${t("Zichtbaar")}</span><span><i class="stip uit"></i>${t("Verlopen")}</span><span><i class="stip blok"></i>${t("Geblokkeerd")}</span></div>
+      <div id="kaart"></div><div id="gekozen" class="gekozen" aria-live="polite"></div></div>
+    <div class="card"><h2>${GEMELD}<small>${num(b.meldingen.length)}</small></h2>
+      ${b.meldingen.length ? stapel([["Melding"], ["Wanneer"], ["Ja", "num"], ["Nee", "num"], ["Status"], ["Melder"], [""]], b.meldingen.map((x) => `<tr data-rij="${esc(x.mid)}"><td><button type="button" class="link lees" data-toon="${esc(x.mid)}">${esc(wegNaam(x.soort))}</button></td><td>${when(x.at)}</td><td class="num">${num(x.bij)}</td><td class="num">${num(x.af)}</td>
+        <td>${x.actief ? `<span class="pill on">${t("Zichtbaar")}</span>` : `<span class="muted">${t("Verlopen")}</span>`}</td><td>${code(x.melder, x.geblokkeerd)}</td><td class="acties"><a class="btn" href="${esc(maps(x))}" target="_blank" rel="noopener">Maps</a> <button class="btn" type="button" data-doe="wis" data-w="${esc(x.mid)}">${t("Wissen")}</button></td></tr>`)) : `<p class="muted">${EN ? "No reports in the last 24 hours." : "Geen meldingen in de laatste 24 uur."}</p>`}</div>
+    <div class="card"><h2>${t("Melders")}<small>${EN ? "A code per device per day, gone after 24 hours" : "Een code per toestel per dag, na 24 uur weg"}</small></h2>
+      ${b.melders.length ? stapel([["Melder"], [GEMELD, "num"], ["Nee", "num"], ["Gewist", "num"], [""]], b.melders.map((x) => `<tr><td>${code(x.melder, x.geblokkeerd)}</td><td class="num">${num(x.aantal)}</td><td class="num">${num(x.nee)}</td><td class="num">${num(x.gewist)}</td>
+        <td class="acties"><button class="btn" type="button" data-doe="wisMelder" data-w="${esc(x.melder)}">${t("Alles wissen")}</button>${x.geblokkeerd ? "" : ` <button class="btn" type="button" data-doe="blokkeer" data-w="${esc(x.melder)}">${t("Blokkeren")}</button>`}</td></tr>`)) : `<p class="muted">${EN ? "No reporters in the last 24 hours." : "Geen melders in de laatste 24 uur."}</p>`}
+      <p class="muted" style="margin-bottom:0">${EN ? "No = how often others said it was not there. Deleted = voted away or deleted here." : "Nee = zo vaak zeiden anderen dat het er niet was. Gewist = weggestemd of hier gewist."}</p></div>
+    <div class="card"><h2>${t("Geblokkeerd")}<small>${EN ? "30 days, only reporting and voting" : "30 dagen, alleen melden en stemmen"}</small></h2>
+      ${b.geblokkeerd.length ? stapel([["Melder"], ["Sinds"], ["Tot"], [""]], b.geblokkeerd.map((x) => `<tr><td>${code(x.melder)}</td><td>${fmtDate(x.sinds)}</td><td>${fmtDate(x.tot)}</td><td class="acties"><button class="btn" type="button" data-doe="deblokkeer" data-w="${esc(x.id)}">${t("Deblokkeren")}</button></td></tr>`)) : `<p class="muted">${EN ? "Nobody is blocked." : "Niemand is geblokkeerd."}</p>`}</div>
+    <div class="card"><h2>${t("Routes per dag")}</h2>${barChart(d, [{ key: "auto", label: t("Auto"), color: C(1) }, { key: "fiets", label: t("Fiets"), color: C(2) }, { key: "lopen", label: t("Lopen"), color: C(3) }])}</div>
+    <div class="cols">
+      <div class="card"><h2>${t("Mislukte vragen per dag")}</h2>${barChart(d, [{ key: "fouten", label: t("Mislukte vragen"), color: "var(--red)" }], { height: 160 })}</div>
+      <div class="card"><h2>${t("Wat ging er mis")}</h2>${table([["Soort"], ["Vandaag", "num"], ["7 dagen", "num"]], b.fouten.map((x) => `<tr><td>${esc((EN && FOUT_EN[x.soort]) || x.soort)}</td><td class="num">${num(x.vandaag)}</td><td class="num">${num(x.week)}</td></tr>`))}</div>
+    </div>
+    <div class="card"><h2>${t("Meldingen en stemmen per dag")}</h2>${barChart(d, [{ key: "meldingen", label: GEMELD, color: C(1) }, { key: "stemmen", label: t("Stemmen"), color: C(2) }], { height: 160 })}</div>
+    <div class="card"><h2>${EN ? "Per day" : "Per dag"}</h2><div class="scroll hoog">${table([["Dag"], ["Routes", "num"], ["Auto", "num"], ["Fiets", "num"], ["Lopen", "num"], ["Reactietijd", "num"], ["Fouten", "num"], ["Meerijden", "num"], ["Langs de route", "num"], ["Parkeren", "num"], [GEMELD, "num"], ["Stemmen", "num"]],
+      [...d].reverse().map((x) => `<tr><td class="acties" style="text-align:left">${esc(dayLabel(x.dag))}</td>${["routes", "auto", "fiets", "lopen"].map((k) => `<td class="num">${num(x[k])}</td>`).join("")}<td class="num">${duur(x.ms)}</td>${["fouten", "rond", "langs", "parkeren", "meldingen", "stemmen"].map((k) => `<td class="num">${num(x[k])}</td>`).join("")}</tr>`))}</div>
+      <p class="muted" style="margin-bottom:0">${EN ? "Only totals per day. We keep no place, route, device or IP address." : "Alleen aantallen per dag. We bewaren geen plek, route, toestel of internetadres."}</p></div>`;
+  const doe = async (wat, w, knop) => {
+    const vraag = { wis: EN ? "Delete this report? It disappears for everyone." : "Deze melding wissen? Hij verdwijnt bij iedereen.", wisMelder: EN ? `Delete all reports of ${w}? They disappear for everyone.` : `Alle meldingen van ${w} wissen? Ze verdwijnen bij iedereen.`,
+      blokkeer: EN ? `Block ${w} for 30 days? Reporting and voting then no longer counts. The rest of the app keeps working.` : `${w} 30 dagen blokkeren? Melden en stemmen telt dan niet meer mee. De rest van de app blijft werken.`, deblokkeer: EN ? "Unblock this device?" : "Dit toestel deblokkeren?" }[wat];
+    if (!confirm(vraag)) return; knop.disabled = true;
+    try { const n = await api("POST", pad, { [wat]: w }); toast(t("Klaar")); if (hier("navigatie")) { const y = scrollY; tekenNavigatie(n, pad, wat === "wis" ? null : gekozen); scrollTo(0, y); } } catch (err) { knop.disabled = false; toast(err.message); }
+  };
+  const knoppen = (el) => el.querySelectorAll("[data-doe]").forEach((k) => k.addEventListener("click", () => doe(k.dataset.doe, k.dataset.w, k)));
+  let gekozen = null;
+  const kiesPunt = (mid) => {
+    const x = b.meldingen.find((m) => m.mid === mid); if (!x) return; gekozen = mid; $("view").querySelectorAll("[data-rij]").forEach((r) => r.classList.toggle("sel", r.dataset.rij === mid));
+    $("gekozen").innerHTML = `<div><b>${esc(wegNaam(x.soort))}</b> <span class="muted">${fmtDate(x.at)}</span><br>${t("Ja")} ${num(x.bij)} · ${t("Nee")} ${num(x.af)} · ${x.actief ? t("Zichtbaar") : t("Verlopen")} · ${t("Melder")} ${code(x.melder, x.geblokkeerd)}</div>
+      <div class="row"><a class="btn" href="${esc(maps(x))}" target="_blank" rel="noopener">Google Maps</a><button class="btn" type="button" data-doe="wis" data-w="${esc(x.mid)}">${t("Wissen")}</button>${x.melder && !x.geblokkeerd ? `<button class="btn" type="button" data-doe="blokkeer" data-w="${esc(x.melder)}">${t("Blokkeren")}</button>` : ""}</div>`;
+    knoppen($("gekozen"));
+  };
+  const k = kaart($("kaart"), b.meldingen.map((x) => ({ id: x.mid, lat: +x.lat, lon: +x.lon, naam: `${wegNaam(x.soort)}, ${when(x.at)}`, kleur: x.geblokkeerd ? "blok" : x.actief ? "aan" : "uit" })), { kies: kiesPunt,
+    teksten: EN ? { kaart: "Map of reports in the Netherlands", in: "Zoom in", uit: "Zoom out", nl: "Show the whole country", groep: "reports, zoom in" } : { kaart: "Kaart met meldingen in Nederland", in: "Inzoomen", uit: "Uitzoomen", nl: "Heel Nederland", groep: "meldingen, zoom in" } });
+  knoppen($("view"));
+  $("view").querySelectorAll("[data-toon]").forEach((n) => n.addEventListener("click", () => { k.toon(n.dataset.toon); kiesPunt(n.dataset.toon); $("kaart").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }));
+  if (kies) { k.toon(kies); kiesPunt(kies); }
+}
+
+// ------------------------------------------------------------------ paal opzoeken
+
+const STORING = { laadt_niet: ["Laadt niet", "Does not charge"], scherm: ["Scherm of lampje stuk", "Screen or light broken"], kabel: ["Kabel of stekker stuk", "Cable or plug broken"], pas: ["Laadpas werkt niet", "Card not accepted"], geblokkeerd: ["Plek geblokkeerd", "Spot blocked"], werkt: ["Werkt weer", "Works again"] };
+let paalZoek = { q: "", l: null, id: "" };
+async function viewPaal() {
+  $("view").innerHTML = `<div class="card"><form id="paalForm" class="zoekrij"><input id="paalQ" type="search" enterkeyhint="search" maxlength="200" value="${esc(paalZoek.q)}" aria-label="${EN ? "Street and town, charge point number or ID" : "Straat en plaats, paalnummer of paal-id"}" placeholder="${EN ? "Street and town, charge point number or ID" : "Straat en plaats, paalnummer of paal-id"}" required minlength="2">
+      <button class="btn primary" type="submit">${t("Zoeken")}</button></form><div id="treffers"></div></div><div id="paalUit"></div>`;
+  const lijst = () => {
+    if (!paalZoek.l) return;
+    $("treffers").innerHTML = paalZoek.l.treffers.length ? `<ul class="treffers">${paalZoek.l.treffers.map((x) => `<li><button type="button" data-paal="${esc(x.id)}" ${x.id === paalZoek.id ? 'aria-current="true"' : ""}><b>${esc(x.adres)}</b><span class="muted">${esc(x.aanbieder)}</span></button></li>`).join("")}</ul>${paalZoek.l.treffers.length === 20 ? `<p class="muted">${EN ? "Only the first 20. Add a town or house number." : "Alleen de eerste 20. Zet er een plaats of huisnummer bij."}</p>` : ""}`
+      : `<p class="muted">${esc(paalZoek.l.melding || (EN ? "Nothing found. Check the spelling or search by street only." : "Niets gevonden. Controleer de spelling of zoek alleen op straat."))}</p>`;
+    $("treffers").querySelectorAll("[data-paal]").forEach((k) => k.addEventListener("click", () => toon(k.dataset.paal)));
+  };
+  const toon = async (id) => {
+    paalZoek.id = id; lijst(); $("paalUit").innerHTML = `<div class="card muted">${EN ? "Loading" : "Bezig met ophalen"}</div>`;
+    try { const p = await api("GET", `/beheer/paal?id=${encodeURIComponent(id)}`); if (hier("paal") && paalZoek.id === id) { $("paalUit").innerHTML = paalKaart(p); $("paalVers").addEventListener("click", () => toon(id)); } } catch (err) { if ($("paalUit")) $("paalUit").innerHTML = `<div class="card bad">${esc(err.message)}</div>`; }
+  };
+  $("paalForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const q = $("paalQ").value.trim(); if (!q) return; const k = e.submitter || e.target.querySelector("button"); k.disabled = true;
+    try { const l = await api("GET", `/beheer/paal?zoek=${encodeURIComponent(q)}`); paalZoek = { q, l, id: "" }; if (hier("paal")) { $("paalUit").innerHTML = ""; lijst(); if (l.treffers.length === 1) toon(l.treffers[0].id); } } catch (err) { toast(err.message); } finally { k.disabled = false; }
+  });
+  if (paalZoek.l) { lijst(); if (paalZoek.id) toon(paalZoek.id); } else $("paalQ").focus();
+}
+function paalKaart(p) {
+  const euro = (v, n = 2) => (v == null ? "–" : v.toLocaleString(EN ? "en-GB" : "nl-NL", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: n }));
+  return `<div class="card"><h2>${esc(p.adres)}<small>${esc(p.aanbieder)}</small></h2>
+      ${p.melding ? `<div class="banner">${esc(EN ? "The current status could not be fetched from NDW." : p.melding)}</div>` : p.actief === false ? `<div class="banner">${EN ? "NDW no longer lists this charge point." : "NDW kent deze paal niet meer."}</div>` : ""}
+      <dl class="kv">${p.vrij != null ? `<dt>${EN ? "Free now" : "Nu vrij"}</dt><dd><b class="${p.vrij ? "ok" : "bad"}">${num(p.vrij)} ${EN ? "of" : "van"} ${num(p.totaal)}</b></dd><dt>${EN ? "Last change" : "Laatst gewijzigd"}</dt><dd>${fmtDate(p.gewijzigd)}</dd>` : ""}
+      <dt>${t("Volgers")}</dt><dd>${num(p.volgers)} <span class="muted">${EN ? "iPhone and iPad" : "iPhone en iPad"}</span></dd><dt>${t("Wachten nu")}</dt><dd>${num(p.wachters)}</dd>
+      ${p.defect ? `<dt>${EN ? "Out of order" : "Defect"}</dt><dd class="bad">${num(p.defect)} ${EN ? "according to the operator" : "volgens de aanbieder"}</dd>` : ""}
+      <dt>ID</dt><dd><code style="word-break:break-all">${esc(p.id)}</code></dd></dl>
+      <div class="row" style="margin-top:12px"><a class="btn" href="${esc(maps(p))}" target="_blank" rel="noopener">Google Maps</a><button class="btn" type="button" id="paalVers">${t("Vernieuwen")}</button></div></div>
+    <div class="card"><h2>${EN ? "Connectors and price" : "Aansluitingen en prijs"}</h2>${p.aansluitingen.length ? stapel([["Aansluiting"], ["kW", "num"], ["Vrij", "num"], ["Prijs per kWh", "num"], ["Start", "num"], ["Per minuut", "num"]], p.aansluitingen.map((a) => `<tr><td>${esc(a.stekker)}</td><td class="num">${num(a.kw)}</td><td class="num">${num(a.vrij)} / ${num(a.totaal)}</td><td class="num">${euro(a.prijs)}</td><td class="num">${euro(a.start)}</td><td class="num">${euro(a.perMinuut, 3)}</td></tr>`)) : `<p class="muted">${EN ? "Unknown." : "Niet bekend."}</p>`}</div>
+    <div class="cols"><div class="card"><h2>${t("Verwachte drukte vandaag")}<small>${EN ? "% occupied per hour" : "% bezet per uur"}</small></h2>${urenChart(p.drukte || [])}</div>
+      <div class="card"><h2>${t("Storingen")}<small>${EN ? "Last 30 days" : "Laatste 30 dagen"}</small></h2>${p.storingen.length ? table([["Wanneer"], ["Melding"]], p.storingen.map((x) => `<tr><td>${fmtDate(x.at)}</td><td>${esc((STORING[x.soort] || [x.soort, x.soort])[EN ? 1 : 0])}</td></tr>`)) : `<p class="muted">${EN ? "No reports." : "Geen meldingen."}</p>`}</div></div>`;
+}
+/** 24 staven van 0 tot 100%. Een uur zonder metingen blijft leeg; het uur van nu is donkerder. */
+function urenChart(l) {
+  if (!l.some((v) => v != null)) return `<p class="muted">${EN ? "Not enough measurements yet." : "Nog niet genoeg gemeten."}</p>`;
+  const B = 480, H = 170, x0 = 34, b = (B - x0 - 4) / 24, y = (v) => 8 + (H - 32) * (1 - v / 100), nu = Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Europe/Amsterdam" }).format(new Date()));
+  let g = [0, 50, 100].map((v) => `<line class="grid-line" x1="${x0}" x2="${B - 4}" y1="${y(v)}" y2="${y(v)}"/><text class="axis" x="${x0 - 6}" y="${y(v) + 3}" text-anchor="end">${v}%</text>`).join("");
+  for (let u = 0; u < 24; u++) {
+    const v = l[u], x = x0 + u * b, uur = `${String(u).padStart(2, "0")}:00`; if (u % 4 === 0) g += `<text class="axis" x="${x + b / 2}" y="${H - 6}" text-anchor="middle">${uur}</text>`;
+    g += `<g><title>${uur}: ${v == null ? (EN ? "not measured" : "niet gemeten") : v + "%"}</title><rect x="${x}" y="8" width="${b}" height="${H - 32}" fill="transparent"/>${v == null ? "" : `<rect x="${x + 1}" y="${y(Math.max(v, 1))}" width="${b - 2}" height="${y(0) - y(Math.max(v, 1))}" rx="3" fill="var(--s1)" opacity="${u === nu ? 1 : 0.5}"/>`}</g>`;
+  }
+  return `<div class="chart"><svg viewBox="0 0 ${B} ${H}" role="img" aria-label="${esc(l.map((v, u) => `${u}:00 ${v == null ? "–" : v + "%"}`).join(", "))}">${g}</svg></div>`;
 }
 
 // ------------------------------------------------------------------ website

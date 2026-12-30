@@ -68,7 +68,7 @@ echte antwoorden in `docs/voorbeelden/`.
 - **Bruggen**: `planningsfeed_brugopeningen` van NDW, samen met het andere verkeer opgehaald. Open, of gepland binnen een kwartier.
 - **Meldingen van gebruikers**: tabellen `wegmeldingen` en `wegstemmen`. Ze tellen niet mee in vertraging of routekeuze. Per dag 30 meldingen en
   200 stemmen per internetadres, één melding per 20 seconden per toestel, hooguit drie stemmen per internetadres per melding.
-  Uitzetten en wissen kan in het beheer bij *Laadpalen* (`GET` en `POST /beheer/weg` met `{"wis": mid}` of `{"aan": bool}`).
+  Uitzetten kan in het beheer bij *Bronnen*, wissen en blokkeren bij *Navigatie* (`GET` en `POST /beheer/weg` bestaat ook nog).
 - **Parkeren**: vaste lijst, met vrije plekken van RDW/NPR (hooguit 8 garages per vraag, 2 minuten bewaard per garage).
 - **Langs de route**: in Nederland uit een eigen lijst. Daarbuiten via Overpass (`overpass.private.coffee`, anders `overpass-api.de`), hooguit 300 keer
   per dag; dat duurt soms tien tot twintig seconden. Er gaat dan een grove lijn van de route naar die server, geen toestel of internetadres.
@@ -79,7 +79,9 @@ echte antwoorden in `docs/voorbeelden/`.
 Wat er bewaard wordt:
 | Functie | Wat | Hoelang |
 |---|---|---|
-| Melding | soort, plek, rijrichting, tijd, aantal ja en nee, code van de melder | 23 uur, dan gewist |
+| Melding | soort, plek, rijrichting, tijd, aantal ja en nee, code per melding | 23 uur, dan gewist |
+| Melder | code per toestel per dag, bij welke melding, en of die gewist is; zonder plek | 23 uur, dan gewist |
+| Blokkade | eerst de code van die dag, na de volgende melding een blijvende gehashte code | 30 dagen |
 | Stem | code per toestel en melding, ja of nee, tijd | tegelijk met de melding |
 | Rem op misbruik | teller per dagelijkse hash van het internetadres | tot middernacht |
 | Wachttijd van 20 seconden | dagelijkse hash van het toestel | ongeveer een minuut |
@@ -88,6 +90,17 @@ Wat er bewaard wordt:
 
 Gewist wordt er in de cronjob van elke minuut, in de tik van elk kwartier en bij elke melding of stem. Zonder die drie blijft een rij staan tot de
 volgende vraag, maar oudere rijen leest de server nooit.
+
+## Bronnen, schakelaars, navigatie en paal opzoeken (`_lib/bronnen.php`, `_lib/navibeheer.php`)
+De afspraak met LRbeheer staat in `docs/beheer-navigatie.md`.
+- **Meten**: `lvMeet()` en `lvTel()` onthouden iets in het geheugen, `lvMeetSchrijf()` schrijft het weg na het antwoord aan de app. Een nieuwe bron: zet hem in `LV_BRONNEN`
+  en roep `lvMeetHttp()` aan na het verzoek. Fouttekst altijd van onszelf (`lvMeetFout`), nooit die van curl: daar kan een adres in staan.
+- **Waarschuwen**: `lvBronWacht()` loopt in de cronjob van elke minuut en in de tik van GitHub. Dat laatste is de enige die ziet dat de cronjob zelf stilstaat.
+  De pushmelding komt van deze server, ook als stats.lrvdlinden.app de andere meldingen doet. LRbeheer moet zijn toestel daarvoor hier aanmelden.
+- **Schakelaars**: `lvAan('flits')` en zo. Alleen onderdelen die met de apps van nu werken: de server geeft dan een lege lijst in dezelfde vorm.
+- **Dagtotalen** (`bron_dag`, `navi_dag`) blijven 400 dagen staan.
+- **Kaart** (`website/beheer/kaart.js`): eigen SVG van de landsgrens, zonder kaartdienst.
+- Tests: `beheer/tests/bewaking.php`, loopt mee met `run.php` en werkt ook op MariaDB (zie de kop van het bestand).
 
 ## Paalnummers, snelladers, routes en storingen (`_lib/reis.php`)
 - De meting van elk half uur leest ook de **gids**: alle EVSE-nummers en paalnummers (één keer per dag), de snelladers vanaf

@@ -28,4 +28,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Dashboard-JS
-        run: node --check website/beheer/app.js
+        run: node --check website/beheer/app.js && node --check website/beheer/kaart.js
