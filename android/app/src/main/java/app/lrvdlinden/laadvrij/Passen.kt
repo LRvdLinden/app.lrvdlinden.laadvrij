@@ -59,7 +59,7 @@ fun leesPassen(json: String?): List<Pas> = runCatching {
 fun Pas.uitleg() = (if (vast) "${euro3(kwh)} per kWh" else if (kwh > 0) "Paaltarief plus ${euro3(kwh)} per kWh" else "Paaltarief") +
     (if (start > 0) ", ${euro(start)} per laadbeurt" else "") + (if (aanbieder.isNotBlank()) ", alleen bij ${aanbieder.trim()}" else "")
 /** Opslagen zijn vaak kleiner dan een cent: toon dan meer cijfers. */
-private fun euro3(v: Double) = if (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6) euro(v) else "€ " + bedragTekst(v)
+private fun euro3(v: Double) = if (Math.abs(v * 100 - Math.round(v * 100)) < 1e-6) euro(v) else "€\u00A0" + bedragTekst(v)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun PassenBlad(staat: Staat, s: Stand, weg: () -> Unit) = ModalBottomSheet(weg, sheetState = rememberModalBottomSheetState(true), containerColor = K.grond) { PassenInhoud(s.passen) { n -> staat.opslag.wijzig { it.copy(passen = n) } } }
