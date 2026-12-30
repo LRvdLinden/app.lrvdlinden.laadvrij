@@ -50,6 +50,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         guard let p = r.plek else { if r.fase == .kiezen { toonAlles() }; return }
         if auto.title == nil { auto.title = "Jij"; auto.coordinate = p; kaart.addAnnotation(auto) }
         if r.fase == .kiezen || r.overzicht { auto.coordinate = p; autoBeeld.transform = CGAffineTransform(rotationAngle: (r.koers - kaart.camera.heading) * .pi / 180); toonAlles(); return }
+        if r.fase == .er { toonAankomst(p); return }
         overzichtGezet = false
         let snel = r.snelheid, dichtbij = r.totStap < 350 && snel < 75
         volg(p, koers: r.koers, ver: r.vervoer == .lopen ? 280 : snel > 85 ? 950 : snel > 55 ? 700 : dichtbij ? 380 : 520)
@@ -78,6 +79,17 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         guard let p = m.plek else { return }
         if auto.title == nil { auto.title = "Jij"; auto.coordinate = p; kaart.addAnnotation(auto) }
         volg(p, koers: m.koers, ver: m.snelheid > 85 ? 1500 : 1000)
+    }
+    /// Je bent er: jij en de finishvlag samen in beeld, boven het paneel.
+    private func toonAankomst(_ p: CLLocationCoordinate2D) {
+        guard !overzichtGezet, bounds.width > 0 else { return }; overzichtGezet = true
+        auto.coordinate = p
+        let punten = [p] + (rit.doel.map { [$0.punt] } ?? [])
+        var vak = punten.reduce(MKMapRect.null) { $0.union(MKMapRect(origin: MKMapPoint($1), size: MKMapSize())) }
+        let ruim = 120 * MKMapPointsPerMeterAtLatitude(p.latitude); vak = vak.insetBy(dx: -ruim, dy: -ruim)
+        let c = MKMapCamera(); c.heading = 0; c.pitch = 0; c.centerCoordinate = p; c.centerCoordinateDistance = 900; kaart.camera = c
+        var r = rand; r.top = max(r.top, 110); kaart.setVisibleMapRect(vak, edgePadding: r, animated: false)
+        autoBeeld.transform = CGAffineTransform(rotationAngle: rit.koers * .pi / 180)
     }
     private func toonAlles() {
         guard !overzichtGezet, bounds.width > 0, let s = rit.spoor else { return }; overzichtGezet = true

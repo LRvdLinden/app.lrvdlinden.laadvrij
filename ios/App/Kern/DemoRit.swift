@@ -31,7 +31,7 @@ import Foundation
         routes[0].lichten = [4960, 5160, 5640]
         routes[0].flits = [.init(id: "t1", soort: "traject", op: 19000, lengte: 6000, limiet: 100), .init(id: "f1", soort: "flitspaal", op: 27650, limiet: 130), .init(id: "f2", soort: "flitser", op: 40100, limiet: 100, n: 3)]
         if ["navibrug", "navivraag"].contains(s) { let p = Spoor(routes[0]).plek(33900); routes[0].verkeer = [.init(id: "b1", soort: "brug", tekst: "Brug open", lat: p.latitude, lon: p.longitude, op: 33900)] }
-        if extra, routes.count > 1 { if let r = try? JSONDecoder().decode(NaviRoute.self, from: Data(binnendoor.utf8)) { routes.insert(r, at: 1); routes[1].kenmerk = "zonder snelweg"; routes[1].snelweg = false } }
+        if extra, routes.count > 1 { if let r = try? JSONDecoder().decode(NaviRoute.self, from: Data(binnendoor.utf8)) { routes.append(r); routes[2].kenmerk = "zonder snelweg"; routes[2].snelweg = false } }
         let rijdt = !extra && s != "naviladen", stad = Plek.adres("Kamp 12, Amersfoort", 52.1561, 5.3878), metPaal = !["naviparkeer", "navigarages", "navipauze", "navibrug"].contains(s) && !extra
         if s == "navimee" {
             let sp = Spoor(routes[0]); func bij(_ m: Double) -> (Double, Double) { let c = sp.plek(m); return (c.latitude, c.longitude) }
