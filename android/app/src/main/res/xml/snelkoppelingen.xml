@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="huis" android:enabled="true" android:icon="@drawable/snel_huis" android:shortcutShortLabel="@string/snel_huis" android:shortcutLongLabel="@string/snel_huis_lang">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.lrvdlinden.laadvrij" android:targetClass="app.lrvdlinden.laadvrij.MainActivity" android:data="laadvrij://naar/huis"/>
+    </shortcut>
+    <shortcut android:shortcutId="laadpaal" android:enabled="true" android:icon="@drawable/snel_bliksem" android:shortcutShortLabel="@string/snel_laadpaal" android:shortcutLongLabel="@string/snel_laadpaal_lang">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.lrvdlinden.laadvrij" android:targetClass="app.lrvdlinden.laadvrij.MainActivity" android:data="laadvrij://laadpaal"/>
+    </shortcut>
+    <shortcut android:shortcutId="meerijden" android:enabled="true" android:icon="@drawable/snel_meerijden" android:shortcutShortLabel="@string/snel_meerijden" android:shortcutLongLabel="@string/snel_meerijden_lang">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.lrvdlinden.laadvrij" android:targetClass="app.lrvdlinden.laadvrij.MainActivity" android:data="laadvrij://meerijden"/>
+    </shortcut>
+    <shortcut android:shortcutId="auto" android:enabled="true" android:icon="@drawable/snel_lopen" android:shortcutShortLabel="@string/snel_auto" android:shortcutLongLabel="@string/snel_auto_lang">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="app.lrvdlinden.laadvrij" android:targetClass="app.lrvdlinden.laadvrij.MainActivity" android:data="laadvrij://auto"/>
+    </shortcut>
+</shortcuts>

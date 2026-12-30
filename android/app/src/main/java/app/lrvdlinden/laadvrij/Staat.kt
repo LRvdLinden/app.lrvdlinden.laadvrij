@@ -71,7 +71,31 @@ class Staat(private val c: Context, val opslag: Opslag) {
     }
 
     val reis = ReisStaat(this, scope)
+    val navi = NaviOpslag(c, opslag)
     val rit by lazy { Rit(c, this, scope) }
+    /** Instellingen > Navigatie, bestemming kiezen en melden kunnen vanaf elk scherm open. */
+    var naviPagina by mutableStateOf(false); var naviZoek by mutableStateOf(false); var meldt by mutableStateOf(false)
+    /** Een link of tegel terwijl je al rijdt: eerst vragen. */
+    var wacht by mutableStateOf<Opdracht?>(null)
+    fun doe(o: Opdracht) { if (o == Opdracht.Melden) meldt = true else if (rit.fase == Fase.RIJDEN) wacht = o else voer(o) }
+    fun voer(o: Opdracht) { wacht = null; naviPagina = false; naviZoek = false; meldt = false
+        when (o) {
+            Opdracht.Huis, Opdracht.Werk -> { val p = if (o == Opdracht.Huis) navi.thuis else navi.werk; if (p != null) rit.begin(p) else { naviPagina = true; rit.zegBericht(if (o == Opdracht.Huis) "Stel eerst in waar Thuis is" else "Stel eerst in waar Werk is") } }
+            Opdracht.Meerijden -> rit.meerijden()
+            Opdracht.Auto -> if (navi.auto != null) rit.loopNaarAuto() else { naviZoek = true; rit.zegBericht("Je hebt nog geen parkeerplek bewaard") }
+            Opdracht.Gepland -> navi.gepland?.let { rit.begin(it.doel, it.tussen, it.modus) }
+            Opdracht.Laadpaal -> scope.launch { if (!vrijePaal()) rit.zegBericht("Geen vrije laadpaal in de buurt gevonden") }
+            is Opdracht.Naar -> rit.begin(o.plek, modus = o.modus, vermijd = o.vermijd)
+            is Opdracht.Zoek -> scope.launch { val a = zoekOveral(c, o.tekst).firstOrNull(); if (a != null) rit.begin(Plek("adres", a.naam, a.lat, a.lon), modus = o.modus, vermijd = o.vermijd) else rit.zegBericht("We kunnen dit adres niet vinden") }
+            Opdracht.Melden -> meldt = true
+        }
+    }
+    /** De dichtstbijzijnde vrije laadpaal die bij je filter past; toont de route, rijden begint pas na een tik. */
+    suspend fun vrijePaal(): Boolean {
+        if (!magLocatie()) { tab = 1; return false }; locatie(false); var n = 0; while (hier == null && n++ < 25) delay(200); val (la, lo) = hier ?: return false
+        val p = runCatching { Net.rond(la, lo, 4000.0) }.getOrNull()?.firstOrNull { it.isVrij && filter.past(it) } ?: return false
+        status[p.id] = p; rit.begin(p.plek()); return true
+    }
     /** Navigeren gaat altijd in Laadvrij zelf. */
     fun rijd(p: Plek) { gekozen = null; rit.begin(p) }
     val autos by lazy { runCatching { leesAutos(c.assets.open("autos.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyList()) }
@@ -128,11 +152,12 @@ class Staat(private val c: Context, val opslag: Opslag) {
         }
     }
     fun openUri(u: Uri?) {
+        Links.lees(u?.toString())?.let { doe(it); return }
         if (u?.scheme != "laadvrij") return
         if (u.host == "update") { naar(c, Uri.parse("${Net.SITE}/android/")); return }
         val lat = u.getQueryParameter("lat")?.toDoubleOrNull(); val lon = u.getQueryParameter("lon")?.toDoubleOrNull(); val id = u.getQueryParameter("id")
         if (u.host == "paal" && id?.startsWith(GROEP) == true) { mijn = id; tab = 0; return }
-        if (u.host == "paal" && lat != null && lon != null && id != null) open(Plek(id, u.getQueryParameter("naam") ?: "Laadpaal", lat, lon))
+        if (u.host == "paal" && lat != null && lon != null && Links.geldig(lat, lon) && id != null) open(Plek(id, Links.schoon(u.getQueryParameter("naam") ?: "Laadpaal", 80), lat, lon))
     }
 
     fun magLocatie() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any { ContextCompat.checkSelfPermission(c, it) == PackageManager.PERMISSION_GRANTED }

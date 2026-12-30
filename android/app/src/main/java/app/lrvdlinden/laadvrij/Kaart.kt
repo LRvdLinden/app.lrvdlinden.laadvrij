@@ -142,7 +142,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable fun KaartScherm(staat: Staat, s: Stand, kaart: @Composable (Modifier) -> Unit) {
-    var q by remember { mutableStateOf("") }; var adressen by remember { mutableStateOf<List<Adres>?>(null) }; var zoekt by remember { mutableStateOf(false) }; var filters by remember { mutableStateOf(false) }; var lijst by remember { mutableStateOf(false) }; var code by remember { mutableStateOf(false) }
+    var q by remember { mutableStateOf("") }; var adressen by remember { mutableStateOf<List<Adres>?>(null) }; var filters by remember { mutableStateOf(false) }; var lijst by remember { mutableStateOf(false) }; var code by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
     val vraag = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { staat.locatie(true) }
     LaunchedEffect(q) { if (q.length < 3) adressen = null else { delay(300); adressen = runCatching { Net.zoek(q) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; emptyList() } } }
@@ -166,7 +166,7 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
                     Text(t, Modifier.clip(CircleShape).background(if (aan) (if (K.donker) Limoen else Paars) else androidx.compose.ui.graphics.Color.Transparent).clickable(role = Role.Tab) { staat.toonPrijzen(w) }.padding(15.dp, 9.dp), if (aan) (if (K.donker) Inkt else androidx.compose.ui.graphics.Color.White) else K.tekst, fontWeight = FontWeight.Bold, fontSize = 15.sp) } }
                 Spacer(Modifier.weight(1f))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    GlasKnop(Icons.Outlined.AssistantDirection, "Navigeren naar een adres") { zoekt = true }
+                    GlasKnop(Icons.Outlined.AssistantDirection, "Navigeren naar een adres") { staat.naviZoek = true }
                     GlasKnop(Icons.Outlined.Tune, "Filters", actief = staat.filter.aantal > 0) { filters = true }
                     GlasKnop(Icons.Outlined.Check, "Alleen palen met een vrije plek", actief = staat.filter.alleenVrij) { staat.filter = staat.filter.copy(alleenVrij = !staat.filter.alleenVrij) }
                     GlasKnop(Icons.Outlined.NearMe, "Naar mijn locatie") { if (staat.magLocatie()) staat.locatie(true) else vraag.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
@@ -190,7 +190,6 @@ class PinData(val p: Paal, val prijs: String?, val klasse: Prijsklasse?, val bes
             }
         }
     }
-    if (zoekt) NaviZoek(staat) { zoekt = false }
     if (filters) ModalBottomSheet({ filters = false }, sheetState = rememberModalBottomSheetState(true), containerColor = K.grond) { Filters(staat) { filters = false } }
     if (code) CodeBlad(staat) { code = false }
     if (lijst) ModalBottomSheet({ lijst = false }, containerColor = K.grond) {

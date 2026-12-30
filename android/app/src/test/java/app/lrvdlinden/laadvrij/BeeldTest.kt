@@ -25,7 +25,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = LaadvrijApp::class, qualifiers = "w400dp-h866dp-xhdpi")
 class BeeldTest {
-    @org.junit.Before fun strak() { org.junit.Assume.assumeTrue(System.getenv("LV_BEELD") != null) }
+    @org.junit.Before fun strak() { org.junit.Assume.assumeTrue(System.getenv("LV_BEELD") != null); android.provider.Settings.Global.putFloat(org.robolectric.RuntimeEnvironment.getApplication().contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f) }
     @get:Rule val r = createAndroidComposeRule<androidx.activity.ComponentActivity>()
     private val nu = System.currentTimeMillis() / 1000
     private fun p(id: String, naam: String, lat: Double, lon: Double, vrij: Int, tot: Int, kw: Double = 11.0, wie: String = "Vattenfall") = Paal(id, naam, lat, lon, wie, listOf(Aansluiting("IEC_62196_T2", false, kw * 1000, vrij, tot, listOf("t$id"))), nu - 1500)
@@ -114,6 +114,37 @@ class BeeldTest {
     @Test fun navi6() = rit("n-rijstrook", "rijstrook")
     @Test fun navi7() = rit("n-afslag", "afslag", true)
     @Test fun navi8() = rit("n-rotonde", "rotonde")
+    // ---- build 7: per scherm licht en donker, klein met grote letters, en liggend
+    @Test fun b7Licht1() = rit("b-drie", "drie"); @Test fun b7Licht2() = rit("b-stops", "stops"); @Test fun b7Licht3() = rit("b-bevestig", "bevestig"); @Test fun b7Licht4() = rit("b-traject", "traject"); @Test fun b7Licht5() = rit("b-flitspaal", "flitspaal")
+    @Test fun b7Licht6() = rit("b-mee", "mee"); @Test fun b7Licht7() = rit("b-pauze", "pauze"); @Test fun b7Licht8() = rit("b-er", "er"); @Test fun b7Licht9() = rit("b-lopen", "lopen")
+    @Test fun b7Donker1() = rit("b-drie-donker", "drie", true); @Test fun b7Donker2() = rit("b-tehard-donker", "tehard", true); @Test fun b7Donker3() = rit("b-er-donker", "erpaal", true); @Test fun b7Donker4() = rit("b-mee-donker", "mee", true); @Test fun b7Donker5() = rit("b-hulpdienst-donker", "hulpdienst", true)
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun b7Klein1() = rit("b-klein-traject", "traject")
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun b7Klein2() = rit("b-klein-er", "er")
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun b7Klein3() = rit("b-klein-bevestig", "bevestig")
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun b7Klein4() = rit("b-klein-drie", "drie")
+    @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun b7Liggend1() = rit("b-liggend-traject", "tehard")
+    @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun b7Liggend2() = rit("b-liggend-er", "er")
+    @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun b7Liggend3() = rit("b-liggend-bevestig", "bevestig")
+    private fun blad(naam: String, donker: Boolean = false, inhoud: @androidx.compose.runtime.Composable androidx.compose.foundation.layout.ColumnScope.(Staat) -> Unit) { val s = (r.activity.application as LaadvrijApp).staat; los(naam, donker) { androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) { inhoud(s) } } }
+    private fun plekken(s: Staat) { val n = s.navi; n.zetThuis(Plek("thuis", "Thuis", 52.21, 5.95)); n.bezocht(Plek("adres", "Markt 12, Deventer", 52.25, 6.16)); n.bezocht(Plek("adres", "Stationsplein 4, Zwolle", 52.50, 6.09)); n.favoriet(Plek("adres", "Strandweg 1, Scheveningen", 52.11, 4.28)); n.parkeer(Parkeerplek(52.215, 5.958, System.currentTimeMillis() - 5_400_000)); n.bewaarRoute("Naar oma", Plek("adres", "Dorpsstraat 3, Ede", 52.04, 5.66), listOf(Via("Bakker", 52.1, 5.7)), "auto"); s.hier = 52.2136 to 5.9545 }
+    @Test fun bestemming() = blad("b-bestemming") { s -> androidx.compose.runtime.remember { plekken(s) }; BestemmingInhoud(s, false, {}) {} }
+    @Test fun bestemmingDonker() = blad("b-bestemming-donker", true) { s -> androidx.compose.runtime.remember { plekken(s) }; BestemmingInhoud(s, false, {}) {} }
+    private val drieStops = listOf(Via("Bakker Bart, Barneveld", 52.1, 5.5), Via("Station Ede-Wageningen", 52.0, 5.6), Via("Sportpark De Heuvel, een lange naam die over twee regels gaat", 52.05, 5.6))
+    @Test fun stopsBlad() = blad("b-stopsblad") { StopsInhoud(drieStops, listOf(Laadstop(Snellader("d", "Palmpol", "Fastned", 52.0, 5.0, 300, 0, 8, 6), 21.0, 9.0, 24.0, 9.0)), "Amersfoort", false, {}, {}) {} }
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun stopsKlein() = blad("b-stopsblad-klein") { StopsInhoud(drieStops, emptyList(), "Amersfoort", false, {}, {}) {} }
+    @Test fun meldBlad() = blad("b-melden") { MeldInhoud {} }
+    @Test fun meldDonker() = blad("b-melden-donker", true) { MeldInhoud {} }
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun meldKlein() = blad("b-melden-klein") { MeldInhoud {} }
+    @Test fun vertrekBlad() = blad("b-vertrek") { VertrekInhoud(Vertrek(true, Vertrek.straks(9 * 60)), 3000, "Amersfoort", {}, {}) }
+    @Test fun langsBlad() = blad("b-langs") { LangsLijst(listOf(LangsPlek("Koffiehuis De Halte", 52.1, 5.3, 4200, 180), LangsPlek("Bakker Bart", 52.1, 5.3, 12600, 20))) {} }
+    private fun pagina(naam: String, donker: Boolean, naar: String? = null) { val s = (r.activity.application as LaadvrijApp).staat; s.navi.zet(NaviKeuzes(tol = true)); s.navi.zetThuis(Plek("thuis", "Thuis", 52.21, 5.95)); r.setContent { LaadvrijThema(if (donker) "dark" else "light") { NaviPagina(s) {} } }; r.waitForIdle(); naar?.let { r.onNodeWithText(it).performScrollTo() }; r.waitForIdle()
+        r.runOnUiThread { val v = r.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b)); File(System.getenv("LV_BEELD"), "$naam.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+    @Test fun naviPagina() = pagina("b-instellingen", false)
+    @Test fun naviPagina2() = pagina("b-instellingen-onder", false, "Thuis en Werk")
+    @Test fun naviPaginaDonker() = pagina("b-instellingen-donker", true, "Snelheid te hoog")
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun naviPaginaKlein() = pagina("b-instellingen-klein", false)
+    /** De tekeningen voor de kaart, die in de andere beelden ontbreekt. */
+    @Test fun tekeningen() { val b = Bitmap.createBitmap(1700, 240, Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); k.drawColor(0xFFDFE6D8.toInt()); var x = 10f; (NaviKeuzes.ICONEN.map { RitBeeld.icoon(it.first, 220) } + RitBeeld.vlag(220) + RitBeeld.stop(2, 160) + RitBeeld.laadstop(160) + RitBeeld.licht(200)).forEach { k.drawBitmap(it, x, 10f, null); x += it.width + 15 }; File(System.getenv("LV_BEELD"), "b-tekeningen.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun navi9() = rit("n-liggend", "rijstrook")
     @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun naviKlein() = rit("n-klein", "laden")
 }

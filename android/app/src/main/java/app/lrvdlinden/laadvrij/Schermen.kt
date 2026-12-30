@@ -207,7 +207,7 @@ fun duur(uren: Double): String { val m = Math.ceil(uren * 60 / 5).toInt() * 5; r
     Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.DirectionsCar, s.auto?.titel ?: "Kies je auto", s.auto?.let { "${getal(it.kWh)} kWh, ongeveer ${it.bereik.toInt()} km bereik" } ?: "Voor laadtijden en de routeplanner") { auto = true } }
     if (auto) AutoBlad(staat, s) { auto = false }
     Groot("Navigatie", maat = 22)
-    Vlak { Schakel("Zelf omrijden bij file", "Als een andere route minstens 3 minuten scheelt", staat.rit.omrijden) { staat.rit.wisselOmrijden() } }
+    Vlak(ruimte = 6.dp) { Regel(Icons.Outlined.Navigation, "Navigatie", "Jouw icoon, routes, stem en waarschuwingen") { staat.naviPagina = true } }
     Groot("Weergave", maat = 22)
     Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { listOf("system" to "Automatisch", "light" to "Licht", "dark" to "Donker").forEach { (w, t) -> Pil(t, s.weergave == w, Modifier.weight(1f)) { staat.opslag.wijzig { it.copy(weergave = w) } } } }
     Groot("Over Laadvrij", maat = 22)
