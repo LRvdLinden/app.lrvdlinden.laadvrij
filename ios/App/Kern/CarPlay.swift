@@ -70,7 +70,8 @@ final class CarPlayScene: UIResponder, CPTemplateApplicationSceneDelegate, CPPoi
             guard !Task.isCancelled, let m = gebied?.center ?? s.locatie.plek?.coordinate ?? thuis else { return }
             let straal = min(6000, max(800, (gebied?.span.latitudeDelta ?? 0.03) * 111_320 / 2))
             guard var l = try? await Net.rond(m.latitude, m.longitude, straal: straal), !Task.isCancelled else { return }
-            func past() -> [Paal] { l.filter { $0.totaal > 0 && s.filter.past($0) } }
+            let keuze = s.filter
+            func past() -> [Paal] { l.filter { $0.totaal > 0 && keuze.past($0) } }
             if gebied == nil, past().isEmpty, let ruim = try? await Net.rond(m.latitude, m.longitude, straal: 6000) { l = ruim }
             // CarPlay toont er hooguit 12: eerst de vrije, dichtbij eerst
             var toon = Array((past().filter(\.isVrij) + past().filter { !$0.isVrij }).prefix(12))
