@@ -62,7 +62,7 @@ try {
             echo lvJson($d); break;
         case $route === 'GET /tarieven':
             http_response_code(200); header('content-type: application/json; charset=utf-8'); header('cache-control: public, max-age=900');
-            echo lvJson(lvTarieven((string)($_GET['ids'] ?? ''))); break;
+            echo lvJson(lvTarieven((string)($_GET['ids'] ?? ''), isset($_GET['dag']))); break;
         case $route === 'GET /mapkit': lvRespond(200, lvMapkit()); break;
         case $route === 'GET /paal':
             $gids = !(int)lvGidsMeta('gids')['at']; lvRespond(200, lvPaalZoek((string)($_GET['code'] ?? ''))); break;
@@ -141,8 +141,17 @@ if ($forward) {
     if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
     lvStatsForward($forward[0], $forward[1]);
 }
-if ($gids) {                             // eerste keer: de gids na het antwoord vullen, ook als de cronjob nog niet loopt
-    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
-    ignore_user_abort(true); @set_time_limit(180); lvDrukteTick();
+if ($gids || ($public && $method === 'GET')) {   // de gids de eerste keer vullen; en bijspringen als de cronjob stilstaat
+    $oud = lvNow() - max(kvAt('drukte'), kvAt('drukte_poging')) > 35 * 60;
+    if ($gids || $oud || lvNow() - kvAt('palen_tick') > 180) {
+        if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+        ignore_user_abort(true); @set_time_limit(180);
+        $slot = fopen(sys_get_temp_dir() . '/laadvrij-cron-' . md5(__DIR__) . '.lock', 'c');   // zelfde slot als cron.php: nooit dubbel
+        if ($slot && flock($slot, LOCK_EX | LOCK_NB)) {
+            if (lvNow() - kvAt('palen_tick') > 180) lvPalenTick();
+            flock($slot, LOCK_UN);
+        }
+        if ($gids || $oud) lvDrukteTick();
+    }
 }
 if ($tick && setting('CRON_SECRET') === '') lvMaybeTick();

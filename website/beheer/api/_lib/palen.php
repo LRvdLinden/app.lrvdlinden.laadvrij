@@ -338,13 +338,20 @@ function lvTariefNu(array $els, ?int $nu = null): ?array {
     $incl = fn(array $x) => round($x[0] * (1 + ($x[1] ?? 0) / 100), 4);
     foreach (['TIME', 'PARKING_TIME'] as $k) if (($uit[$k][0] ?? 0) > 0) $extra = true;
     return ['kwh' => $incl($uit['ENERGY']), 'start' => isset($uit['FLAT']) ? $incl($uit['FLAT']) : 0.0,
-        'tijdkosten' => $extra, 'btwBekend' => $uit['ENERGY'][1] !== null];
+        'minuut' => isset($uit['TIME']) ? round($incl($uit['TIME']) / 60, 4) : 0.0, 'tijdkosten' => $extra, 'btwBekend' => $uit['ENERGY'][1] !== null];
 }
-function lvTarieven(string $ids): array {
+/** De kWh-prijs van elk uur van vandaag, als die over de dag wisselt; anders null (één prijs, de hele dag). */
+function lvTariefDag(array $els, ?int $nu = null): ?array {
+    if (!array_filter($els, fn($e) => isset($e['r']['start_time']) || isset($e['r']['end_time']))) return null;
+    $m = (new DateTimeImmutable('@' . ($nu ?? lvNow())))->setTimezone(new DateTimeZone('Europe/Amsterdam')); $uit = [];
+    for ($u = 0; $u < 24; $u++) $uit[] = lvTariefNu($els, $m->setTime($u, 0)->getTimestamp())['kwh'] ?? null;
+    return count(array_unique(array_filter($uit, fn($x) => $x !== null))) > 1 ? $uit : null;
+}
+function lvTarieven(string $ids, bool $dag = false): array {
     $lijst = array_slice(array_values(array_unique(array_filter(explode(',', $ids), fn($x) => preg_match('/^[A-Za-z0-9*._:\-]{1,120}$/', $x)))), 0, 60);
     $uit = [];
     if ($lijst) foreach (lvAll('SELECT id, data FROM tarieven WHERE id IN (' . implode(',', array_fill(0, count($lijst), '?')) . ')', $lijst) as $r)
-        if ($t = lvTariefNu(json_decode($r['data'], true) ?: [])) $uit[$r['id']] = $t;
+        if ($t = lvTariefNu($els = json_decode($r['data'], true) ?: [])) $uit[$r['id']] = $dag ? $t + ['dag' => lvTariefDag($els)] : $t;
     return ['tarieven' => (object)$uit];
 }
 

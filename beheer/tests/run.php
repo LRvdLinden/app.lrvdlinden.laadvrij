@@ -335,6 +335,8 @@ $t = (array)lvTarieven('T1,T2,onbekend')['tarieven'];
 ok(count($t) === 2 && abs($t['T1']['kwh'] - 0.368) < 0.0005 && $t['T1']['btwBekend'], 'prijs inclusief btw');
 $els = json_decode((string)lvOne("SELECT data FROM tarieven WHERE id = 'T2'"), true);
 ok(lvTariefNu($els, $di)['kwh'] === 0.5 && lvTariefNu($els, $di)['start'] === 0.35 && lvTariefNu($els, $di + 5 * 3600)['kwh'] === 0.2, 'avondtarief en daltarief');
+$dag = lvTariefDag($els, $di); ok(count($dag) === 24 && count(array_unique($dag)) > 1 && lvTariefDag([['p' => ['ENERGY' => [0.4, null]]]], $di) === null, 'prijs per uur, alleen als hij wisselt');
+ok(lvTariefNu([['p' => ['ENERGY' => [0.4, 21], 'TIME' => [3.0, null]]]], $di)['minuut'] === 0.05 && array_key_exists('dag', ((array)lvTarieven('T1', true)['tarieven'])['T1']), 'minuuttarief en dagprijzen op verzoek');
 ok(lvPalenBeheer()['tarieven'] === 2, 'beheeroverzicht laadpalen');
 
 // --- verwachte drukte (di 29 dec 2026, 18:30 = vakje 1*24+18)
