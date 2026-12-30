@@ -40,10 +40,12 @@ function lvGidsDb(): PDO {
     if (!is_dir($dir)) @mkdir($dir, 0700, true);
     $pdo = new PDO('sqlite:' . $dir . '/gids.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $pdo->exec('PRAGMA busy_timeout = 5000; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;
-        CREATE TABLE IF NOT EXISTS plek (id TEXT PRIMARY KEY, naam TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, wie TEXT NOT NULL) WITHOUT ROWID;
+        CREATE TABLE IF NOT EXISTS plek (id TEXT PRIMARY KEY, naam TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, wie TEXT NOT NULL, plaats TEXT NOT NULL DEFAULT \'\') WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS code (code TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (code, id)) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS defect (id TEXT PRIMARY KEY, n INTEGER NOT NULL) WITHOUT ROWID;
         CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v BLOB, at INTEGER NOT NULL)');
+    // een gids van voor het zoeken op plaats: de kolom erbij, de plaatsen komen bij de volgende meting vanzelf
+    if (!in_array('plaats', array_column($pdo->query('PRAGMA table_info(plek)')->fetchAll(), 'name'), true)) try { $pdo->exec("ALTER TABLE plek ADD COLUMN plaats TEXT NOT NULL DEFAULT ''"); } catch (PDOException) {}
     return $pdo;
 }
 function lvGidsMeta(string $k): array {
@@ -65,12 +67,12 @@ function lvVermogen(array $c): int {
 final class LvGids {
     private array $snel = []; private array $defect = []; private bool $alles;
     private ?PDOStatement $zetPlek = null; private ?PDOStatement $zetCode = null;
-    public function __construct(?bool $alles = null) { $this->alles = $alles ?? lvNow() - (int)lvGidsMeta('gids')['at'] > 20 * 3600;
+    public function __construct(?bool $alles = null) { $this->alles = $alles ?? (lvNow() - (int)lvGidsMeta('gids')['at'] > 20 * 3600 || !(int)lvGidsMeta('plaatsen')['at']);
         if (!$this->alles) return;
         $db = lvGidsDb();                 // meteen wegschrijven: zo past het in het geheugen van gewone webhosting
-        $db->exec('CREATE TEMP TABLE IF NOT EXISTS plek_n (id, naam, lat, lon, wie); CREATE TEMP TABLE IF NOT EXISTS code_n (code, id); DELETE FROM plek_n; DELETE FROM code_n');
+        $db->exec('CREATE TEMP TABLE IF NOT EXISTS plek_n (id, naam, lat, lon, wie, plaats); CREATE TEMP TABLE IF NOT EXISTS code_n (code, id); DELETE FROM plek_n; DELETE FROM code_n');
         $db->beginTransaction();
-        $this->zetPlek = $db->prepare('INSERT INTO plek_n VALUES (?, ?, ?, ?, ?)'); $this->zetCode = $db->prepare('INSERT INTO code_n VALUES (?, ?)');
+        $this->zetPlek = $db->prepare('INSERT INTO plek_n VALUES (?, ?, ?, ?, ?, ?)'); $this->zetCode = $db->prepare('INSERT INTO code_n VALUES (?, ?)');
     }
 
     public function neem(array $l): void {
@@ -99,7 +101,7 @@ final class LvGids {
         $wie = ($l['party_id'] ?? '') === 'CKE' ? 'Circle K' : (string)($l['operator']['name'] ?? $l['owner']['name'] ?? '');   // Circle K staat er als zijn softwareleverancier in
         $naam = lvStr($l['address'] ?? null, 80) ?? 'Laadpaal';
         if ($tot && !str_contains($wie, 'Milence')) $this->snel[] = [$id, $naam, $wie, round($lat, 5), round($lon, 5), intdiv($kw, 1000), array_map(fn($w) => intdiv($w, 1000), $st), $tot, $vrij];
-        if ($codes) { $this->zetPlek->execute([$id, $naam, $lat, $lon, $wie]); foreach ($codes as $c => $_) $this->zetCode->execute([(string)$c, $id]); }
+        if ($codes) { $this->zetPlek->execute([$id, $naam, $lat, $lon, $wie, lvStr($l['city'] ?? null, 60) ?? '']); foreach ($codes as $c => $_) $this->zetCode->execute([(string)$c, $id]); }
     }
     public function klaar(): void {
         $db = lvGidsDb();
@@ -110,8 +112,8 @@ final class LvGids {
         foreach ($this->defect as $id => $n) $q->execute([$id, $n]);
         if ($this->alles) {
             $db->exec('DELETE FROM plek; DELETE FROM code');
-            $db->exec('INSERT OR REPLACE INTO plek SELECT * FROM plek_n; INSERT OR IGNORE INTO code SELECT code, id FROM code_n; DELETE FROM plek_n; DELETE FROM code_n');
-            lvGidsZet('gids', (string)$db->query('SELECT COUNT(*) FROM plek')->fetchColumn());
+            $db->exec('INSERT OR REPLACE INTO plek (id, naam, lat, lon, wie, plaats) SELECT id, naam, lat, lon, wie, plaats FROM plek_n; INSERT OR IGNORE INTO code SELECT code, id FROM code_n; DELETE FROM plek_n; DELETE FROM code_n');
+            lvGidsZet('plaatsen', '1'); lvGidsZet('gids', (string)$db->query('SELECT COUNT(*) FROM plek')->fetchColumn());
         }
         $db->commit();
     }
@@ -171,7 +173,7 @@ function lvRoute(mixed $van, mixed $naar): array {
     try {
         $rust = 1.05 - (microtime(true) - (float)stream_get_contents($slot, -1, 0));   // hooguit één verzoek per seconde
         if ($rust > 0 && $rust < 2 && !isset($GLOBALS['LV_HTTP_MOCK'])) usleep((int)($rust * 1e6));
-        $vraag = fn() => lvHttp('GET', LV_ROUTE . $pad . '?overview=full&geometries=polyline&alternatives=2&steps=false', ['user-agent: Laadvrij/1.0 (+https://laadvrij.lrvdlinden.app; https://lrvdlinden.app/contact)'], null, 12);
+        $vraag = function () use ($pad, $dag): array { lvKvTel($dag); $t = microtime(true); $r = lvHttp('GET', LV_ROUTE . $pad . '?overview=full&geometries=polyline&alternatives=2&steps=false', ['user-agent: Laadvrij/1.0 (+https://laadvrij.lrvdlinden.app; https://lrvdlinden.app/contact)'], null, 12); lvMeetHttp('planner', $r, $t, in_array($r['status'], [200, 400], true)); return $r; };
         $r = $vraag();
         if ($r['status'] === 0 || $r['status'] >= 500 || $r['status'] === 429) { usleep(1_300_000); $r = $vraag(); }
         ftruncate($slot, 0); rewind($slot); fwrite($slot, (string)microtime(true));
@@ -179,7 +181,7 @@ function lvRoute(mixed $van, mixed $naar): array {
     $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
     if (($j['code'] ?? '') !== 'Ok') throw new HttpError(502, 'Geen route gevonden');
     $uit = ['routes' => array_map(fn($x) => ['m' => (int)round($x['distance']), 's' => (int)round($x['duration']), 'lijn' => (string)$x['geometry']], array_slice($j['routes'], 0, 3))];
-    kvSet($k, lvJson($uit)); kvSet($dag, (string)((int)kvGet($dag) + 1));
+    kvSet($k, lvJson($uit));
     return $uit;
 }
 
@@ -193,7 +195,7 @@ function lvStoring(array $b): array {
     if (!$p || !in_array($soort, LV_STORING, true) || !preg_match('/^[0-9a-f\-]{32,36}$/', $inst)) throw new HttpError(400, 'Ongeldige melding');
     $ip = 'storing:' . lvDay() . ':' . substr(hash('sha256', lvDay() . '|' . ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . lvZout()), 0, 24);
     if ((int)kvGet($ip) >= 20) throw new HttpError(429, 'Je hebt vandaag al veel meldingen gedaan');
-    kvSet($ip, (string)((int)kvGet($ip) + 1));
+    lvKvTel($ip);
     lvUpsert('storingen', ['paal' => $p['paal'], 'melder' => substr(hash('sha256', $inst . '|' . $p['paal']), 0, 32), 'soort' => $soort,
         'naam' => $p['naam'], 'lat' => $p['lat'], 'lon' => $p['lon'], 'at' => lvNow()], ['paal', 'melder']);
     return ['ok' => true] + (array)(lvStoringen($p['paal'])['storingen']->{$p['paal']} ?? ['n' => 0]);

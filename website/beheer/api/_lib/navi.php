@@ -223,23 +223,25 @@ function lvLeesFiles(string $gz): array {
 
 /** Haalt het verkeer hooguit elke anderhalve minuut op, en alleen als er iemand rijdt. */
 function lvVerkeerVers(int $maxOud = 90, int $sec = 25): void {
-    if (lvNow() - (int)lvGidsMeta('verkeer')['at'] < $maxOud) return;
+    if (!lvAan('verkeer') || lvNow() - (int)lvGidsMeta('verkeer')['at'] < $maxOud) return;
     $slot = fopen(sys_get_temp_dir() . '/laadvrij-verkeer-' . md5(__DIR__) . '.lock', 'c');
     if (!$slot || !flock($slot, LOCK_EX | LOCK_NB)) return;
     try {
-        $oud = json_decode((string)lvGidsMeta('verkeer')['v'], true) ?: []; $nu = lvNow(); $l = [];
+        $oud = json_decode((string)lvGidsMeta('verkeer')['v'], true) ?: []; $nu = lvNow(); $l = []; $mis = []; $ms = 0.0;
         $bron = array_map(fn($f) => LV_NDW_OPEN . $f . '.xml.gz', ['beeld' => 'actueel_beeld', 'matrix' => 'Matrixsignaalinformatie', 'files' => 'snelheden_en_intensiteiten_meetgegevens', 'bruggen' => 'planningsfeed_brugopeningen']);
         foreach (lvHttpSamen($bron, $sec) as $k => $r) {
             // een storingspagina met status 200 is geen leeg verkeersbeeld
             $gz = $r['status'] === 200 && str_starts_with($r['body'], "\x1f\x8b") ? $r['body'] : ''; $d = null;
             if ($gz !== '') $d = $k === 'files' ? lvLeesFiles($gz) : match ($k) { 'beeld' => lvLeesBeeld((string)@gzdecode($gz), $nu), 'bruggen' => lvLeesBruggen((string)@gzdecode($gz), $nu), default => lvLeesMatrix((string)@gzdecode($gz)) };
+            $ms = max($ms, $r['ms'] ?? 0); if ($gz === '') $mis[] = ['beeld' => 'Ongevallen en werk', 'matrix' => 'Matrixborden', 'files' => 'Files', 'bruggen' => 'Bruggen'][$k] . ': ' . lcfirst(lvMeetFout($r));
             // valt een bestand even weg, dan houden we het vorige hooguit 10 minuten vast
             if ($d === null && $nu - (int)($oud[$k . 'At'] ?? 0) < 600) { $l[$k] = $oud[$k] ?? []; $l[$k . 'At'] = $oud[$k . 'At']; } else { $l[$k] = $d ?? []; $l[$k . 'At'] = $d === null ? 0 : $nu; }
         }
-        lvGidsZet('verkeer', lvJson($l));
+        lvGidsZet('verkeer', lvJson($l)); lvMeet('ndw-verkeer', !$mis, $ms, str_replace('hTTP', 'HTTP', implode(', ', $mis)));
     } finally { flock($slot, LOCK_UN); fclose($slot); }
 }
 function lvVerkeerNl(): array {
+    if (!lvAan('verkeer')) return [];
     $r = lvGidsMeta('verkeer'); if (lvNow() - (int)$r['at'] > 900) { lvVerkeerVers(90, 8); $r = lvGidsMeta('verkeer'); }
     if (lvNow() - (int)$r['at'] > 900) return [];
     $j = json_decode((string)$r['v'], true) ?: []; return array_merge($j['files'] ?? [], array_values(array_filter($j['beeld'] ?? [], fn($x) => !in_array($x['soort'], LV_SOORT_V2, true))), $j['matrix'] ?? []);
@@ -255,7 +257,8 @@ function lvVerkeerDe(array $wegen): array {
         $vers[$w] = []; foreach (['warning', 'closure'] as $dienst) $vraag["$w|$dienst"] = LV_AUTOBAHN . $w . '/services/' . $dienst;
     }
     // alles tegelijk: na elkaar liep dit bij een storing op tot ruim twee minuten
-    foreach ($vraag ? lvHttpSamen($vraag, 6) : [] as $k => $r) {
+    $antw = $vraag ? lvHttpSamen($vraag, 6) : []; if ($antw) { $ok = array_filter($antw, fn($r) => in_array($r['status'], [200, 404], true)); lvMeet('autobahn', (bool)$ok, max(array_column($antw, 'ms')), lvMeetFout(reset($antw))); }
+    foreach ($antw as $k => $r) {
         [$w, $dienst] = explode('|', $k); foreach (($r['status'] === 200 ? json_decode($r['body'], true) : [])[$dienst] ?? [] as $x) if ($v = lvLeesAutobahn($x, $w)) $vers[$w][] = $v;
     }
     foreach ($vers as $w => $l) { kvSet('route_de:' . $w, lvJson($l)); $uit = array_merge($uit, $l); }
@@ -306,7 +309,7 @@ function lvOpRoute(LvSpoor $s, array $l): array {
     return ['verkeer' => array_slice($uit, 0, 150), 'vertraging' => $v];
 }
 function lvVerkeerVoor(array $landen, array $wegen): array {
-    $l = []; $in = [];
+    $l = []; $in = []; if (!lvAan('verkeer')) return [$l, $in];
     if (in_array('NL', $landen, true) && ($n = lvVerkeerNl())) { $l = $n; $in[] = 'NL'; }
     $de = array_values(array_unique(array_filter(array_map(fn($w) => str_replace(' ', '', (string)$w), $wegen), fn($w) => preg_match('/^A\d{1,3}$/', $w))));
     if (in_array('DE', $landen, true) && $de) { $l = array_merge($l, lvVerkeerDe($de)); $in[] = 'DE'; }
@@ -420,10 +423,10 @@ function lvBenen(array $l): array {
 function lvValhalla(array $vraag, ?int &$status = null, int $sec = 20): array {
     $dag = 'routes_navi:' . lvDay(); if ((int)kvGet($dag) >= LV_NAVI_DAG) throw new HttpError(503, 'De navigatie is vandaag te druk. Probeer het later opnieuw.');
     $url = setting('VALHALLA_URL') ?: LV_VALHALLA; if (setting('VALHALLA_KEY') !== '') $url .= (str_contains($url, '?') ? '&' : '?') . 'api_key=' . rawurlencode(setting('VALHALLA_KEY'));
-    $doe = fn() => lvHttp('POST', $url, ['content-type: application/json', LV_UA], lvJson($vraag), $sec); $t = microtime(true);
+    // 400 is een antwoord: tussen deze punten is geen route. De server zelf doet het dan gewoon
+    $doe = function () use ($url, $vraag, $sec, $dag): array { lvKvTel($dag); $t = microtime(true); $r = lvHttp('POST', $url, ['content-type: application/json', LV_UA], lvJson($vraag), $sec); lvMeetHttp('routes', $r, $t, $r['status'] === 400 || $r['status'] === 200 && str_starts_with(ltrim($r['body']), '{')); return $r; }; $t = microtime(true);
     $r = $doe(); if (($r['status'] === 0 || $r['status'] === 429 || $r['status'] >= 500) && microtime(true) - $t < 5) { usleep(1_100_000); $r = $doe(); }
-    kvSet($dag, (string)((int)kvGet($dag) + 1));
-    $status = $r['status']; $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
+    $GLOBALS['LV_ROUTE_STATUS'] = $status = $r['status']; $j = $r['status'] === 200 ? json_decode($r['body'], true) : null;
     return ($j['code'] ?? '') === 'Ok' ? array_slice($j['routes'], 0, 3) : [];
 }
 function lvNavi(array $b): array {

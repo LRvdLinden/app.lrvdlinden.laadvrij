@@ -259,7 +259,7 @@ function lvAdminRegister(array $b): array {
 }
 
 /** Melding naar alle beheer-apparaten die deze soort willen. $section: onderdeel dat bij een tik opent. */
-function lvAdminNotify(string $kind, string $title, string $body = '', string $section = ''): array {
+function lvAdminNotify(string $kind, string $title, string $body = '', string $section = '', bool $zelf = false): array {
     if (!in_array($kind, LV_ADMIN_KINDS, true)) return ['skipped' => 'soort'];
     $url = 'https://laadvrij.lrvdlinden.app/beheer/' . ($section !== '' ? '#' . $section : '');
     $title = mb_substr($title, 0, 160); $body = mb_substr($body, 0, 300);
@@ -268,8 +268,8 @@ function lvAdminNotify(string $kind, string $title, string $body = '', string $s
     if (!lvApnsConfigured()) return ['skipped' => 'APNs niet ingesteld'];
     $sent = 0; $failed = 0;
     foreach (lvAll('SELECT token, topic, env, kinds FROM admin_devices WHERE enabled = 1') as $d) {
-        // LRbeheer krijgt zijn Laadvrij-meldingen van stats.lrvdlinden.app (geen dubbele meldingen)
-        if ($d['topic'] === 'app.lrvdlinden.lrbeheer' && function_exists('lvStatsOn') && lvStatsOn()) continue;
+        // LRbeheer krijgt zijn Laadvrij-meldingen van stats.lrvdlinden.app (geen dubbele meldingen). $zelf: iets wat stats niet weet, zoals een bron die stuk is
+        if (!$zelf && $d['topic'] === 'app.lrvdlinden.lrbeheer' && function_exists('lvStatsOn') && lvStatsOn()) continue;
         $k = json_decode((string)$d['kinds'], true) ?: [];
         if (($k[$kind] ?? true) !== true) continue;
         $payload = ['aps' => ['alert' => ['title' => $title, 'body' => $body], 'sound' => 'default', 'thread-id' => "laadvrij-$kind"],
@@ -420,6 +420,7 @@ function lvCiTick(): array {
     if (!preg_match('/^Bearer\s+(\S+)$/i', $auth, $m)) throw new HttpError(401, 'Token ontbreekt');
     lvVerifyGithubOidc($m[1], ['beheer-tick.yml']);
     @set_time_limit(120);
+    try { lvBronWacht(); } catch (Throwable $e) { error_log('[laadvrij wacht] ' . $e->getMessage()); }   // eerst kijken: hieronder springen we zelf bij en dan lijkt de cron weer te lopen
     if (lvNow() - kvAt('palen_tick') > 180) lvPalenTick(); // vangnet als de cron van elke minuut ontbreekt
     $out = lvTick();
     return ['ok' => true, 'skipped' => $out['skipped'] ?? null];

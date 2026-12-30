@@ -159,7 +159,7 @@ function lvPalenTick(): array {
         if (microtime(true) > $einde) break;
         $t0 = microtime(true);
         $r = lvHttp('GET', LV_NDW . '?bbox=' . lvVakBbox($vak), ['accept: application/geo+json'], null, 12, false, $net);
-        $palen = $r['status'] === 200 ? lvNdwLees($r['body']) : null;
+        $palen = $r['status'] === 200 ? lvNdwLees($r['body']) : null; lvMeetHttp('ndw-palen', $r, $t0, $palen !== null);
         if ($palen === null) { $fouten++; if ($r['status'] === 429) usleep(1_000_000); continue; }
         foreach ($volgers as $v) {
             $nu = $palen[$v['paal']] ?? null;
@@ -265,9 +265,9 @@ function lvLiveStand(array $nu): array { return ['vrij' => $nu['vrij'], 'totaal'
 function lvLiveStuur(array $v, array $aps, mixed $curl): void {
     if (!$v['live_token'] || !lvApnsConfigured()) return;
     $host = $v['env'] === 'sandbox' ? 'https://api.sandbox.push.apple.com' : 'https://api.push.apple.com';
-    $r = lvHttp('POST', $host . '/3/device/' . $v['live_token'], ['authorization: bearer ' . lvApnsJwt(),
+    $t = microtime(true); $r = lvHttp('POST', $host . '/3/device/' . $v['live_token'], ['authorization: bearer ' . lvApnsJwt(),
         'apns-topic: ' . LV_BUNDLE . '.push-type.liveactivity', 'apns-push-type: liveactivity', 'apns-priority: 10', 'content-type: application/json'],
-        lvJson(['aps' => ['timestamp' => lvNow()] + $aps]), 15, true, $curl);
+        lvJson(['aps' => ['timestamp' => lvNow()] + $aps]), 15, true, $curl); lvMeetApns($r, $t);
     if ($r['status'] !== 200) error_log('[laadvrij live] HTTP ' . $r['status'] . ' ' . substr($r['body'], 0, 80));
 }
 function lvLiveBij(array $v, array $nu, mixed $curl): void { lvLiveStuur($v, ['event' => 'update', 'content-state' => lvLiveStand($nu)], $curl); }
@@ -328,12 +328,13 @@ function lvTarievenImport(bool $force = false): array {
     kvSet('tarieven_poging', '1');
     $tmp = tempnam(sys_get_temp_dir(), 'lvt');
     try {
-        $f = fopen($tmp, 'wb');
+        $f = fopen($tmp, 'wb'); $t = microtime(true);
         $ch = curl_init(LV_NDW_TARIEF);
         curl_setopt_array($ch, [CURLOPT_FILE => $f, CURLOPT_TIMEOUT => 90, CURLOPT_CONNECTTIMEOUT => 10, CURLOPT_FAILONERROR => true, CURLOPT_FOLLOWLOCATION => true]);
-        $ok = curl_exec($ch); curl_close($ch); fclose($f);
-        if (!$ok) return ['error' => 'Tarieven van NDW niet opgehaald'];
-        return lvTarievenLees($tmp);
+        $ok = curl_exec($ch); $s = ['status' => (int)curl_getinfo($ch, CURLINFO_HTTP_CODE), 'laat' => curl_errno($ch) === CURLE_OPERATION_TIMEDOUT]; curl_close($ch); fclose($f);
+        $uit = $ok ? lvTarievenLees($tmp) : ['error' => 'Tarieven van NDW niet opgehaald'];
+        if (!$ok && $s['laat']) $s['status'] = 0; lvMeetHttp('tarieven', $s, $t, !isset($uit['error']));
+        return $uit;
     } finally { @unlink($tmp); }
 }
 function lvTarievenLees(string $gz): array {
@@ -406,8 +407,8 @@ function lvPalenNabij(mixed $lat, mixed $lon): array {
     $lat = (float)$lat; $lon = (float)$lon; $vak = lvVak($lat, $lon); $k = "nabij:$vak";
     $palen = lvNow() - kvAt($k) < 60 ? kvJson($k) : null;
     if ($palen === null) {
-        $r = lvHttp('GET', LV_NDW . '?bbox=' . lvVakBbox($vak), ['accept: application/geo+json'], null, 10);
-        $palen = $r['status'] === 200 ? lvNdwLees($r['body']) : null;
+        $t = microtime(true); $r = lvHttp('GET', LV_NDW . '?bbox=' . lvVakBbox($vak), ['accept: application/geo+json'], null, 10);
+        $palen = $r['status'] === 200 ? lvNdwLees($r['body']) : null; lvMeetHttp('ndw-palen', $r, $t, $palen !== null);
         if ($palen === null) throw new HttpError(502, 'De laadpaaldata is even niet bereikbaar');
         kvSet($k, lvJson($palen));
         db()->prepare("DELETE FROM kv WHERE k LIKE 'nabij:%' AND at < ?")->execute([lvNow() - 600]);

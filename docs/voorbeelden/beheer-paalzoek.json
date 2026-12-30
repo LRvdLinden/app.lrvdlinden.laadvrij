@@ -1,0 +1,20 @@
+{
+ "treffers": [
+  {
+   "id": "NL-NUO-1ae8530a-efc7-4fc3-8ce6-eca35639bbfc",
+   "naam": "Sophialaan 46",
+   "adres": "Sophialaan 46, Apeldoorn",
+   "aanbieder": "Vattenfall InCharge",
+   "lat": 52.210869,
+   "lon": 5.971827
+  },
+  {
+   "id": "NL-NUO-fc887c7b-9bd4-42bc-b2cd-868ae751907c",
+   "naam": "Sophialaan 23a",
+   "adres": "Sophialaan 23a, Apeldoorn",
+   "aanbieder": "Vattenfall InCharge",
+   "lat": 52.210571,
+   "lon": 5.97026
+  }
+ ]
+}

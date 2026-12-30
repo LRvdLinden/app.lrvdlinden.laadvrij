@@ -20,9 +20,12 @@ require_once __DIR__ . '/_lib/beheer.php';
 $slot = fopen(sys_get_temp_dir() . '/laadvrij-cron-' . md5(__DIR__) . '.lock', 'c');
 if (!$slot || !flock($slot, LOCK_EX | LOCK_NB)) exit; // vorige minuut is nog bezig
 $force = in_array('--force', $argv, true);
-$uit = ['palen' => lvPalenTick()];
+$t = microtime(true);
+$uit = ['palen' => lvPalenTick()]; kvSet('cron_tick', '1'); lvMeet('cron', true, (microtime(true) - $t) * 1000);
 lvReisOpruimen(); lvWegOpruimen();
+try { $uit['wacht'] = lvBronWacht(); } catch (Throwable $e) { error_log('[laadvrij wacht] ' . $e->getMessage()); }
 if ($force || lvNow() - kvAt('tick') >= 15 * 60) $uit['tick'] = lvTick($force);
+lvMeetSchrijf();
 flock($slot, LOCK_UN); fclose($slot);   // vanaf hier mag de volgende minuut gewoon beginnen
 $uit['drukte'] = lvDrukteTick();         // elk half uur, met een eigen slot
 echo lvJson($uit), "

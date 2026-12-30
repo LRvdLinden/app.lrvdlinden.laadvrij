@@ -1,0 +1,39 @@
+{
+ "schakelaars": [
+  {
+   "id": "flits",
+   "naam": "Flitspalen en trajectcontroles",
+   "aan": true,
+   "uitleg": "Uit: geen flitspalen, trajectcontroles en gemelde snelheidscontroles in de app.",
+   "at": 0
+  },
+  {
+   "id": "melden",
+   "naam": "Meldingen van gebruikers",
+   "aan": true,
+   "uitleg": "Uit: melden en bevestigen kan niet, en bestaande meldingen zijn niet te zien.",
+   "at": 0
+  },
+  {
+   "id": "verkeer",
+   "naam": "Live verkeer",
+   "aan": true,
+   "uitleg": "Uit: geen files, afsluitingen, bruggen en matrixborden, en de route rekent er niet mee. Meldingen van gebruikers hebben een eigen schakelaar.",
+   "at": 0
+  },
+  {
+   "id": "parkeren",
+   "naam": "Parkeergarages",
+   "aan": true,
+   "uitleg": "Uit: de app vindt geen garages bij de bestemming.",
+   "at": 0
+  },
+  {
+   "id": "langs",
+   "naam": "Zoeken langs de route",
+   "aan": true,
+   "uitleg": "Uit: koffie, toilet, eten en supermarkt geven niets op Android. De iPhone zoekt dit zelf via Apple.",
+   "at": 0
+  }
+ ]
+}

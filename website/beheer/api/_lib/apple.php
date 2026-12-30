@@ -57,7 +57,7 @@ function lvApnsSend(array $device, array $payload, string $collapse = '', mixed 
             'apns-push-type: ' . ($background ? 'background' : 'alert'), 'apns-priority: ' . ($background ? '5' : '10'),
             'apns-expiration: ' . (lvNow() + ($background ? 3600 : 3 * 86400)), 'content-type: application/json'];
         if ($collapse !== '') $h[] = 'apns-collapse-id: ' . substr($collapse, 0, 64);
-        $r = lvHttp('POST', $host . '/3/device/' . $device['token'], $h, lvJson($payload), 15, true, $curl);
+        $t = microtime(true); $r = lvHttp('POST', $host . '/3/device/' . $device['token'], $h, lvJson($payload), 15, true, $curl); lvMeetApns($r, $t);
         if ($r['error']) return ['ok' => false, 'status' => 0, 'reason' => substr($r['error'], 0, 80)];
         $reason = null;
         if ($r['status'] !== 200) $reason = json_decode($r['body'], true)['reason'] ?? null;
@@ -66,6 +66,8 @@ function lvApnsSend(array $device, array $payload, string $collapse = '', mixed 
         return ['ok' => false, 'status' => 0, 'reason' => substr($e->getMessage(), 0, 80)];
     }
 }
+/** Een oud of verkeerd token (400, 410) is geen storing bij Apple; een geweigerde sleutel (403) of geen antwoord wel. */
+function lvMeetApns(array $r, float $t): void { lvMeetHttp('apns', $r, $t, in_array($r['status'], [200, 400, 410], true)); }
 function lvDeadToken(array $r): bool {
     return $r['status'] === 410 || in_array($r['reason'], ['BadDeviceToken', 'Unregistered', 'DeviceTokenNotForTopic'], true);
 }

@@ -42,7 +42,7 @@ header('Access-Control-Allow-Headers: content-type, authorization');
 header('X-Robots-Tag: noindex');
 if ($method === 'OPTIONS') { lvRespond(204, null, ['Access-Control-Max-Age: 86400']); exit; }
 
-$tick = false; $gids = false; $verkeer = false;
+$tick = false; $gids = false; $verkeer = false; $begin = microtime(true);
 $forward = null; // [pad, body]: na het antwoord doorsturen naar stats.lrvdlinden.app (zie _lib/stats.php)
 try {
     $route = "$method $path";
@@ -77,14 +77,14 @@ try {
         case $route === 'GET /route':
             $r = lvRoute($_GET['van'] ?? null, $_GET['naar'] ?? null);
             lvRespond(200, $r); break;
-        case $route === 'POST /navi': $verkeer = true; lvRespond(200, lvNavi(lvBody())); break;
+        case $route === 'POST /navi': $verkeer = true; lvRespond(200, lvNaviTel('routes', lvBody(), lvNavi(...))); break;
         case $route === 'POST /navi/laders': lvRespond(200, lvNaviLaders(lvBody())); break;
         case $route === 'POST /navi/verkeer': $verkeer = true; lvRespond(200, lvNaviVerkeer(lvBody())); break;
-        case $route === 'POST /navi/rond': $verkeer = true; lvRespond(200, lvNaviRond(lvBody())); break;
+        case $route === 'POST /navi/rond': $verkeer = true; lvRespond(200, lvNaviTel('rond', lvBody(), lvNaviRond(...))); break;
         case $route === 'POST /navi/melding': lvRespond(200, lvMelding(lvBody())); break;
         case $route === 'POST /navi/melding/stem': lvRespond(200, lvMeldingStem(lvBody())); break;
-        case $route === 'POST /navi/langs': @set_time_limit(70); lvRespond(200, lvNaviLangs(lvBody())); break;
-        case $route === 'POST /parkeren': lvRespond(200, lvParkeren(lvBody())); break;
+        case $route === 'POST /navi/langs': @set_time_limit(70); lvRespond(200, lvNaviTel('langs', lvBody(), lvNaviLangs(...))); break;
+        case $route === 'POST /parkeren': lvRespond(200, lvNaviTel('parkeren', lvBody(), lvParkeren(...))); break;
         case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;
         case $route === 'GET /storingen': lvRespond(200, lvStoringen((string)($_GET['ids'] ?? ''))); break;
         case $route === 'GET /health': lvRespond(200, lvHealth()); break;
@@ -128,10 +128,17 @@ try {
                 case 'POST /beheer/storingen/wis': lvRespond(200, lvStoringWis(lvBody())); break;
                 case 'GET /beheer/weg': lvRespond(200, lvWegBeheer()); break;
                 case 'POST /beheer/weg': lvRespond(200, lvWegZet(lvBody())); break;
+                case 'GET /beheer/bronnen': lvRespond(200, lvBronnen()); break;
+                case 'POST /beheer/bronnen': lvRespond(200, lvBronnenZet(lvBody())); break;
+                case 'GET /beheer/schakelaars': lvRespond(200, lvSchakelaars()); break;
+                case 'POST /beheer/schakelaars': lvRespond(200, lvSchakel(lvBody())); break;
+                case 'GET /beheer/navigatie': lvRespond(200, lvNaviBeheer((int)($_GET['dagen'] ?? 30))); break;
+                case 'POST /beheer/navigatie': lvRespond(200, lvNaviZet(lvBody(), (int)($_GET['dagen'] ?? 30))); break;
+                case 'GET /beheer/paal': lvRespond(200, isset($_GET['id']) ? lvPaalAlles((string)$_GET['id']) : lvPaalTreffers((string)($_GET['zoek'] ?? ''))); break;
                 case 'GET /beheer/website': lvRespond(200, lvWebsiteStats((int)($_GET['days'] ?? 30))); break;
                 case 'POST /beheer/push/register': lvRespond(200, lvAdminRegister(lvBody())); break;
                 case 'GET /beheer/push/notices': lvRespond(200, ['notices' => lvAdminNotices(), 'kinds' => LV_ADMIN_KINDS]); break;
-                case 'POST /beheer/push/test': lvRespond(200, lvAdminNotify((string)(lvBody()['kind'] ?? 'report'), 'Testmelding Laadvrij-beheer', 'Meldingen werken op dit apparaat.', '')); break;
+                case 'POST /beheer/push/test': lvRespond(200, lvAdminNotify((string)(lvBody()['kind'] ?? 'report'), 'Testmelding Laadvrij-beheer', 'Meldingen werken op dit apparaat.', '', true)); break;
                 case 'GET /beheer/report': lvRespond(200, lvReports()); break;
                 case 'POST /beheer/report/send': lvRespond(200, lvMaybeWeekReport(true)); break;
                 case 'GET /beheer/export':
@@ -149,6 +156,9 @@ try {
     error_log('[laadvrij-beheer] ' . $e->getMessage());
     lvRespond(500, ['error' => str_contains($e->getMessage(), 'SQLSTATE') ? 'Databasefout' : 'Serverfout']);
 }
+lvMeetHomey((int)http_response_code(), $begin);
+if (lvMeetIets()) { lvKlaar(); lvMeetSchrijf(); }   // meten: pas nadat de app zijn antwoord heeft
+register_shutdown_function('lvMeetSchrijf');        // en wat er hieronder nog bij komt
 if ($forward) {
     lvKlaar();
     lvStatsForward($forward[0], $forward[1]);

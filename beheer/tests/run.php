@@ -557,5 +557,8 @@ kvSet('meldingip:2026-01-01:abc', '3'); kvSet('storing:2026-01-01:abc', '3'); db
 ok(!lvAll('SELECT mid FROM wegmeldingen WHERE mid = ?', [$m1]) && !lvAll('SELECT mid FROM wegstemmen WHERE mid = ?', [$m1]) && !lvAll("SELECT k FROM kv WHERE k LIKE '%2026-01-01%' OR k LIKE 'parkeer:%' OR k LIKE 'meldingtoestel:%'") && lvAll("SELECT k FROM kv WHERE k LIKE 'meldingip:%'"), 'opruimen: meldingen, stemmen en tellers binnen 24 uur weg');
 $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
 
+// --- het uitgebreide beheer, in een eigen proces met een eigen database
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/bewaking.php'), $mis); if ($mis) $fail++;
+
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";
 exit($fail ? 1 : 0);

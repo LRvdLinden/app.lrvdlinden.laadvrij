@@ -23,7 +23,7 @@ declare(strict_types=1);
  *   POST /api/parkeren           {"lat","lon","straal"}: garages met, als het bekend is, de vrije plekken van nu
  *
  * Vaste gegevens (*_nl.*.gz) komen uit tools/langs_de_weg.py. Flitsers geven we alleen in Nederland en alleen als de app erom vraagt.
- * Privacy: van een melding bewaren we soort, plek, richting, tijd en een niet-herleidbare code, korter dan 24 uur. Plekken en routes uit de
+ * Privacy: van een melding bewaren we soort, plek, richting, tijd, een code per melding en een code per toestel per dag, korter dan 24 uur. Plekken en routes uit de
  * andere vragen bewaren we niet, ook niet in een cache.
  */
 require_once __DIR__ . '/navi.php';
@@ -121,31 +121,36 @@ function lvMelding(array $b): array {
     $inst = lvWegToestel($b); $soort = is_string($b['soort'] ?? null) ? $b['soort'] : ''; [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]);
     if (!isset(LV_MELDING[$soort])) throw new HttpError(400, 'Ongeldige melding');
     if (!lvInNl($la, $lo)) throw new HttpError(400, 'Melden kan alleen in Nederland');
+    if ($soort === 'flitser' && !lvAan('flits')) throw new HttpError(503, 'Melden staat even uit');
     $ko = is_numeric($b['koers'] ?? null) ? ((int)$b['koers'] % 360 + 360) % 360 : null;
     return lvWegSlot(function () use ($inst, $soort, $la, $lo, $ko): array {
         $t = lvWegTel('toestel', $inst); if (lvNow() - kvAt($t) < 20) throw new HttpError(429, 'Wacht even met je volgende melding');
         lvWegRem('ip', LV_MELDING_DAG); kvSet($t, '1');
+        if (lvWegGeblokkeerd($inst)) return ['ok' => true, 'mid' => bin2hex(random_bytes(6))];   // een nette ok, maar we bewaren de melding niet
+        lvTel('meldingen');
         foreach (lvMeldingen(true) as $x) if ($x['soort'] === $soort && lvAfstand($la, $lo, $x['lat'], $x['lon']) < 600 && ($ko === null || !isset($x['koers']) || lvHoek($ko, $x['koers']) <= 60)) { lvWegStem($x['mid'], $inst, true); return ['ok' => true, 'mid' => $x['mid']]; }
         $mid = bin2hex(random_bytes(6)); $nu = lvNow();
         lvUpsert('wegmeldingen', ['mid' => $mid, 'soort' => $soort, 'lat' => $la, 'lon' => $lo, 'koers' => $ko, 'at' => $nu, 'laatst' => $nu, 'tot' => $nu + LV_MELDING[$soort][0] * 60, 'bij' => 1, 'af' => 0, 'melder' => lvWegWie($inst, $mid), 'weg' => 0], ['mid']);
+        lvUpsert('wegmelders', ['mid' => $mid, 'code' => lvWegCode($inst, lvDay($nu)), 'dag' => lvDay($nu), 'at' => $nu, 'nee' => 0, 'gewist' => 0], ['mid']);
         return ['ok' => true, 'mid' => $mid];
     });
 }
 function lvMeldingStem(array $b): array {
     lvWegOpruimen(); $inst = lvWegToestel($b); $mid = is_string($b['mid'] ?? null) ? $b['mid'] : ''; if (!preg_match('/^[0-9a-f]{12}$/', $mid) || !is_bool($b['ja'] ?? null)) throw new HttpError(400, 'Ongeldige stem');
-    return lvWegSlot(function () use ($inst, $mid, $b): array { lvWegRem('stem', LV_STEM_DAG); lvWegStem($mid, $inst, $b['ja']); return ['ok' => true]; });
+    return lvWegSlot(function () use ($inst, $mid, $b): array { lvWegRem('stem', LV_STEM_DAG); if (!lvWegGeblokkeerd($inst) && lvWegStem($mid, $inst, $b['ja'])) lvTel('stemmen'); return ['ok' => true]; });
 }
-/** Eén stem per toestel per melding, een tweede telt stil niet mee. Zegt de melder zelf nee, dan is de melding weg. */
-function lvWegStem(string $mid, string $inst, bool $ja): void {
-    $x = lvAll('SELECT soort, melder FROM wegmeldingen WHERE mid = ? AND weg = 0 AND tot > ? AND at > ?', [$mid, lvNow(), lvNow() - LV_MELDING_BEWAAR])[0] ?? null; if (!$x) return;
+/** Eén stem per toestel per melding, een tweede telt stil niet mee. Zegt de melder zelf nee, dan is de melding weg. Geeft terug of de stem telde. */
+function lvWegStem(string $mid, string $inst, bool $ja): bool {
+    $x = lvAll('SELECT soort, melder FROM wegmeldingen WHERE mid = ? AND weg = 0 AND tot > ? AND at > ?', [$mid, lvNow(), lvNow() - LV_MELDING_BEWAAR])[0] ?? null; if (!$x) return false;
     $wie = lvWegWie($inst, $mid);
-    if (hash_equals((string)$x['melder'], $wie)) { if (!$ja) db()->prepare('UPDATE wegmeldingen SET weg = 1 WHERE mid = ?')->execute([$mid]); return; }
-    if (lvOne('SELECT ja FROM wegstemmen WHERE mid = ? AND wie = ?', [$mid, $wie]) !== false) return;
+    if (hash_equals((string)$x['melder'], $wie)) { if (!$ja) db()->prepare('UPDATE wegmeldingen SET weg = 1 WHERE mid = ?')->execute([$mid]); return false; }
+    if (lvOne('SELECT ja FROM wegstemmen WHERE mid = ? AND wie = ?', [$mid, $wie]) !== false) return false;
     // van één internetadres tellen hooguit twee stemmen per melding: met drie keer nee zou één iemand elke verse melding kunnen wissen
-    $k = lvWegTel('adres', $mid . '|' . lvWegAdres()); $n = (int)kvGet($k); if ($n >= 2) return; kvSet($k, (string)($n + 1));
+    $k = lvWegTel('adres', $mid . '|' . lvWegAdres()); $n = (int)kvGet($k); if ($n >= 2) return false; kvSet($k, (string)($n + 1));
     lvUpsert('wegstemmen', ['mid' => $mid, 'wie' => $wie, 'ja' => $ja ? 1 : 0, 'at' => lvNow()], ['mid', 'wie']);
     if ($ja) db()->prepare('UPDATE wegmeldingen SET bij = bij + 1, laatst = ?, tot = ? WHERE mid = ?')->execute([lvNow(), lvNow() + LV_MELDING[$x['soort']][0] * 60, $mid]);
     else { db()->prepare('UPDATE wegmeldingen SET af = af + 1 WHERE mid = ?')->execute([$mid]); db()->prepare('UPDATE wegmeldingen SET weg = 1 WHERE mid = ? AND af >= bij + 2')->execute([$mid]); }
+    return true;
 }
 /** Wat nu geldt. 'n' = aantal toestellen dat het meldde of bevestigde. */
 function lvMeldingen(bool $altijd = false): array {
@@ -176,6 +181,7 @@ function lvVerkeerVoor2(array $landen, array $wegen): array {
 }
 /** Bruggen, slecht zicht en gladheid: soorten die oudere apps niet kennen. */
 function lvVerkeerExtra(): array {
+    if (!lvAan('verkeer')) return [];
     $r = lvGidsMeta('verkeer'); if (lvNow() - (int)$r['at'] > 900) return [];
     $j = json_decode((string)$r['v'], true) ?: []; return array_merge(lvBruggenNu($j['bruggen'] ?? [], lvNow()), array_values(array_filter($j['beeld'] ?? [], fn($x) => in_array($x['soort'], LV_SOORT_V2, true))));
 }
@@ -190,6 +196,7 @@ function lvLichten(LvSpoor $s, array $snel): array {
     sort($uit); $v = -999; return array_values(array_filter($uit, function ($x) use (&$v) { if ($x - $v < 60) return false; $v = $x; return true; }));
 }
 function lvFlits(LvSpoor $s, array $snel = []): array {
+    if (!lvAan('flits')) return [];
     $k = lvKader($s->p); $uit = []; $traject = [];
     foreach (lvVast('flits')['l'] ?? [] as $f) {
         [$id, $soort, $a, $o, $ko, $lim] = $f;
@@ -300,7 +307,7 @@ function lvNaviRond(array $b): array {
     $y = $r / 111_195; $x = $y / cos(deg2rad($la)); $k = [$la - $y, $la + $y, $lo - $x, $lo + $x]; $vk = $fl = [];
     $bij = function (float $a, float $o) use ($k, $la, $lo, $r): ?float { if (!lvInKader($k, $a, $o)) return null; $m = lvAfstand($la, $lo, $a, $o); return $m <= $r ? $m : null; };
     $nl = lvVerkeerNl(); foreach (lvVerrijk(array_merge($nl, lvVerkeerExtra())) as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
-    if (($b['flits'] ?? false) === true) {
+    if (($b['flits'] ?? false) === true && lvAan('flits')) {
         foreach (lvVast('flits')['l'] ?? [] as $f) {
             $lijn = $f[6] ?? null; $q = array_filter(array_map(fn($p) => $bij($p[0], $p[1]), $lijn ?? [[$f[2], $f[3]]]), fn($m) => $m !== null); if (!$q) continue; $lang = 0;
             foreach ($lijn ?? [] as $i => $p) if ($i) $lang += lvAfstand(...$lijn[$i - 1], ...$p);
@@ -314,23 +321,26 @@ function lvNaviRond(array $b): array {
 
 // ------------------------------------------------------------------ parkeren
 
-/** Een paar verzoeken tegelijk. Een half antwoord telt niet: dat geeft status 0. @return array<string,array{status:int,body:string}> */
+/** Een paar verzoeken tegelijk. Een half antwoord telt niet: dat geeft status 0. @return array<string,array{status:int,body:string,ms:float}> */
 function lvHttpSamen(array $urls, int $sec): array {
-    $uit = []; if (isset($GLOBALS['LV_HTTP_MOCK'])) { foreach ($urls as $k => $u) $uit[$k] = lvHttp('GET', $u, [LV_UA], null, $sec); return $uit; }
+    $uit = []; if (isset($GLOBALS['LV_HTTP_MOCK'])) { foreach ($urls as $k => $u) { $t = microtime(true); $uit[$k] = lvHttp('GET', $u, [LV_UA], null, $sec); $uit[$k]['ms'] = (microtime(true) - $t) * 1000; } return $uit; }
     $mh = curl_multi_init(); $l = [];
     foreach ($urls as $k => $u) { $l[$k] = curl_init($u); curl_setopt_array($l[$k], [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => $sec, CURLOPT_CONNECTTIMEOUT => $sec > 5 ? 5 : 2, CURLOPT_HTTPHEADER => [LV_UA]]); curl_multi_add_handle($mh, $l[$k]); }
     do { $s = curl_multi_exec($mh, $bezig); if ($bezig) curl_multi_select($mh, .5); } while ($bezig && $s === CURLM_OK);
-    $mis = []; while ($i = curl_multi_info_read($mh)) if ($i['result'] !== CURLE_OK) $mis[] = $i['handle'];
-    foreach ($l as $k => $h) { $uit[$k] = ['status' => in_array($h, $mis, true) ? 0 : (int)curl_getinfo($h, CURLINFO_HTTP_CODE), 'body' => (string)curl_multi_getcontent($h)]; curl_multi_remove_handle($mh, $h); }
+    $mis = $laat = []; while ($i = curl_multi_info_read($mh)) if ($i['result'] !== CURLE_OK) { $mis[] = $i['handle']; if ($i['result'] === CURLE_OPERATION_TIMEDOUT) $laat[] = $i['handle']; }
+    foreach ($l as $k => $h) { $uit[$k] = ['status' => in_array($h, $mis, true) ? 0 : (int)curl_getinfo($h, CURLINFO_HTTP_CODE), 'body' => (string)curl_multi_getcontent($h), 'ms' => (float)curl_getinfo($h, CURLINFO_TOTAL_TIME) * 1000, 'laat' => in_array($h, $laat, true)]; curl_multi_remove_handle($mh, $h); }
     curl_multi_close($mh); return $uit;
 }
 /** De bezetting bewaren we per garage, niet per vraag: waar je bent staat nergens. */
 function lvParkeren(array $b): array {
-    lvWegOpruimen(false); [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]); $r = max(200, min(5000, (int)(is_numeric($b['straal'] ?? null) ? $b['straal'] : 1500))); $l = [];
+    lvWegOpruimen(false); [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]); if (!lvAan('parkeren')) return ['garages' => []]; $r = max(200, min(5000, (int)(is_numeric($b['straal'] ?? null) ? $b['straal'] : 1500))); $l = [];
     foreach (lvVast('garages') as [$id, $naam, $a, $o, $cap, $live]) if (abs($a - $la) < .05 && ($m = lvAfstand($la, $lo, $a, $o)) <= $r) $l[] = ['id' => $id, 'naam' => $naam, 'lat' => $a, 'lon' => $o, 'm' => (int)$m] + ($cap ? ['plekken' => $cap] : []) + ['_live' => $live];
     usort($l, fn($x, $y) => $x['m'] <=> $y['m']); $l = array_slice($l, 0, 30); $vraag = []; $stand = [];
     foreach (array_slice(array_filter($l, fn($g) => $g['_live']), 0, 8) as $g) if (lvNow() - kvAt('parkeer:' . $g['id']) < 120) $stand[$g['id']] = kvJson('parkeer:' . $g['id']) ?? []; else $vraag[$g['id']] = LV_NPR . $g['id'];
-    foreach ($vraag ? lvHttpSamen($vraag, 4) : [] as $id => $x) {
+    $antw = $vraag ? lvHttpSamen($vraag, 4) : []; $ok = array_filter($antw, fn($x) => $x['status'] === 200); $stuk = array_filter($antw, fn($x) => $x['status'] === 0 || $x['status'] === 429 || $x['status'] >= 500);
+    // één garage die niets geeft is geen storing; niemand die antwoordt wel
+    if ($ok) lvMeet('parkeren', true, max(array_column($antw, 'ms'))); elseif ($stuk || count($antw) > 2) lvMeet('parkeren', false, 0, lvMeetFout(reset($stuk) ?: reset($antw)));
+    foreach ($antw as $id => $x) {
         $s = $x['status'] === 200 ? json_decode($x['body'], true)['parkingFacilityDynamicInformation']['facilityActualStatus'] ?? null : null; $at = (int)($s['lastUpdated'] ?? 0); $d = [];
         if (is_array($s) && $at > lvNow() - 1800) $d = (is_numeric($s['vacantSpaces'] ?? null) ? ['vrij' => max(0, (int)$s['vacantSpaces'])] : []) + (is_bool($s['open'] ?? null) ? ['open' => $s['open']] : []) + ['at' => $at] + ((int)($s['parkingCapacity'] ?? 0) > 0 ? ['plekken' => (int)$s['parkingCapacity']] : []);
         kvSet('parkeer:' . $id, lvJson($d)); $stand[$id] = $d;                      // ook een fout bewaren: dan vragen we het niet elke keer opnieuw
@@ -341,7 +351,8 @@ function lvParkeren(array $b): array {
 // ------------------------------------------------------------------ langs de route
 
 function lvNaviLangs(array $b): array {
-    $soort = is_string($b['soort'] ?? null) ? $b['soort'] : ''; if (!isset(LV_LANGS[$soort])) throw new HttpError(400, 'Onbekende soort'); $p = lvLijnInvoer($b); $s = new LvSpoor($p); $k = lvKader($p, .01); $l = []; $fout = false;
+    $soort = is_string($b['soort'] ?? null) ? $b['soort'] : ''; if (!isset(LV_LANGS[$soort])) throw new HttpError(400, 'Onbekende soort'); $p = lvLijnInvoer($b); if (!lvAan('langs')) return ['plekken' => []];
+    $s = new LvSpoor($p); $k = lvKader($p, .01); $l = []; $fout = false;
     if ($soort === 'snellader') { foreach (lvNaviLaders(['lijn' => $b['lijn']])['palen'] as $x) $l[] = [$x[3], $x[4], $x[2] !== '' && !str_contains($x[1], $x[2]) ? "$x[2], $x[1]" : $x[1]]; }
     else {
         $c = LV_LANGS[$soort][0]; $f = __DIR__ . '/plekken_nl.txt.gz'; $z = is_file($f) ? gzopen($f, 'r') : false;
@@ -360,10 +371,11 @@ function lvNaviLangs(array $b): array {
 /** Buiten Nederland uit OpenStreetMap via Overpass, met plekken op 100 meter afgerond. Geen cache: die zou de route bewaren. Null als het niet lukt. */
 function lvLangsBuiten(string $soort, array $p): ?array {
     $dag = 'langsdag:' . lvDay(); if ((int)kvGet($dag) >= LV_LANGS_DAG) return null;
-    kvSet($dag, (string)((int)kvGet($dag) + 1)); $lijn = implode(',', array_map(fn($q) => sprintf('%.3F,%.3F', $q[0], $q[1]), $p));
+    lvKvTel($dag); $lijn = implode(',', array_map(fn($q) => sprintf('%.3F,%.3F', $q[0], $q[1]), $p));
     // twee servers van hooguit 12 seconden: de app wacht er 30
-    $filter = str_replace('nwr', 'nwr(around:700,' . $lijn . ')', LV_LANGS[$soort][1]); $j = null;
+    $filter = str_replace('nwr', 'nwr(around:700,' . $lijn . ')', LV_LANGS[$soort][1]); $j = null; $t = microtime(true);
     foreach (LV_OVERPASS as $url) { $r = lvHttp('POST', $url, ['content-type: application/x-www-form-urlencoded', LV_UA], 'data=' . rawurlencode("[out:json][timeout:10];$filter;out tags center 400;"), 12); $j = $r['status'] === 200 ? json_decode($r['body'], true)['elements'] ?? null : null; if (is_array($j)) break; }
+    lvMeetHttp('overpass', $r, $t, is_array($j));
     if (!is_array($j)) return null; $uit = [];
     foreach ($j as $e) { $q = $e['center'] ?? $e; $n = lvStr($e['tags']['name'] ?? $e['tags']['brand'] ?? ($soort === 'toilet' ? 'Openbaar toilet' : null), 60); if ($n && isset($q['lat'], $q['lon'])) $uit[] = [round((float)$q['lat'], 5), round((float)$q['lon'], 5), $n]; }
     return $uit;
@@ -375,6 +387,8 @@ function lvLangsBuiten(string $soort, array $p): ?array {
 function lvWegOpruimen(bool $altijd = true): void {
     if (!$altijd && lvNow() - kvAt('weg_opruimen') < 300) return;
     db()->prepare('DELETE FROM wegmeldingen WHERE at < ?')->execute([lvNow() - LV_MELDING_BEWAAR]); db()->exec('DELETE FROM wegstemmen WHERE mid NOT IN (SELECT mid FROM wegmeldingen)');
+    db()->prepare('DELETE FROM wegmelders WHERE at < ?')->execute([lvNow() - LV_MELDING_BEWAAR]); db()->prepare('DELETE FROM wegblok WHERE tot <= ?')->execute([lvNow()]);
+    db()->prepare("UPDATE wegblok SET code = '' WHERE code <> '' AND vast <> '' AND sinds < ?")->execute([lvNow() - LV_MELDING_BEWAAR]);   // de code van de dag is dan nergens meer voor nodig
     db()->prepare("DELETE FROM kv WHERE k LIKE 'melding%' AND (k NOT LIKE ? OR (k LIKE 'meldingtoestel:%' AND at < ?))")->execute(['%:' . lvDay() . ':%', lvNow() - 60]);
     db()->prepare("DELETE FROM kv WHERE k LIKE 'parkeer:%' AND at < ?")->execute([lvNow() - 600]); db()->prepare("DELETE FROM kv WHERE k LIKE 'langsdag:%' AND k <> ?")->execute(['langsdag:' . lvDay()]);
     kvSet('weg_opruimen', '1');
@@ -387,7 +401,7 @@ function lvWegBeheer(): array {
 }
 /** POST /api/beheer/weg {"wis": mid} of {"aan": bool} */
 function lvWegZet(array $b): array {
-    if (is_string($b['wis'] ?? null)) foreach (['wegmeldingen', 'wegstemmen'] as $t) db()->prepare("DELETE FROM $t WHERE mid = ?")->execute([$b['wis']]);
+    if (is_string($b['wis'] ?? null)) lvWegWis($b['wis']);
     if (is_bool($b['aan'] ?? null)) kvSet('gebruikers_uit', $b['aan'] ? '0' : '1');
     return lvWegBeheer();
 }

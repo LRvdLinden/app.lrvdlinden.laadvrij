@@ -80,3 +80,18 @@ CREATE TABLE IF NOT EXISTS storingen (paal VARCHAR(120) NOT NULL, melder VARCHAR
 CREATE TABLE IF NOT EXISTS wegmeldingen (mid VARCHAR(16) NOT NULL PRIMARY KEY, soort VARCHAR(16) NOT NULL, lat DOUBLE PRECISION NOT NULL, lon DOUBLE PRECISION NOT NULL,
   koers INT, at BIGINT NOT NULL, laatst BIGINT NOT NULL, tot BIGINT NOT NULL, bij INT NOT NULL DEFAULT 1, af INT NOT NULL DEFAULT 0, melder VARCHAR(32) NOT NULL, weg INT NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS wegstemmen (mid VARCHAR(16) NOT NULL, wie VARCHAR(32) NOT NULL, ja INT NOT NULL, at BIGINT NOT NULL, PRIMARY KEY (mid, wie));
+
+-- (beheer) Bronnen: hoe het met elke bron gaat en hoe vaak hij vandaag werkte. Alleen aantallen, tijden en een korte fouttekst.
+CREATE TABLE IF NOT EXISTS bron_status (bron VARCHAR(20) NOT NULL PRIMARY KEY, reeks INT NOT NULL DEFAULT 0, ms INT NOT NULL DEFAULT 0, gezien BIGINT NOT NULL DEFAULT 0,
+  goed_at BIGINT NOT NULL DEFAULT 0, fout_at BIGINT NOT NULL DEFAULT 0, fout_sinds BIGINT NOT NULL DEFAULT 0, fout VARCHAR(120) NOT NULL DEFAULT '');
+CREATE TABLE IF NOT EXISTS bron_dag (dag CHAR(10) NOT NULL, bron VARCHAR(20) NOT NULL, goed INT NOT NULL DEFAULT 0, fout INT NOT NULL DEFAULT 0, PRIMARY KEY (dag, bron));
+
+-- (beheer) Navigatie: dagtotalen per soort. Nooit een plek, route, bestemming, toestel of internetadres.
+CREATE TABLE IF NOT EXISTS navi_dag (dag CHAR(10) NOT NULL, soort VARCHAR(40) NOT NULL, n BIGINT NOT NULL DEFAULT 0, PRIMARY KEY (dag, soort));
+
+-- (beheer) Wie meldde wat: een code per toestel per dag, zonder plek, binnen 24 uur gewist. 'nee' en 'gewist' vullen we als het beheer een melding wist.
+CREATE TABLE IF NOT EXISTS wegmelders (mid VARCHAR(16) NOT NULL PRIMARY KEY, code VARCHAR(12) NOT NULL, dag CHAR(10) NOT NULL, at BIGINT NOT NULL, nee INT NOT NULL DEFAULT 0, gewist INT NOT NULL DEFAULT 0);
+
+-- (beheer) Geblokkeerde melders, 30 dagen. 'code' is de code van de dag; 'vast' komt er pas bij als dat toestel weer iets meldt.
+CREATE TABLE IF NOT EXISTS wegblok (id VARCHAR(16) NOT NULL PRIMARY KEY, code VARCHAR(12) NOT NULL DEFAULT '', dag CHAR(10) NOT NULL, vast VARCHAR(64) NOT NULL DEFAULT '',
+  sinds BIGINT NOT NULL, tot BIGINT NOT NULL);

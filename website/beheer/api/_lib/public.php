@@ -21,6 +21,7 @@ declare(strict_types=1);
  *   GET  /api/health           status zonder geheimen
  */
 require_once __DIR__ . '/core.php';
+require_once __DIR__ . '/bronnen.php';
 require_once __DIR__ . '/apple.php';
 require_once __DIR__ . '/extra.php';
 require_once __DIR__ . '/setup.php';

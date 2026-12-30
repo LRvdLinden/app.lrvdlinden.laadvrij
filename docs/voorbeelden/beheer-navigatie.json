@@ -1,0 +1,394 @@
+{
+ "dagen": [
+  {
+   "dag": "2026-12-24",
+   "routes": 279,
+   "auto": 234,
+   "fiets": 29,
+   "lopen": 16,
+   "fouten": 2,
+   "ms": 925,
+   "meldingen": 7,
+   "stemmen": 45,
+   "parkeren": 10,
+   "langs": 13,
+   "rond": 344
+  },
+  {
+   "dag": "2026-12-25",
+   "routes": 198,
+   "auto": 171,
+   "fiets": 14,
+   "lopen": 13,
+   "fouten": 2,
+   "ms": 1074,
+   "meldingen": 7,
+   "stemmen": 26,
+   "parkeren": 20,
+   "langs": 18,
+   "rond": 320
+  },
+  {
+   "dag": "2026-12-26",
+   "routes": 230,
+   "auto": 212,
+   "fiets": 10,
+   "lopen": 8,
+   "fouten": 5,
+   "ms": 1195,
+   "meldingen": 11,
+   "stemmen": 55,
+   "parkeren": 31,
+   "langs": 23,
+   "rond": 363
+  },
+  {
+   "dag": "2026-12-27",
+   "routes": 200,
+   "auto": 170,
+   "fiets": 23,
+   "lopen": 7,
+   "fouten": 5,
+   "ms": 1306,
+   "meldingen": 19,
+   "stemmen": 27,
+   "parkeren": 29,
+   "langs": 18,
+   "rond": 301
+  },
+  {
+   "dag": "2026-12-28",
+   "routes": 269,
+   "auto": 240,
+   "fiets": 19,
+   "lopen": 10,
+   "fouten": 15,
+   "ms": 1280,
+   "meldingen": 28,
+   "stemmen": 39,
+   "parkeren": 34,
+   "langs": 16,
+   "rond": 219
+  },
+  {
+   "dag": "2026-12-29",
+   "routes": 204,
+   "auto": 196,
+   "fiets": 7,
+   "lopen": 1,
+   "fouten": 1,
+   "ms": 889,
+   "meldingen": 20,
+   "stemmen": 53,
+   "parkeren": 5,
+   "langs": 24,
+   "rond": 322
+  },
+  {
+   "dag": "2026-12-30",
+   "routes": 336,
+   "auto": 308,
+   "fiets": 23,
+   "lopen": 5,
+   "fouten": 1,
+   "ms": 991,
+   "meldingen": 23,
+   "stemmen": 21,
+   "parkeren": 28,
+   "langs": 19,
+   "rond": 186
+  }
+ ],
+ "fouten": [
+  {
+   "soort": "routeserver reageert niet",
+   "vandaag": 0,
+   "week": 12
+  },
+  {
+   "soort": "geen route",
+   "vandaag": 1,
+   "week": 11
+  },
+  {
+   "soort": "zoeken langs de route mislukt",
+   "vandaag": 0,
+   "week": 8
+  }
+ ],
+ "meldingen": [
+  {
+   "mid": "13e5c80a2cb7",
+   "soort": "ongeval",
+   "lat": 51.5606,
+   "lon": 5.0919,
+   "at": 1798660990,
+   "bij": 4,
+   "af": 0,
+   "actief": true,
+   "melder": "26c474c3",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "35b0fad16758",
+   "soort": "flitser",
+   "lat": 52.1561,
+   "lon": 5.3878,
+   "at": 1798660750,
+   "bij": 9,
+   "af": 0,
+   "actief": true,
+   "melder": "058bc0da",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "a9ed28b7e6ac",
+   "soort": "pech",
+   "lat": 51.9244,
+   "lon": 4.4777,
+   "at": 1798660390,
+   "bij": 5,
+   "af": 1,
+   "actief": true,
+   "melder": "746226a9",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "28554ffdacce",
+   "soort": "file",
+   "lat": 52.0907,
+   "lon": 5.1214,
+   "at": 1798660270,
+   "bij": 6,
+   "af": 0,
+   "actief": true,
+   "melder": "0a938ced",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "9589a1dd2370",
+   "soort": "file",
+   "lat": 52.0705,
+   "lon": 4.3007,
+   "at": 1798659910,
+   "bij": 7,
+   "af": 0,
+   "actief": true,
+   "melder": "c234e13d",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "cd8f4c9a9fdd",
+   "soort": "flitser",
+   "lat": 52.2112,
+   "lon": 5.9699,
+   "at": 1798659670,
+   "bij": 1,
+   "af": 4,
+   "actief": false,
+   "melder": "3b32b315",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "c8dac31a87f8",
+   "soort": "flitser",
+   "lat": 52.219,
+   "lon": 5.955,
+   "at": 1798658950,
+   "bij": 1,
+   "af": 3,
+   "actief": false,
+   "melder": "3b32b315",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "df9ecf4c79e5",
+   "soort": "file",
+   "lat": 52.308,
+   "lon": 4.942,
+   "at": 1798658830,
+   "bij": 3,
+   "af": 1,
+   "actief": true,
+   "melder": "c234e13d",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "2b5039bb5b58",
+   "soort": "ongeval",
+   "lat": 52.205,
+   "lon": 5.99,
+   "at": 1798658170,
+   "bij": 1,
+   "af": 5,
+   "actief": false,
+   "melder": "3b32b315",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "668e602ae82c",
+   "soort": "file",
+   "lat": 52.23,
+   "lon": 5.93,
+   "at": 1798657810,
+   "bij": 1,
+   "af": 2,
+   "actief": true,
+   "melder": "3b32b315",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "b9e1e9b068c9",
+   "soort": "pech",
+   "lat": 51.985,
+   "lon": 5.8987,
+   "at": 1798657570,
+   "bij": 1,
+   "af": 3,
+   "actief": false,
+   "melder": "b41ef486",
+   "geblokkeerd": true
+  },
+  {
+   "mid": "b0beb355f246",
+   "soort": "zicht",
+   "lat": 50.8514,
+   "lon": 5.691,
+   "at": 1798655770,
+   "bij": 3,
+   "af": 0,
+   "actief": true,
+   "melder": "5371824c",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "beb441370ff9",
+   "soort": "obstakel",
+   "lat": 51.4416,
+   "lon": 5.4697,
+   "at": 1798653670,
+   "bij": 1,
+   "af": 0,
+   "actief": false,
+   "melder": "3504f1f6",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "3fd87df82c3d",
+   "soort": "glad",
+   "lat": 53.2194,
+   "lon": 6.5665,
+   "at": 1798643470,
+   "bij": 2,
+   "af": 1,
+   "actief": false,
+   "melder": "d76c7832",
+   "geblokkeerd": false
+  },
+  {
+   "mid": "d820ae0f2257",
+   "soort": "flitser",
+   "lat": 52.5168,
+   "lon": 6.083,
+   "at": 1798625470,
+   "bij": 1,
+   "af": 0,
+   "actief": false,
+   "melder": "24364f6b",
+   "geblokkeerd": false
+  }
+ ],
+ "melders": [
+  {
+   "melder": "3b32b315",
+   "aantal": 5,
+   "nee": 17,
+   "gewist": 4,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "b41ef486",
+   "aantal": 1,
+   "nee": 3,
+   "gewist": 1,
+   "geblokkeerd": true
+  },
+  {
+   "melder": "c234e13d",
+   "aantal": 2,
+   "nee": 1,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "d76c7832",
+   "aantal": 1,
+   "nee": 1,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "746226a9",
+   "aantal": 1,
+   "nee": 1,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "0a938ced",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "058bc0da",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "26c474c3",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "3504f1f6",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "5371824c",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  },
+  {
+   "melder": "24364f6b",
+   "aantal": 1,
+   "nee": 0,
+   "gewist": 0,
+   "geblokkeerd": false
+  }
+ ],
+ "geblokkeerd": [
+  {
+   "id": "2ab9abba3833",
+   "melder": "b41ef486",
+   "sinds": 1798661470,
+   "tot": 1801253470
+  },
+  {
+   "id": "a3f09c11d2e4",
+   "melder": "",
+   "sinds": 1797624670,
+   "tot": 1800216670
+  }
+ ]
+}

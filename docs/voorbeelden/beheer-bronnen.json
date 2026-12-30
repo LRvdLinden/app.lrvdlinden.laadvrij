@@ -1,0 +1,180 @@
+{
+ "at": 1798661471,
+ "bronnen": [
+  {
+   "id": "cron",
+   "naam": "Controle van de palen",
+   "status": "goed",
+   "ms": 900,
+   "gezien": 1798661470,
+   "goedAt": 1798661470,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 1219,
+    "fout": 0
+   }
+  },
+  {
+   "id": "ndw-palen",
+   "naam": "NDW laadpalen",
+   "status": "goed",
+   "ms": 412,
+   "gezien": 1798661446,
+   "goedAt": 1798661446,
+   "foutAt": 1798647470,
+   "fout": "HTTP 503",
+   "vandaag": {
+    "goed": 1440,
+    "fout": 2
+   }
+  },
+  {
+   "id": "ndw-verkeer",
+   "naam": "NDW verkeer",
+   "status": "goed",
+   "ms": 1840,
+   "gezien": 1798661400,
+   "goedAt": 1798661400,
+   "foutAt": 1798647470,
+   "fout": "Bruggen: geen verbinding",
+   "vandaag": {
+    "goed": 311,
+    "fout": 1
+   }
+  },
+  {
+   "id": "autobahn",
+   "naam": "Autobahn-verkeer (Duitsland)",
+   "status": "traag",
+   "ms": 5210,
+   "gezien": 1798661130,
+   "goedAt": 1798661130,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 18,
+    "fout": 0
+   }
+  },
+  {
+   "id": "routes",
+   "naam": "Routes (Valhalla)",
+   "status": "goed",
+   "ms": 980,
+   "gezien": 1798661405,
+   "goedAt": 1798661405,
+   "foutAt": 1798647470,
+   "fout": "HTTP 502",
+   "vandaag": {
+    "goed": 308,
+    "fout": 2
+   }
+  },
+  {
+   "id": "planner",
+   "naam": "Routeplanner Android (OSRM)",
+   "status": "goed",
+   "ms": 610,
+   "gezien": 1798656070,
+   "goedAt": 1798656070,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 9,
+    "fout": 0
+   }
+  },
+  {
+   "id": "overpass",
+   "naam": "Zoeken in het buitenland (Overpass)",
+   "status": "fout",
+   "ms": 7400,
+   "gezien": 1798661170,
+   "goedAt": 1798656070,
+   "foutAt": 1798661170,
+   "fout": "Duurde te lang",
+   "vandaag": {
+    "goed": 1,
+    "fout": 4
+   }
+  },
+  {
+   "id": "parkeren",
+   "naam": "Parkeergarages (RDW)",
+   "status": "onbekend",
+   "ms": 0,
+   "gezien": 0,
+   "goedAt": 0,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 0,
+    "fout": 0
+   }
+  },
+  {
+   "id": "tarieven",
+   "naam": "Tarieven (NDW)",
+   "status": "goed",
+   "ms": 2100,
+   "gezien": 1798625470,
+   "goedAt": 1798625470,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 1,
+    "fout": 0
+   }
+  },
+  {
+   "id": "apns",
+   "naam": "Meldingen via Apple",
+   "status": "goed",
+   "ms": 160,
+   "gezien": 1798660990,
+   "goedAt": 1798660990,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 74,
+    "fout": 0
+   }
+  },
+  {
+   "id": "homey",
+   "naam": "Homey-app",
+   "status": "goed",
+   "ms": 35,
+   "gezien": 1798661380,
+   "goedAt": 1798661380,
+   "foutAt": 0,
+   "fout": "",
+   "vandaag": {
+    "goed": 642,
+    "fout": 0
+   }
+  }
+ ],
+ "grenzen": [
+  {
+   "id": "routes",
+   "naam": "Routes vandaag",
+   "nu": 3260,
+   "max": 4000
+  },
+  {
+   "id": "langs",
+   "naam": "Zoeken in het buitenland",
+   "nu": 5,
+   "max": 300
+  },
+  {
+   "id": "planner",
+   "naam": "Routeplanner Android",
+   "nu": 9,
+   "max": 3000
+  }
+ ],
+ "waarschuwen": true
+}

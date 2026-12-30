@@ -1,0 +1,67 @@
+{
+ "id": "NL-NUO-1ae8530a-efc7-4fc3-8ce6-eca35639bbfc",
+ "naam": "Sophialaan 46",
+ "adres": "Sophialaan 46, Apeldoorn",
+ "aanbieder": "Vattenfall InCharge",
+ "lat": 52.210869,
+ "lon": 5.971827,
+ "vrij": 0,
+ "totaal": 6,
+ "gewijzigd": 1790381635,
+ "opgehaald": 1798661472,
+ "aansluitingen": [
+  {
+   "stekker": "Type 2",
+   "kw": 11,
+   "vrij": 0,
+   "totaal": 6,
+   "prijs": 0.4099,
+   "start": 0.3509,
+   "perMinuut": 0
+  }
+ ],
+ "volgers": 2,
+ "wachters": 2,
+ "storingen": [
+  {
+   "soort": "kabel",
+   "at": 1798643470
+  },
+  {
+   "soort": "laadt_niet",
+   "at": 1798553470
+  },
+  {
+   "soort": "werkt",
+   "at": 1797941470
+  }
+ ],
+ "defect": 1,
+ "drukte": [
+  92,
+  75,
+  100,
+  50,
+  null,
+  83,
+  58,
+  25,
+  34,
+  25,
+  33,
+  25,
+  42,
+  17,
+  9,
+  33,
+  17,
+  25,
+  100,
+  100,
+  84,
+  50,
+  75,
+  83
+ ],
+ "actief": true
+}

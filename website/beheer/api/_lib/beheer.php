@@ -18,6 +18,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/public.php';
 require_once __DIR__ . '/navi.php';
+require_once __DIR__ . '/navibeheer.php';
 require_once __DIR__ . '/apple.php';
 
 function lvClientKey(): string { return hash('sha256', (string)($_SERVER['REMOTE_ADDR'] ?? 'x')); } // alleen gehasht, voor de inlogrem
@@ -259,6 +260,7 @@ function lvTick(bool $force = false): array {
         db()->prepare('DELETE FROM apple_devices WHERE last_seen < ?')->execute([lvNow() - 180 * 86400]);
         lvCleanDevices();
         db()->prepare('DELETE FROM page_daily WHERE day < ?')->execute([lvDaysAgo(800)]);
+        foreach (['bron_dag', 'navi_dag'] as $t) db()->prepare("DELETE FROM $t WHERE dag < ?")->execute([lvDaysAgo(400)]);
         db()->prepare('DELETE FROM admin_notices WHERE at < ?')->execute([lvNow() - 180 * 86400]);
         kvSet('prune', (string)lvNow());
     }
