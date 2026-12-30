@@ -1,12 +1,25 @@
 App name: Laadvrij: laadpaal melding
 Bundle ID: app.lrvdlinden.laadvrij
+Team ID: EU3UY476T6
 Category: EV Charging
+Website: https://laadvrij.lrvdlinden.app
+Countries: Netherlands (app language: Dutch)
 
-Laadvrij shows whether public charge points in the Netherlands are available right now, using the national open data
-feed of NDW (National Road Traffic Data Portal). In CarPlay the driver can:
-- see up to 12 nearby charge points, available ones first, with free connectors, power and price per kWh;
-- see the live status of their saved charge points;
-- start navigation to a charge point in Apple Maps;
-- ask for a notification when an occupied charge point becomes available.
+SHORT DESCRIPTION
+Laadvrij shows electric car drivers in the Netherlands which public charge points are available right now, and alerts them when an occupied charge point becomes free.
 
-Templates used: tab bar, point of interest, list, information and alert. There are no ads, accounts, payments or purchases.
+CARPLAY FEATURES
+Laadvrij is designed primarily for EV charging. While driving, people need to know whether a charge point is free before they get there. In CarPlay the driver can:
+
+- See up to 12 charge points nearby or in the visible map area, available ones first, with the number of free connectors, charging power and price per kWh.
+- Check the live availability of their saved charge points.
+- Start navigation to a charge point in Apple Maps.
+- Ask to be notified when an occupied charge point becomes available.
+
+Availability refreshes every minute. The map only shows EV chargers. All CarPlay flows can be completed on the CarPlay screen. There are no ads, accounts, payments or purchases.
+
+TEMPLATES
+Tab bar, point of interest, list, information and alert. The maximum depth is 2 templates.
+
+DATA SOURCE
+Availability and prices come from the public open data feed of NDW, the Dutch National Road Traffic Data Portal. It covers public charge points of many operators in the Netherlands. Laadvrij is an independent app and is not affiliated with NDW.

@@ -16,7 +16,7 @@ final class CarPlayScene: UIResponder, CPTemplateApplicationSceneDelegate, CPPoi
     func templateApplicationScene(_ s: CPTemplateApplicationScene, didConnect c: CPInterfaceController) {
         regelaar = c; scene = s
         kaart.tabTitle = "In de buurt"; kaart.tabImage = UIImage(systemName: "ev.charger"); kaart.pointOfInterestDelegate = self
-        vast.tabTitle = "Vaste palen"; vast.tabImage = UIImage(systemName: "heart"); vast.emptyViewTitleVariants = ["Nog geen vaste paal"]; vast.emptyViewSubtitleVariants = ["Kies je vaste paal in de app op je iPhone."]
+        vast.tabTitle = "Vaste palen"; vast.tabImage = UIImage(systemName: "heart"); vast.emptyViewTitleVariants = ["Nog geen vaste paal"]; vast.emptyViewSubtitleVariants = ["Je vaste palen komen hier te staan."]
         c.setRootTemplate(CPTabBarTemplate(templates: [kaart, vast]), animated: false, completion: nil)
         Staat.shared.locatie.start()
         klok = Task { [weak self] in
@@ -94,7 +94,7 @@ final class CarPlayScene: UIResponder, CPTemplateApplicationSceneDelegate, CPPoi
         Task {
             await Staat.shared.wachtOp(p)
             let gelukt = Staat.shared.wacht?.plek.id == p.id
-            let a = CPAlertTemplate(titleVariants: [gelukt ? "Je krijgt een melding zodra er een plek vrij is." : "Zet meldingen eerst aan op je iPhone."], actions: [CPAlertAction(title: "Oké", style: .default) { [weak self] _ in self?.regelaar?.dismissTemplate(animated: true, completion: nil) }])
+            let a = CPAlertTemplate(titleVariants: [gelukt ? "Je krijgt een melding zodra er een plek vrij is." : "Dit lukt nu niet. Meldingen staan uit voor Laadvrij."], actions: [CPAlertAction(title: "Oké", style: .default) { [weak self] _ in self?.regelaar?.dismissTemplate(animated: true, completion: nil) }])
             regelaar?.presentTemplate(a, animated: true, completion: nil)
         }
     }
