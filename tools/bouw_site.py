@@ -38,7 +38,7 @@ def kruimel(naam, pad):
     d = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Laadvrij", "item": URL + "/"}, {"@type": "ListItem", "position": 2, "name": naam, "item": f"{URL}/{pad}/"}]}
     return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
 
-def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="Laadvrij: een melding zodra je laadpaal vrij is."):
+def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="Laadvrij: laden en navigatie. Zie of je paal vrij is en rijd erheen."):
     canon = URL + "/" + (pad + "/" if pad else "")
     canonical = f'<link rel="canonical" href="{canon}">' if index else ""
     html = f'''<!doctype html>
@@ -62,7 +62,7 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <meta property="og:title" content="{titel}">
 <meta property="og:description" content="{oms}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{URL}/og/{og}.jpg">
+<meta property="og:image" content="{URL}/og/{og}.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -71,7 +71,7 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{titel}">
 <meta name="twitter:description" content="{oms}">
-<meta name="twitter:image" content="{URL}/og/{og}.jpg">
+<meta name="twitter:image" content="{URL}/og/{og}.jpg?v=2">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
@@ -213,7 +213,7 @@ AUTOS = [("Volvo EX30 Single Motor", "49 kWh"), ("Kia e-Niro", "64 kWh"), ("Tesl
 index = f'''
 <div class="w hero"><div><h1>Een melding zodra je laadpaal <em>vrij is</em></h1>
 <p class="in">Laadvrij houdt jouw openbare laadpaal in de gaten. Komt er een plek vrij, dan weet je het meteen.</p>
-<ul class="lijst"><li class="vink">Zie vanaf de bank of er een plek vrij is</li><li class="vink">Is hij bezet? Dan tipt Laadvrij een paal in de buurt</li><li class="vink">Het tarief per kWh staat er al bij</li></ul>
+<ul class="lijst"><li class="vink">Zie vanaf de bank of er een plek vrij is</li><li class="vink">Is hij bezet? Dan tipt Laadvrij een paal in de buurt</li><li class="vink">Navigeer er in de app meteen heen</li></ul>
 {WINKELS}</div>
 <div class="toneel" id="toneel" role="img" aria-label="Animatie: een bezette laadpaal komt vrij en je krijgt een melding">
 <div class="woord" aria-hidden="true"><span class="b">Bezet</span><span class="v">Vrij</span></div>{PAAL}
@@ -261,9 +261,9 @@ index = f'''
 ld = {"@context": "https://schema.org", "@graph": [
  {"@type": "WebSite", "url": URL + "/", "name": "Laadvrij", "inLanguage": "nl", "publisher": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "MobileApplication", "name": "Laadvrij", "alternateName": "Laadvrij: laden en navigatie", "url": URL + "/", "applicationCategory": "TravelApplication", "operatingSystem": "iOS 17, Android 8", "inLanguage": "nl", "image": URL + "/assets/icon-512.png",
-  "description": "Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
+  "description": "Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal, met navigatie ernaartoe.", "featureList": ["Melding zodra je laadpaal vrij is", "Laadpalen met prijs op de kaart", "Navigatie met rijstroken en live verkeer", "Laadstops die bij je auto passen", "Drie routes en tussenstops"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}} for v, a, *_ in VRAGEN]}]}
-pagina("", "Laadvrij | Melding zodra je openbare laadpaal vrij is", "Zie live of jouw openbare laadpaal vrij is en krijg een melding zodra er een plek vrijkomt. Gratis voor iPhone, iPad, Apple Watch en Android.", index,
+pagina("", "Laadvrij: laden en navigatie | Zie of je laadpaal vrij is", "Krijg een melding zodra je laadpaal vrij is en navigeer erheen met live verkeer en laadstops. Gratis app voor iPhone, iPad, Apple Watch en Android.", index,
        f'<script src="/assets/navi.js?v=10" defer></script><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 ANDROID_RIT = [
@@ -276,7 +276,7 @@ ANDROID_RIT = [
 AND_LD = {"@context": "https://schema.org", "@graph": [
  {"@type": "MobileApplication", "name": "Laadvrij voor Android", "url": URL + "/android/", "operatingSystem": "Android 8.0 of nieuwer", "applicationCategory": "TravelApplication", "inLanguage": "nl", "image": URL + "/og/android.jpg", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Laadvrij", "item": URL + "/"}, {"@type": "ListItem", "position": 2, "name": "Android", "item": URL + "/android/"}]}]}
-pagina("android", "Laadvrij voor Android: gratis APK downloaden | Laadvrij", "Download Laadvrij voor Android als gratis APK: zie of je laadpaal vrij is, krijg een melding en vergelijk prijzen. Zonder reclame en zonder account.", f'''<div class="w apagina"><nav class="kruimel" aria-label="Kruimelpad"><a href="/">Laadvrij</a> › <span aria-current="page">Android</span></nav>
+pagina("android", "Laadpaal-app met navigatie voor Android (APK) | Laadvrij", "Download Laadvrij voor Android als gratis APK. Zie of je laadpaal vrij is, krijg een melding en navigeer erheen, ook met Android Auto. Zonder reclame.", f'''<div class="w apagina"><nav class="kruimel" aria-label="Kruimelpad"><a href="/">Laadvrij</a> › <span aria-current="page">Android</span></nav>
 <div class="ahero"><div><h1>Laadvrij voor Android <em>je laadpaal, op zak</em></h1><p class="in">Zie of je openbare laadpaal vrij is, krijg een melding zodra er een plek vrijkomt en vind de goedkoopste paal in de buurt. Gratis, zonder reclame en zonder account.</p>
 <a class="knop" data-apk hidden href="/download/laadvrij.apk" download data-klik="download_click" data-pf="android">{ROBOT}Download voor Android (APK)</a><span class="stil" data-geen-apk>De download staat hier binnenkort</span>
 <dl class="feiten"><div><dt>Versie</dt><dd data-f="versie">Binnenkort</dd></div><div><dt>Grootte</dt><dd data-f="grootte">Nog niet bekend</dd></div><div><dt>Gepubliceerd</dt><dd data-f="datum">Nog niet</dd></div><div><dt>Vereist</dt><dd>Android 8.0 of nieuwer</dd></div><div class="vol"><dt>Wat is nieuw</dt><dd data-f="nieuw">Navigeren in de app met drie routes, tussenstops, live verkeer en laadstops. Meld zelf wat je ziet, rijd mee zonder route en vind je auto terug.</dd></div><div class="vol" data-apk hidden><dt>SHA-256-controlegetal</dt><dd class="sha" data-f="sha"></dd></div></dl></div>
