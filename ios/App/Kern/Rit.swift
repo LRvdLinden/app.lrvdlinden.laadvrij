@@ -389,7 +389,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     func neemVoorstel() {
         guard let v = voorstel else { return }; voorstel = nil
         if let l = v.halten { halten = l; halteOp = []; laatstePaal = .now; bewaar(); herbereken(dwing: true); return }
-        if let r = v.route { neem(r); if let s = huidig { zeg("Nieuwe route. Over \(NaviTekst.gesproken(totStap)), \(zin(s).kleineLetter).") } }
+        if let r = v.route { neem(r); if let s = huidig { zeg("Nieuwe route. Over \(NaviTekst.gesproken(totStap)), \(straksZin(s)).") } }
         if let p = v.paal { doel = p.plek; paal = p; laatstePaal = .now; bewaar(); herbereken(dwing: true) }
     }
     func wijsAf() { if voorstel?.soort == .sneller { laatsteAnders = .now.addingTimeInterval(600) }; voorstel = nil }
@@ -405,7 +405,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
             guard !Task.isCancelled, nr == zoekNr, fase == .rijden else { return }
             guard let a, let r = a.routes.first else { moetOpnieuw = dwing; laatsteZoek = .now; return }
             verkeerIn = a.verkeerIn; neem(r); laatsteVerkeer = .now
-            if let s = huidig { zeg("Over \(NaviTekst.gesproken(totStap)), \(zin(s).kleineLetter).") }
+            if let s = huidig { zeg("Over \(NaviTekst.gesproken(totStap)), \(straksZin(s)).") }
         }
     }
 
@@ -570,14 +570,20 @@ final class Rit: NSObject, CLLocationManagerDelegate {
         return "\(s.zin[..<g]) bij de verkeerslichten\(s.zin[g...])"
     }
 
+    /// Bij aankomst en stops spreekt de app pas als je er echt bent.
+    private static let punten: Set<String> = ["aankomst", "stop", "laadstop"]
+    /// Voor achter "Over 800 meter,".
+    private func straksZin(_ s: NaviStap) -> String {
+        switch s.soort { case "aankomst": "ben je er"; case "laadstop": "ben je bij de laadstop"; case "stop": "ben je bij je tussenstop"; default: zin(s).kleineLetter }
+    }
     private func spreek(_ r: NaviRoute) {
         guard let s = huidig else { return }
         let mom = NaviTekst.momenten(snelheid, vervoer)
         for (n, m) in mom.enumerated() where vorigTot > m && totStap <= m {
             let k = "s\(stap).\(n)"; guard gezegd.insert(k).inserted else { continue }
-            if n == mom.count - 1 { zeg(zin(s) + "."); break }
+            if n == mom.count - 1 { if !Self.punten.contains(s.soort) { zeg(zin(s) + ".") }; break }
             let baan = n == 1 ? s.stroken.flatMap(NaviTekst.stroken) : nil
-            if totStap > (n + 1 < mom.count ? mom[n + 1] * (vorigTot == .infinity ? 1.9 : 1.15) : 0) { zeg("Over \(NaviTekst.gesproken(totStap)), \(zin(s).kleineLetter)." + (baan.map { " \($0)." } ?? "")) }
+            if totStap > (n + 1 < mom.count ? mom[n + 1] * (vorigTot == .infinity ? 1.9 : 1.15) : 0) { zeg("Over \(NaviTekst.gesproken(totStap)), \(straksZin(s))." + (baan.map { " \($0)." } ?? "")) }
             break
         }
         vorigTot = totStap
