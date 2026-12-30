@@ -304,7 +304,7 @@ class Rit(private val c: Context, private val staat: Staat, private val scope: C
             zeg("Je bent bij de laadstop. Laad tot ${Math.ceil(s.tot).toInt()} procent. Dat duurt ongeveer ${Math.ceil(s.minuten).toInt()} minuten.") } }
         bijStop?.let { if (meters(p.latitude, p.longitude, it.lader.lat, it.lader.lon) > 250) bijStop = null else return }
         via.firstOrNull()?.takeIf { it.laad == null }?.let { s -> val o = viaOp(g)
-            if (meters(p.latitude, p.longitude, s.lat, s.lon) < 90 && snel < 4 || o != null && g.op > o + 100) { val er = o == null || g.op <= o + 100; gehad(s); if (er) zeg("Je bent bij je tussenstop, ${s.naam}.") } }
+            if (meters(p.latitude, p.longitude, s.lat, s.lon) < (if (modus == "auto") 90 else 40) && snel < 4 || o != null && g.op > o + 100) { val er = o == null || g.op <= o + 100; gehad(s); if (er) zeg("Je bent bij je tussenstop, ${s.naam}.") } }
         if (g.er) { fase = Fase.ER; klok?.cancel(); vraagTaak?.cancel(); bevestig = null; voorstel = null; navi.bewaarRit(null); aankomstVan = Aankomst(((System.currentTimeMillis() - begonnen) / 1000).toInt(), gereden); if (modus == "auto") haalGarages()
             if (naarAuto()) { navi.parkeer(null); zeg("Je bent bij je auto.") } else zeg(if (paal == null) "Je bent er." else "Je bent er. De laadpaal is vlakbij."); c.stopService(Intent(c, RitService::class.java)); return }
         spreek(g.zeggen, g.waarschuwen); g.zeggen.clear(); g.waarschuwen.clear(); vraagNog(g.voorbij)

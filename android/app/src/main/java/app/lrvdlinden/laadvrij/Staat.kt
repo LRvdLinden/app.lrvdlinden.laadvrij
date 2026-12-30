@@ -84,7 +84,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
             Opdracht.Meerijden -> rit.meerijden()
             Opdracht.Auto -> if (navi.auto != null) rit.loopNaarAuto() else { naviZoek = true; rit.zegBericht("Je hebt nog geen parkeerplek bewaard") }
             Opdracht.Gepland -> navi.gepland?.let { rit.begin(it.doel, it.tussen, it.modus) }
-            Opdracht.Laadpaal -> scope.launch { if (!vrijePaal()) rit.zegBericht("Geen vrije laadpaal in de buurt gevonden") }
+            Opdracht.Laadpaal -> scope.launch { if (!magLocatie()) { tab = 1; rit.zegBericht("Laadvrij heeft je locatie nodig om een vrije paal te zoeken") } else if (!vrijePaal()) rit.zegBericht("Geen vrije laadpaal in de buurt gevonden") }
             is Opdracht.Naar -> rit.begin(o.plek, modus = o.modus, vermijd = o.vermijd)
             is Opdracht.Zoek -> scope.launch { val a = zoekOveral(c, o.tekst).firstOrNull(); if (a != null) rit.begin(Plek("adres", a.naam, a.lat, a.lon), modus = o.modus, vermijd = o.vermijd) else rit.zegBericht("We kunnen dit adres niet vinden") }
             Opdracht.Melden -> meldt = true
@@ -92,7 +92,7 @@ class Staat(private val c: Context, val opslag: Opslag) {
     }
     /** De dichtstbijzijnde vrije laadpaal die bij je filter past; toont de route, rijden begint pas na een tik. */
     suspend fun vrijePaal(): Boolean {
-        if (!magLocatie()) { tab = 1; return false }; locatie(false); var n = 0; while (hier == null && n++ < 25) delay(200); val (la, lo) = hier ?: return false
+        if (!magLocatie()) return false; locatie(false); var n = 0; while (hier == null && n++ < 25) delay(200); val (la, lo) = hier ?: return false
         val p = runCatching { Net.rond(la, lo, 4000.0) }.getOrNull()?.firstOrNull { it.isVrij && filter.past(it) } ?: return false
         status[p.id] = p; rit.begin(p.plek()); return true
     }
