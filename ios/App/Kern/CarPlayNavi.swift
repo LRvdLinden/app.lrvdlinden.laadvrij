@@ -38,7 +38,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         Task {
             let s = Staat.shared; var l: [Paal] = []
             if let p = s.locatie.plek?.coordinate { l = ((try? await Net.rond(p.latitude, p.longitude, straal: 6000)) ?? []).filter { $0.isVrij && s.filter.past($0) } }
-            func rij(_ naam: String, _ onder: String, _ p: Plek) -> CPListItem {
+            @MainActor func rij(_ naam: String, _ onder: String, _ p: Plek) -> CPListItem {
                 let i = CPListItem(text: naam, detailText: onder, image: UIImage(systemName: "bolt.fill")); i.handler = { [weak self] _, k in self?.regelaar.popToRootTemplate(animated: true) { _, _ in }; Rit.shared.begin(p); k() }; return i
             }
             let vast = s.favorieten.prefix(6).map { rij($0.naam, s.status[$0.id].map { standTekst($0.vrij, $0.totaal) } ?? "Status onbekend", $0) }
@@ -66,7 +66,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
             sessie.upcomingManeuvers = manoeuvres
         }
         if let m = manoeuvres.first { sessie.updateEstimates(CPTravelEstimates(distanceRemaining: maat(rit.totStap), timeRemaining: rit.snelheid > 5 ? rit.totStap / (rit.snelheid / 3.6) : 0), for: m) }
-        sjabloon.updateEstimates(CPTravelEstimates(distanceRemaining: maat(rit.restMeters), timeRemaining: Double(rit.restSeconden)), for: sessie.trip, with: rit.vertraagd ? .orange : .green)
+        sjabloon.update(CPTravelEstimates(distanceRemaining: maat(rit.restMeters), timeRemaining: Double(rit.restSeconden)), for: sessie.trip, with: rit.vertraagd ? .orange : .green)
         if let v = rit.voorstel, v.id != voorstel { voorstel = v.id; toon(v) }
         if rit.voorstel == nil, voorstel != nil { voorstel = nil; sjabloon.dismissNavigationAlert(animated: true) { _ in } }
     }
