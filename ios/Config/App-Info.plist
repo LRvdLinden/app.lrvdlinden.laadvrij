@@ -22,7 +22,7 @@
 	<key>NSCameraUsageDescription</key>
 	<string>Met de camera scan je de QR-code of het nummer op een laadpaal. Het beeld blijft op je toestel.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Laadvrij gebruikt je locatie om laadpalen in de buurt te tonen en om te navigeren. Voor een route gaat je vertrekpunt naar onze server, die het niet bewaart.</string>
+	<string>Laadvrij gebruikt je locatie om laadpalen in de buurt te tonen en om te navigeren. Voor een route gaat je vertrekpunt naar onze server, die het niet bewaart. Meld je onderweg iets, dan bewaren we die plek 24 uur, zonder je naam.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

@@ -61,10 +61,11 @@ jobs:
             xcrun simctl install "$id" "$4"; xcrun simctl privacy "$id" grant location "$5" 2> /dev/null; xcrun simctl location "$id" set 52.2138,5.9545 2> /dev/null
             for s in $6; do
               for licht in light dark; do
-                [ "$licht" = dark ] && [ "$s" != bezet ] && continue
+                n=${s%%+*}; case "$s" in *+donker*) [ "$licht" = light ] && continue;; *) [ "$licht" = dark ] && [ "$s" != bezet ] && continue;; esac
+                case "$s" in *+groot*) xcrun simctl ui "$id" content_size accessibility-large;; *) xcrun simctl ui "$id" content_size large;; esac 2> /dev/null
                 xcrun simctl ui "$id" appearance "$licht" 2> /dev/null
                 xcrun simctl terminate "$id" "$5" 2> /dev/null
-                pid=$(xcrun simctl launch "$id" "$5" -scherm "$s" -AppleLanguages "(nl)" -AppleLocale nl_NL | awk '{print $2}')
+                pid=$(xcrun simctl launch "$id" "$5" -scherm "$n" -AppleLanguages "(nl)" -AppleLocale nl_NL | awk '{print $2}')
                 sleep $({ [ "$s" = blad ] || [ "$s" = reisplan ]; } && echo 18 || echo 11)
                 kill -0 "$pid" 2> /dev/null && st=draait || st=GECRASHT
                 echo "$1 $s $licht: $st" >> "$log"
@@ -75,6 +76,8 @@ jobs:
           }
           P="$RUNNER_TEMP/dd/Build/Products"; APP="$P/Debug-iphonesimulator/Laadvrij.app"; W="$(find "$P/Debug-watchsimulator" -maxdepth 1 -name '*.app' | head -1)"
           I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="${{ inputs.schermen }}"; S="${S:-vrij bezet kaart prijzen blad drukte passen groep groepmaken prijsdag meldingen reis reisplan auto scan storing filter}"
+          # naam+donker of naam+groot maakt een variant; het woord klein zet er een iPhone SE bij
+          case " $S " in *" klein "*) S="$(echo " $S " | sed 's/ klein / /')"; neem iphone-se "$(type '^iPhone SE \(3rd')" "$I" "$APP" $B "$S";; esac
           neem iphone-6.3 "$(type '^iPhone 1[67] Pro \(')" "$I" "$APP" $B "$S"
           if [ "${{ inputs.snel }}" != true ]; then
           neem iphone-6.1 "$(type '^iPhone 1(5|6) \(')" "$I" "$APP" $B "$S"

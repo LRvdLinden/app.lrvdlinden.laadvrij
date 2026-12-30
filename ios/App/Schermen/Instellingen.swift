@@ -58,7 +58,6 @@ struct MeldingenScherm: View {
 
 struct Instellingen: View {
     @Environment(Staat.self) private var staat
-    @AppStorage("navi.omrijden") private var omrijden = true
     @AppStorage("ui.weergave") private var weergave: AppearanceSetting = .system
     @AppStorage("onboarding.done") private var klaar = true
     @State private var nieuw = false
@@ -83,9 +82,7 @@ struct Instellingen: View {
                     NavigationLink { AutoKeuze() } label: { Label { HStack { Text("Mijn auto"); Spacer(); Text(staat.auto?.titel ?? String(localized: "Kies")).foregroundStyle(.secondary).lineLimit(1) } } icon: { Image(systemName: "car") } }
                     NavigationLink { PassenScherm() } label: { Label { HStack { Text("Laadpassen"); Spacer(); Text(staat.passen.count, format: .number).foregroundStyle(.secondary) } } icon: { Image(systemName: "creditcard") } }
                 }
-                Section {
-                    Toggle("Zelf omrijden bij file", isOn: $omrijden)
-                } header: { Text("Navigatie") } footer: { Text("Scheelt een andere route minstens 3 minuten, dan rijden we na 20 seconden om. Je kunt altijd op je route blijven.") }
+                Section { NavigationLink { NaviInstellingenScherm() } label: { Label { VStack(alignment: .leading, spacing: 2) { Text("Navigatie"); Text("Jouw icoon, routes, stem, waarschuwingen, Thuis en Werk").font(.subheadline).foregroundStyle(Theme.grijs) } } icon: { Image(systemName: "location.north.circle") } } }
                 Section("Weergave") { Picker("Weergave", selection: $weergave) { ForEach(AppearanceSetting.allCases) { Text($0.label).tag($0) } }.pickerStyle(.segmented).labelsHidden() }
                 Section {
                     Link(destination: Laadvrij.site.appending(path: "privacy/")) { Label("Privacyverklaring", systemImage: "hand.raised") }
@@ -102,7 +99,7 @@ struct Instellingen: View {
             .sheet(isPresented: $nieuw) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text("Wat is nieuw").font(.groot(30, .largeTitle)); Text("Versie 1.0.0").font(.headline)
-                    ScrollView { Text("Kies je vaste laadpaal en krijg een melding zodra er een plek vrij is. Zet je de palen in je straat samen in een groep, dan krijg je één melding zodra er ergens een plek vrijkomt.\n\nOp de kaart zie je welke palen vrij zijn, wat laden kost en wanneer het er druk is.\n\nNavigeer in Laadvrij zelf, naar een paal of naar elk ander adres. Een stem vertelt waar je heen moet en je ziet welke rijstrook en afslag je nodig hebt.\n\nStaat er een file op je route? Dan zoeken we een snellere weg. Files, ongevallen en wegwerk zie je live in Nederland en Duitsland.\n\nVul bij vertrek in hoe vol je accu is. Haal je het niet in één keer, dan plannen we laadstops die bij je auto passen.\n\nMet CarPlay zie je op het scherm van je auto laadpalen in de buurt en je vaste palen en groepen. Kies een paal om erheen te rijden.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
+                    ScrollView { Text("Kies je vaste laadpaal en krijg een melding zodra er een plek vrij is. Zet je de palen in je straat samen in een groep, dan krijg je één melding zodra er ergens een plek vrijkomt.\n\nOp de kaart zie je welke palen vrij zijn, wat laden kost en wanneer het er druk is.\n\nNavigeer in Laadvrij zelf, naar een paal of naar elk ander adres. Een stem vertelt waar je heen moet en je ziet welke rijstrook en afslag je nodig hebt.\n\nStaat er een file op je route? Dan zoeken we een snellere weg. Files, ongevallen en wegwerk zie je live in Nederland en Duitsland.\n\nVul bij vertrek in hoe vol je accu is. Haal je het niet in één keer, dan plannen we laadstops die bij je auto passen.\n\nVoeg zelf stops toe, pauzeer je rit en kies uit drie routes. Je kunt snelwegen, tol en veerponten vermijden, en ook fietsen of lopen.\n\nMeld onderweg met één tik een file, ongeval of iets op de weg. Rijd je zonder route, kies dan Meerijden. Je hoort dan toch wat er op je weg ligt.\n\nBij aankomst onthouden we waar je auto staat en wijzen we je de weg terug.\n\nMet CarPlay zie je op het scherm van je auto laadpalen in de buurt en je vaste palen en groepen. Kies een paal om erheen te rijden.").frame(maxWidth: .infinity, alignment: .leading) }; Spacer()
                     Button("Sluiten") { nieuw = false }.buttonStyle(Knop())
                 }.padding(24).presentationDetents([.medium, .large]).background(Theme.grond.ignoresSafeArea())
             }

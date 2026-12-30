@@ -261,7 +261,24 @@ final class Staat {
             } catch { fout = error.localizedDescription }
         }
     }
-    func open(url: URL) { if url.scheme == "laadvrij", url.host() == "reis" { tab = .reis } else if let p = Plek(url: url) { if p.id.hasPrefix(PaalGroep.voor) { mijn = p.id; tab = .paal } else { open(p) } } }
+    /// Links uit widgets, meldingen, Siri en het Bedieningspaneel.
+    func open(url: URL) {
+        guard url.scheme == "laadvrij" else { return }
+        switch url.host() {
+        case "reis": tab = .reis
+        case "naar":
+            let p = Plaatsen.shared, werk = url.lastPathComponent == "werk"
+            sluit(); if let d = werk ? p.werk : p.thuis { Rit.shared.begin(d) } else { venster = .bestemming }
+        case "meerijden": sluit(); Meerijden.shared.start()
+        case "melden": sluit(); venster = .melden
+        case "auto": sluit(); Rit.shared.terugNaarAuto()
+        case "rit": if url.lastPathComponent == "gepland" { sluit(); Vertrek.begin() }
+        default: if let p = Plek(url: url) { if p.id.hasPrefix(PaalGroep.voor) { mijn = p.id; tab = .paal } else { open(p) } }
+        }
+    }
+    enum Venster: Identifiable { case bestemming, melden; var id: Self { self } }
+    /// Een scherm dat overal vandaan open kan.
+    var venster: Venster?
 
     /// Navigeren gaat altijd in Laadvrij zelf.
     func rijd(_ p: Plek) { sluit(); Rit.shared.begin(p) }

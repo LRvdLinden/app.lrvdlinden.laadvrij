@@ -68,11 +68,12 @@ extension NaviRoute: Decodable {
 /// Een route met afstanden per punt: waar ben je, wat komt eraan.
 final class Spoor: Sendable {
     let punten: [CLLocationCoordinate2D], af: [Double], stapOp: [Double]
-    init(_ r: NaviRoute) {
-        let p = Self.uit(r.lijn); punten = p
+    convenience init(_ r: NaviRoute) { self.init(punten: Self.uit(r.lijn), stappen: r.stappen.map(\.i)) }
+    init(punten p: [CLLocationCoordinate2D], stappen: [Int] = []) {
+        punten = p
         var a = [0.0]; a.reserveCapacity(p.count)
         for i in p.indices.dropFirst() { a.append(a[i - 1] + Self.meters(p[i - 1], p[i])) }
-        af = a; stapOp = r.stappen.map { a.isEmpty ? 0 : a[min(max(0, $0.i), a.count - 1)] }
+        af = a; stapOp = stappen.map { a.isEmpty ? 0 : a[min(max(0, $0), a.count - 1)] }
     }
     var lengte: Double { af.last ?? 0 }
 
@@ -131,6 +132,17 @@ final class Spoor: Sendable {
     }
 }
 
+/// Je gemiddelde over een trajectcontrole, vanaf het punt waar je hem in reed.
+struct TrajectMeter: Equatable, Sendable {
+    let id: String, limiet: Int?, van: Double, tot: Double, begin: Date
+    var op: Double, nu: Date
+    var rest: Double { max(0, tot - op) }
+    var deel: Double { tot > van ? min(1, max(0, (op - van) / (tot - van))) : 0 }
+    /// Pas na 100 meter zegt het gemiddelde iets.
+    var gemiddeld: Int? { let t = nu.timeIntervalSince(begin); return t > 2 && op - van > 100 ? Int(((op - van) / t * 3.6).rounded()) : nil }
+    var teHard: Bool { if let g = gemiddeld, let l = limiet { g > l } else { false } }
+}
+
 enum NaviTekst {
     /// Voor een melding zonder eigen tekst van de server.
     static func standaard(_ soort: String) -> String {
@@ -170,11 +182,16 @@ enum NaviTekst {
         if x == [0] { return "Linkerrijstrook dicht" }
         return x.count == 1 ? "Rijstrook \(x[0] + 1) dicht" : "\(x.count) rijstroken dicht"
     }
+    static func isFlits(_ s: String) -> Bool { ["flitspaal", "roodlicht", "traject", "flitser"].contains(s) }
+    static func flits(_ f: NaviFlits, over d: Double) -> String {
+        let max = f.limiet.map { " De maximumsnelheid is \($0)." } ?? ""
+        return f.soort == "traject" ? "Let op. Over \(gesproken(d)) begint een trajectcontrole.\(max)" : "Let op. Over \(gesproken(d)) \(f.soort == "flitser" ? "is een snelheidscontrole gemeld" : f.soort == "roodlicht" ? "een roodlichtcamera" : "een flitspaal").\(max)"
+    }
     static func melding(_ m: NaviMelding) -> String {
         if m.soort == "kruis", let s = m.stroken { return kruis(s) }
         if m.soort == "file", let l = m.lengte, l > 0 { return "\(m.tekst) over \(afstand(Double(l)))" }
         return m.tekst
     }
     /// Wanneer de stem iets zegt: hoe harder je rijdt, hoe eerder.
-    static func momenten(_ kmu: Double) -> [Double] { kmu >= 80 ? [2000, 800, 250] : kmu >= 45 ? [800, 300, 80] : [250, 90, 25] }
+    static func momenten(_ kmu: Double, _ v: Vervoer = .auto) -> [Double] { v == .lopen ? [100, 15] : kmu >= 80 ? [2000, 800, 250] : kmu >= 45 ? [800, 300, 80] : [250, 90, 25] }
 }
