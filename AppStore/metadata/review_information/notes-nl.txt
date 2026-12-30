@@ -12,16 +12,19 @@ Inloggen is niet nodig. Alle laadpalen staan in Nederland.
 5. Tik op "Prijzen" voor de prijs per kWh. Rechts staan filters, alleen vrij, satelliet, 3D en mijn locatie.
 6. Meldingen testen: open een paal die bezet is, tik op "Waarschuw mij" en sta meldingen toe. De Live Activity start. De melding komt als er echt een plek vrijkomt; dat kan minuten tot uren duren.
 7. Bij Meldingen stel je soorten, dagen en tijden in.
-8. Bij Instellingen staan laadpassen, weergave, privacyverklaring en support.
+8. Tabblad Reis: kies bij Van "Apeldoorn" en bij Naar "Maastricht", kies een auto, zet de accu op 50% en tik op "Bereken de route". Er verschijnen tot drie routes met laadstops.
+9. Het QR-icoon in het zoekveld van de kaart opent de scanner. Zonder paal: typ "LC7265" en tik op "Zoek".
+10. Onderaan het blad van een paal staat "Meld een storing", met zes vaste keuzes. Geen vrije tekst en geen foto.
+11. Bij Instellingen staan je auto, laadpassen, weergave, privacyverklaring en support.
 
 LEGE SCHERMEN DIE KLOPPEN
-Uitgezoomd vraagt de kaart om in te zoomen. Buiten Nederland staan er geen palen. De verwachte drukte meten we zelf vanaf de lancering, dus die is eerst leeg. Niet elke aanbieder geeft een prijs door.
+Uitgezoomd vraagt de kaart om in te zoomen. Buiten Nederland staan er geen palen. De verwachte drukte meten we zelf vanaf de lancering, dus die is eerst leeg. Niet elke aanbieder geeft een prijs door. Een route ver over de grens kan onhaalbaar zijn: de app kent alleen Nederlandse snelladers.
 
 BRON
-Open data van NDW. De app is onafhankelijk. Kaart, zoeken, routes en Rondkijken komen van Apple.
+Open data van NDW. Autogegevens: Open EV Data (MIT). De app is onafhankelijk. Kaart, zoeken, routes en Rondkijken komen van Apple.
 
 TOESTEMMINGEN
-Locatie alleen tijdens gebruik; zonder locatie werkt alles via zoeken. Meldingen pas als iemand er een aanzet.
+Locatie alleen tijdens gebruik; zonder locatie werkt alles via zoeken. Camera pas als de scanner opengaat; het beeld blijft op het toestel en typen kan ook. Meldingen pas als iemand er een aanzet.
 
 PUSH, LIVE ACTIVITY EN TIJDGEVOELIG
 De server kijkt elke minuut. De melding "plek vrij" is tijdgevoelig, omdat de gebruiker erom vroeg en een plek zo weer bezet kan zijn. Een Live Activity stopt na hooguit 8 uur. Geen reclame; wel kan er een melding komen over een nieuwe versie.
@@ -30,4 +33,4 @@ AANKOPEN
 Geen aankopen, abonnementen of reclame. De app start geen laadsessies en verwerkt geen betalingen.
 
 OVERIG
-Navigeren opent Apple Kaarten of Google Maps. Het beoordelingsverzoek komt op zijn vroegst na 4 uur en hooguit wekelijks. In Instellingen staat een kaart met een link naar lrvdlinden.app.
+De app bevat CarPlay-code die niet actief is zolang Apple het recht niet heeft gegeven. Het beoordelingsverzoek komt op zijn vroegst na 4 uur en hooguit wekelijks. In Instellingen staat een kaart met een link naar lrvdlinden.app.

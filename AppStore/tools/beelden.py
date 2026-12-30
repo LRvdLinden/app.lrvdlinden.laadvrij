@@ -9,10 +9,12 @@ F = (W / "website/assets/fonts").as_uri(); ICOON = (W / "website/assets/icon-512
 # opname, kop, regel eronder, achtergrond, tekstkleur, accent
 S = [("vrij-light", "Weet wanneer je paal <em>vrij is</em>", "Je vaste laadpaal in één oogopslag", "#5B2CC9", "#fff", "#CDF24E"),
      ("blad-light", "Bezet? Krijg <em>een seintje</em>", "We kijken elke minuut voor je", "#FFE6D1", "#1C1533", "#9A3F00"),
+     ("reisplan-light", "Plan je reis met <em>laadstops</em>", "Berekend voor jouw auto", "#1C1533", "#fff", "#CDF24E"),
      ("prijzen-light", "Laad waar het <em>goedkoop</em> is", "Prijzen per kWh op de kaart", "#CDF24E", "#1C1533", "#5B2CC9"),
      ("drukte-light", "Zie wanneer het <em>rustig</em> is", "Verwachte drukte per uur", "#E2D8FB", "#1C1533", "#5B2CC9"),
-     ("passen-light", "Reken met je <em>eigen laadpas</em>", "Laadvrij zoekt de voordeligste", "#1C1533", "#fff", "#CDF24E"),
+     ("passen-light", "Reken met je <em>eigen laadpas</em>", "Laadvrij zoekt de voordeligste", "#FFE6D1", "#1C1533", "#9A3F00"),
      ("kaart-light", "Alle palen op <em>één kaart</em>", "Openbare laadpalen in Nederland", "#5B2CC9", "#fff", "#CDF24E"),
+     ("auto-light", "Kies je <em>eigen auto</em>", "Ruim 700 modellen, of vul hem zelf in", "#CDF24E", "#1C1533", "#5B2CC9"),
      ("meldingen-light", "Jij kiest<br><em>zelf wanneer</em>", "Buiten je tijden blijft het stil", "#E2D8FB", "#1C1533", "#5B2CC9"),
      ("bezet-dark", "Ook fijn <em>in het donker</em>", "Licht, donker of automatisch", "#120C24", "#fff", "#CDF24E")]
 CSS = f'''@font-face{{font-family:B;src:url({F}/bricolage.woff2);font-weight:200 800}}@font-face{{font-family:G;src:url({F}/figtree.woff2);font-weight:300 900}}
@@ -34,6 +36,7 @@ with sync_playwright() as p:
     for map_, w, h in (("iphone-6.3", 1206, 2622), ("iphone-6.1", 1179, 2556), ("ipad-13", 2064, 2752)):
         ip = map_ == "ipad-13"
         for n, (s, kop, sub, vl, tk, ac) in enumerate(S, 1):
+            if s == "reisplan-light" and not ip: s = "reis-light"   # op iPhone het invulscherm, op iPad past het hele plan in beeld
             f = BRON / map_ / f"{s}.png"
             if not f.exists(): print("ontbreekt", f); continue
             _, _, tel = toestel(f, w * (.70 if ip else .77), ip); maat = w * (.076 if ip else .107)
