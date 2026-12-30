@@ -38,7 +38,7 @@ def kruimel(naam, pad):
     d = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Laadvrij", "item": URL + "/"}, {"@type": "ListItem", "position": 2, "name": naam, "item": f"{URL}/{pad}/"}]}
     return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False)}</script>'
 
-def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="Laadvrij: laden en navigatie. Zie of je paal vrij is en rijd erheen."):
+def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogv=2, ogalt="Laadvrij: laden en navigatie. Zie of je paal vrij is en rijd erheen."):
     canon = URL + "/" + (pad + "/" if pad else "")
     canonical = f'<link rel="canonical" href="{canon}">' if index else ""
     html = f'''<!doctype html>
@@ -62,7 +62,7 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <meta property="og:title" content="{titel}">
 <meta property="og:description" content="{oms}">
 <meta property="og:url" content="{canon}">
-<meta property="og:image" content="{URL}/og/{og}.jpg?v=2">
+<meta property="og:image" content="{URL}/og/{og}.jpg?v={ogv}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/jpeg">
@@ -71,12 +71,12 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogalt="
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{titel}">
 <meta name="twitter:description" content="{oms}">
-<meta name="twitter:image" content="{URL}/og/{og}.jpg?v=2">
+<meta name="twitter:image" content="{URL}/og/{og}.jpg?v={ogv}">
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
 <link rel="stylesheet" href="/assets/site.css?v=10"><link rel="stylesheet" href="/assets/consent.css?v=10">
-<script src="/assets/site.js?v=10" defer></script><script src="/assets/consent.js?v=10" defer></script>
+<script src="/assets/site.js?v=11" defer></script><script src="/assets/consent.js?v=11" defer></script>
 {extra}
 </head>
 <body>
@@ -305,8 +305,8 @@ pagina("support", "Hulp bij meldingen en laadpaalstatus | Laadvrij", "Krijg je g
 <h2>Contact</h2><p>Stel je vraag via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Zet erbij welk toestel je hebt en om welke paal het gaat, dan kunnen we gerichter zoeken.</p>
 <h2 id="bronnen">Bronnen</h2><ul><li>Status, tarieven en paalnummers: open data van het <a href="https://www.ndw.nu">Nationaal Dataportaal Wegverkeer (NDW)</a>.</li><li>Kaart op iPhone en iPad: Apple Kaarten. Op Android: PDOK, en tijdens het navigeren <a href="https://openfreemap.org">OpenFreeMap</a>.</li><li>Navigatie: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a>, berekend door de server van <a href="https://routing.openstreetmap.de">FOSSGIS</a>. Klopt een weg niet? <a href="https://www.openstreetmap.org/fixthemap">Verbeter de kaart</a>.</li><li>Flitspalen, trajectcontroles en verkeerslichten: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-bijdragers</a> (ODbL). Tijdelijke controles komen van gebruikers van Laadvrij.</li><li>Parkeergarages en vrije plekken: het <a href="https://nationaalparkeerregister.nl">Nationaal Parkeerregister</a> en de <a href="https://opendata.rdw.nl">open data van de RDW</a>.</li><li>Landsgrens: CBS en Kadaster, via <a href="https://www.pdok.nl">PDOK</a> (CC BY 4.0).</li><li>Live verkeer en brugopeningen: NDW in Nederland. Live verkeer in Duitsland: <a href="https://www.autobahn.de">Die Autobahn GmbH</a>.</li><li>Snelladers buiten Nederland: <a href="https://www.bundesnetzagentur.de">Bundesnetzagentur</a> (CC BY 4.0, bewerkt), <a href="https://www.data.gouv.fr">data.gouv.fr</a> (Licence Ouverte) en OpenStreetMap-bijdragers (ODbL).</li><li>Autogegevens: <a href="https://github.com/KilowattApp/open-ev-data">Open EV Data</a>.</li></ul></div>''', extra=kruimel("Support", "support"), og="support", ogalt="Support voor Laadvrij: hulp bij meldingen en status.")
 
-pagina("privacy", "Privacy: zonder account of tracking | Laadvrij", "Laadvrij werkt zonder account, reclame en tracking. Lees welke gegevens de app en deze site gebruiken, waarvoor dat nodig is en hoe je ze laat wissen.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 30 december 2026.</p>
-<p>Laadvrij heeft geen accounts, geen reclame en geen tracking. Hieronder staat wat de app en deze site wel gebruiken.</p>
+pagina("privacy", "Privacy van de app en de website | Laadvrij", "De app Laadvrij werkt zonder account, reclame en tracking. Lees welke gegevens de app en deze website gebruiken, waarvoor dat is en hoe je ze laat wissen.", '''<div class="w tekst"><h1>Privacy</h1><p>Laatst bijgewerkt op 30 december 2026.</p>
+<p>De app Laadvrij heeft geen accounts, geen reclame en geen tracking. Op deze website meten we het bezoek met Google Analytics, maar alleen als jij dat goedvindt. Hieronder staat wat de app en de website gebruiken.</p>
 <h2>Op je toestel</h2><p>Je vaste palen, de palen die je laatst bekeek, je laadpassen, je auto en je instellingen staan op je eigen toestel. Dat geldt ook voor Thuis en Werk, je bestemmingen, je opgeslagen routes, je ritten en de plek waar je geparkeerd staat. Op Apple-apparaten worden je palen en laadpassen via je eigen iCloud gelijk gehouden. Daar kunnen wij niet bij.</p>
 <h2>Je locatie</h2><p>Als je dat toestaat, gebruikt de app je locatie om palen in de buurt en de loopafstand te tonen. We slaan je locatie niet op. Er is één uitzondering: meld je onderweg iets, dan bewaren we de plek van die melding hooguit 24 uur. Om palen op te halen vraagt de app een stukje kaart op bij het Nationaal Dataportaal Wegverkeer (NDW). Zij zien daarbij je IP-adres en dat kaartgebied. De kaart, de route en het zoeken in de iPhone-app komen van Apple, die in de Android-app van PDOK, de kaartdienst van de overheid. Ook zij zien welk kaartgebied je opvraagt.</p>
 <h2>Meldingen op iPhone en iPad</h2><p>Zet je meldingen aan, dan bewaart onze server een meldingscode van je toestel, de palen die je volgt en de dagen en tijden die je kiest. Daar staat geen naam, e-mailadres of locatie bij. Zet je de meldingen in de app uit, dan wissen we dit meteen. Toestellen die zich 180 dagen niet melden, wissen we vanzelf. De melding zelf loopt via Apple.</p>
@@ -322,9 +322,14 @@ pagina("privacy", "Privacy: zonder account of tracking | Laadvrij", "Laadvrij we
 <h2>Zoeken langs de route en parkeren</h2><p>Zoek je koffie of een supermarkt langs je route, dan loopt dat op de iPhone via Apple. Op Android gaat je route daarvoor naar onze server. Rijd je buiten Nederland, dan zoekt onze server met een grove lijn van je route (op ongeveer 100 meter) bij OpenStreetMap. Die ziet onze server, niet jouw toestel. Zoek je een parkeergarage, dan sturen we de plek waar je zoekt naar onze server. We bewaren niet wie wat zocht.</p><p>Je eigen parkeerplek onthoudt alleen je toestel. Wij weten niet waar je auto staat.</p>
 <h2>Storing melden</h2><p>Van een melding bewaren we om welke paal het gaat, wat er mis is en hoe laat je het meldde. Daar hoort een code bij die voorkomt dat iemand dubbel telt. Die code verschilt per paal en is niet naar jou te herleiden. Anderen zien alleen het soort storing, het aantal meldingen en de tijd. Na 30 dagen wissen we de melding.</p><p>Tegen misbruik tellen we hoeveel meldingen er per dag van een internetadres komen. Daarvoor bewaren we een versleutelde vorm van je IP-adres, hooguit twee dagen.</p>
 <h2>Homey</h2><p>De app voor Homey draait op je eigen Homey Pro. Je palen en instellingen blijven daar. Homey vraagt de stand van je palen op bij NDW, en prijzen, drukte, paalnummers en storingen bij onze server. Zoek je op adres, dan loopt dat via PDOK. Zij zien daarbij het IP-adres van je Homey. Welke palen je volgt bewaren wij niet.</p><p>De kaart in de widget komt van Apple. Apple ziet welk kaartgebied je bekijkt.</p>
-<h2 id="cookies">Deze website</h2><p>We gebruiken geen trackingcookies. We tellen paginabezoeken en downloads per dag, zonder cookies en zonder je IP-adres te bewaren. Staat Do Not Track aan, dan tellen we niets. Alleen je keuze in de cookiemelding bewaren we 12 maanden in je browser.</p>
+<h2 id="cookies">Deze website en cookies</h2><p>Dit stuk gaat alleen over de website laadvrij.lrvdlinden.app. In de apps van Laadvrij zit geen Google Analytics en geen andere tracking.</p>
+<p>Klik je in de cookiemelding op Accepteren, dan laden we Google Tag Manager en Google Analytics. Daarmee meten we hoe de website wordt gebruikt: welke pagina’s je bekijkt, hoe je hier kwam, wat voor apparaat en browser je hebt en in welke regio je ongeveer bent. We gebruiken dit niet voor advertenties.</p>
+<p>Google krijgt daarbij je IP-adres en plaatst cookies waarvan de naam begint met _ga. Die blijven hooguit 2 jaar staan. Google kan de gegevens ook in de Verenigde Staten verwerken. Lees <a href="https://policies.google.com/technologies/partner-sites?hl=nl">hoe Google met deze gegevens omgaat</a>.</p>
+<p>Kies je Alleen noodzakelijk, of kies je nog niets, dan laden we niets van Google. Ook als Do Not Track of Global Privacy Control in je browser aan staat, laden we niets van Google, zelfs niet als je op Accepteren klikt.</p>
+<p>Van gedachten veranderd? Klik onderaan de pagina op Cookie-instellingen en kies Alleen noodzakelijk. We laden dan niets meer van Google en wissen de cookies van Google Analytics uit je browser. Wat al gemeten is, blijft bij Google staan tot de bewaartermijn daar voorbij is.</p>
+<p>Los daarvan tellen we zelf paginabezoeken en downloads per dag, zonder cookies en zonder je IP-adres te bewaren. Staat Do Not Track aan, dan doen we ook dat niet. Je keuze in de cookiemelding bewaren we 12 maanden in je browser.</p>
 <p>Gebruik je “Probeer het met je eigen straat”, dan zoeken we het adres op via PDOK, de kaartdienst van de overheid. Onze server haalt daarna de palen op. Het adres bewaren we niet.</p>
-<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', extra=kruimel("Privacy", "privacy"), og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
+<h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', extra=kruimel("Privacy", "privacy"), og="privacy", ogv=3, ogalt="Privacy bij Laadvrij: geen account, geen reclame.")
 
 pagina("404", "Pagina niet gevonden | Laadvrij", "Deze pagina bestaat niet.", '<div class="w tekst"><h1>Deze plek is leeg</h1><p>De pagina die je zoekt bestaat niet of is verhuisd.</p><p><a class="knop" href="/">Naar de homepage</a></p></div>', index=False)
 (W / "robots.txt").write_text(f"User-agent: *\nDisallow: /beheer/\nDisallow: /homey/\nSitemap: {URL}/sitemap.xml\n")

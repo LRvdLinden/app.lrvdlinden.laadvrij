@@ -19,16 +19,19 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
   var SITE = "laadvrij.lrvdlinden.app";                 // domein zoals in de titel
   var KEY = "laadvrij_consent";             // naam van localStorage-sleutel + cookie
   var PRIVACY = { nl: "/privacy/#cookies", en: "/privacy/#cookies" }; // per taal
+  // Verhoog VERSIE als de vraag verandert: eerdere keuzes vervallen dan en de melding komt opnieuw.
+  // 2 (30-12-2026): Google Tag Manager / Google Analytics erbij. Komen er advertentietags in de container, dan moeten
+  // eerst de teksten hieronder en op /privacy/ mee, en daarna pas de ad_-signalen in loadGtm().
+  var VERSIE = 2;
   // Alles wat pas na toestemming mag laden. Leeg laten als de site niets van derden gebruikt.
   var GATED = [
-    // { type: "css", id: "site-fonts", src: "https://fonts.googleapis.com/css2?family=...&display=swap" },
-    // { type: "js",  id: "site-analytics", src: "https://..." },
+    { type: "gtm", id: "site-gtm", src: "https://www.googletagmanager.com/gtm.js?id=GTM-KB2BTLHT" }
   ];
   // Teksten per taal die de site ondersteunt. Beschrijf eerlijk wat er echt gebeurt na "Accepteren".
   var I18N = {
     nl: {
       title: "Cookies op laadvrij.lrvdlinden.app",
-      text: "Geen trackingcookies en geen advertenties. We tellen bezoeken anoniem, zonder cookies en zonder je IP-adres te bewaren. Alleen je keuze hieronder bewaren we, 12 maanden lang.",
+      text: "Mogen we met Google Analytics meten hoe deze website wordt gebruikt? Pas als je op Accepteren klikt, laden we Google Tag Manager en Google Analytics. Google plaatst dan cookies en kan gegevens in de VS verwerken. Dit gaat alleen om de website: in de apps zit geen tracking. Je keuze bewaren we 12 maanden. Wijzigen kan altijd onderaan de pagina.",
       more: "Meer in de privacyverklaring", accept: "Accepteren", necessary: "Alleen noodzakelijk", settings: "Cookie-instellingen"
     }
   };
@@ -43,7 +46,10 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
   }
   setLang();
 
-  function valid(v) { return v && (v.choice === "all" || v.choice === "necessary") && !(Date.now() - Date.parse(v.at) > MAX_MS); }
+  // Do Not Track of Global Privacy Control: dan laden we niets van derden, ook niet na "Accepteren"
+  var DNT = navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl === true;
+
+  function valid(v) { return v && v.v === VERSIE && (v.choice === "all" || v.choice === "necessary") && !(Date.now() - Date.parse(v.at) > MAX_MS); }
   function read() {
     try { var v = JSON.parse(localStorage.getItem(KEY)); if (valid(v)) return v; } catch (e) {}
     var m = document.cookie.match(new RegExp("(?:^|; )" + KEY + "=([^;]+)"));
@@ -51,7 +57,7 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     return null;
   }
   function save(choice) {
-    var v = { choice: choice, at: new Date().toISOString(), v: 1 };
+    var v = { choice: choice, at: new Date().toISOString(), v: VERSIE };
     try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {}
     try {
       document.cookie = KEY + "=" + encodeURIComponent(JSON.stringify(v)) + "; Max-Age=" + MAX + "; Path=/; SameSite=Lax" +
@@ -59,12 +65,37 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
     } catch (e) {}
     return v;
   }
+  // Een keuze die niet meer geldt (oudere versie of verlopen) niet laten staan
+  function forget() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    if (document.cookie.indexOf(KEY + "=") >= 0) document.cookie = KEY + "=; Max-Age=0; Path=/; SameSite=Lax";
+  }
+  // Cookies van Google Analytics wissen; Google zet ze meestal op het hoofddomein, dus elk niveau proberen
+  function clearGoogle() {
+    document.cookie.split("; ").forEach(function (k) {
+      var naam = k.split("=")[0];
+      if (!/^_(ga|gid|gat|gac|gcl)(_|$)/.test(naam)) return;
+      var weg = naam + "=; Max-Age=0; Path=/", deel = location.hostname.split(".");
+      document.cookie = weg;
+      for (; deel.length > 1; deel.shift()) document.cookie = weg + "; Domain=" + deel.join(".");
+    });
+  }
+  // Google Tag Manager met Consent Mode v2: alles staat uit, alleen het meten van bezoek gaat aan
+  function loadGtm() {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+    window.gtag("consent", "default", { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied", analytics_storage: "denied" });
+    window.gtag("consent", "update", { analytics_storage: "granted" });
+    window.gtag("js", new Date());
+    window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  }
   function loadGated() {
+    if (DNT) return;
     GATED.forEach(function (g) {
       if (document.getElementById(g.id)) return;
       var el;
       if (g.type === "css") { el = document.createElement("link"); el.rel = "stylesheet"; el.href = g.src; }
-      else { el = document.createElement("script"); el.src = g.src; el.async = true; }
+      else { if (g.type === "gtm") loadGtm(); el = document.createElement("script"); el.src = g.src; el.async = true; }
       el.id = g.id; document.head.appendChild(el);
     });
   }
@@ -80,7 +111,13 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
       '<p id="site-consent-p">' + T.text + ' <a href="' + PRIV + '">' + T.more + "</a></p>" +
       '<div class="b"><button type="button" class="y">' + T.accept + '</button><button type="button" class="n">' + T.necessary + "</button></div>";
     function close(choice) {
-      save(choice); if (choice === "all") loadGated();
+      save(choice);
+      if (choice === "all") loadGated();
+      else {
+        clearGoogle();
+        // Al geladen op deze pagina? Dan stopt het pas echt na herladen.
+        if (document.getElementById("site-gtm")) { window.gtag("consent", "update", { analytics_storage: "denied" }); location.reload(); return; }
+      }
       var hadFocus = d.contains(document.activeElement);
       d.remove(); showBubble(true);
       if (hadFocus) {
@@ -111,7 +148,9 @@ Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.n
   }
   window.SiteConsent = { open: open, get: read, relang: relang };
   var c = read();
+  if (!c) forget();
   if (c && c.choice === "all") loadGated();
+  if (DNT || (c && c.choice === "necessary")) clearGoogle();
   function start() {
     if (c) bubble(); else banner();
     // voettekst-link "Cookie-instellingen" met data-consent-open (zonder JavaScript: privacypagina #cookies)
