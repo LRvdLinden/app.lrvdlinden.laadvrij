@@ -24,7 +24,7 @@ import Foundation
         let i = NaviInstellingen.shared
         i.icoon = ["navistad": .auto, "navibrug": .auto, "navilicht": .stip, "navivraag": .bliksem, "navimee": .bliksem][s] ?? .pijl
         i.flits = ["navitraject", "naviflits", "navimee"].contains(s); i.teHard = s == "navitraject"
-        if s.hasPrefix("naviinst") { return }
+        if s.hasPrefix("naviinst") || s == "naviadres" { return }
         if s == "navibestemming" { Staat.shared.venster = .bestemming; return }
         let extra = ["navistops", "navivertrek", "navikeuze", "navikeuze2"].contains(s)
         var routes = a.routes
