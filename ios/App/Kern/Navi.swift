@@ -9,17 +9,61 @@ struct NaviStap: Decodable, Hashable, Sendable {
     var bord: String?, afrit: String?, rotonde: Int?, stroken: [NaviStrook]?
     let i: Int, m: Int, s: Int
 }
-struct NaviMelding: Decodable, Hashable, Identifiable, Sendable {
+struct NaviMelding: Hashable, Identifiable, Sendable {
     let id: String, soort: String, tekst: String, lat: Double, lon: Double
-    var op: Int, lengte: Int?, vertraging: Int?, kmu: Int?, stroken: [String]?, limiet: Int?
+    /// Meters op de route. Zonder route (Meerijden): hoe ver weg het nu is.
+    var op = 0, lengte: Int?, vertraging: Int?, kmu: Int?, stroken: [String]?, limiet: Int?, koers: Int?
+    /// Van gebruikers: hoeveel mensen het zagen, of het alleen van hen komt en het nummer om op te stemmen.
+    var n: Int?, gebruiker: Bool?, mid: String?
 }
-struct NaviRoute: Decodable, Hashable, Sendable {
+/// Flitspaal, roodlichtcamera, trajectcontrole of een snelheidscontrole die iemand meldde. Alleen in Nederland en alleen als de gebruiker het aanzet.
+struct NaviFlits: Hashable, Identifiable, Sendable {
+    let id: String, soort: String
+    var op = 0, lengte: Int?, limiet: Int?, n: Int?, mid: String?
+    var lat: Double?, lon: Double?, koers: Int?, lijn: String?
+    var stemId: String? { mid ?? (soort == "flitser" ? id : nil) }
+}
+struct NaviRoute: Hashable, Sendable {
     let m: Int, s: Int, lijn: String, stappen: [NaviStap], limiet: [[Int]], wegen: [String], landen: [String], via: String
     var verkeer: [NaviMelding], vertraging: Int
+    var kenmerk = "", tol = false, veer = false, snelweg = true, lichten: [Int] = [], flits: [NaviFlits] = []
     var totaal: Int { s + vertraging }
 }
 struct NaviAntwoord: Decodable, Sendable { let routes: [NaviRoute]; let verkeerIn: [String] }
-struct NaviVerkeer: Decodable, Sendable { let verkeer: [NaviMelding]; let vertraging: Int; let verkeerIn: [String] }
+struct NaviVerkeer: Decodable, Sendable { let verkeer: [NaviMelding]; let vertraging: Int; let verkeerIn: [String]; var flits: [NaviFlits]?; var lichten: [Int]? }
+struct NaviRond: Decodable, Sendable { var inNl: Bool?; let verkeer: [NaviMelding]; var flits: [NaviFlits]? }
+
+// Nieuwe velden mogen ontbreken of anders zijn: dan blijft de rest van de route bruikbaar, ook met een oudere server.
+private struct Vak: CodingKey { let stringValue: String; var intValue: Int? { nil }; init(_ s: String) { stringValue = s }; init?(stringValue s: String) { stringValue = s }; init?(intValue: Int) { nil } }
+private extension KeyedDecodingContainer where Key == Vak {
+    func moet<T: Decodable>(_ k: String) throws -> T { try decode(T.self, forKey: Vak(k)) }
+    func mag<T: Decodable>(_ k: String) -> T? { (try? decodeIfPresent(T.self, forKey: Vak(k))) ?? nil }
+    /// Meters en graden komen soms als kommagetal.
+    func getal(_ k: String) -> Int? { let d: Double? = mag(k); return d.map { Int($0.rounded()) } }
+    func woord(_ k: String) -> String? { let s: String? = mag(k); return s ?? getal(k).map(String.init) }
+}
+extension NaviMelding: Decodable {
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: Vak.self), s: String = try c.moet("soort"), la: Double = try c.moet("lat"), lo: Double = try c.moet("lon")
+        self.init(id: c.woord("id") ?? "\(s)\(la),\(lo)", soort: s, tekst: c.mag("tekst") ?? NaviTekst.standaard(s), lat: la, lon: lo, op: c.getal("op") ?? 0, lengte: c.getal("lengte"), vertraging: c.getal("vertraging"),
+                  kmu: c.getal("kmu"), stroken: c.mag("stroken"), limiet: c.getal("limiet"), koers: c.getal("koers"), n: c.getal("n"), gebruiker: c.mag("gebruiker"), mid: c.woord("mid"))
+    }
+}
+extension NaviFlits: Decodable {
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: Vak.self)
+        self.init(id: c.woord("id") ?? UUID().uuidString, soort: try c.moet("soort"), op: c.getal("op") ?? 0, lengte: c.getal("lengte"), limiet: c.getal("limiet"), n: c.getal("n"), mid: c.woord("mid"),
+                  lat: c.mag("lat"), lon: c.mag("lon"), koers: c.getal("koers"), lijn: c.mag("lijn"))
+    }
+}
+extension NaviRoute: Decodable {
+    init(from d: Decoder) throws {
+        let c = try d.container(keyedBy: Vak.self)
+        self.init(m: try c.moet("m"), s: try c.moet("s"), lijn: try c.moet("lijn"), stappen: try c.moet("stappen"), limiet: c.mag("limiet") ?? [], wegen: c.mag("wegen") ?? [], landen: c.mag("landen") ?? [], via: c.mag("via") ?? "",
+                  verkeer: c.mag("verkeer") ?? [], vertraging: c.getal("vertraging") ?? 0, kenmerk: c.mag("kenmerk") ?? "", tol: c.mag("tol") ?? false, veer: c.mag("veer") ?? false, snelweg: c.mag("snelweg") ?? true,
+                  lichten: c.mag("lichten") ?? [], flits: c.mag("flits") ?? [])
+    }
+}
 
 /// Een route met afstanden per punt: waar ben je, wat komt eraan.
 final class Spoor: Sendable {
@@ -88,6 +132,15 @@ final class Spoor: Sendable {
 }
 
 enum NaviTekst {
+    /// Voor een melding zonder eigen tekst van de server.
+    static func standaard(_ soort: String) -> String {
+        switch soort {
+        case "file": "Langzaam verkeer"; case "ongeval": "Ongeval"; case "pech": "Stilstaande auto"; case "obstakel": "Iets op de weg"; case "werk": "Wegwerkzaamheden"; case "dicht": "Weg afgesloten"
+        case "brug": "Brug open"; case "zicht": "Slecht zicht"; case "glad": "Gladde weg"; case "hulpdienst": "Er nadert een ambulance. Maak rustig ruimte"
+        case "flitspaal": "Flitspaal"; case "roodlicht": "Roodlichtcamera"; case "traject": "Trajectcontrole"; case "flitser": "Snelheidscontrole"
+        default: "Melding"
+        }
+    }
     /// Op het scherm: 12 km, 1,2 km, 800 m, 40 m.
     static func afstand(_ m: Double) -> String {
         if m >= 9950 { return "\(Int((m / 1000).rounded())) km" }

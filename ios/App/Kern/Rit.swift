@@ -44,11 +44,19 @@ final class Rit: NSObject, CLLocationManagerDelegate {
     private(set) var straks: NaviMelding?     // het eerste dat eraan komt
     private(set) var zoekt = false
     private(set) var voorstel: Voorstel?
-    var stil = UserDefaults.standard.bool(forKey: "navi.stil") { didSet { UserDefaults.standard.set(stil, forKey: "navi.stil"); if stil { stem.stop() } } }
+    /// Stem aan of uit staat bij de instellingen; hier als snelle weg voor de knoppen.
+    var stil: Bool { get { NaviInstellingen.shared.stil } set { NaviInstellingen.shared.stil = newValue } }
+    private(set) var gepauzeerd = false
+    func pauzeer() { gepauzeerd = true }
+    func hervat() { gepauzeerd = false }
+    func voegStopToe(_ p: Plek) {}
+    func slaStopOver() {}
+    func meld(_ s: MeldSoort) async -> Bool { false }
+    func terugNaarAuto() { if let p = Plaatsen.shared.parkeerplek { begin(p) } }
     var overzicht = false
 
     @ObservationIgnored private let gps = CLLocationManager()
-    @ObservationIgnored private let stem = Stem()
+    @ObservationIgnored private let stem = Stem.shared
     @ObservationIgnored private var klok: Task<Void, Never>?
     @ObservationIgnored private var haal: Task<Void, Never>?
     @ObservationIgnored private var gezegd: Set<String> = []
@@ -340,7 +348,7 @@ final class Rit: NSObject, CLLocationManagerDelegate {
             zeg("Let op. Over \(NaviTekst.gesproken(d)), \(NaviTekst.melding(x).kleineLetter)."); break
         }
     }
-    private func zeg(_ t: String) { if !stil { stem.zeg(t) } }
+    private func zeg(_ t: String, waarschuwing: Bool = false) { stem.zeg(t, waarschuwing: waarschuwing) }
 
     #if DEBUG
     /// Voor schermafbeeldingen en de proefrit in de simulator.
@@ -355,19 +363,26 @@ final class Rit: NSObject, CLLocationManagerDelegate {
 
 extension String { var kleineLetter: String { prefix(1).lowercased() + dropFirst() } }
 
-/// Leest aanwijzingen voor en zet muziek of een podcast even zachter.
-private final class Stem: NSObject, AVSpeechSynthesizerDelegate {
+/// Leest aanwijzingen voor en zet muziek of een podcast even zachter. De rit en Meerijden delen dezelfde stem.
+@MainActor
+final class Stem: NSObject {
+    static let shared = Stem()
     private let s = AVSpeechSynthesizer()
     private lazy var taal = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "nl-NL" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "nl-NL")
     override init() { super.init(); s.delegate = self }
-    func zeg(_ t: String) {
+    /// Een waarschuwing klinkt ook als je alleen waarschuwingen wilt horen.
+    func zeg(_ t: String, waarschuwing: Bool = false) {
+        let i = NaviInstellingen.shared
+        guard !i.stil, waarschuwing || !i.alleenWaarschuwen else { return }
         let a = AVAudioSession.sharedInstance()
         try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]); try? a.setActive(true)
-        let u = AVSpeechUtterance(string: t); u.voice = taal; u.prefersAssistiveTechnologySettings = false
+        let u = AVSpeechUtterance(string: t); u.voice = taal; u.volume = i.volume.sterkte; u.prefersAssistiveTechnologySettings = false
         if s.isSpeaking { s.stopSpeaking(at: .word) }
         s.speak(u)
     }
     func stop() { s.stopSpeaking(at: .immediate); klaar() }
     private func klaar() { if !s.isSpeaking { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) } }
-    func speechSynthesizer(_ x: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { klaar() }
+}
+extension Stem: AVSpeechSynthesizerDelegate {
+    nonisolated func speechSynthesizer(_ x: AVSpeechSynthesizer, didFinish u: AVSpeechUtterance) { Task { @MainActor in self.klaar() } }
 }
