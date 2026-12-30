@@ -45,7 +45,7 @@ fun prijsPerKwh(p: Paal, t: Tarief?, passen: List<Pas>): Double? = if (passen.is
 
 /** "0,59", "€ 0.59" of leeg (= 0); null als het geen bruikbaar bedrag is. */
 fun leesBedrag(s: String): Double? {
-    val t = s.replace("€", "").replace(" ", "").replace(',', '.')
+    val t = s.replace("€", "").replace(" ", "").replace("\u00A0", "").replace(',', '.')
     return if (t.isEmpty()) 0.0 else t.toDoubleOrNull()?.takeIf { it in 0.0..50.0 }
 }
 fun bedragTekst(v: Double): String = java.math.BigDecimal.valueOf(v).stripTrailingZeros().toPlainString().replace('.', ',')
