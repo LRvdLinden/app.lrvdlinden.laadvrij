@@ -50,7 +50,7 @@ class RitKaart(private val c: Context, private val rit: Rit, private val donker:
         s.addImage("auto", autoBeeld((72 * dpi).toInt())); s.addImage("doel", doelBeeld((46 * dpi).toInt()))
         val rond = arrayOf(lineCap("round"), lineJoin("round"))
         val paars = if (donker) "#CDF24E" else "#5B2CC9"
-        val boven = s.layers.firstOrNull { it is SymbolLayer }?.id      // onder de plaatsnamen
+        val boven = s.layers.let { l -> l.getOrNull(l.indexOfLast { it !is SymbolLayer } + 1)?.id }      // boven alle wegen, onder de plaatsnamen
         fun leg(l: LineLayer) = if (boven != null) s.addLayerBelow(l, boven) else s.addLayer(l)
         leg(LineLayer("l_anders", "anders").withProperties(lineColor(if (donker) "#7C6BB0" else "#A999D8"), lineWidth(7f), lineOpacity(.75f), *rond))
         leg(LineLayer("l_rand", "route").withProperties(lineColor(if (donker) "#1C1533" else "#FFFFFF"), lineWidth(breed(10f, 19f)), *rond))
