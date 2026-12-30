@@ -1,6 +1,6 @@
 {
   "name": "app.lrvdlinden.laadvrij",
-  "version": "0.0.2",
+  "version": "1.0.0",
   "private": true,
   "description": "Laadvrij voor Homey Pro",
   "main": "app.js",

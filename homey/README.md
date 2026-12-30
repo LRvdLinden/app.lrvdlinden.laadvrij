@@ -1,6 +1,6 @@
 # Laadvrij voor Homey
 
-Homey Pro-app (SDK 3) `app.lrvdlinden.laadvrij`. Niet gepubliceerd; publiceren alleen na akkoord van Léon.
+Homey Pro-app (SDK 3) `app.lrvdlinden.laadvrij`. Publiceren alleen na akkoord van Léon.
 
 - Teksten in 13 talen, manifest, Flowkaarten en README's: `scripts/teksten.py`. App settings: `scripts/instellingen.py`. Widgets: `scripts/widgets.py`, widgetvoorbeelden: `scripts/voorbeelden.py`. Die bestanden niet met de hand wijzigen.
 - App Store-link: vul `APP_STORE` in `scripts/instellingen.py` in, dan verdwijnt "Binnenkort".

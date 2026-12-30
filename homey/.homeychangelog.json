@@ -28,5 +28,20 @@
     "pl": "Nowe podglądy widżetów zgodne z wytycznymi Homey.",
     "ko": "Homey 가이드라인에 맞춘 새 위젯 미리보기입니다.",
     "ar": "معاينات جديدة للأدوات وفق إرشادات Homey."
+  },
+  "1.0.0": {
+    "en": "First release: your public charge point as a device, with Flow cards, two widgets and alerts when a spot becomes free.",
+    "nl": "Eerste release: je openbare laadpaal als apparaat, met Flowkaarten, twee widgets en een seintje zodra er een plek vrijkomt.",
+    "de": "Erste Veröffentlichung: deine öffentliche Ladesäule als Gerät, mit Flow-Karten, zwei Widgets und Hinweisen, sobald ein Platz frei wird.",
+    "fr": "Première version publique : votre borne publique comme appareil, avec des cartes Flow, deux widgets et une alerte dès qu’une place se libère.",
+    "it": "Prima versione pubblica: la tua colonnina pubblica come dispositivo, con schede Flow, due widget e avvisi quando si libera un posto.",
+    "sv": "Första utgåvan: din publika laddstolpe som enhet, med Flow-kort, två widgetar och avisering när en plats blir ledig.",
+    "no": "Første utgivelse: den offentlige ladestasjonen din som enhet, med Flow-kort, to widgeter og varsel når en plass blir ledig.",
+    "es": "Primera versión pública: tu punto de carga público como dispositivo, con tarjetas de Flow, dos widgets y avisos cuando quede una plaza libre.",
+    "da": "Første udgivelse: din offentlige ladestander som enhed, med Flow-kort, to widgets og besked, når en plads bliver ledig.",
+    "ru": "Первый выпуск: ваша публичная станция как устройство, с карточками Flow, двумя виджетами и уведомлением об освободившемся месте.",
+    "pl": "Pierwsze wydanie: Twoja publiczna ładowarka jako urządzenie, z kartami Flow, dwoma widżetami i powiadomieniem o wolnym miejscu.",
+    "ko": "첫 정식 버전: 공용 충전소를 기기로 추가하고, Flow 카드와 위젯 두 개, 빈자리 알림을 사용할 수 있습니다.",
+    "ar": "الإصدار الأول: نقطة الشحن العامة كجهاز، مع بطاقات Flow وأداتين وتنبيه عند شغور مكان."
   }
 }
