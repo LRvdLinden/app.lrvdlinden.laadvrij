@@ -51,7 +51,7 @@ struct KaartScherm: View {
                 .presentationBackgroundInteraction(.enabled(upThrough: .height(PaalBlad.laag)))
                 .presentationContentInteraction(.resizes).presentationCornerRadius(32).presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $zoekt) { NaviZoek() }
+        .sheet(isPresented: $zoekt) { Bestemming() }
         .sheet(isPresented: $filters) { Filters().presentationDetents([.medium, .large]).presentationCornerRadius(32) }
         .sheet(isPresented: $scan) { ScanScherm() }
         .sheet(isPresented: $lijst) { Lijst(pinnen: pinnen).presentationDetents([.medium, .large]).presentationCornerRadius(32) }
@@ -154,7 +154,7 @@ struct KaartScherm: View {
             }.padding(4).glas(Capsule())
             Spacer()
             VStack(spacing: 8) {
-                RondeKnop(icoon: "arrow.triangle.turn.up.right.diamond", uitleg: "Navigeren naar een adres") { zoekt = true }
+                RondeKnop(icoon: "arrow.triangle.turn.up.right.diamond", uitleg: "Navigeren of meerijden") { zoekt = true }
                 RondeKnop(icoon: "slider.horizontal.3", uitleg: "Filters", actief: staat.filter.actief) { filters = true }
                 RondeKnop(icoon: "checkmark", uitleg: "Alleen palen met een vrije plek", actief: staat.filter.alleenVrij) { withAnimation { staat.filter.alleenVrij.toggle() } }
                 RondeKnop(icoon: "square.3.layers.3d", uitleg: "Satellietbeeld", actief: satelliet) { satelliet.toggle() }

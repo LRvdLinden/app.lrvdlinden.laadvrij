@@ -41,7 +41,7 @@ struct Auto: Codable, Hashable, Identifiable, Sendable {
 }
 
 /// Een snellader uit de lijst van de server.
-struct Snellader: Hashable, Identifiable, Sendable {
+struct Snellader: Codable, Hashable, Identifiable, Sendable {
     let id: String, naam: String, aanbieder: String
     let lat: Double, lon: Double
     let ccs: Int, chademo: Int
@@ -63,7 +63,7 @@ struct ReisVraag: Sendable {
     var kmPerProcent: Double { auto.kWh / 100 / verbruik * 100 }
 }
 
-struct Laadstop: Hashable, Identifiable, Sendable {
+struct Laadstop: Codable, Hashable, Identifiable, Sendable {
     let lader: Snellader
     let km: Double          // afstand vanaf vertrek
     let van: Double, tot: Double

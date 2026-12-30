@@ -1,0 +1,165 @@
+import MapKit
+import SwiftUI
+
+/// Kies waar je heen wilt: zoeken, thuis, werk, favorieten en eerdere bestemmingen. Ook voor een tussenstop en om Thuis en Werk in te stellen.
+struct Bestemming: View {
+    enum Soort { case rijden, stop, thuis, werk }
+    var soort = Soort.rijden
+    /// Eigen venster met een sluitknop, of een scherm binnen een ander venster.
+    var los = true
+    @Environment(\.dismiss) private var dicht
+    @Environment(Staat.self) private var staat
+    @State private var tekst = ""
+    @State private var l: [MKMapItem]?
+    @State private var bezig = false
+    @State private var vervoer = Vervoer.auto
+    @State private var plaatsen = Plaatsen.shared
+    @State private var instellen: Soort?
+    @FocusState private var typt: Bool
+    private var rit: Rit { Rit.shared }
+    /// Onderweg laten we niemand typen.
+    private var magTypen: Bool { !(rit.fase == .rijden && !rit.gepauzeerd && rit.vervoer != .lopen && rit.snelheid > 8) }
+
+    var body: some View {
+        if los { NavigationStack { inhoud.toolbar { ToolbarItem(placement: .cancellationAction) { Button("Sluit") { dicht() } } } } } else { inhoud }
+    }
+    private var titel: String { switch soort { case .rijden: "Waar wil je heen?"; case .stop: "Stop toevoegen"; case .thuis: "Thuis"; case .werk: "Werk" } }
+
+    private var inhoud: some View {
+        List {
+            zoekveld
+            if let l, magTypen { uitkomst(l) } else {
+                switch soort {
+                case .rijden: Group { vervoerkeuze; snel; meerijden; eigenPlekken; routes; recent }
+                case .stop: Group { snel; eigenPlekken; recent }
+                case .thuis, .werk: Group { hier; recent }
+                }
+            }
+        }
+        .scrollContentBackground(.hidden).background(Theme.grond).navigationTitle(titel).navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $instellen) { Bestemming(soort: $0, los: false) }
+        .onAppear { if soort == .thuis || soort == .werk { typt = true }; staat.locatie.vraag() }
+        .task(id: tekst) { await zoek() }
+    }
+    private func zoek() async {
+        guard tekst.count > 2 else { l = nil; bezig = false; return }
+        bezig = true; try? await Task.sleep(for: .milliseconds(350)); guard !Task.isCancelled else { return }
+        let q = MKLocalSearch.Request(); q.naturalLanguageQuery = tekst; q.resultTypes = [.address, .pointOfInterest]
+        q.region = .init(center: staat.locatie.plek?.coordinate ?? .init(latitude: 52.2, longitude: 5.4), latitudinalMeters: 300_000, longitudinalMeters: 300_000)
+        let r = try? await MKLocalSearch(request: q).start(); if !Task.isCancelled { l = r?.mapItems ?? []; bezig = false }
+    }
+
+    // MARK: Delen
+
+    @ViewBuilder private var zoekveld: some View {
+        if magTypen {
+            Section {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").foregroundStyle(Theme.accent)
+                    TextField("Adres, plaats of bedrijf", text: $tekst).focused($typt).submitLabel(.search).autocorrectionDisabled().textContentType(.fullStreetAddress)
+                    if bezig { ProgressView() } else if !tekst.isEmpty { Button { tekst = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.grijs).frame(width: 36, height: 36) }.buttonStyle(.plain).accessibilityLabel("Wis de zoekopdracht") }
+                }.frame(minHeight: 36)
+            }
+        } else { Section { Label("Zoeken kan als je stilstaat. Kies nu uit je eigen plekken.", systemImage: "hand.raised.fill").font(.subheadline) } }
+    }
+    private func uitkomst(_ l: [MKMapItem]) -> some View {
+        Section {
+            if l.isEmpty { Text("Niets gevonden. Probeer straat en plaats.").foregroundStyle(Theme.grijs) }
+            ForEach(Array(l.prefix(12).enumerated()), id: \.offset) { _, m in
+                let p = Plek.adres(m.name ?? "Bestemming", m.placemark.coordinate.latitude, m.placemark.coordinate.longitude)
+                plekRij(p, "mappin", m.placemark.title ?? "", ster: soort == .rijden) { kies(p, m.placemark.title) }
+            }
+        }
+    }
+    private var vervoerkeuze: some View { Section { VervoerKeuze(keuze: $vervoer) }.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
+    private var snel: some View {
+        Section {
+            vast("Thuis", "house.fill", plaatsen.thuis, plaatsen.thuisAdres, .thuis)
+            vast("Werk", "briefcase.fill", plaatsen.werk, plaatsen.werkAdres, .werk)
+            if soort == .rijden, plaatsen.parkeerplek != nil {
+                rij("Je auto", "car.fill", geparkeerd) { dicht(); rit.terugNaarAuto() }
+                    .swipeActions { Button("Vergeet", role: .destructive) { plaatsen.vergeetAuto() } }
+            }
+        }
+    }
+    private var geparkeerd: String {
+        guard let t = plaatsen.parkeerTijd else { return "Loop terug" }
+        return "Loop terug, geparkeerd \(t.formatted(.relative(presentation: .named).locale(nederlands)))"
+    }
+    private func vast(_ naam: String, _ icoon: String, _ p: Plek?, _ adres: String, _ s: Soort) -> some View {
+        rij(naam, icoon, p == nil ? "Stel je adres in" : adres) { if let p { kies(p) } else { instellen = s } }
+    }
+    private var meerijden: some View {
+        Section { rij("Meerijden", "steeringwheel", "Zonder route, wel met waarschuwingen op je weg") { dicht(); Meerijden.shared.start() } }
+    }
+    @ViewBuilder private var eigenPlekken: some View {
+        if !plaatsen.favorieten.isEmpty { Section("Favorieten") { ForEach(plaatsen.favorieten) { p in plekRij(p, "star.fill", ver(p), ster: true) { kies(p) } }.onDelete { plaatsen.weg(favoriet: $0) } } }
+        if !staat.favorieten.isEmpty { Section("Vaste laadpalen") { ForEach(staat.favorieten.prefix(5)) { p in rij(p.naam, "ev.charger", staat.status[p.id].map { standTekst($0.vrij, $0.totaal) } ?? ver(p)) { kies(p) } } } }
+    }
+    @ViewBuilder private var routes: some View {
+        if !plaatsen.routes.isEmpty { Section("Opgeslagen routes") { ForEach(plaatsen.routes) { r in rij(r.naam, "bookmark.fill", r.omschrijving) { dicht(); rit.begin(r.doel, vervoer: r.vervoer, via: r.stops) } }.onDelete { plaatsen.routes.remove(atOffsets: $0) } } }
+    }
+    @ViewBuilder private var recent: some View {
+        if !plaatsen.recent.isEmpty {
+            Section {
+                ForEach(plaatsen.recent) { p in plekRij(p, "clock", ver(p), ster: soort == .rijden) { kies(p) } }.onDelete { plaatsen.weg(recent: $0) }
+            } header: { HStack { Text("Recent"); Spacer(); Button("Wis alles") { withAnimation { plaatsen.wisRecent() } }.font(.subheadline).textCase(nil) } }
+        }
+    }
+    @ViewBuilder private var hier: some View {
+        if let p = staat.locatie.plek { Section { rij("Waar ik nu ben", "location.fill", "") { Task { await kiesHier(p) } } } }
+    }
+    private func kiesHier(_ p: CLLocation) async {
+        let m = try? await CLGeocoder().reverseGeocodeLocation(p).first
+        let adres = [m?.name, m?.locality].compactMap { $0 }.joined(separator: ", ")
+        kies(Plek.adres(m?.name ?? "Mijn locatie", p.coordinate.latitude, p.coordinate.longitude), adres.isEmpty ? nil : adres)
+    }
+    private func ver(_ p: Plek) -> String { staat.locatie.meters(p.lat, p.lon).map { NaviTekst.afstand($0) } ?? "" }
+
+    private func plekRij(_ p: Plek, _ icoon: String, _ onder: String, ster: Bool, _ klik: @escaping () -> Void) -> some View {
+        let aan = plaatsen.isFavoriet(p)
+        return HStack(spacing: 4) {
+            rij(p.naam, icoon, onder, klik)
+            if ster { Button { plaatsen.wissel(p) } label: { Image(systemName: aan ? "star.fill" : "star").foregroundStyle(aan ? Theme.accent : Theme.grijs).frame(width: 44, height: 44) }.buttonStyle(.plain).accessibilityLabel(aan ? "Haal uit favorieten" : "Zet bij favorieten") }
+        }
+    }
+    private func rij(_ naam: String, _ icoon: String, _ onder: String, _ klik: @escaping () -> Void) -> some View {
+        Button(action: klik) { PlekRegel(naam: naam, icoon: icoon, onder: onder) }.buttonStyle(.plain).accessibilityElement(children: .combine)
+    }
+    private func kies(_ p: Plek, _ adres: String? = nil) {
+        switch soort {
+        case .rijden: dicht(); rit.begin(p, vervoer: vervoer)
+        case .stop: dicht(); rit.voegStopToe(p)
+        case .thuis: plaatsen.thuis = Plek(id: Plek.thuisId, naam: "Thuis", lat: p.lat, lon: p.lon); plaatsen.thuisAdres = adres ?? p.naam; dicht()
+        case .werk: plaatsen.werk = Plek(id: Plek.werkId, naam: "Werk", lat: p.lat, lon: p.lon); plaatsen.werkAdres = adres ?? p.naam; dicht()
+        }
+    }
+}
+
+/// Rij met een rond icoon, naam en een regel uitleg.
+struct PlekRegel: View {
+    let naam: String; let icoon: String; var onder = ""; var rechts = ""
+    var body: some View {
+        HStack(spacing: 14) {
+            Image(systemName: icoon).font(.system(size: 16, weight: .semibold)).foregroundStyle(Theme.vrijTekst).frame(width: 40, height: 40).background(Theme.vrijVlak, in: Circle())
+            VStack(alignment: .leading, spacing: 1) { Text(naam).font(.headline).foregroundStyle(Theme.tekst).lineLimit(2); if !onder.isEmpty { Text(onder).font(.subheadline).foregroundStyle(Theme.grijs).lineLimit(2) } }
+            Spacer(minLength: 0)
+            if !rechts.isEmpty { Text(rechts).font(.headline).foregroundStyle(Theme.tekst) }
+        }.frame(minHeight: 48).contentShape(Rectangle())
+    }
+}
+
+/// Auto, fiets of lopen.
+struct VervoerKeuze: View {
+    @Binding var keuze: Vervoer
+    var vlak = Theme.vlak
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Vervoer.allCases) { v in
+                let aan = v == keuze
+                Button { keuze = v } label: { Label(v.naam, systemImage: v.symbool).font(.subheadline.bold()).lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity, minHeight: 46).foregroundStyle(aan ? Theme.opKnop : Theme.tekst).background(aan ? Theme.knop : vlak, in: RoundedRectangle(cornerRadius: 15, style: .continuous)).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).accessibilityAddTraits(aan ? .isSelected : [])
+            }
+        }.sensoryFeedback(.selection, trigger: keuze)
+    }
+}
