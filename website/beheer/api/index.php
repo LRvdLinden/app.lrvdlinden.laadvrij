@@ -181,3 +181,4 @@ if ($gids || ($public && $method === 'GET')) {   // de gids de eerste keer vulle
     }
 }
 if ($tick && setting('CRON_SECRET') === '') lvMaybeTick();
+if ($public) { try { if (lvNow() - kvAt('cron_tick') > LV_WACHT_NA) { lvKlaar(); lvWachtWeb(); } } catch (Throwable $e) { error_log('[laadvrij wacht] ' . $e->getMessage()); } }

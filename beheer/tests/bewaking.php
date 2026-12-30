@@ -49,7 +49,12 @@ db()->exec("DELETE FROM kv WHERE k <> 'schema'");
     kvSet('routes_navi:' . lvDay(), '4000'); lvBronWacht(); lvBronWacht(); ok(count($push) === 2 && $titel() === 'Routes zijn op voor vandaag', '100%: één melding'); throwsStatus(fn() => lvNavi(['van' => [52.0, 5.0], 'naar' => [52.1, 5.0]]), 503, 'op is op'); kvDel('routes_navi:' . lvDay());
     $push = []; kvDel('wacht_teller'); db()->prepare("UPDATE kv SET at = ? WHERE k IN ('palen_tick', 'cron_tick')")->execute([time() - 1500]); ok($bron('cron')['status'] === 'fout' && $bron('cron')['fout'] === 'Staat stil', 'controle van palen staat stil'); lvBronWacht(); lvBronWacht(); ok(count($push) === 1 && $titel() === 'Controle van de palen staat stil' && str_contains($push[0]['aps']['alert']['body'], '25 minuten'), 'tik van GitHub meldt de stilstand');
     kvSet('palen_tick', '{}'); lvBronWacht(); ok(count($push) === 1, 'bijspringen door de tik is nog geen herstel'); db()->prepare("UPDATE kv SET at = ? WHERE k = 'cron_tick'")->execute([time() + 1]); lvBronWacht(); ok(count($push) === 2 && $titel() === 'Controle van de palen werkt weer', 'de cron draait weer');
-    db()->prepare("UPDATE kv SET at = ? WHERE k = 'palen_tick'")->execute([time() - 300]); ok($bron('cron')['status'] === 'traag', 'vijf minuten geen controle is traag'); kvSet('palen_tick', '{}');
+    db()->prepare("UPDATE kv SET at = ? WHERE k = 'cron_tick'")->execute([time() - 300]); ok($bron('cron')['status'] === 'traag', 'vijf minuten geen controle is traag'); kvSet('cron_tick', '1');
+    // een verzoek van een app merkt een stille cron, ook als datzelfde verzoek de palen al bijwerkte
+    ok(!lvWachtWeb(), 'loopt de cron, dan doet een verzoek niets'); $push = []; kvDel('wacht_teller'); kvDel('wacht_open');
+    db()->prepare("UPDATE kv SET at = ? WHERE k = 'cron_tick'")->execute([time() - 1500]); kvSet('palen_tick', '{}');
+    ok($bron('cron')['status'] === 'fout', 'bijspringen verbergt een stille cron niet'); ok(lvWachtWeb() && count($push) === 1, 'een verzoek stuurt de melding'); ok(!lvWachtWeb() && count($push) === 1, 'en niet meteen nog eens');
+    kvSet('cron_tick', '1'); lvBronWacht(); kvDel('wacht_teller'); $push = [];
     ok(lvBronnenZet(['waarschuwen' => false])['waarschuwen'] === false, 'waarschuwen uit'); $kapot('routes', 900); $push = []; lvBronWacht(); ok(!$push, 'uit is uit'); lvBronnenZet(['waarschuwen' => true]); lvBronWacht(); ok(count($push) === 1, 'weer aan: wat nog stuk is komt alsnog'); throwsStatus(fn() => lvBronnenZet([]), 400, 'waarschuwen zonder keuze');
     lvAdminNotify('error', 'x'); ok(count($push) === 1, 'andere fouten gaan nog steeds via stats');
 

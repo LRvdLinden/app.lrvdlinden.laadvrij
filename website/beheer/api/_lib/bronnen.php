@@ -123,7 +123,8 @@ function lvBronRijen(): array {
     $uit = [];
     foreach (LV_BRONNEN as $id => $_) {
         $r = $l[$id] ?? $leeg;
-        if ($id === 'cron') { $r['gezien'] = $r['goed_at'] = kvAt('palen_tick'); if ($r['gezien'] && $nu - $r['gezien'] > LV_WACHT_NA) { $r['fout_at'] = $r['gezien'] + LV_WACHT_NA; $r['fout'] = 'Staat stil'; } }
+        if ($id === 'cron') { $r['gezien'] = $r['goed_at'] = kvAt('cron_tick');   // niet palen_tick: die wordt ook bijgewerkt als een verzoek van een app bijspringt
+            if ($r['gezien'] && $nu - $r['gezien'] > LV_WACHT_NA) { $r['fout_at'] = $r['gezien'] + LV_WACHT_NA; $r['fout'] = 'Staat stil'; } }
         $uit[$id] = $r + ['status' => lvBronStatus($id, $r, $nu)];
     }
     return $uit;
@@ -181,6 +182,12 @@ function lvBronWacht(): array {
         }
         return ['gestuurd' => $gestuurd, 'open' => array_keys($open)];
     } finally { flock($slot, LOCK_UN); fclose($slot); }
+}
+
+/** Staat de cronjob stil, dan merkt het eerstvolgende verzoek dat en gaat de melding uit. De tik van GitHub start te onregelmatig om op te wachten. */
+function lvWachtWeb(): bool {
+    $c = kvAt('cron_tick'); if (!$c || lvNow() - $c <= LV_WACHT_NA || lvNow() - kvAt('wacht_web') < 300) return false;
+    kvSet('wacht_web', '1'); lvBronWacht(); return true;
 }
 
 // ------------------------------------------------------------------ schakelaars
