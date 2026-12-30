@@ -141,7 +141,7 @@ struct ReisScherm: View {
                         Button { knop() } label: { if reis.stand == .bezig { ProgressView().tint(Theme.opKnop) } else { Label(staat.auto == nil ? "Kies eerst je auto" : reis.naar == nil ? "Kies een bestemming" : "Bereken de route", systemImage: staat.auto == nil ? "car" : "bolt.car") } }
                             .buttonStyle(Knop()).disabled(reis.stand == .bezig)
                         if case .fout(let t) = reis.stand { Text(t).foregroundStyle(Theme.bezetTekst).padding(14).frame(maxWidth: .infinity, alignment: .leading).background(Theme.bezetVlak, in: RoundedRectangle(cornerRadius: 18, style: .continuous)) }
-                        if reis.stand == .klaar { uitkomst.id("uitkomst").transition(.opacity) }
+                        if reis.stand == .klaar { uitkomst.padding(.top, ruimte).id("uitkomst").transition(.opacity) }
                     }.padding(16).frame(maxWidth: 680).frame(maxWidth: .infinity)
                 }
                 .onChange(of: reis.stand) { _, s in if s == .klaar { withAnimation(.easeInOut(duration: 0.6)) { lezer.scrollTo("uitkomst", anchor: .top) } } }
@@ -228,6 +228,13 @@ struct ReisScherm: View {
 
     // MARK: Uitkomst
 
+    /// Alleen voor de schermafbeeldingen: houdt de knop erboven uit beeld.
+    private var ruimte: CGFloat {
+        #if DEBUG
+        if Demo.scherm == "reisplan" { return 64 }
+        #endif
+        return 0
+    }
     @ViewBuilder private var uitkomst: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Vergelijk de routes").font(.groot(26, .title)).padding(.top, 10).accessibilityAddTraits(.isHeader)

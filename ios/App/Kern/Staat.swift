@@ -69,7 +69,7 @@ final class Staat {
         if ["prijzen", "passen", "drukte"].contains(d) { prijzen = true }
         passen = d == "passen" ? [Pas(naam: "Mijn laadpas", vast: true, kwh: 0.34), Pas(naam: "Pas van het werk", kwh: 0.03, start: 0.35)] : []
         if d.hasPrefix("reis") { Demo.reis(self) }
-        if d == "blad" { storingen["1"] = Storing(n: 2, soort: "kabel", at: Int(Date.now.timeIntervalSince1970) - 7200, defect: 0) }
+        if d == "storingblad" { storingen["1"] = Storing(n: 2, soort: "kabel", at: Int(Date.now.timeIntervalSince1970) - 7200, defect: 0) }
         tab = d.hasPrefix("reis") ? .reis : ["kaart", "prijzen", "blad", "scan", "filter", "auto", "storing"].contains(d) ? .kaart : d == "meldingen" ? .meldingen : .paal
         teVer = false
         if tab == .kaart { doel = .region(.init(center: .init(latitude: 52.2135, longitude: 5.9540), span: .init(latitudeDelta: 0.0105, longitudeDelta: 0.0105))) }

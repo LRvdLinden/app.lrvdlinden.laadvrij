@@ -8,6 +8,9 @@ on:
       mac:
         description: Soort Mac (macos-latest of macos-15-intel)
         default: macos-latest
+      schermen:
+        description: Welke schermen (leeg = allemaal)
+        default: ""
   push:
     branches: [main]
     paths: [".github/workflows/schermen.yml"]
@@ -22,7 +25,7 @@ concurrency:
 jobs:
   schermen:
     runs-on: ${{ inputs.mac || 'macos-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - name: Nieuwste Xcode
@@ -67,7 +70,7 @@ jobs:
             xcrun simctl shutdown "$id"
           }
           P="$RUNNER_TEMP/dd/Build/Products"; APP="$P/Debug-iphonesimulator/Laadvrij.app"; W="$(find "$P/Debug-watchsimulator" -maxdepth 1 -name '*.app' | head -1)"
-          I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="vrij bezet kaart prijzen blad drukte passen meldingen reis reisplan auto scan storing filter"
+          I=$(rt iOS); O=$(rt watchOS); B=app.lrvdlinden.laadvrij; S="${{ inputs.schermen }}"; S="${S:-vrij bezet kaart prijzen blad drukte passen meldingen reis reisplan auto scan storing filter}"
           neem iphone-6.3 "$(type '^iPhone 1[67] Pro \(')" "$I" "$APP" $B "$S"
           neem iphone-6.1 "$(type '^iPhone 1(5|6) \(')" "$I" "$APP" $B "$S"
           neem ipad-13 "$(type '^iPad Pro 13-inch')" "$I" "$APP" $B "$S"
