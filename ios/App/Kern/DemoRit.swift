@@ -9,7 +9,7 @@ import Foundation
                                     .init(id: "3", naam: "Stadhuisplein", lat: 52.154, lon: 5.381, m: 640, plekken: 280), .init(id: "4", naam: "Sint Jorisplein", lat: 52.1535, lon: 5.384, m: 690, plekken: 500, vrij: 61)]
     private static func voorbeelden() {
         let p = Plaatsen.shared
-        p.thuis = Plek(id: Plek.thuisId, naam: "Thuis", lat: 52.2138, lon: 5.9545); p.thuisAdres = "Lindelaan 12, Apeldoorn"; p.werk = nil; p.werkAdres = ""
+        p.thuis = Plek(id: Plek.thuisId, naam: "Thuis", lat: 52.2138, lon: 5.9545); p.thuisAdres = "Lindelaan 12, Apeldoorn"; p.thuisVelden = AdresVelden(straat: "Lindelaan", nummer: "12", plaats: "Apeldoorn"); p.werk = nil; p.werkAdres = ""
         for x in [Plek.adres("Station Amersfoort Centraal", 52.1537, 5.3738), .adres("Paleis Het Loo", 52.2342, 5.9459), .adres("Kamp 12, Amersfoort", 52.1561, 5.3878)] { p.onthoud(x) }
         let f = Plek.adres("Oma en opa", 52.0907, 5.1214); if !p.isFavoriet(f) { p.wissel(f) }
         p.routes = [BewaardeRoute(naam: "Naar het strand", doel: .adres("Scheveningen", 52.1136, 4.2809), stops: [f])]

@@ -19,6 +19,10 @@ final class Plaatsen {
     /// Straat en plaats bij Thuis en Werk, want de plek zelf heet "Thuis" of "Werk".
     var thuisAdres: String = Winkel.lees("navi.thuisAdres") ?? "" { didSet { Winkel.zet("navi.thuisAdres", thuisAdres) } }
     var werkAdres: String = Winkel.lees("navi.werkAdres") ?? "" { didSet { Winkel.zet("navi.werkAdres", werkAdres) } }
+    /// De losse velden, zodat je het adres later kunt wijzigen.
+    var thuisVelden: AdresVelden? = Winkel.lees("navi.thuisVelden") { didSet { Winkel.zet("navi.thuisVelden", thuisVelden) } }
+    var werkVelden: AdresVelden? = Winkel.lees("navi.werkVelden") { didSet { Winkel.zet("navi.werkVelden", werkVelden) } }
+    func wis(werk w: Bool) { if w { werk = nil; werkAdres = ""; werkVelden = nil } else { thuis = nil; thuisAdres = ""; thuisVelden = nil } }
     private(set) var recent: [Plek] = Winkel.lees("navi.recent") ?? [] { didSet { Winkel.zet("navi.recent", recent) } }
     private(set) var favorieten: [Plek] = Winkel.lees("navi.favorieten") ?? [] { didSet { Winkel.zet("navi.favorieten", favorieten) } }
     var routes: [BewaardeRoute] = Winkel.lees("navi.routes") ?? [] { didSet { Winkel.zet("navi.routes", routes) } }

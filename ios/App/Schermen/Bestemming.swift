@@ -37,7 +37,7 @@ struct Bestemming: View {
             }
         }
         .scrollContentBackground(.hidden).background(Theme.grond).navigationTitle(titel).navigationBarTitleDisplayMode(.inline)
-        .navigationDestination(item: $instellen) { Bestemming(soort: $0, los: false) }
+        .navigationDestination(item: $instellen) { AdresInvoer(werk: $0 == .werk) }
         .onAppear { if soort == .thuis || soort == .werk { typt = true }; staat.locatie.vraag() }
         .task(id: tekst) { await zoek() }
     }
@@ -74,8 +74,10 @@ struct Bestemming: View {
     private var vervoerkeuze: some View { Section { VervoerKeuze(keuze: $vervoer) }.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
     private var snel: some View {
         Section {
-            vast("Thuis", "house.fill", plaatsen.thuis, plaatsen.thuisAdres, .thuis)
-            vast("Werk", "briefcase.fill", plaatsen.werk, plaatsen.werkAdres, .werk)
+            HStack(spacing: 10) {
+                vast("Thuis", "house.fill", plaatsen.thuis, plaatsen.thuisAdres, .thuis)
+                vast("Werk", "briefcase.fill", plaatsen.werk, plaatsen.werkAdres, .werk)
+            }.fixedSize(horizontal: false, vertical: true).listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
             if soort == .rijden, plaatsen.parkeerplek != nil {
                 rij("Je auto", "car.fill", geparkeerd) { dicht(); rit.terugNaarAuto() }
                     .swipeActions { Button("Vergeet", role: .destructive) { plaatsen.vergeetAuto() } }
@@ -87,7 +89,16 @@ struct Bestemming: View {
         return "Loop terug, geparkeerd \(t.formatted(.relative(presentation: .named).locale(nederlands)))"
     }
     private func vast(_ naam: String, _ icoon: String, _ p: Plek?, _ adres: String, _ s: Soort) -> some View {
-        rij(naam, icoon, p == nil ? "Stel je adres in" : adres) { if let p { kies(p) } else { instellen = s } }
+        Button { if let p { kies(p) } else if magTypen { instellen = s } } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: icoon).font(.system(size: 20, weight: .semibold)).foregroundStyle(p == nil ? Theme.accent : Theme.opKnop)
+                Text(naam).font(.title3.bold()).foregroundStyle(p == nil ? Theme.tekst : Theme.opKnop)
+                Text(p != nil ? adres : magTypen ? "Vul je adres in" : "Invullen kan als je stilstaat").font(.subheadline).foregroundStyle(p == nil ? Theme.grijs : Theme.opKnop).lineLimit(2).multilineTextAlignment(.leading)
+            }.padding(16).frame(maxWidth: .infinity, minHeight: 112, maxHeight: .infinity, alignment: .topLeading)
+                .background(p == nil ? Theme.vlak : Theme.knop, in: RoundedRectangle(cornerRadius: 22, style: .continuous)).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain).accessibilityElement(children: .combine).accessibilityHint(p == nil ? "Vul je adres in" : "Start de route")
+        .contextMenu { if p != nil, magTypen { Button("Adres wijzigen", systemImage: "pencil") { instellen = s } } }
     }
     private var meerijden: some View {
         Section { rij("Meerijden", "steeringwheel", "Zonder route, wel met waarschuwingen op je weg") { dicht(); Meerijden.shared.start() } }
@@ -130,8 +141,8 @@ struct Bestemming: View {
         switch soort {
         case .rijden: dicht(); rit.begin(p, vervoer: vervoer)
         case .stop: dicht(); rit.voegStopToe(p)
-        case .thuis: plaatsen.thuis = Plek(id: Plek.thuisId, naam: "Thuis", lat: p.lat, lon: p.lon); plaatsen.thuisAdres = adres ?? p.naam; dicht()
-        case .werk: plaatsen.werk = Plek(id: Plek.werkId, naam: "Werk", lat: p.lat, lon: p.lon); plaatsen.werkAdres = adres ?? p.naam; dicht()
+        case .thuis: plaatsen.thuis = Plek(id: Plek.thuisId, naam: "Thuis", lat: p.lat, lon: p.lon); plaatsen.thuisAdres = adres ?? p.naam; plaatsen.thuisVelden = nil; dicht()
+        case .werk: plaatsen.werk = Plek(id: Plek.werkId, naam: "Werk", lat: p.lat, lon: p.lon); plaatsen.werkAdres = adres ?? p.naam; plaatsen.werkVelden = nil; dicht()
         }
     }
 }

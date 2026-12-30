@@ -56,10 +56,11 @@ struct Hoofd: View {
             if splash { Splash().transition(.opacity) }
         }
         #if DEBUG
-        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing", "groepmaken", "naviinst", "naviinst2"].contains(Demo.scherm ?? "") }, set: { _ in })) {
+        .sheet(isPresented: Binding(get: { !splash && ["scan", "filter", "auto", "storing", "groepmaken", "naviinst", "naviinst2", "naviadres"].contains(Demo.scherm ?? "") }, set: { _ in })) {
             switch Demo.scherm {
             case "scan": ScanScherm()
             case "naviinst": NavigationStack { NaviInstellingenScherm(sluitbaar: true) }
+            case "naviadres": NavigationStack { AdresInvoer(werk: false) }
             case "naviinst2": NavigationStack { NaviInstellingenScherm(sluitbaar: true).defaultScrollAnchor(.bottom) }
             case "filter": Filters()
             case "groepmaken": if let g = staat.groepen.first { GroepBewerken(groep: g, rond: g.palen.first) }

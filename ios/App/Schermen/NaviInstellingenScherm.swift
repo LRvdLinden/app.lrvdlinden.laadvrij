@@ -70,8 +70,8 @@ struct NaviInstellingenScherm: View {
     }
     private func regel(_ t: String, _ o: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(t); Text(o).font(.subheadline).foregroundStyle(Theme.grijs) } }
     private func eigen(_ naam: String, _ icoon: String, _ adres: String, _ soort: Bestemming.Soort, bekend: Bool) -> some View {
-        NavigationLink { Bestemming(soort: soort, los: false) } label: { Label { VStack(alignment: .leading, spacing: 2) { Text(naam); Text(bekend ? adres : "Kies een adres").font(.subheadline).foregroundStyle(Theme.grijs).lineLimit(1) } } icon: { Image(systemName: icoon) } }
-            .swipeActions { if bekend { Button("Wis", role: .destructive) { if soort == .thuis { plaatsen.thuis = nil; plaatsen.thuisAdres = "" } else { plaatsen.werk = nil; plaatsen.werkAdres = "" } } } }
+        NavigationLink { AdresInvoer(werk: soort == .werk) } label: { Label { VStack(alignment: .leading, spacing: 2) { Text(naam); Text(bekend ? adres : "Vul je adres in").font(.subheadline).foregroundStyle(Theme.grijs).lineLimit(1) } } icon: { Image(systemName: icoon) } }
+            .swipeActions { if bekend { Button("Wis", role: .destructive) { plaatsen.wis(werk: soort == .werk) } } }
     }
 }
 

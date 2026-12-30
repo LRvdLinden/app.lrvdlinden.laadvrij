@@ -46,6 +46,7 @@ ROUTE = wat er al was (`m,s,lijn,stappen,limiet,wegen,landen,via,verkeer,vertrag
 - Waarschuwingen: Files, Ongevallen en pech, Wegwerk, Open bruggen, Verkeerslichten tonen, Snelheid te hoog (toon bij meer dan 5 km/u erboven, standaard uit)
 - Flitspalen en trajectcontroles (standaard UIT). Eerste keer aan: uitleg "Werkt alleen in Nederland. In Duitsland, Frankrijk en Zwitserland zijn flitswaarschuwingen verboden. In Zwitserland mag een app die dit kan niet eens op je telefoon staan. Verwijder Laadvrij voordat je Zwitserland in rijdt." met knoppen "Aanzetten" en "Laat uit".
 - Meldingen van anderen tonen (aan), Vraag mij om te bevestigen (aan)
+- Thuis en Werk invullen met losse velden: straat, huisnummer, plaats en land; daarna controle op de kaart (Léon, 30-12-2026)
 - Thuis en Werk instellen, Opgeslagen routes beheren
 
 **Bestemming kiezen** (navigeren-scherm): zoeken, Thuis, Werk, favorieten, recente bestemmingen, opgeslagen routes. Modus Auto / Fiets / Lopen.
