@@ -1,0 +1,40 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Maximum power",
+    "nl": "Maximaal vermogen",
+    "de": "Maximale Leistung",
+    "fr": "Puissance maximale",
+    "it": "Potenza massima",
+    "sv": "Maximal effekt",
+    "no": "Maksimal effekt",
+    "es": "Potencia máxima",
+    "da": "Maksimal effekt",
+    "ru": "Макс. мощность",
+    "pl": "Moc maksymalna",
+    "ko": "최대 출력",
+    "ar": "أقصى قدرة"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 0,
+  "min": 0,
+  "units": {
+    "en": "kW",
+    "nl": "kW",
+    "de": "kW",
+    "fr": "kW",
+    "it": "kW",
+    "sv": "kW",
+    "no": "kW",
+    "es": "kW",
+    "da": "kW",
+    "ru": "kW",
+    "pl": "kW",
+    "ko": "kW",
+    "ar": "kW"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/vermogen.svg",
+  "insights": false
+}

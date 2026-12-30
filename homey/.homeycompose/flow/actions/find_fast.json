@@ -1,0 +1,304 @@
+{
+  "id": "find_fast",
+  "title": {
+    "en": "Find a free fast charger near an address",
+    "nl": "Zoek een vrije snellader bij een adres",
+    "de": "Freien Schnelllader bei einer Adresse suchen",
+    "fr": "Trouver une borne rapide libre près d’une adresse",
+    "it": "Trova una colonnina rapida libera vicino a un indirizzo",
+    "sv": "Hitta en ledig snabbladdare nära en adress",
+    "no": "Finn en ledig hurtiglader ved en adresse",
+    "es": "Buscar un cargador rápido libre cerca de una dirección",
+    "da": "Find en ledig lynlader ved en adresse",
+    "ru": "Найти свободную быструю зарядку у адреса",
+    "pl": "Znajdź wolną szybką ładowarkę przy adresie",
+    "ko": "주소 근처의 빈 급속 충전기 찾기",
+    "ar": "ابحث عن شاحن سريع شاغر قرب عنوان"
+  },
+  "titleFormatted": {
+    "en": "Find a free fast charger from [[power]] near [[address]]",
+    "nl": "Zoek een vrije snellader vanaf [[power]] bij [[address]]",
+    "de": "Freien Schnelllader ab [[power]] bei [[address]] suchen",
+    "fr": "Trouver une borne rapide libre dès [[power]] près de [[address]]",
+    "it": "Trova una colonnina rapida libera da [[power]] vicino a [[address]]",
+    "sv": "Hitta en ledig snabbladdare från [[power]] nära [[address]]",
+    "no": "Finn en ledig hurtiglader fra [[power]] ved [[address]]",
+    "es": "Buscar un cargador rápido libre desde [[power]] cerca de [[address]]",
+    "da": "Find en ledig lynlader fra [[power]] ved [[address]]",
+    "ru": "Найти свободную зарядку от [[power]] у [[address]]",
+    "pl": "Znajdź wolną szybką ładowarkę od [[power]] przy [[address]]",
+    "ko": "[[address]] 근처의 [[power]] 이상 빈 급속 충전기 찾기",
+    "ar": "ابحث عن شاحن سريع شاغر بقدرة [[power]] فأكثر قرب [[address]]"
+  },
+  "args": [
+    {
+      "type": "dropdown",
+      "name": "power",
+      "title": {
+        "en": "Power",
+        "nl": "Vermogen",
+        "de": "Leistung",
+        "fr": "Puissance",
+        "it": "Potenza",
+        "sv": "Effekt",
+        "no": "Effekt",
+        "es": "Potencia",
+        "da": "Effekt",
+        "ru": "Мощность",
+        "pl": "Moc",
+        "ko": "출력",
+        "ar": "القدرة"
+      },
+      "values": [
+        {
+          "id": "50",
+          "title": {
+            "en": "50 kW",
+            "nl": "50 kW",
+            "de": "50 kW",
+            "fr": "50 kW",
+            "it": "50 kW",
+            "sv": "50 kW",
+            "no": "50 kW",
+            "es": "50 kW",
+            "da": "50 kW",
+            "ru": "50 kW",
+            "pl": "50 kW",
+            "ko": "50 kW",
+            "ar": "50 kW"
+          }
+        },
+        {
+          "id": "100",
+          "title": {
+            "en": "100 kW",
+            "nl": "100 kW",
+            "de": "100 kW",
+            "fr": "100 kW",
+            "it": "100 kW",
+            "sv": "100 kW",
+            "no": "100 kW",
+            "es": "100 kW",
+            "da": "100 kW",
+            "ru": "100 kW",
+            "pl": "100 kW",
+            "ko": "100 kW",
+            "ar": "100 kW"
+          }
+        },
+        {
+          "id": "150",
+          "title": {
+            "en": "150 kW",
+            "nl": "150 kW",
+            "de": "150 kW",
+            "fr": "150 kW",
+            "it": "150 kW",
+            "sv": "150 kW",
+            "no": "150 kW",
+            "es": "150 kW",
+            "da": "150 kW",
+            "ru": "150 kW",
+            "pl": "150 kW",
+            "ko": "150 kW",
+            "ar": "150 kW"
+          }
+        },
+        {
+          "id": "300",
+          "title": {
+            "en": "300 kW",
+            "nl": "300 kW",
+            "de": "300 kW",
+            "fr": "300 kW",
+            "it": "300 kW",
+            "sv": "300 kW",
+            "no": "300 kW",
+            "es": "300 kW",
+            "da": "300 kW",
+            "ru": "300 kW",
+            "pl": "300 kW",
+            "ko": "300 kW",
+            "ar": "300 kW"
+          }
+        }
+      ]
+    },
+    {
+      "type": "autocomplete",
+      "name": "address",
+      "title": {
+        "en": "Address",
+        "nl": "Adres",
+        "de": "Adresse",
+        "fr": "Adresse",
+        "it": "Indirizzo",
+        "sv": "Adress",
+        "no": "Adresse",
+        "es": "Dirección",
+        "da": "Adresse",
+        "ru": "Адрес",
+        "pl": "Adres",
+        "ko": "주소",
+        "ar": "العنوان"
+      },
+      "placeholder": {
+        "en": "Street or town in the Netherlands",
+        "nl": "Straat of plaats in Nederland",
+        "de": "Straße oder Ort in den Niederlanden",
+        "fr": "Rue ou ville aux Pays-Bas",
+        "it": "Via o città nei Paesi Bassi",
+        "sv": "Gata eller ort i Nederländerna",
+        "no": "Gate eller sted i Nederland",
+        "es": "Calle o localidad en los Países Bajos",
+        "da": "Gade eller by i Holland",
+        "ru": "Улица или город в Нидерландах",
+        "pl": "Ulica lub miejscowość w Holandii",
+        "ko": "네덜란드의 거리 또는 도시",
+        "ar": "شارع أو مدينة في هولندا"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "name",
+      "type": "string",
+      "title": {
+        "en": "Name",
+        "nl": "Naam",
+        "de": "Name",
+        "fr": "Nom",
+        "it": "Nome",
+        "sv": "Namn",
+        "no": "Navn",
+        "es": "Nombre",
+        "da": "Navn",
+        "ru": "Название",
+        "pl": "Nazwa",
+        "ko": "이름",
+        "ar": "الاسم"
+      },
+      "example": "Beukstraat 3"
+    },
+    {
+      "name": "distance",
+      "type": "number",
+      "title": {
+        "en": "Distance in metres",
+        "nl": "Afstand in meters",
+        "de": "Entfernung in Metern",
+        "fr": "Distance en mètres",
+        "it": "Distanza in metri",
+        "sv": "Avstånd i meter",
+        "no": "Avstand i meter",
+        "es": "Distancia en metros",
+        "da": "Afstand i meter",
+        "ru": "Расстояние в метрах",
+        "pl": "Odległość w metrach",
+        "ko": "거리(미터)",
+        "ar": "المسافة بالأمتار"
+      },
+      "example": 250
+    },
+    {
+      "name": "distance_text",
+      "type": "string",
+      "title": {
+        "en": "Distance",
+        "nl": "Afstand",
+        "de": "Entfernung",
+        "fr": "Distance",
+        "it": "Distanza",
+        "sv": "Avstånd",
+        "no": "Avstand",
+        "es": "Distancia",
+        "da": "Afstand",
+        "ru": "Расстояние",
+        "pl": "Odległość",
+        "ko": "거리",
+        "ar": "المسافة"
+      },
+      "example": "250 m"
+    },
+    {
+      "name": "free",
+      "type": "number",
+      "title": {
+        "en": "Free spots",
+        "nl": "Vrije plekken",
+        "de": "Freie Plätze",
+        "fr": "Places libres",
+        "it": "Posti liberi",
+        "sv": "Lediga platser",
+        "no": "Ledige plasser",
+        "es": "Plazas libres",
+        "da": "Ledige pladser",
+        "ru": "Свободные места",
+        "pl": "Wolne miejsca",
+        "ko": "빈자리",
+        "ar": "الأماكن الشاغرة"
+      },
+      "example": 1
+    },
+    {
+      "name": "power",
+      "type": "number",
+      "title": {
+        "en": "Power in kW",
+        "nl": "Vermogen in kW",
+        "de": "Leistung in kW",
+        "fr": "Puissance en kW",
+        "it": "Potenza in kW",
+        "sv": "Effekt i kW",
+        "no": "Effekt i kW",
+        "es": "Potencia en kW",
+        "da": "Effekt i kW",
+        "ru": "Мощность в кВт",
+        "pl": "Moc w kW",
+        "ko": "출력(kW)",
+        "ar": "القدرة بالكيلوواط"
+      },
+      "example": 11
+    },
+    {
+      "name": "price",
+      "type": "number",
+      "title": {
+        "en": "Price per kWh",
+        "nl": "Prijs per kWh",
+        "de": "Preis pro kWh",
+        "fr": "Prix par kWh",
+        "it": "Prezzo per kWh",
+        "sv": "Pris per kWh",
+        "no": "Pris per kWh",
+        "es": "Precio por kWh",
+        "da": "Pris pr. kWh",
+        "ru": "Цена за кВт⋅ч",
+        "pl": "Cena za kWh",
+        "ko": "kWh당 가격",
+        "ar": "السعر لكل كيلوواط ساعة"
+      },
+      "example": 0.37
+    },
+    {
+      "name": "link",
+      "type": "string",
+      "title": {
+        "en": "Route link",
+        "nl": "Routelink",
+        "de": "Routenlink",
+        "fr": "Lien d’itinéraire",
+        "it": "Link al percorso",
+        "sv": "Ruttlänk",
+        "no": "Rutelenke",
+        "es": "Enlace a la ruta",
+        "da": "Rutelink",
+        "ru": "Ссылка на маршрут",
+        "pl": "Link do trasy",
+        "ko": "경로 링크",
+        "ar": "رابط المسار"
+      },
+      "example": "https://www.google.com/maps/dir/?api=1&destination=52.21,5.96"
+    }
+  ]
+}

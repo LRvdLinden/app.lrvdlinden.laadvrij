@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "it"
+  },
+  "errors": {
+    "offline": "Al momento nessun dato sulle colonnine. Laadvrij continua a provare.",
+    "gone": "Questa colonnina non è più nei dati aperti.",
+    "none_free": "Nessuna colonnina libera trovata nelle vicinanze.",
+    "none_fast": "Nessuna colonnina rapida libera vicino a questo indirizzo.",
+    "no_history": "L’affluenza di questa colonnina è ancora in fase di misurazione."
+  },
+  "notify": {
+    "free": "C’è un posto libero a **__name__** (__free__ di __total__).",
+    "watch_free": "A **__name__** c’è un posto libero. Avevi chiesto di essere avvisato.",
+    "watch_over": "A **__name__** non si è liberato alcun posto in 8 ore. Smettiamo di controllare.",
+    "full": "**__name__** è al completo.",
+    "full_tip": "**__name__** è al completo. **__tip__** è libera, a __distance__.",
+    "fault": "Guasto a **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "non carica",
+    "scherm": "schermo o spia guasti",
+    "kabel": "cavo o presa guasti",
+    "pas": "tessera di ricarica non accettata",
+    "geblokkeerd": "posto bloccato",
+    "defect": "fuori servizio secondo il gestore"
+  },
+  "pair": {
+    "title": "Trova una colonnina",
+    "intro": "Tutte le colonnine pubbliche si trovano nei Paesi Bassi.",
+    "near": "Vicino al mio Homey",
+    "address": "Via e città",
+    "number": "Numero della colonnina",
+    "number_hint": "Sull’adesivo, ad esempio LC7265",
+    "search": "Cerca",
+    "or": "oppure",
+    "nothing": "Nessuna colonnina trovata qui.",
+    "all_added": "Hai già aggiunto tutte le colonnine trovate qui.",
+    "no_location": "Homey non conosce una posizione nei Paesi Bassi. Cerca per indirizzo.",
+    "list_pending": "L’elenco dei numeri è in preparazione. Riprova tra qualche minuto."
+  },
+  "set": {
+    "sub": "La tua colonnina pubblica è libera?",
+    "chargers": "Colonnine aggiunte: __count__",
+    "refresh_title": "Aggiornamento",
+    "interval": "Controlla ogni",
+    "minutes": "__n__ min",
+    "interval_hint": "Modificabile per colonnina nelle impostazioni del dispositivo.",
+    "notify_title": "Notifiche",
+    "notify_free": "Si libera un posto",
+    "notify_full": "La colonnina è al completo, con un’alternativa vicina",
+    "notify_fault": "Viene segnalato un guasto",
+    "quiet": "Ore silenziose",
+    "from": "Dalle",
+    "to": "Alle",
+    "quiet_hint": "Lascia vuoto per non avere ore silenziose. Un avviso richiesto da te arriva sempre.",
+    "find_title": "Trovare una colonnina libera",
+    "radius": "Cerca entro",
+    "power": "Potenza minima",
+    "any": "Tutte",
+    "operator": "Gestore preferito",
+    "price_title": "La tua tariffa",
+    "price": "Prezzo per kWh in euro",
+    "price_hint": "Hai un contratto a tariffa fissa? Laadvrij mostra quel prezzo. Lascia vuoto per il prezzo del gestore.",
+    "save": "Salva",
+    "saved": "Impostazioni salvate.",
+    "bad_price": "Inserisci un prezzo tra 0,01 e 4,99 o lascia vuoto.",
+    "sources": "Stato: dati aperti di NDW. Indirizzi: PDOK. Laadvrij è indipendente e non affiliato a NDW o a un gestore."
+  },
+  "stores": {
+    "section": "App Laadvrij",
+    "soon": "Presto",
+    "apple_soon": "Presto sull’App Store",
+    "apple": "Scarica Laadvrij dall’App Store",
+    "android_top": "Scarica per",
+    "android": "Scarica l’app Laadvrij per Android (APK)",
+    "note": "L’app è in olandese."
+  },
+  "more_apps": {
+    "section": "Scopri",
+    "title": "Altre app dello sviluppatore",
+    "subtitle": "App per iPhone, iPad, Apple TV e Homey",
+    "action": "Vedi",
+    "a11y": "Altre app dello sviluppatore, apre il sito web"
+  },
+  "footer": {
+    "version": "Versione: __version__"
+  },
+  "w": {
+    "free": "Libera",
+    "occupied": "Occupata",
+    "unknown": "Sconosciuto",
+    "of": "__free__ di __total__ liberi",
+    "changed": "Modificato __ago__",
+    "fault": "Guasto segnalato",
+    "watch": "Avvisami",
+    "watching": "In osservazione",
+    "empty": "Ancora nessuna colonnina",
+    "empty_hint": "Aggiungi una colonnina in Dispositivi.",
+    "no_place": "Scegli un indirizzo nelle impostazioni del widget.",
+    "error": "Nessuna connessione. Riproviamo.",
+    "nearby": "__free__ colonnine libere su __total__",
+    "navigate": "Naviga",
+    "close": "Chiudi",
+    "no_map": "La mappa non è disponibile al momento."
+  }
+}

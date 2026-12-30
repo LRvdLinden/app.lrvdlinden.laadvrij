@@ -1,0 +1,55 @@
+{
+  "id": "watch",
+  "title": {
+    "en": "Tell me when a spot becomes free",
+    "nl": "Waarschuw mij als er een plek vrijkomt",
+    "de": "Sag mir Bescheid, wenn ein Platz frei wird",
+    "fr": "Me prévenir quand une place se libère",
+    "it": "Avvisami quando si libera un posto",
+    "sv": "Meddela mig när en plats blir ledig",
+    "no": "Varsle meg når en plass blir ledig",
+    "es": "Avísame cuando quede una plaza libre",
+    "da": "Giv mig besked, når en plads bliver ledig",
+    "ru": "Сообщить, когда освободится место",
+    "pl": "Powiadom mnie, gdy zwolni się miejsce",
+    "ko": "빈자리가 생기면 알려 주세요",
+    "ar": "أخبرني عندما يشغر مكان"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "hint": {
+    "en": "Once, for up to 8 hours. Also during quiet hours.",
+    "nl": "Eén keer, hooguit 8 uur lang. Ook tijdens stille uren.",
+    "de": "Einmal, höchstens 8 Stunden lang. Auch in den Ruhezeiten.",
+    "fr": "Une seule fois, pendant 8 heures maximum. Aussi pendant les heures calmes.",
+    "it": "Una volta, per un massimo di 8 ore. Anche nelle ore silenziose.",
+    "sv": "En gång, i högst 8 timmar. Även under tysta timmar.",
+    "no": "Én gang, i høyst 8 timer. Også i stille timer.",
+    "es": "Una vez, durante un máximo de 8 horas. También en horas de silencio.",
+    "da": "Én gang, i højst 8 timer. Også i stille timer.",
+    "ru": "Один раз, не дольше 8 часов. И в тихие часы.",
+    "pl": "Raz, maksymalnie przez 8 godzin. Także w godzinach ciszy.",
+    "ko": "한 번, 최대 8시간 동안. 방해 금지 시간에도 알립니다.",
+    "ar": "مرة واحدة، لمدة أقصاها 8 ساعات. حتى في ساعات الهدوء."
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "id": "stop_watch",
+  "title": {
+    "en": "Stop watching for a free spot",
+    "nl": "Stop met wachten op een plek",
+    "de": "Nicht mehr auf einen Platz warten",
+    "fr": "Ne plus attendre une place",
+    "it": "Smetti di aspettare un posto",
+    "sv": "Sluta vänta på en plats",
+    "no": "Slutt å vente på en plass",
+    "es": "Dejar de esperar una plaza",
+    "da": "Stop med at vente på en plads",
+    "ru": "Прекратить ожидание места",
+    "pl": "Przestań czekać na miejsce",
+    "ko": "빈자리 대기 중지",
+    "ar": "التوقف عن انتظار مكان"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "pl"
+  },
+  "errors": {
+    "offline": "Brak danych o ładowarkach. Laadvrij próbuje dalej.",
+    "gone": "Tej ładowarki nie ma już w otwartych danych.",
+    "none_free": "Nie znaleziono wolnej ładowarki w pobliżu.",
+    "none_fast": "Brak wolnej szybkiej ładowarki przy tym adresie.",
+    "no_history": "Obłożenie tej ładowarki jest jeszcze mierzone."
+  },
+  "notify": {
+    "free": "Wolne miejsce przy **__name__** (__free__ z __total__).",
+    "watch_free": "Przy **__name__** jest wolne miejsce. Chciałeś o tym wiedzieć.",
+    "watch_over": "Przez 8 godzin przy **__name__** nie zwolniło się miejsce. Kończymy obserwację.",
+    "full": "**__name__**: brak wolnych miejsc.",
+    "full_tip": "**__name__** jest zajęta. Wolna jest **__tip__**, __distance__ dalej.",
+    "fault": "Usterka przy **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "nie ładuje",
+    "scherm": "uszkodzony ekran lub lampka",
+    "kabel": "uszkodzony kabel lub wtyczka",
+    "pas": "karta nie działa",
+    "geblokkeerd": "miejsce zablokowane",
+    "defect": "nieczynna według operatora"
+  },
+  "pair": {
+    "title": "Znajdź ładowarkę",
+    "intro": "Wszystkie publiczne ładowarki są w Holandii.",
+    "near": "W pobliżu mojego Homey",
+    "address": "Ulica i miejscowość",
+    "number": "Numer ładowarki",
+    "number_hint": "Na naklejce, na przykład LC7265",
+    "search": "Szukaj",
+    "or": "lub",
+    "nothing": "Nie znaleziono tu ładowarek.",
+    "all_added": "Wszystkie ładowarki stąd są już dodane.",
+    "no_location": "Homey nie zna lokalizacji w Holandii. Szukaj po adresie.",
+    "list_pending": "Lista numerów jest tworzona. Spróbuj za kilka minut."
+  },
+  "set": {
+    "sub": "Czy Twoja publiczna ładowarka jest wolna?",
+    "chargers": "Dodane ładowarki: __count__",
+    "refresh_title": "Odświeżanie",
+    "interval": "Sprawdzaj co",
+    "minutes": "__n__ min",
+    "interval_hint": "Można zmienić dla każdej ładowarki w ustawieniach urządzenia.",
+    "notify_title": "Powiadomienia",
+    "notify_free": "Zwalnia się miejsce",
+    "notify_full": "Ładowarka zajęta, z podpowiedzią w pobliżu",
+    "notify_fault": "Zgłoszono usterkę",
+    "quiet": "Godziny ciszy",
+    "from": "Od",
+    "to": "Do",
+    "quiet_hint": "Zostaw puste, aby wyłączyć. Powiadomienie, o które prosiłeś, zawsze dotrze.",
+    "find_title": "Szukanie wolnej ładowarki",
+    "radius": "Szukaj w promieniu",
+    "power": "Minimalna moc",
+    "any": "Dowolna",
+    "operator": "Preferowany operator",
+    "price_title": "Twoja stawka",
+    "price": "Cena za kWh w euro",
+    "price_hint": "Masz umowę ze stałą stawką? Laadvrij pokaże tę cenę. Zostaw puste, aby użyć ceny operatora.",
+    "save": "Zapisz",
+    "saved": "Ustawienia zapisane.",
+    "bad_price": "Podaj cenę od 0,01 do 4,99 lub zostaw puste.",
+    "sources": "Status: otwarte dane NDW. Adresy: PDOK. Laadvrij jest niezależny i niezwiązany z NDW ani operatorem."
+  },
+  "stores": {
+    "section": "Aplikacja Laadvrij",
+    "soon": "Wkrótce",
+    "apple_soon": "Wkrótce w App Store",
+    "apple": "Pobierz Laadvrij z App Store",
+    "android_top": "Pobierz na",
+    "android": "Pobierz aplikację Laadvrij na Androida (APK)",
+    "note": "Aplikacja jest po niderlandzku."
+  },
+  "more_apps": {
+    "section": "Odkryj",
+    "title": "Więcej aplikacji od dewelopera",
+    "subtitle": "Aplikacje na iPhone, iPad, Apple TV i Homey",
+    "action": "Zobacz",
+    "a11y": "Więcej aplikacji od dewelopera, otwiera stronę"
+  },
+  "footer": {
+    "version": "Wersja: __version__"
+  },
+  "w": {
+    "free": "Wolna",
+    "occupied": "Zajęta",
+    "unknown": "Nieznany",
+    "of": "wolne __free__ z __total__",
+    "changed": "Zmiana __ago__",
+    "fault": "Zgłoszono usterkę",
+    "watch": "Powiadom mnie",
+    "watching": "Obserwujemy",
+    "empty": "Brak ładowarki",
+    "empty_hint": "Dodaj ładowarkę w sekcji Urządzenia.",
+    "no_place": "Wybierz adres w ustawieniach widżetu.",
+    "error": "Brak połączenia. Spróbujemy ponownie.",
+    "nearby": "Wolne ładowarki: __free__ z __total__",
+    "navigate": "Nawiguj",
+    "close": "Zamknij",
+    "no_map": "Mapa jest teraz niedostępna."
+  }
+}

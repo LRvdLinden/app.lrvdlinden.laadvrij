@@ -1,0 +1,119 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:transparent}
+body{--inkt:var(--homey-text-color,#1C1533);--zacht:#655E78;--vlak:rgba(91,44,201,.07);--lijn:rgba(91,44,201,.16);--paars:#5B2CC9;--limoen:#CDF24E;--knop:#5B2CC9;--op-knop:#fff;--laken:#fff;--fout:#B3261E;
+font:400 14px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--inkt);letter-spacing:-.01em}
+body.donker{--inkt:var(--homey-text-color,#F1EEF8);--zacht:#ABA3C0;--vlak:rgba(155,107,255,.14);--lijn:rgba(155,107,255,.28);--knop:#CDF24E;--op-knop:#1C1533;--laken:#261E40;--fout:#FF9A92}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--knop);outline-offset:2px}
+.knop{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 15px;border-radius:99px;background:var(--knop);color:var(--op-knop);font-size:14px;font-weight:700;text-align:center}
+.knop.stil{background:var(--vlak);color:var(--inkt)}
+.leeg{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:22px 20px;min-height:140px}
+.leeg svg{width:44px;height:44px;border-radius:11px;margin-bottom:6px}.leeg b{font-size:15px}.leeg span{color:var(--zacht);font-size:13px}
+.stand{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:62px;height:62px;border-radius:18px;background:var(--vlak);font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.stand b{font-size:27px;font-weight:800;line-height:1}.stand small{direction:ltr;font-size:11px;font-weight:700;line-height:1.2;opacity:.85}
+.stand.vrij{background:var(--limoen);color:#1C1533}.stand.bezet{background:var(--paars);color:#fff}
+.naam{display:block;font-size:15.5px;font-weight:700;line-height:1.25}.info{display:block;color:var(--zacht);font-size:13px}
+.info.fout{color:var(--fout);font-weight:600}
+@media (prefers-reduced-motion:no-preference){.op{animation:op .25s ease both}@keyframes op{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+
+html,body{height:100%;overflow:hidden}
+#vak{position:relative;height:100%;overflow:hidden;background:var(--vlak)}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .3s}iframe.aan{opacity:1}
+#tel{position:absolute;top:12px;inset-inline-start:12px;z-index:2;max-width:calc(100% - 24px);padding:7px 13px;border-radius:99px;background:var(--laken);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(28,21,51,.22)}
+#tel:empty{display:none}
+#blad{position:absolute;inset-inline:10px;bottom:10px;z-index:3;padding:14px;border-radius:20px;background:var(--laken);box-shadow:0 6px 24px rgba(28,21,51,.32)}
+#blad .boven,.regel{display:flex;align-items:center;gap:13px;width:100%;text-align:start}#blad .boven>div,.regel>span:last-child{flex:1;min-width:0}
+#blad .knoppen{display:flex;gap:8px;margin-top:12px}#blad .knop{flex:1}
+#lijst{position:absolute;inset:0;overflow-y:auto;padding:52px 14px 14px;-webkit-overflow-scrolling:touch}
+#lijst p{color:var(--zacht);font-size:13px;margin:0 0 6px}
+.regel{padding:9px 0;border-bottom:1px solid var(--lijn)}.regel:last-child{border:0}.regel .stand{width:48px;height:48px;border-radius:14px}.regel .stand b{font-size:20px}
+#leeg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="vak"><iframe id="kaart" title="Apple Kaarten" hidden></iframe><div id="tel"></div><div id="lijst" hidden></div><div id="leeg" hidden></div><div id="blad" hidden></div></div>
+<script>
+var PAAL = '<svg viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#5B2CC9"/><path d="M156 512V152a48 48 0 0 1 48-48h104a48 48 0 0 1 48 48v360z" fill="#fff"/><rect x="196" y="150" width="120" height="26" rx="13" fill="#5B2CC9"/><circle cx="256" cy="278" r="62" fill="#5B2CC9"/><circle cx="256" cy="278" r="30" fill="#CDF24E"/></svg>';
+var L = { H: null,
+  t: function (k, x) { var s = null; try { s = L.H.__(k, x); } catch (e) { /* geen tekst */ } return s == null || s === k ? '' : s; },
+  taal: function () { return L.t('meta.lang') || 'en'; },
+  esc: function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
+  rij: function (l) { return l.filter(Boolean).map(function (x) { return '<bdi>' + L.esc(x) + '</bdi>'; }).join(' · '); },
+  euro: function (p) { return p ? new Intl.NumberFormat(L.taal(), { style: 'currency', currency: 'EUR' }).format(p) + '/kWh' : ''; },
+  geleden: function (iso) {
+    var d = (new Date(iso).getTime() - Date.now()) / 1000, a = Math.abs(d), f = new Intl.RelativeTimeFormat(L.taal(), { numeric: 'auto' });
+    return a < 3600 ? f.format(Math.min(0, Math.round(d / 60)), 'minute') : a < 86400 ? f.format(Math.round(d / 3600), 'hour') : f.format(Math.round(d / 86400), 'day');
+  },
+  leeg: function (kop, uitleg) { return '<div class="leeg">' + PAAL + '<b>' + L.esc(kop) + '</b><span>' + L.esc(uitleg || '') + '</span></div>'; },
+  stand: function (p) {
+    if (p.vrij == null || !p.totaal || p.beschikbaar === false) return '<span class="stand"><b>?</b></span>';
+    return '<span class="stand ' + (p.vrij > 0 ? 'vrij' : 'bezet') + '" role="img" aria-label="' + L.esc(L.t('w.of', { free: p.vrij, total: p.totaal })) + '"><b>' + p.vrij + '</b><small>/ ' + p.totaal + '</small></span>';
+  },
+  donker: function () { var k = 'homey-dark-mode', d = document; return d.documentElement.classList.contains(k) || d.body.classList.contains(k); },
+  open: function (url) { try { L.H.hapticFeedback(); } catch (e) { /* oudere Homey */ } if (L.H.popup) L.H.popup(url); else window.open(url, '_blank'); },
+  begin: function (H, bij) {
+    L.H = H;
+    document.documentElement.lang = L.taal(); document.documentElement.dir = L.taal() === 'ar' ? 'rtl' : 'ltr';
+    var kleur = function () { document.body.classList.toggle('donker', L.donker()); if (bij) bij(); };
+    kleur();
+    [document.documentElement, document.body].forEach(function (e) { var was = e.className; new MutationObserver(function () { if (e.className !== was) { was = e.className; kleur(); was = e.className; } }).observe(e, { attributes: true, attributeFilter: ['class'] }); });
+  } };
+
+/* De kaart (Apple Kaarten) staat op laadvrij.lrvdlinden.app, want de sleutel van Apple werkt alleen op dat domein. */
+var KAART = 'https://laadvrij.lrvdlinden.app/homey/kaart/';
+function onHomeyReady(Homey) {
+  var $ = function (i) { return document.getElementById(i); }, data = null, kaart = 'wacht', gekozen = null, klok;
+  var inst = (Homey.getSettings && Homey.getSettings()) || {}, plek = inst.plek && isFinite(inst.plek.lat) ? inst.plek : null;
+  L.begin(Homey, function () { stuur(); });
+  function stuur() {
+    if (!data || !data.palen || !$('kaart').contentWindow || kaart === 'fout') return;
+    $('kaart').contentWindow.postMessage({ laadvrij: 1, soort: 'palen', plek: data.plek, straal: data.straal, donker: L.donker(), prijzen: !!inst.prijzen,
+      palen: data.palen.map(function (p) { return { id: p.id, naam: p.naam, lat: p.lat, lon: p.lon, vrij: p.vrij, totaal: p.totaal, prijs: p.prijs, eigen: p.eigen }; }) }, new URL(KAART).origin);
+  }
+  function lijst() {
+    $('kaart').hidden = kaart === 'fout'; $('lijst').hidden = kaart !== 'fout' || !data || !!data.fout;
+    if ($('lijst').hidden) return;
+    $('lijst').innerHTML = '<p>' + L.esc(L.t('w.no_map')) + '</p>' + data.palen.map(function (p) {
+      return '<button class="regel" data-id="' + L.esc(p.id) + '">' + L.stand(p) + '<span><b class="naam">' + L.esc(p.naam) + '</b><span class="info">' + L.rij([p.afstand, p.kw ? p.kw + ' kW' : '', L.euro(p.prijs)]) + '</span></span></button>'; }).join('');
+    $('lijst').querySelectorAll('.regel').forEach(function (b) { b.onclick = function () { kies(b.dataset.id); }; });
+  }
+  function kies(id) {
+    gekozen = id;
+    var p = id && data && data.palen && data.palen.filter(function (x) { return x.id === id; })[0], b = $('blad');
+    if (!p) { b.hidden = true; return; }
+    b.className = 'op'; b.hidden = false;
+    b.innerHTML = '<div class="boven">' + L.stand(p) + '<div><b class="naam">' + L.esc(p.naam) + '</b><span class="info">' + L.rij([p.afstand, p.kw ? p.kw + ' kW' : '', L.euro(p.prijs)]) + '</span><span class="info">' + L.esc(p.aanbieder) + '</span></div></div>'
+      + '<div class="knoppen"><button class="knop stil" id="dicht">' + L.esc(L.t('w.close')) + '</button><button class="knop" id="ga">' + L.esc(L.t('w.navigate')) + '</button></div>';
+    $('dicht').onclick = function () { kies(null); if ($('kaart').contentWindow) $('kaart').contentWindow.postMessage({ laadvrij: 1, soort: 'dicht' }, new URL(KAART).origin); };
+    $('ga').onclick = function () { L.open(p.link); };
+  }
+  function mis() { if (kaart === 'klaar') return; kaart = 'fout'; clearTimeout(klok); lijst(); }
+  window.addEventListener('message', function (e) {
+    if (e.source !== $('kaart').contentWindow || !e.data || e.data.laadvrij !== 1) return;
+    if (e.data.soort === 'geladen') stuur();
+    if (e.data.soort === 'klaar') { kaart = 'klaar'; clearTimeout(klok); $('kaart').classList.add('aan'); lijst(); stuur(); }
+    if (e.data.soort === 'fout') mis();
+    if (e.data.soort === 'kies') kies(e.data.id);
+  });
+  function haal() {
+    var q = '/?straal=' + encodeURIComponent(inst.straal || 500) + (plek ? '&lat=' + plek.lat + '&lon=' + plek.lon : '');
+    return Homey.api('GET', q).then(function (d) {
+      data = d; $('leeg').hidden = !d.fout;
+      if (d.fout) { $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.no_place')); $('tel').textContent = ''; return; }
+      if (!$('kaart').src && kaart !== 'fout') { $('kaart').hidden = false; $('kaart').src = KAART + '?l=' + L.taal() + '&d=' + (L.donker() ? 1 : 0); klok = setTimeout(mis, 12000); }
+      $('tel').textContent = d.totaal ? L.t('w.nearby', { free: d.vrij, total: d.totaal }) : L.t('pair.nothing');
+      stuur(); lijst(); if (gekozen) kies(gekozen);
+    }).catch(function () { if (!data) { $('leeg').hidden = false; $('leeg').innerHTML = L.leeg('Laadvrij', L.t('w.error')); } });
+  }
+  haal().then(function () { Homey.ready(); }); setInterval(haal, 90000);
+}
+</script>
+</body>
+</html>

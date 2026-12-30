@@ -1,0 +1,55 @@
+{
+  "id": "usually_quiet",
+  "title": {
+    "en": "It is usually !{{quiet|busy}} at this hour",
+    "nl": "Het is op dit uur meestal !{{rustig|druk}}",
+    "de": "Um diese Zeit ist es meist !{{ruhig|voll}}",
+    "fr": "À cette heure, c’est généralement !{{calme|chargé}}",
+    "it": "A quest’ora di solito è !{{tranquillo|affollato}}",
+    "sv": "Vid den här tiden är det oftast !{{lugnt|fullt}}",
+    "no": "På denne tiden er det vanligvis !{{rolig|travelt}}",
+    "es": "A esta hora suele estar !{{tranquilo|lleno}}",
+    "da": "På dette tidspunkt er der normalt !{{roligt|travlt}}",
+    "ru": "В это время обычно !{{свободно|занято}}",
+    "pl": "O tej porze jest zwykle !{{spokojnie|tłoczno}}",
+    "ko": "이 시간에는 보통 !{{한산함|혼잡함}}",
+    "ar": "في هذه الساعة يكون المكان عادةً !{{هادئًا|مزدحمًا}}"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "hint": {
+    "en": "Quiet means that on average less than half of the spots are taken.",
+    "nl": "Rustig betekent dat gemiddeld minder dan de helft van de plekken bezet is.",
+    "de": "Ruhig heißt, dass im Schnitt weniger als die Hälfte der Plätze belegt ist.",
+    "fr": "Calme signifie qu’en moyenne moins de la moitié des places est occupée.",
+    "it": "Tranquillo significa che in media meno della metà dei posti è occupata.",
+    "sv": "Lugnt betyder att i snitt mindre än hälften av platserna är upptagna.",
+    "no": "Rolig betyr at under halvparten av plassene i snitt er opptatt.",
+    "es": "Tranquilo significa que de media hay menos de la mitad de plazas ocupadas.",
+    "da": "Roligt betyder, at under halvdelen af pladserne i snit er optaget.",
+    "ru": "Свободно означает, что в среднем занято меньше половины мест.",
+    "pl": "Spokojnie oznacza, że średnio zajęta jest mniej niż połowa miejsc.",
+    "ko": "한산함은 평균적으로 자리의 절반 미만이 사용 중이라는 뜻입니다.",
+    "ar": "هادئ يعني أن أقل من نصف الأماكن مشغول في المتوسط."
+  }
+}

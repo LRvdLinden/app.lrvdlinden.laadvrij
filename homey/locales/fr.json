@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "fr"
+  },
+  "errors": {
+    "offline": "Pas de données de bornes pour le moment. Laadvrij continue d’essayer.",
+    "gone": "Cette borne ne figure plus dans les données ouvertes.",
+    "none_free": "Aucune borne libre trouvée à proximité.",
+    "none_fast": "Aucune borne rapide libre près de cette adresse.",
+    "no_history": "L’affluence de cette borne est encore en cours de mesure."
+  },
+  "notify": {
+    "free": "Une place est libre à **__name__** (__free__ sur __total__).",
+    "watch_free": "Une place s’est libérée à **__name__**. Vous vouliez être prévenu.",
+    "watch_over": "Aucune place ne s’est libérée à **__name__** en 8 heures. Nous arrêtons la surveillance.",
+    "full": "**__name__** est complète.",
+    "full_tip": "**__name__** est complète. **__tip__** est libre, à __distance__.",
+    "fault": "Panne à **__name__** : __fault__."
+  },
+  "fault": {
+    "laadt_niet": "ne charge pas",
+    "scherm": "écran ou voyant en panne",
+    "kabel": "câble ou prise endommagé",
+    "pas": "carte de recharge refusée",
+    "geblokkeerd": "place bloquée",
+    "defect": "hors service selon l’opérateur"
+  },
+  "pair": {
+    "title": "Trouver une borne",
+    "intro": "Toutes les bornes publiques se trouvent aux Pays-Bas.",
+    "near": "Près de mon Homey",
+    "address": "Rue et ville",
+    "number": "Numéro de borne",
+    "number_hint": "Sur l’autocollant, par exemple LC7265",
+    "search": "Rechercher",
+    "or": "ou",
+    "nothing": "Aucune borne trouvée ici.",
+    "all_added": "Vous avez déjà ajouté toutes les bornes trouvées ici.",
+    "no_location": "Homey ne connaît pas de position aux Pays-Bas. Cherchez par adresse.",
+    "list_pending": "La liste des numéros est en préparation. Réessayez dans quelques minutes."
+  },
+  "set": {
+    "sub": "Votre borne publique est-elle libre ?",
+    "chargers": "Bornes ajoutées : __count__",
+    "refresh_title": "Actualisation",
+    "interval": "Vérifier toutes les",
+    "minutes": "__n__ min",
+    "interval_hint": "Réglable par borne dans les réglages de l’appareil.",
+    "notify_title": "Notifications",
+    "notify_free": "Une place se libère",
+    "notify_full": "La borne est complète, avec une alternative proche",
+    "notify_fault": "Une panne est signalée",
+    "quiet": "Heures calmes",
+    "from": "De",
+    "to": "À",
+    "quiet_hint": "Laissez vide pour ne pas avoir d’heures calmes. Une alerte que vous avez demandée passe toujours.",
+    "find_title": "Trouver une borne libre",
+    "radius": "Rechercher dans un rayon de",
+    "power": "Puissance minimale",
+    "any": "Toutes",
+    "operator": "Opérateur préféré",
+    "price_title": "Votre tarif",
+    "price": "Prix par kWh en euros",
+    "price_hint": "Vous avez un contrat à tarif fixe ? Laadvrij affiche alors ce prix. Laissez vide pour le prix de l’opérateur.",
+    "save": "Enregistrer",
+    "saved": "Réglages enregistrés.",
+    "bad_price": "Saisissez un prix entre 0,01 et 4,99 ou laissez vide.",
+    "sources": "Statut : données ouvertes de NDW. Adresses : PDOK. Laadvrij est indépendant, sans lien avec NDW ni un opérateur."
+  },
+  "stores": {
+    "section": "App Laadvrij",
+    "soon": "Bientôt",
+    "apple_soon": "Bientôt sur l’App Store",
+    "apple": "Télécharger Laadvrij sur l’App Store",
+    "android_top": "Télécharger pour",
+    "android": "Télécharger l’app Laadvrij pour Android (APK)",
+    "note": "L’app est en néerlandais."
+  },
+  "more_apps": {
+    "section": "Découvrir",
+    "title": "Plus d’apps du développeur",
+    "subtitle": "Apps pour iPhone, iPad, Apple TV et Homey",
+    "action": "Voir",
+    "a11y": "Plus d’apps du développeur, ouvre le site web"
+  },
+  "footer": {
+    "version": "Version : __version__"
+  },
+  "w": {
+    "free": "Libre",
+    "occupied": "Occupée",
+    "unknown": "Inconnu",
+    "of": "__free__ sur __total__ libres",
+    "changed": "Modifié __ago__",
+    "fault": "Panne signalée",
+    "watch": "Me prévenir",
+    "watching": "Surveillance active",
+    "empty": "Pas encore de borne",
+    "empty_hint": "Ajoutez une borne dans Appareils.",
+    "no_place": "Choisissez une adresse dans les réglages du widget.",
+    "error": "Pas de connexion. Nouvelle tentative en cours.",
+    "nearby": "__free__ bornes libres sur __total__",
+    "navigate": "Itinéraire",
+    "close": "Fermer",
+    "no_map": "La carte n’est pas disponible pour le moment."
+  }
+}

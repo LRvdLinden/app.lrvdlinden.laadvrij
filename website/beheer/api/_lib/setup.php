@@ -22,7 +22,7 @@ const LV_OIDC_ISSUER = 'https://token.actions.githubusercontent.com';
 const LV_OIDC_AUDIENCE = 'https://laadvrij.lrvdlinden.app/beheer';
 const LV_SETUP_REPO = 'LRvdLinden/app.lrvdlinden.laadvrij';
 const LV_SETUP_KEYS = ['BEHEER_USER', 'BEHEER_PASSWORD', 'APN_KEY_ID', 'APN_P8_CERT', 'TEAM_ID', 'KEY_ID_APPSTORE_CONNECT',
-    'ISSUER_ID_APPSTORE_CONNECT', 'APPSTORE_CONNECT_P8', 'VENDOR_APPSTORE_CONNECT', 'CRON_SECRET', 'APPLE_PUSH_AUTO', 'REPORT_EMAIL', 'APP_STORE_ID'];
+    'ISSUER_ID_APPSTORE_CONNECT', 'APPSTORE_CONNECT_P8', 'VENDOR_APPSTORE_CONNECT', 'CRON_SECRET', 'APPLE_PUSH_AUTO', 'REPORT_EMAIL', 'APP_STORE_ID', 'MAPKITJS_KEY_ID', 'MAPKITJS_P8_CERT'];
 
 function lvB64urlDecode(string $s): string {
     return (string)base64_decode(strtr($s, '-_', '+/') . str_repeat('=', (4 - strlen($s) % 4) % 4), true);

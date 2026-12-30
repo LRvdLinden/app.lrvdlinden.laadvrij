@@ -1,0 +1,82 @@
+{
+  "id": "fault_reported",
+  "title": {
+    "en": "A fault was reported",
+    "nl": "Er is een storing gemeld",
+    "de": "Eine Störung wurde gemeldet",
+    "fr": "Une panne a été signalée",
+    "it": "È stato segnalato un guasto",
+    "sv": "Ett fel rapporterades",
+    "no": "En feil ble meldt",
+    "es": "Se ha notificado una avería",
+    "da": "En fejl blev meldt",
+    "ru": "Сообщили о неисправности",
+    "pl": "Zgłoszono usterkę",
+    "ko": "고장이 신고되었을 때",
+    "ar": "تم الإبلاغ عن عطل"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "name": "charger",
+      "type": "string",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "example": "Lindelaan 12"
+    },
+    {
+      "name": "fault",
+      "type": "string",
+      "title": {
+        "en": "Fault",
+        "nl": "Storing",
+        "de": "Störung",
+        "fr": "Panne",
+        "it": "Guasto",
+        "sv": "Fel",
+        "no": "Feil",
+        "es": "Avería",
+        "da": "Fejl",
+        "ru": "Неисправность",
+        "pl": "Usterka",
+        "ko": "고장",
+        "ar": "العطل"
+      },
+      "example": "kabel of stekker is stuk"
+    }
+  ]
+}

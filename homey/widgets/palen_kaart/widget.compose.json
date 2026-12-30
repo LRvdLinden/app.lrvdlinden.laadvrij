@@ -1,0 +1,174 @@
+{
+  "name": {
+    "en": "Charge points nearby",
+    "nl": "Laadpalen in de buurt",
+    "de": "Ladesäulen in der Nähe",
+    "fr": "Bornes à proximité",
+    "it": "Colonnine nelle vicinanze",
+    "sv": "Laddstolpar i närheten",
+    "no": "Ladestasjoner i nærheten",
+    "es": "Puntos de carga cercanos",
+    "da": "Ladestandere i nærheden",
+    "ru": "Станции рядом",
+    "pl": "Ładowarki w pobliżu",
+    "ko": "근처 충전소",
+    "ar": "نقاط الشحن القريبة"
+  },
+  "height": 500,
+  "settings": [
+    {
+      "id": "plek",
+      "type": "autocomplete",
+      "title": {
+        "en": "Centre of the map",
+        "nl": "Midden van de kaart",
+        "de": "Mitte der Karte",
+        "fr": "Centre de la carte",
+        "it": "Centro della mappa",
+        "sv": "Kartans mitt",
+        "no": "Kartets midtpunkt",
+        "es": "Centro del mapa",
+        "da": "Kortets midte",
+        "ru": "Центр карты",
+        "pl": "Środek mapy",
+        "ko": "지도 중심",
+        "ar": "مركز الخريطة"
+      },
+      "hint": {
+        "en": "Leave empty for the location of your Homey.",
+        "nl": "Laat leeg voor de locatie van je Homey.",
+        "de": "Leer lassen für den Standort deines Homey.",
+        "fr": "Laissez vide pour la position de votre Homey.",
+        "it": "Lascia vuoto per la posizione del tuo Homey.",
+        "sv": "Lämna tomt för din Homeys plats.",
+        "no": "La stå tomt for stedet til din Homey.",
+        "es": "Déjalo vacío para la ubicación de tu Homey.",
+        "da": "Lad feltet stå tomt for din Homeys placering.",
+        "ru": "Оставьте пустым для местоположения Homey.",
+        "pl": "Zostaw puste, aby użyć lokalizacji Homey.",
+        "ko": "비워 두면 Homey 위치를 사용합니다.",
+        "ar": "اتركه فارغًا لموقع Homey."
+      }
+    },
+    {
+      "id": "straal",
+      "type": "dropdown",
+      "value": "500",
+      "title": {
+        "en": "Distance",
+        "nl": "Afstand",
+        "de": "Entfernung",
+        "fr": "Distance",
+        "it": "Distanza",
+        "sv": "Avstånd",
+        "no": "Avstand",
+        "es": "Distancia",
+        "da": "Afstand",
+        "ru": "Расстояние",
+        "pl": "Odległość",
+        "ko": "거리",
+        "ar": "المسافة"
+      },
+      "values": [
+        {
+          "id": "300",
+          "title": {
+            "en": "300 m",
+            "nl": "300 m",
+            "de": "300 m",
+            "fr": "300 m",
+            "it": "300 m",
+            "sv": "300 m",
+            "no": "300 m",
+            "es": "300 m",
+            "da": "300 m",
+            "ru": "300 m",
+            "pl": "300 m",
+            "ko": "300 m",
+            "ar": "300 m"
+          }
+        },
+        {
+          "id": "500",
+          "title": {
+            "en": "500 m",
+            "nl": "500 m",
+            "de": "500 m",
+            "fr": "500 m",
+            "it": "500 m",
+            "sv": "500 m",
+            "no": "500 m",
+            "es": "500 m",
+            "da": "500 m",
+            "ru": "500 m",
+            "pl": "500 m",
+            "ko": "500 m",
+            "ar": "500 m"
+          }
+        },
+        {
+          "id": "1000",
+          "title": {
+            "en": "1 km",
+            "nl": "1 km",
+            "de": "1 km",
+            "fr": "1 km",
+            "it": "1 km",
+            "sv": "1 km",
+            "no": "1 km",
+            "es": "1 km",
+            "da": "1 km",
+            "ru": "1 km",
+            "pl": "1 km",
+            "ko": "1 km",
+            "ar": "1 km"
+          }
+        },
+        {
+          "id": "2000",
+          "title": {
+            "en": "2 km",
+            "nl": "2 km",
+            "de": "2 km",
+            "fr": "2 km",
+            "it": "2 km",
+            "sv": "2 km",
+            "no": "2 km",
+            "es": "2 km",
+            "da": "2 km",
+            "ru": "2 km",
+            "pl": "2 km",
+            "ko": "2 km",
+            "ar": "2 km"
+          }
+        }
+      ]
+    },
+    {
+      "id": "prijzen",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show prices on the pins",
+        "nl": "Toon prijzen op de pinnen",
+        "de": "Preise auf den Pins zeigen",
+        "fr": "Afficher les prix sur les repères",
+        "it": "Mostra i prezzi sui segnaposto",
+        "sv": "Visa priser på nålarna",
+        "no": "Vis priser på nålene",
+        "es": "Mostrar precios en los marcadores",
+        "da": "Vis priser på nålene",
+        "ru": "Показывать цены на метках",
+        "pl": "Pokaż ceny na pinezkach",
+        "ko": "핀에 가격 표시",
+        "ar": "إظهار الأسعار على الدبابيس"
+      }
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

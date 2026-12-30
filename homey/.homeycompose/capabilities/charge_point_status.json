@@ -1,0 +1,79 @@
+{
+  "type": "enum",
+  "title": {
+    "en": "Status",
+    "nl": "Status",
+    "de": "Status",
+    "fr": "État",
+    "it": "Stato",
+    "sv": "Status",
+    "no": "Status",
+    "es": "Estado",
+    "da": "Status",
+    "ru": "Статус",
+    "pl": "Status",
+    "ko": "상태",
+    "ar": "الحالة"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/status.svg",
+  "insights": false,
+  "values": [
+    {
+      "id": "free",
+      "title": {
+        "en": "Free",
+        "nl": "Vrij",
+        "de": "Frei",
+        "fr": "Libre",
+        "it": "Libera",
+        "sv": "Ledig",
+        "no": "Ledig",
+        "es": "Libre",
+        "da": "Ledig",
+        "ru": "Свободно",
+        "pl": "Wolna",
+        "ko": "비어 있음",
+        "ar": "شاغرة"
+      }
+    },
+    {
+      "id": "occupied",
+      "title": {
+        "en": "Occupied",
+        "nl": "Bezet",
+        "de": "Belegt",
+        "fr": "Occupée",
+        "it": "Occupata",
+        "sv": "Upptagen",
+        "no": "Opptatt",
+        "es": "Ocupado",
+        "da": "Optaget",
+        "ru": "Занято",
+        "pl": "Zajęta",
+        "ko": "사용 중",
+        "ar": "مشغولة"
+      }
+    },
+    {
+      "id": "unknown",
+      "title": {
+        "en": "Unknown",
+        "nl": "Onbekend",
+        "de": "Unbekannt",
+        "fr": "Inconnu",
+        "it": "Sconosciuto",
+        "sv": "Okänd",
+        "no": "Ukjent",
+        "es": "Desconocido",
+        "da": "Ukendt",
+        "ru": "Неизвестно",
+        "pl": "Nieznany",
+        "ko": "알 수 없음",
+        "ar": "غير معروف"
+      }
+    }
+  ]
+}

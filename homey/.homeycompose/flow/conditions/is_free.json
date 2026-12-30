@@ -1,0 +1,40 @@
+{
+  "id": "is_free",
+  "title": {
+    "en": "The charge point !{{is|is not}} free",
+    "nl": "De laadpaal is !{{|niet}} vrij",
+    "de": "Die Ladesäule ist !{{|nicht}} frei",
+    "fr": "La borne !{{est|n’est pas}} libre",
+    "it": "La colonnina !{{è|non è}} libera",
+    "sv": "Laddstolpen är !{{|inte}} ledig",
+    "no": "Ladestasjonen er !{{|ikke}} ledig",
+    "es": "El punto de carga !{{está|no está}} libre",
+    "da": "Ladestanderen er !{{|ikke}} ledig",
+    "ru": "Станция !{{|не}} свободна",
+    "pl": "Ładowarka !{{jest|nie jest}} wolna",
+    "ko": "충전소가 !{{비어 있음|비어 있지 않음}}",
+    "ar": "نقطة الشحن !{{شاغرة|غير شاغرة}}"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    }
+  ]
+}

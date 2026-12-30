@@ -1,0 +1,78 @@
+{
+  "id": "min_free",
+  "title": {
+    "en": "!{{At least|Fewer than}} a number of spots are free",
+    "nl": "!{{Minstens|Minder dan}} een aantal plekken vrij",
+    "de": "!{{Mindestens|Weniger als}} eine Anzahl Plätze frei",
+    "fr": "!{{Au moins|Moins de}} un nombre de places libres",
+    "it": "!{{Almeno|Meno di}} un numero di posti liberi",
+    "sv": "!{{Minst|Färre än}} ett antal platser lediga",
+    "no": "!{{Minst|Færre enn}} et antall plasser ledige",
+    "es": "!{{Al menos|Menos de}} un número de plazas libres",
+    "da": "!{{Mindst|Færre end}} et antal pladser ledige",
+    "ru": "Свободно !{{не менее|менее}} заданного числа мест",
+    "pl": "!{{Co najmniej|Mniej niż}} podana liczba miejsc wolna",
+    "ko": "빈자리가 지정한 수 !{{이상|미만}}",
+    "ar": "!{{على الأقل|أقل من}} عدد من الأماكن شاغرة"
+  },
+  "titleFormatted": {
+    "en": "!{{At least|Fewer than}} [[count]] spots free",
+    "nl": "!{{Minstens|Minder dan}} [[count]] plekken vrij",
+    "de": "!{{Mindestens|Weniger als}} [[count]] Plätze frei",
+    "fr": "!{{Au moins|Moins de}} [[count]] places libres",
+    "it": "!{{Almeno|Meno di}} [[count]] posti liberi",
+    "sv": "!{{Minst|Färre än}} [[count]] platser lediga",
+    "no": "!{{Minst|Færre enn}} [[count]] plasser ledige",
+    "es": "!{{Al menos|Menos de}} [[count]] plazas libres",
+    "da": "!{{Mindst|Færre end}} [[count]] pladser ledige",
+    "ru": "Свободно !{{не менее|менее}} [[count]] мест",
+    "pl": "!{{Co najmniej|Mniej niż}} [[count]] wolnych miejsc",
+    "ko": "빈자리 [[count]]개 !{{이상|미만}}",
+    "ar": "!{{على الأقل|أقل من}} [[count]] أماكن شاغرة"
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "device",
+      "filter": "driver_id=laadpaal",
+      "title": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      }
+    },
+    {
+      "type": "number",
+      "name": "count",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "value": 1,
+      "title": {
+        "en": "Spots",
+        "nl": "Plekken",
+        "de": "Plätze",
+        "fr": "Places",
+        "it": "Posti",
+        "sv": "Platser",
+        "no": "Plasser",
+        "es": "Plazas",
+        "da": "Pladser",
+        "ru": "Места",
+        "pl": "Miejsca",
+        "ko": "자리",
+        "ar": "الأماكن"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "es"
+  },
+  "errors": {
+    "offline": "Ahora no hay datos de los puntos de carga. Laadvrij sigue intentándolo.",
+    "gone": "Este punto de carga ya no figura en los datos abiertos.",
+    "none_free": "No se ha encontrado ningún punto de carga libre cerca.",
+    "none_fast": "No hay ningún cargador rápido libre cerca de esta dirección.",
+    "no_history": "La ocupación de este punto de carga aún se está midiendo."
+  },
+  "notify": {
+    "free": "Hay una plaza libre en **__name__** (__free__ de __total__).",
+    "watch_free": "Hay una plaza libre en **__name__**. Pediste que te avisáramos.",
+    "watch_over": "En 8 horas no quedó ninguna plaza libre en **__name__**. Dejamos de vigilar.",
+    "full": "**__name__** está completo.",
+    "full_tip": "**__name__** está completo. **__tip__** está libre, a __distance__.",
+    "fault": "Avería en **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "no carga",
+    "scherm": "pantalla o luz averiada",
+    "kabel": "cable o conector averiado",
+    "pas": "tarjeta de carga no aceptada",
+    "geblokkeerd": "plaza bloqueada",
+    "defect": "fuera de servicio según el operador"
+  },
+  "pair": {
+    "title": "Buscar un punto de carga",
+    "intro": "Todos los puntos de carga públicos están en los Países Bajos.",
+    "near": "Cerca de mi Homey",
+    "address": "Calle y localidad",
+    "number": "Número del punto de carga",
+    "number_hint": "En la pegatina, por ejemplo LC7265",
+    "search": "Buscar",
+    "or": "o",
+    "nothing": "No se han encontrado puntos de carga aquí.",
+    "all_added": "Ya has añadido todos los puntos de carga de aquí.",
+    "no_location": "Homey no conoce una ubicación en los Países Bajos. Busca por dirección.",
+    "list_pending": "Se está creando la lista de números. Inténtalo en unos minutos."
+  },
+  "set": {
+    "sub": "¿Está libre tu punto de carga público?",
+    "chargers": "Puntos de carga añadidos: __count__",
+    "refresh_title": "Actualización",
+    "interval": "Comprobar cada",
+    "minutes": "__n__ min",
+    "interval_hint": "Puedes cambiarlo por punto de carga en los ajustes del dispositivo.",
+    "notify_title": "Notificaciones",
+    "notify_free": "Queda una plaza libre",
+    "notify_full": "El punto de carga está completo, con una alternativa cercana",
+    "notify_fault": "Se notifica una avería",
+    "quiet": "Horas de silencio",
+    "from": "Desde",
+    "to": "Hasta",
+    "quiet_hint": "Déjalo vacío para no tener horas de silencio. Un aviso que pediste tú siempre llega.",
+    "find_title": "Buscar un punto libre",
+    "radius": "Buscar en un radio de",
+    "power": "Potencia mínima",
+    "any": "Cualquiera",
+    "operator": "Operador preferido",
+    "price_title": "Tu propia tarifa",
+    "price": "Precio por kWh en euros",
+    "price_hint": "¿Tienes un contrato con tarifa fija? Laadvrij mostrará ese precio. Déjalo vacío para el precio del operador.",
+    "save": "Guardar",
+    "saved": "Ajustes guardados.",
+    "bad_price": "Introduce un precio entre 0,01 y 4,99 o déjalo vacío.",
+    "sources": "Estado: datos abiertos de NDW. Direcciones: PDOK. Laadvrij es independiente y no está vinculado a NDW ni a ningún operador."
+  },
+  "stores": {
+    "section": "App Laadvrij",
+    "soon": "Pronto",
+    "apple_soon": "Pronto en la App Store",
+    "apple": "Descargar Laadvrij en la App Store",
+    "android_top": "Descargar para",
+    "android": "Descargar la app Laadvrij para Android (APK)",
+    "note": "La app está en neerlandés."
+  },
+  "more_apps": {
+    "section": "Descubrir",
+    "title": "Más apps del desarrollador",
+    "subtitle": "Apps para iPhone, iPad, Apple TV y Homey",
+    "action": "Ver",
+    "a11y": "Más apps del desarrollador, abre el sitio web"
+  },
+  "footer": {
+    "version": "Versión: __version__"
+  },
+  "w": {
+    "free": "Libre",
+    "occupied": "Ocupado",
+    "unknown": "Desconocido",
+    "of": "__free__ de __total__ libres",
+    "changed": "Cambió __ago__",
+    "fault": "Avería notificada",
+    "watch": "Avísame",
+    "watching": "Vigilando",
+    "empty": "Aún no hay punto de carga",
+    "empty_hint": "Añade un punto de carga en Dispositivos.",
+    "no_place": "Elige una dirección en los ajustes del widget.",
+    "error": "Sin conexión. Lo volveremos a intentar.",
+    "nearby": "__free__ de __total__ puntos libres",
+    "navigate": "Navegar",
+    "close": "Cerrar",
+    "no_map": "El mapa no está disponible ahora."
+  }
+}

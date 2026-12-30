@@ -1,0 +1,53 @@
+{
+  "type": "boolean",
+  "title": {
+    "en": "Fault",
+    "nl": "Storing",
+    "de": "Störung",
+    "fr": "Panne",
+    "it": "Guasto",
+    "sv": "Fel",
+    "no": "Feil",
+    "es": "Avería",
+    "da": "Fejl",
+    "ru": "Неисправность",
+    "pl": "Usterka",
+    "ko": "고장",
+    "ar": "عطل"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/storing.svg",
+  "insights": true,
+  "insightsTitleTrue": {
+    "en": "Fault reported",
+    "nl": "Storing gemeld",
+    "de": "Störung gemeldet",
+    "fr": "Panne signalée",
+    "it": "Guasto segnalato",
+    "sv": "Fel rapporterat",
+    "no": "Feil meldt",
+    "es": "Avería notificada",
+    "da": "Fejl meldt",
+    "ru": "Неисправность",
+    "pl": "Zgłoszono usterkę",
+    "ko": "고장 신고됨",
+    "ar": "تم الإبلاغ عن عطل"
+  },
+  "insightsTitleFalse": {
+    "en": "Fault resolved",
+    "nl": "Storing voorbij",
+    "de": "Störung behoben",
+    "fr": "Panne résolue",
+    "it": "Guasto risolto",
+    "sv": "Fel åtgärdat",
+    "no": "Feil løst",
+    "es": "Avería resuelta",
+    "da": "Fejl løst",
+    "ru": "Неисправность устранена",
+    "pl": "Usterka usunięta",
+    "ko": "고장 해결됨",
+    "ar": "تم حل العطل"
+  }
+}

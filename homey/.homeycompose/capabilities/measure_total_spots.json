@@ -1,0 +1,25 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Total spots",
+    "nl": "Plekken totaal",
+    "de": "Plätze gesamt",
+    "fr": "Places au total",
+    "it": "Posti totali",
+    "sv": "Platser totalt",
+    "no": "Plasser totalt",
+    "es": "Plazas en total",
+    "da": "Pladser i alt",
+    "ru": "Всего мест",
+    "pl": "Miejsca łącznie",
+    "ko": "전체 자리",
+    "ar": "إجمالي الأماكن"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 0,
+  "min": 0,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/totaal.svg",
+  "insights": false
+}

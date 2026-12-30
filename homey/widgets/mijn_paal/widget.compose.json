@@ -1,0 +1,36 @@
+{
+  "name": {
+    "en": "My charge point",
+    "nl": "Mijn laadpaal",
+    "de": "Meine Ladesäule",
+    "fr": "Ma borne",
+    "it": "La mia colonnina",
+    "sv": "Min laddstolpe",
+    "no": "Min ladestasjon",
+    "es": "Mi punto de carga",
+    "da": "Min ladestander",
+    "ru": "Моя станция",
+    "pl": "Moja ładowarka",
+    "ko": "내 충전소",
+    "ar": "نقطة الشحن الخاصة بي"
+  },
+  "height": 170,
+  "settings": [],
+  "devices": {
+    "type": "app",
+    "singular": false,
+    "filter": {
+      "capabilities": "measure_free_spots"
+    }
+  },
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    },
+    "watch": {
+      "method": "POST",
+      "path": "/watch"
+    }
+  }
+}

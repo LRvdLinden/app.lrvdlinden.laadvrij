@@ -1,0 +1,61 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { overgang, stil, klok, groepeer, dichtstbij } = require('../lib/regels');
+const { Bron, leesPaal } = require('../lib/bron');
+const { Volger } = require('../lib/volger');
+
+const nu = 1e12;
+const s = (vrij, x = {}) => ({ vrij, totaal: 2, prijs: 0.4, storing: false, at: nu - 120000, ...x });
+const feat = (id, vrij, lon = 5.96, lat = 52.21) => ({ id, geometry: { coordinates: [lon, lat] }, properties: { address: 'Lindelaan 12', operator_name: 'Vattenfall', last_updated: '2026-12-30T08:00:00Z',
+  availabilities: [{ available: vrij, total: 2, connector_type: 'IEC_62196_T2', power_max: 11000, tariff_ids: ['a'] }] } });
+const antw = j => async () => ({ ok: true, status: 200, json: async () => j });
+
+test('overgangen: vrij, vol, prijs en storing', () => {
+  assert.deepEqual(overgang(s(0), s(1), nu), ['vrij', 'aantal']);
+  assert.deepEqual(overgang(s(1), s(0), nu), ['vol', 'aantal']);
+  assert.deepEqual(overgang(s(2), s(1), nu), ['aantal']);
+  assert.deepEqual(overgang(s(1), s(1, { prijs: 0.5, storing: true }), nu), ['prijs', 'storing']);
+  assert.deepEqual(overgang(s(1, { prijs: null }), s(1), nu), []);
+});
+test('geen melding na een herstart, eerste keer of zonder gegevens', () => {
+  assert.deepEqual(overgang(null, s(1), nu), []);
+  assert.deepEqual(overgang(s(0, { at: nu - 3600000 }), s(1), nu), []);
+  assert.deepEqual(overgang(s(1), s(0, { totaal: 0 }), nu), []);
+});
+test('stille uren over middernacht', () => {
+  assert.equal(stil('22:00', '07:00', 23 * 60), true); assert.equal(stil('22:00', '07:00', 419), true); assert.equal(stil('22:00', '07:00', 420), false);
+  assert.equal(stil('', '07:00', 60), false); assert.equal(stil('08:00', '08:00', 480), false); assert.equal(stil('13:00', '14:00', 800), true);
+});
+test('dag en uur in de tijdzone van Homey', () => assert.deepEqual(klok(new Date('2026-12-27T23:30:00Z'), 'Europe/Amsterdam'), { dag: 0, uur: 0, minuut: 30 }));
+test('buren gaan samen in één verzoek', () => {
+  const g = groepeer([{ lat: 52.21, lon: 5.96 }, { lat: 52.22, lon: 5.97 }, { lat: 51.92, lon: 4.48 }]);
+  assert.deepEqual(g.map(x => x.palen.length), [2, 1]); assert.ok(g[0].west < 5.96 && g[0].noord > 52.22);
+});
+test('dichtstbijzijnde: eerst je voorkeur, anders gewoon de eerste', () => {
+  const l = [{ id: 'a', vrij: 1, kw: 11, aanbieder: 'X' }, { id: 'b', vrij: 1, kw: 50, aanbieder: 'Y' }, { id: 'c', vrij: 0, kw: 300, aanbieder: 'Y' }];
+  assert.equal(dichtstbij(l, { minKw: 50 }).id, 'b'); assert.equal(dichtstbij(l, { minKw: 200 }).id, 'a'); assert.equal(dichtstbij(l, {}, 'a').id, 'b'); assert.equal(dichtstbij([l[2]], {}), null);
+});
+test('NDW-kenmerk lezen', () => {
+  const p = leesPaal(feat('x', 1));
+  assert.deepEqual([p.naam, p.kw, p.vrij, p.totaal, p.aanbieder], ['Lindelaan 12', 11, 1, 2, 'Vattenfall']); assert.equal(leesPaal({ id: 'x' }), null); assert.equal(leesPaal(null), null);
+});
+test('prijs: laagste tarief, zonder prijs geen waarde', async () => {
+  const b = new Bron({ haal: antw({ tarieven: { a: { kwh: 0.4412 }, b: { kwh: 0.39 } } }) });
+  assert.deepEqual(await b.prijzen([{ id: 'p', tarieven: ['a', 'b'] }, { id: 'q', tarieven: ['z'] }]), { p: 0.39 });
+});
+test('cache geeft het oude antwoord als vernieuwen mislukt', async () => {
+  let t = 0; let stuk = false; const b = new Bron({ nu: () => t });
+  const f = async () => { if (stuk) throw new Error('weg'); return t; };
+  assert.equal(await b.bewaard('k', 10, f), 0); t = 20; stuk = true; assert.equal(await b.bewaard('k', 10, f), 0); t = 9e7; await assert.rejects(b.bewaard('k', 10, f));
+});
+test('volger: één verzoek voor buren, rust na een fout, paal verdwenen', async () => {
+  let t = 1e9; let n = 0; let stuk = false; const kreeg = []; const mis = [];
+  const v = new Volger({ bron: { palen: async () => { n++; if (stuk) throw new Error('503'); return [feat('a', 1)].map(leesPaal); } }, zet: () => 1, wis: () => {}, nu: () => t });
+  for (const id of ['a', 'b']) v.erbij(id, { lat: 52.21, lon: 5.96, interval: () => 2, nieuw: async p => kreeg.push([id, p && p.vrij]), fout: () => mis.push(id) });
+  await v.ronde(); assert.equal(n, 1); assert.deepEqual(kreeg, [['a', 1], ['b', null]]);
+  t += 60000; await v.ronde(); assert.equal(n, 1, 'nog niet aan de beurt');
+  t += 60000; stuk = true; await v.ronde(); assert.equal(n, 2); assert.deepEqual(mis, ['a', 'b']);
+  t += 30000; await v.ronde(); assert.equal(n, 2, 'eerst rust'); t += 60000; stuk = false; await v.ronde(); assert.equal(n, 3);
+});

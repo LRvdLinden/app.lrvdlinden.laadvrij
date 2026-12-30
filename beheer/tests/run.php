@@ -375,6 +375,15 @@ ok($vind('https://qr.example.com/s?evse=NL%2AUFC%2AE900193%2A2') === ['NL-UFC-1'
 ok($vind('NL*UFC*E900193*1*1') === ['NL-UFC-1'] && $vind('E900199') === [] && $vind('hallo daar') === [], 'te lang nummer, verwijderd punt en onzin');
 throwsStatus(fn() => lvPaalZoek(' '), 400, 'leeg paalnummer');
 
+// --- Apple Kaarten voor de Homey-widget
+$oudeConfig = $GLOBALS['LV_TEST_CONFIG'] ?? null;
+$GLOBALS['LV_TEST_CONFIG'] = ['MAPKITJS_KEY_ID' => ''] + ($oudeConfig ?? []); throwsStatus(fn() => lvMapkit(), 503, 'kaartsleutel nog niet ingesteld');
+openssl_pkey_export(openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_EC, 'curve_name' => 'prime256v1']), $kaartSleutel);
+$GLOBALS['LV_TEST_CONFIG'] = ['MAPKITJS_KEY_ID' => 'KAART12345', 'MAPKITJS_P8_CERT' => $kaartSleutel, 'TEAM_ID' => 'EU3UY476T6'] + ($oudeConfig ?? []);
+$m = lvMapkit(); $deel = array_map(fn($x) => json_decode(lvB64urlDecode($x), true), array_slice(explode('.', $m['token']), 0, 2));
+ok($deel[0]['kid'] === 'KAART12345' && $deel[1]['origin'] === 'https://laadvrij.lrvdlinden.app' && $deel[1]['exp'] - $deel[1]['iat'] === 1800, 'kaartsleutel: half uur, alleen op ons domein');
+$GLOBALS['LV_TEST_CONFIG'] = $oudeConfig;
+
 // --- route
 $vragen = 0; $GLOBALS['LV_HTTP_MOCK'] = function ($m, $u) use (&$vragen) { $vragen++;
     return ['status' => 200, 'error' => null, 'body' => json_encode(['code' => 'Ok', 'routes' => [['distance' => 125384.4, 'duration' => 6136.2, 'geometry' => 'abc'], ['distance' => 1, 'duration' => 2, 'geometry' => 'd']]])]; };

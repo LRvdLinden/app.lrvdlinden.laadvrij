@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "sv"
+  },
+  "errors": {
+    "offline": "Inga laddstolpsdata just nu. Laadvrij fortsätter försöka.",
+    "gone": "Den här laddstolpen finns inte längre i öppna data.",
+    "none_free": "Ingen ledig laddstolpe hittades i närheten.",
+    "none_fast": "Ingen ledig snabbladdare nära den här adressen.",
+    "no_history": "Beläggningen för den här laddstolpen mäts fortfarande."
+  },
+  "notify": {
+    "free": "Det finns en ledig plats vid **__name__** (__free__ av __total__).",
+    "watch_free": "Det finns en ledig plats vid **__name__**. Du bad om besked.",
+    "watch_over": "Ingen plats blev ledig vid **__name__** på 8 timmar. Vi slutar bevaka.",
+    "full": "**__name__** är full.",
+    "full_tip": "**__name__** är full. **__tip__** är ledig, __distance__ bort.",
+    "fault": "Fel vid **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "laddar inte",
+    "scherm": "skärm eller lampa trasig",
+    "kabel": "kabel eller kontakt trasig",
+    "pas": "laddkort fungerar inte",
+    "geblokkeerd": "platsen är blockerad",
+    "defect": "ur funktion enligt operatören"
+  },
+  "pair": {
+    "title": "Hitta en laddstolpe",
+    "intro": "Alla publika laddstolpar finns i Nederländerna.",
+    "near": "Nära min Homey",
+    "address": "Gata och ort",
+    "number": "Laddstolpens nummer",
+    "number_hint": "På dekalen, till exempel LC7265",
+    "search": "Sök",
+    "or": "eller",
+    "nothing": "Inga laddstolpar hittades här.",
+    "all_added": "Du har redan lagt till alla laddstolpar här.",
+    "no_location": "Homey känner inte till någon plats i Nederländerna. Sök på adress.",
+    "list_pending": "Nummerlistan skapas. Försök igen om några minuter."
+  },
+  "set": {
+    "sub": "Är din publika laddstolpe ledig?",
+    "chargers": "Tillagda laddstolpar: __count__",
+    "refresh_title": "Uppdatering",
+    "interval": "Kontrollera var",
+    "minutes": "__n__ min",
+    "interval_hint": "Kan ändras per laddstolpe i enhetens inställningar.",
+    "notify_title": "Aviseringar",
+    "notify_free": "En plats blir ledig",
+    "notify_full": "Laddstolpen är full, med tips i närheten",
+    "notify_fault": "Ett fel rapporteras",
+    "quiet": "Tysta timmar",
+    "from": "Från",
+    "to": "Till",
+    "quiet_hint": "Lämna tomt för inga tysta timmar. En avisering du själv bett om kommer alltid fram.",
+    "find_title": "Hitta en ledig laddstolpe",
+    "radius": "Sök inom",
+    "power": "Lägsta effekt",
+    "any": "Alla",
+    "operator": "Föredragen operatör",
+    "price_title": "Ditt eget pris",
+    "price": "Pris per kWh i euro",
+    "price_hint": "Har du ett avtal med fast pris? Då visar Laadvrij det priset. Lämna tomt för operatörens pris.",
+    "save": "Spara",
+    "saved": "Inställningarna har sparats.",
+    "bad_price": "Ange ett pris mellan 0,01 och 4,99 eller lämna tomt.",
+    "sources": "Status: öppna data från NDW. Adresser: PDOK. Laadvrij är fristående och inte knutet till NDW eller någon operatör."
+  },
+  "stores": {
+    "section": "Laadvrij-appen",
+    "soon": "Snart",
+    "apple_soon": "Snart på App Store",
+    "apple": "Hämta Laadvrij på App Store",
+    "android_top": "Ladda ner för",
+    "android": "Ladda ner Laadvrij-appen för Android (APK)",
+    "note": "Appen är på nederländska."
+  },
+  "more_apps": {
+    "section": "Upptäck",
+    "title": "Fler appar från utvecklaren",
+    "subtitle": "Appar för iPhone, iPad, Apple TV och Homey",
+    "action": "Visa",
+    "a11y": "Fler appar från utvecklaren, öppnar webbplatsen"
+  },
+  "footer": {
+    "version": "Version: __version__"
+  },
+  "w": {
+    "free": "Ledig",
+    "occupied": "Upptagen",
+    "unknown": "Okänd",
+    "of": "__free__ av __total__ lediga",
+    "changed": "Ändrad __ago__",
+    "fault": "Fel rapporterat",
+    "watch": "Meddela mig",
+    "watching": "Bevakar",
+    "empty": "Ingen laddstolpe än",
+    "empty_hint": "Lägg till en laddstolpe under Enheter.",
+    "no_place": "Välj en adress i widgetens inställningar.",
+    "error": "Ingen anslutning. Vi försöker igen.",
+    "nearby": "__free__ av __total__ laddstolpar lediga",
+    "navigate": "Navigera",
+    "close": "Stäng",
+    "no_map": "Kartan är inte tillgänglig just nu."
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<!--
+© 2026 PixelForges. Alle rechten voorbehouden.
+Deze code (geheel of gedeeltelijk) is eigendom van PixelForges en mag niet
+worden gekopieerd, hergebruikt, aangepast of verspreid zonder voorafgaande
+schriftelijke toestemming.
+Toestemming aanvragen: https://pixelforges.nl (contactformulier) of hallo@pixelforges.nl
+
+© 2026 PixelForges. All rights reserved.
+This code (in whole or in part) is the property of PixelForges and may not be
+copied, reused, modified or distributed without prior written permission.
+Request permission: https://pixelforges.nl (contact form) or hallo@pixelforges.nl
+-->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="origin">
+<title>Laadvrij: kaart voor Homey</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body,#kaart{height:100%;overflow:hidden;background:#EDEAF4}
+html.donker,html.donker body,html.donker #kaart{background:#1C1533}
+.pin{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px;border-radius:14px;border:2px solid #fff;font:700 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Rounded",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(28,21,51,.35);cursor:pointer;white-space:nowrap;-webkit-user-select:none;user-select:none}
+.pin.vrij{background:#CDF24E;color:#1C1533}.pin.bezet{background:#5B2CC9;color:#fff}
+.pin.eigen{border-color:#1C1533}.donker .pin.eigen{border-color:#CDF24E}
+.pin.gekozen{outline:3px solid #9B6BFF;outline-offset:1px}
+.thuis{width:18px;height:18px;border-radius:50%;background:#9B6BFF;border:3px solid #fff;box-shadow:0 1px 5px rgba(28,21,51,.45)}
+</style>
+</head>
+<body>
+<div id="kaart"></div>
+<script>
+/* Apple Kaarten voor de Homey-widget "Laadpalen in de buurt". De widget geeft de palen door met postMessage: je plek gaat
+   dus niet naar onze server. De sleutel van Apple werkt alleen op dit domein; daarom staat de kaart hier en niet in de widget. */
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), kaart = null, wacht = null, vorige = '', gekozen = null, spelden = {}, klaar = false;
+  function zeg(o) { if (window.parent !== window) window.parent.postMessage(Object.assign({ laadvrij: 1 }, o), '*'); }
+  function fout() { if (!klaar) zeg({ soort: 'fout' }); }
+  function donker(aan) {
+    document.documentElement.classList.toggle('donker', !!aan);
+    if (kaart) kaart.colorScheme = aan ? mapkit.Map.ColorSchemes.Dark : mapkit.Map.ColorSchemes.Light;
+  }
+  donker(q.get('d') === '1');
+
+  function speld(p, prijzen) {
+    var a = new mapkit.Annotation(new mapkit.Coordinate(p.lat, p.lon), function () {
+      var e = document.createElement('div');
+      e.className = 'pin ' + (p.vrij > 0 ? 'vrij' : 'bezet') + (p.eigen ? ' eigen' : '') + (gekozen === p.id ? ' gekozen' : '');
+      e.textContent = prijzen && p.prijs ? '€' + p.prijs.toFixed(2) : p.vrij + '/' + p.totaal;
+      e.setAttribute('role', 'button'); e.setAttribute('aria-label', p.naam + ' ' + p.vrij + '/' + p.totaal);
+      e.addEventListener('click', function (x) { x.stopPropagation(); kies(p.id); });
+      spelden[p.id] = e;
+      return e;
+    }, { anchorOffset: new DOMPoint(0, 0), calloutEnabled: false, animates: false, displayPriority: p.eigen ? 1000 : p.vrij > 0 ? 750 : 400,
+      collisionMode: mapkit.Annotation.CollisionMode.Rectangle });
+    return a;
+  }
+  function kies(id) {
+    if (gekozen && spelden[gekozen]) spelden[gekozen].classList.remove('gekozen');
+    gekozen = id;
+    if (id && spelden[id]) spelden[id].classList.add('gekozen');
+    zeg({ soort: 'kies', id: id });
+  }
+  function toon(d) {
+    if (!kaart) { wacht = d; return; }
+    donker(d.donker);
+    var pl = d.plek.lat + ',' + d.plek.lon + ',' + d.straal;
+    kaart.removeAnnotations(kaart.annotations); kaart.removeOverlays(kaart.overlays); spelden = {};
+    var midden = new mapkit.Coordinate(d.plek.lat, d.plek.lon);
+    var thuis = new mapkit.Annotation(midden, function () { var e = document.createElement('div'); e.className = 'thuis'; return e; }, { calloutEnabled: false, animates: false, displayPriority: 1000, enabled: false });
+    kaart.addAnnotations(d.palen.map(function (p) { return speld(p, d.prijzen); }).concat(thuis));
+    if (pl !== vorige) {
+      vorige = pl;
+      var g = d.straal / 111320 * 2.15;
+      kaart.region = new mapkit.CoordinateRegion(midden, new mapkit.CoordinateSpan(g, g / Math.cos(d.plek.lat * Math.PI / 180)));
+    }
+  }
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.laadvrij !== 1) return;
+    if (d.soort === 'palen' && d.plek && isFinite(d.plek.lat) && isFinite(d.plek.lon) && Array.isArray(d.palen)) toon(d);
+    if (d.soort === 'dicht') kies(null);
+  });
+
+  var s = document.createElement('script');
+  s.src = 'https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js'; s.crossOrigin = 'anonymous'; s.onerror = fout;
+  s.onload = function () {
+    try {
+      mapkit.addEventListener('error', fout);
+      mapkit.init({
+        authorizationCallback: function (geef) {
+          fetch('/beheer/api/mapkit', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(function (j) { geef(j.token); }).catch(fout);
+        },
+        language: q.get('l') || 'nl',
+      });
+      kaart = new mapkit.Map('kaart', { showsCompass: mapkit.FeatureVisibility.Hidden, showsMapTypeControl: false, showsZoomControl: true, showsUserLocationControl: false,
+        isRotationEnabled: false, showsPointsOfInterest: false, tintColor: '#5B2CC9', padding: new mapkit.Padding(8, 0, 0, 0) });
+      donker(document.documentElement.classList.contains('donker'));
+      kaart.addEventListener('single-tap', function () { kies(null); });
+      mapkit.addEventListener('configuration-change', function (e) { if (e.status === 'Initialized') { klaar = true; zeg({ soort: 'klaar' }); } });
+      if (wacht) toon(wacht);
+      zeg({ soort: 'geladen' });
+    } catch (e) { fout(); }
+  };
+  document.head.appendChild(s);
+})();
+</script>
+</body>
+</html>

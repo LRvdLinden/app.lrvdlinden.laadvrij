@@ -1,0 +1,41 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Price per kWh",
+    "nl": "Prijs per kWh",
+    "de": "Preis pro kWh",
+    "fr": "Prix par kWh",
+    "it": "Prezzo per kWh",
+    "sv": "Pris per kWh",
+    "no": "Pris per kWh",
+    "es": "Precio por kWh",
+    "da": "Pris pr. kWh",
+    "ru": "Цена за кВт⋅ч",
+    "pl": "Cena za kWh",
+    "ko": "kWh당 가격",
+    "ar": "السعر لكل كيلوواط ساعة"
+  },
+  "getable": true,
+  "setable": false,
+  "decimals": 2,
+  "min": 0,
+  "units": {
+    "en": "€/kWh",
+    "nl": "€/kWh",
+    "de": "€/kWh",
+    "fr": "€/kWh",
+    "it": "€/kWh",
+    "sv": "€/kWh",
+    "no": "€/kWh",
+    "es": "€/kWh",
+    "da": "€/kWh",
+    "ru": "€/kWh",
+    "pl": "€/kWh",
+    "ko": "€/kWh",
+    "ar": "€/kWh"
+  },
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/prijs.svg",
+  "insights": true,
+  "chartType": "stepLine"
+}

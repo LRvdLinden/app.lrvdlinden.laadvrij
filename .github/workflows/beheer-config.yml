@@ -30,10 +30,12 @@ jobs:
           CRON_SECRET: ${{ secrets.BEHEER_CRON_SECRET }}
           REPORT_EMAIL: ${{ secrets.BEHEER_REPORT_EMAIL }}
           APP_STORE_ID: ${{ vars.APP_STORE_ID }}
+          MAPKITJS_KEY_ID: ${{ secrets.MAPKITJS_KEY_ID }}
+          MAPKITJS_P8_CERT: ${{ secrets.MAPKITJS_P8_CERT }}
         run: |
           set -euo pipefail
           missing=""
-          for v in BEHEER_USER BEHEER_PASSWORD APN_KEY_ID APN_P8_CERT KEY_ID_APPSTORE_CONNECT ISSUER_ID_APPSTORE_CONNECT APPSTORE_CONNECT_P8 VENDOR_APPSTORE_CONNECT; do
+          for v in BEHEER_USER BEHEER_PASSWORD APN_KEY_ID APN_P8_CERT KEY_ID_APPSTORE_CONNECT ISSUER_ID_APPSTORE_CONNECT APPSTORE_CONNECT_P8 VENDOR_APPSTORE_CONNECT MAPKITJS_KEY_ID MAPKITJS_P8_CERT; do
             [ -n "${!v}" ] || missing="$missing $v"; done
           [ -z "$missing" ] || echo "::warning::Missing (that part will not work):$missing"
           [ -n "$BEHEER_USER" ] && [ -n "$BEHEER_PASSWORD" ] || { echo "::error::BEHEER_USER / BEHEER_PASSWORD missing in this repo's secrets"; exit 1; }
@@ -44,7 +46,7 @@ jobs:
           python3 - > /tmp/body.json <<'PY'
           import json, os
           keys = ["BEHEER_USER","BEHEER_PASSWORD","APN_KEY_ID","APN_P8_CERT","TEAM_ID","KEY_ID_APPSTORE_CONNECT",
-                  "ISSUER_ID_APPSTORE_CONNECT","APPSTORE_CONNECT_P8","VENDOR_APPSTORE_CONNECT","CRON_SECRET","REPORT_EMAIL","APP_STORE_ID"]
+                  "ISSUER_ID_APPSTORE_CONNECT","APPSTORE_CONNECT_P8","VENDOR_APPSTORE_CONNECT","CRON_SECRET","REPORT_EMAIL","APP_STORE_ID","MAPKITJS_KEY_ID","MAPKITJS_P8_CERT"]
           print(json.dumps({k: os.environ[k] for k in keys if os.environ.get(k)}))
           PY
           # de botcontrole van de hosting antwoordt soms met een HTML-pagina: dan is er niets bewaard en proberen we het zo opnieuw

@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "nl"
+  },
+  "errors": {
+    "offline": "Nu geen laadpaalgegevens. Laadvrij blijft het proberen.",
+    "gone": "Deze paal staat niet meer in de open data.",
+    "none_free": "Geen vrije laadpaal in de buurt gevonden.",
+    "none_fast": "Geen vrije snellader bij dit adres gevonden.",
+    "no_history": "De drukte bij deze paal wordt nog gemeten."
+  },
+  "notify": {
+    "free": "Er is een plek vrij bij **__name__** (__free__ van __total__).",
+    "watch_free": "Bij **__name__** is een plek vrij. Je vroeg om een seintje.",
+    "watch_over": "Bij **__name__** kwam in 8 uur geen plek vrij. We kijken niet meer.",
+    "full": "**__name__** is vol.",
+    "full_tip": "**__name__** is vol. Bij **__tip__** is wel plek, __distance__ verderop.",
+    "fault": "Storing bij **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "de paal laadt niet",
+    "scherm": "scherm of lampje is stuk",
+    "kabel": "kabel of stekker is stuk",
+    "pas": "laadpas werkt niet",
+    "geblokkeerd": "de plek is geblokkeerd",
+    "defect": "defect volgens de aanbieder"
+  },
+  "pair": {
+    "title": "Zoek een laadpaal",
+    "intro": "Alle openbare laadpalen staan in Nederland.",
+    "near": "In de buurt van mijn Homey",
+    "address": "Straat en plaats",
+    "number": "Paalnummer",
+    "number_hint": "Op de sticker, bijvoorbeeld LC7265",
+    "search": "Zoek",
+    "or": "of",
+    "nothing": "Hier zijn geen palen gevonden.",
+    "all_added": "Alle palen die hier staan heb je al toegevoegd.",
+    "no_location": "Homey kent geen locatie in Nederland. Zoek op adres.",
+    "list_pending": "De lijst met paalnummers wordt gemaakt. Probeer het over een paar minuten opnieuw."
+  },
+  "set": {
+    "sub": "Is je openbare laadpaal vrij?",
+    "chargers": "Toegevoegde palen: __count__",
+    "refresh_title": "Verversen",
+    "interval": "Kijk elke",
+    "minutes": "__n__ min",
+    "interval_hint": "Per paal kun je dit aanpassen in de apparaatinstellingen.",
+    "notify_title": "Meldingen",
+    "notify_free": "Er komt een plek vrij",
+    "notify_full": "De paal is vol, met een tip in de buurt",
+    "notify_fault": "Er is een storing gemeld",
+    "quiet": "Stille uren",
+    "from": "Van",
+    "to": "Tot",
+    "quiet_hint": "Laat leeg voor geen stille uren. Een seintje waar je zelf om vroeg komt altijd door.",
+    "find_title": "Vrije paal zoeken",
+    "radius": "Zoek binnen",
+    "power": "Minimaal vermogen",
+    "any": "Alles",
+    "operator": "Voorkeur voor aanbieder",
+    "price_title": "Je eigen tarief",
+    "price": "Prijs per kWh in euro",
+    "price_hint": "Heb je een contract met een vast tarief? Dan toont Laadvrij die prijs. Laat leeg voor de prijs van de aanbieder.",
+    "save": "Opslaan",
+    "saved": "Instellingen opgeslagen.",
+    "bad_price": "Vul een prijs in tussen 0,01 en 4,99 of laat het leeg.",
+    "sources": "Status: open data van NDW. Adressen: PDOK. Laadvrij is onafhankelijk en niet verbonden aan NDW of een aanbieder."
+  },
+  "stores": {
+    "section": "Laadvrij-app",
+    "soon": "Binnenkort",
+    "apple_soon": "Binnenkort in de App Store",
+    "apple": "Download Laadvrij in de App Store",
+    "android_top": "Download voor",
+    "android": "Download de Laadvrij-app voor Android (APK)",
+    "note": "De app is Nederlandstalig."
+  },
+  "more_apps": {
+    "section": "Ontdekken",
+    "title": "Meer apps van de ontwikkelaar",
+    "subtitle": "Apps voor iPhone, iPad, Apple TV en Homey",
+    "action": "Bekijk",
+    "a11y": "Meer apps van de ontwikkelaar, opent de website"
+  },
+  "footer": {
+    "version": "Versie: __version__"
+  },
+  "w": {
+    "free": "Vrij",
+    "occupied": "Bezet",
+    "unknown": "Onbekend",
+    "of": "__free__ van __total__ vrij",
+    "changed": "Gewijzigd: __ago__",
+    "fault": "Storing gemeld",
+    "watch": "Waarschuw mij",
+    "watching": "We letten op",
+    "empty": "Nog geen laadpaal",
+    "empty_hint": "Voeg een laadpaal toe bij Apparaten.",
+    "no_place": "Kies een adres in de widgetinstellingen.",
+    "error": "Geen verbinding. We proberen het opnieuw.",
+    "nearby": "__free__ van __total__ palen vrij",
+    "navigate": "Navigeer",
+    "close": "Sluiten",
+    "no_map": "De kaart is nu niet beschikbaar."
+  }
+}

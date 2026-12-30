@@ -2,7 +2,8 @@
 
 - `ios/` iPhone, iPad, Apple Watch en widgets (Apple Kaarten/MapKit). `android/` Android-app (PDOK-kaart). `website/` = laadvrij.lrvdlinden.app
   met het beheer in `website/beheer/` (uitleg in `beheer/README.md`).
-- Alles alleen in het Nederlands. Bundle-id en Android-pakket: `app.lrvdlinden.laadvrij`; nooit wijzigen.
+- `homey/` Homey Pro-app (13 talen, zie `homey/README.md`); de Apple-kaart daarvan staat in `website/homey/kaart/`. Nooit publiceren zonder akkoord.
+- Apps, site en beheer alleen in het Nederlands (Homey-app: 13 talen). Bundle-id en Android-pakket: `app.lrvdlinden.laadvrij`; nooit wijzigen.
 - Databron: DOT-NL van NDW (open data, geen sleutel). Die geeft per paal alleen aantallen vrij/totaal, niet welke kant vrij is.
 - De pagina's van de site komen uit `tools/bouw_site.py`, de deelafbeeldingen uit `tools/og.py`. HTML niet met de hand wijzigen.
 - Wijzigt de API in `website/beheer/api/_lib/palen.php`? Dan ook `ios/App/Kern/Staat.swift` en `android/.../Net.kt` nalopen.

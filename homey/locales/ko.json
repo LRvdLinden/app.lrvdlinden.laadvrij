@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "ko"
+  },
+  "errors": {
+    "offline": "지금은 충전소 데이터가 없습니다. Laadvrij가 계속 시도합니다.",
+    "gone": "이 충전소는 더 이상 공개 데이터에 없습니다.",
+    "none_free": "근처에 비어 있는 충전소가 없습니다.",
+    "none_fast": "이 주소 근처에 비어 있는 급속 충전기가 없습니다.",
+    "no_history": "이 충전소의 혼잡도는 아직 측정 중입니다."
+  },
+  "notify": {
+    "free": "**__name__**에 빈자리가 있습니다 (__total__ 중 __free__).",
+    "watch_free": "**__name__**에 빈자리가 생겼습니다. 요청하신 알림입니다.",
+    "watch_over": "8시간 동안 **__name__**에 빈자리가 없었습니다. 확인을 마칩니다.",
+    "full": "**__name__**이(가) 만석입니다.",
+    "full_tip": "**__name__** 만석. __distance__ 거리의 **__tip__**이(가) 비어 있습니다.",
+    "fault": "**__name__** 고장: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "충전되지 않음",
+    "scherm": "화면 또는 표시등 고장",
+    "kabel": "케이블 또는 플러그 고장",
+    "pas": "충전 카드 인식 안 됨",
+    "geblokkeerd": "자리가 막혀 있음",
+    "defect": "운영사 기준 고장"
+  },
+  "pair": {
+    "title": "충전소 찾기",
+    "intro": "모든 공용 충전소는 네덜란드에 있습니다.",
+    "near": "내 Homey 근처",
+    "address": "거리와 도시",
+    "number": "충전소 번호",
+    "number_hint": "스티커에 표시됨, 예: LC7265",
+    "search": "검색",
+    "or": "또는",
+    "nothing": "이곳에서 충전소를 찾을 수 없습니다.",
+    "all_added": "이곳의 충전소는 이미 모두 추가했습니다.",
+    "no_location": "Homey에 네덜란드 위치가 없습니다. 주소로 검색하세요.",
+    "list_pending": "번호 목록을 만드는 중입니다. 몇 분 후 다시 시도하세요."
+  },
+  "set": {
+    "sub": "공용 충전소가 비어 있나요?",
+    "chargers": "추가한 충전소: __count__",
+    "refresh_title": "새로고침",
+    "interval": "확인 간격",
+    "minutes": "__n__분",
+    "interval_hint": "충전소별로 기기 설정에서 바꿀 수 있습니다.",
+    "notify_title": "알림",
+    "notify_free": "빈자리가 생김",
+    "notify_full": "충전소 만석, 근처 추천 포함",
+    "notify_fault": "고장이 신고됨",
+    "quiet": "방해 금지 시간",
+    "from": "시작",
+    "to": "종료",
+    "quiet_hint": "비워 두면 사용하지 않습니다. 직접 요청한 알림은 항상 전달됩니다.",
+    "find_title": "빈 충전소 찾기",
+    "radius": "검색 반경",
+    "power": "최소 출력",
+    "any": "전체",
+    "operator": "선호 운영사",
+    "price_title": "내 요금",
+    "price": "kWh당 가격(유로)",
+    "price_hint": "고정 요금 계약이 있나요? Laadvrij가 그 가격을 표시합니다. 비워 두면 운영사 가격을 사용합니다.",
+    "save": "저장",
+    "saved": "설정을 저장했습니다.",
+    "bad_price": "0.01에서 4.99 사이의 가격을 입력하거나 비워 두세요.",
+    "sources": "상태: NDW 공개 데이터. 주소: PDOK. Laadvrij는 독립적이며 NDW나 운영사와 제휴하지 않습니다."
+  },
+  "stores": {
+    "section": "Laadvrij 앱",
+    "soon": "곧 출시",
+    "apple_soon": "곧 App Store에서 만나요",
+    "apple": "App Store에서 Laadvrij 다운로드",
+    "android_top": "다운로드:",
+    "android": "Android용 Laadvrij 앱 다운로드 (APK)",
+    "note": "앱은 네덜란드어로 제공됩니다."
+  },
+  "more_apps": {
+    "section": "둘러보기",
+    "title": "개발자의 다른 앱",
+    "subtitle": "iPhone, iPad, Apple TV, Homey용 앱",
+    "action": "보기",
+    "a11y": "개발자의 다른 앱, 웹사이트 열기"
+  },
+  "footer": {
+    "version": "버전: __version__"
+  },
+  "w": {
+    "free": "비어 있음",
+    "occupied": "사용 중",
+    "unknown": "알 수 없음",
+    "of": "__total__ 중 __free__ 비어 있음",
+    "changed": "변경: __ago__",
+    "fault": "고장 신고됨",
+    "watch": "알려 주세요",
+    "watching": "확인 중",
+    "empty": "아직 충전소가 없습니다",
+    "empty_hint": "기기에서 충전소를 추가하세요.",
+    "no_place": "위젯 설정에서 주소를 선택하세요.",
+    "error": "연결할 수 없습니다. 다시 시도합니다.",
+    "nearby": "충전소 __total__곳 중 __free__곳 비어 있음",
+    "navigate": "길 안내",
+    "close": "닫기",
+    "no_map": "지금은 지도를 사용할 수 없습니다."
+  }
+}

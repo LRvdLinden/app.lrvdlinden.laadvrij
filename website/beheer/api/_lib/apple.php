@@ -31,6 +31,13 @@ const LV_PUSH_PLATFORMS = ['ios' => ['asc' => 'IOS', 'devices' => ['ios', 'ipado
 // ------------------------------------------------------------------ APNs
 
 function lvTeamId(): string { return setting('APN_TEAM_ID') ?: setting('TEAM_ID'); }
+/** Sleutel voor Apple Kaarten in de Homey-widget (website/homey/kaart/). Een half uur geldig en alleen op laadvrij.lrvdlinden.app. */
+function lvMapkit(): array {
+    if (!lvHasKey(setting('MAPKITJS_KEY_ID'), lvTeamId(), setting('MAPKITJS_P8_CERT'))) throw new HttpError(503, 'Apple Kaarten is nog niet ingesteld');
+    $nu = lvNow();
+    return ['token' => lvEs256(['alg' => 'ES256', 'kid' => setting('MAPKITJS_KEY_ID'), 'typ' => 'JWT'],
+        ['iss' => lvTeamId(), 'iat' => $nu, 'exp' => $nu + 1800, 'origin' => 'https://laadvrij.lrvdlinden.app'], setting('MAPKITJS_P8_CERT')), 'exp' => $nu + 1800];
+}
 function lvApnsConfigured(): bool { return lvHasKey(setting('APN_KEY_ID'), lvTeamId(), setting('APN_P8_CERT')); }
 function lvApnsJwt(): string {
     $row = kvJson('apns_jwt');

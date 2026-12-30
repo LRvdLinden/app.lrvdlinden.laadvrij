@@ -1,0 +1,107 @@
+{
+  "meta": {
+    "lang": "no"
+  },
+  "errors": {
+    "offline": "Ingen ladestasjonsdata akkurat nå. Laadvrij fortsetter å prøve.",
+    "gone": "Denne ladestasjonen er ikke lenger i de åpne dataene.",
+    "none_free": "Fant ingen ledig ladestasjon i nærheten.",
+    "none_fast": "Fant ingen ledig hurtiglader ved denne adressen.",
+    "no_history": "Belegget ved denne ladestasjonen måles fortsatt."
+  },
+  "notify": {
+    "free": "Det er en ledig plass ved **__name__** (__free__ av __total__).",
+    "watch_free": "Det er en ledig plass ved **__name__**. Du ba om beskjed.",
+    "watch_over": "Ingen plass ble ledig ved **__name__** på 8 timer. Vi slutter å følge med.",
+    "full": "**__name__** er full.",
+    "full_tip": "**__name__** er full. **__tip__** er ledig, __distance__ unna.",
+    "fault": "Feil ved **__name__**: __fault__."
+  },
+  "fault": {
+    "laadt_niet": "lader ikke",
+    "scherm": "skjerm eller lampe er ødelagt",
+    "kabel": "kabel eller kontakt er ødelagt",
+    "pas": "ladekort virker ikke",
+    "geblokkeerd": "plassen er blokkert",
+    "defect": "ute av drift ifølge operatøren"
+  },
+  "pair": {
+    "title": "Finn en ladestasjon",
+    "intro": "Alle offentlige ladestasjoner er i Nederland.",
+    "near": "I nærheten av min Homey",
+    "address": "Gate og sted",
+    "number": "Ladestasjonens nummer",
+    "number_hint": "På klistremerket, for eksempel LC7265",
+    "search": "Søk",
+    "or": "eller",
+    "nothing": "Fant ingen ladestasjoner her.",
+    "all_added": "Du har allerede lagt til alle ladestasjonene her.",
+    "no_location": "Homey kjenner ikke til noe sted i Nederland. Søk på adresse.",
+    "list_pending": "Nummerlisten lages. Prøv igjen om noen minutter."
+  },
+  "set": {
+    "sub": "Er den offentlige ladestasjonen din ledig?",
+    "chargers": "Ladestasjoner lagt til: __count__",
+    "refresh_title": "Oppdatering",
+    "interval": "Sjekk hvert",
+    "minutes": "__n__ min",
+    "interval_hint": "Kan endres per ladestasjon i enhetsinnstillingene.",
+    "notify_title": "Varsler",
+    "notify_free": "En plass blir ledig",
+    "notify_full": "Ladestasjonen er full, med tips i nærheten",
+    "notify_fault": "En feil meldes",
+    "quiet": "Stille timer",
+    "from": "Fra",
+    "to": "Til",
+    "quiet_hint": "La stå tomt for ingen stille timer. Et varsel du selv ba om, kommer alltid frem.",
+    "find_title": "Finne ledig ladestasjon",
+    "radius": "Søk innen",
+    "power": "Minste effekt",
+    "any": "Alle",
+    "operator": "Foretrukket operatør",
+    "price_title": "Din egen pris",
+    "price": "Pris per kWh i euro",
+    "price_hint": "Har du en avtale med fast pris? Da viser Laadvrij den prisen. La stå tomt for operatørens pris.",
+    "save": "Lagre",
+    "saved": "Innstillingene er lagret.",
+    "bad_price": "Skriv en pris mellom 0,01 og 4,99 eller la stå tomt.",
+    "sources": "Status: åpne data fra NDW. Adresser: PDOK. Laadvrij er uavhengig og ikke tilknyttet NDW eller en operatør."
+  },
+  "stores": {
+    "section": "Laadvrij-appen",
+    "soon": "Snart",
+    "apple_soon": "Snart på App Store",
+    "apple": "Last ned Laadvrij på App Store",
+    "android_top": "Last ned for",
+    "android": "Last ned Laadvrij-appen for Android (APK)",
+    "note": "Appen er på nederlandsk."
+  },
+  "more_apps": {
+    "section": "Oppdag",
+    "title": "Flere apper fra utvikleren",
+    "subtitle": "Apper for iPhone, iPad, Apple TV og Homey",
+    "action": "Vis",
+    "a11y": "Flere apper fra utvikleren, åpner nettstedet"
+  },
+  "footer": {
+    "version": "Versjon: __version__"
+  },
+  "w": {
+    "free": "Ledig",
+    "occupied": "Opptatt",
+    "unknown": "Ukjent",
+    "of": "__free__ av __total__ ledige",
+    "changed": "Endret __ago__",
+    "fault": "Feil meldt",
+    "watch": "Varsle meg",
+    "watching": "Følger med",
+    "empty": "Ingen ladestasjon ennå",
+    "empty_hint": "Legg til en ladestasjon under Enheter.",
+    "no_place": "Velg en adresse i widget-innstillingene.",
+    "error": "Ingen tilkobling. Vi prøver igjen.",
+    "nearby": "__free__ av __total__ ladestasjoner ledige",
+    "navigate": "Naviger",
+    "close": "Lukk",
+    "no_map": "Kartet er ikke tilgjengelig akkurat nå."
+  }
+}

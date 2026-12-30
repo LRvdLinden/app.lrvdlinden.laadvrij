@@ -1,0 +1,23 @@
+{
+  "type": "string",
+  "title": {
+    "en": "Last change",
+    "nl": "Laatste wijziging",
+    "de": "Letzte Änderung",
+    "fr": "Dernier changement",
+    "it": "Ultima modifica",
+    "sv": "Senaste ändring",
+    "no": "Siste endring",
+    "es": "Último cambio",
+    "da": "Seneste ændring",
+    "ru": "Последнее изменение",
+    "pl": "Ostatnia zmiana",
+    "ko": "마지막 변경",
+    "ar": "آخر تغيير"
+  },
+  "getable": true,
+  "setable": false,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/tijd.svg",
+  "insights": false
+}

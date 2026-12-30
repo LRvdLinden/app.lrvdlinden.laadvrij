@@ -1,0 +1,325 @@
+{
+  "name": {
+    "en": "Charge point",
+    "nl": "Laadpaal",
+    "de": "Ladesäule",
+    "fr": "Borne",
+    "it": "Colonnina",
+    "sv": "Laddstolpe",
+    "no": "Ladestasjon",
+    "es": "Punto de carga",
+    "da": "Ladestander",
+    "ru": "Станция",
+    "pl": "Ładowarka",
+    "ko": "충전소",
+    "ar": "نقطة الشحن"
+  },
+  "class": "sensor",
+  "platforms": [
+    "local"
+  ],
+  "connectivity": [
+    "cloud"
+  ],
+  "energy": {
+    "approximation": {
+      "usageConstant": 0
+    }
+  },
+  "capabilities": [
+    "charge_point_status",
+    "measure_free_spots",
+    "measure_total_spots",
+    "measure_charge_price",
+    "measure_charge_power",
+    "last_change",
+    "alarm_charge_fault"
+  ],
+  "images": {
+    "small": "{{driverAssetsPath}}/images/small.png",
+    "large": "{{driverAssetsPath}}/images/large.png",
+    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+  },
+  "pair": [
+    {
+      "id": "zoek"
+    },
+    {
+      "id": "list_devices",
+      "template": "list_devices",
+      "navigation": {
+        "prev": "zoek",
+        "next": "add_devices"
+      }
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ],
+  "settings": [
+    {
+      "id": "interval",
+      "type": "dropdown",
+      "value": "0",
+      "label": {
+        "en": "Check every",
+        "nl": "Kijk elke",
+        "de": "Prüfen alle",
+        "fr": "Vérifier toutes les",
+        "it": "Controlla ogni",
+        "sv": "Kontrollera var",
+        "no": "Sjekk hvert",
+        "es": "Comprobar cada",
+        "da": "Tjek hvert",
+        "ru": "Проверять каждые",
+        "pl": "Sprawdzaj co",
+        "ko": "확인 간격",
+        "ar": "تحقق كل"
+      },
+      "values": [
+        {
+          "id": "0",
+          "label": {
+            "en": "As in the app settings",
+            "nl": "Zoals in de app-instellingen",
+            "de": "Wie in den App-Einstellungen",
+            "fr": "Comme dans les réglages de l’app",
+            "it": "Come nelle impostazioni dell’app",
+            "sv": "Som i appens inställningar",
+            "no": "Som i appinnstillingene",
+            "es": "Como en los ajustes de la app",
+            "da": "Som i appens indstillinger",
+            "ru": "Как в настройках приложения",
+            "pl": "Jak w ustawieniach aplikacji",
+            "ko": "앱 설정과 동일",
+            "ar": "كما في إعدادات التطبيق"
+          }
+        },
+        {
+          "id": "1",
+          "label": {
+            "en": "1 min",
+            "nl": "1 min",
+            "de": "1 Min.",
+            "fr": "1 min",
+            "it": "1 min",
+            "sv": "1 min",
+            "no": "1 min",
+            "es": "1 min",
+            "da": "1 min",
+            "ru": "1 мин",
+            "pl": "1 min",
+            "ko": "1분",
+            "ar": "1 د"
+          }
+        },
+        {
+          "id": "2",
+          "label": {
+            "en": "2 min",
+            "nl": "2 min",
+            "de": "2 Min.",
+            "fr": "2 min",
+            "it": "2 min",
+            "sv": "2 min",
+            "no": "2 min",
+            "es": "2 min",
+            "da": "2 min",
+            "ru": "2 мин",
+            "pl": "2 min",
+            "ko": "2분",
+            "ar": "2 د"
+          }
+        },
+        {
+          "id": "5",
+          "label": {
+            "en": "5 min",
+            "nl": "5 min",
+            "de": "5 Min.",
+            "fr": "5 min",
+            "it": "5 min",
+            "sv": "5 min",
+            "no": "5 min",
+            "es": "5 min",
+            "da": "5 min",
+            "ru": "5 мин",
+            "pl": "5 min",
+            "ko": "5분",
+            "ar": "5 د"
+          }
+        },
+        {
+          "id": "10",
+          "label": {
+            "en": "10 min",
+            "nl": "10 min",
+            "de": "10 Min.",
+            "fr": "10 min",
+            "it": "10 min",
+            "sv": "10 min",
+            "no": "10 min",
+            "es": "10 min",
+            "da": "10 min",
+            "ru": "10 мин",
+            "pl": "10 min",
+            "ko": "10분",
+            "ar": "10 د"
+          }
+        },
+        {
+          "id": "15",
+          "label": {
+            "en": "15 min",
+            "nl": "15 min",
+            "de": "15 Min.",
+            "fr": "15 min",
+            "it": "15 min",
+            "sv": "15 min",
+            "no": "15 min",
+            "es": "15 min",
+            "da": "15 min",
+            "ru": "15 мин",
+            "pl": "15 min",
+            "ko": "15분",
+            "ar": "15 د"
+          }
+        },
+        {
+          "id": "30",
+          "label": {
+            "en": "30 min",
+            "nl": "30 min",
+            "de": "30 Min.",
+            "fr": "30 min",
+            "it": "30 min",
+            "sv": "30 min",
+            "no": "30 min",
+            "es": "30 min",
+            "da": "30 min",
+            "ru": "30 мин",
+            "pl": "30 min",
+            "ko": "30분",
+            "ar": "30 د"
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications",
+      "type": "checkbox",
+      "value": true,
+      "label": {
+        "en": "Timeline notifications for this charge point",
+        "nl": "Tijdlijnmeldingen voor deze paal",
+        "de": "Timeline-Meldungen für diese Ladesäule",
+        "fr": "Notifications de cette borne dans la timeline",
+        "it": "Notifiche nella timeline per questa colonnina",
+        "sv": "Aviseringar på tidslinjen för den här laddstolpen",
+        "no": "Tidslinjevarsler for denne ladestasjonen",
+        "es": "Notificaciones en la cronología de este punto",
+        "da": "Tidslinjenotifikationer for denne ladestander",
+        "ru": "Уведомления в ленте для этой станции",
+        "pl": "Powiadomienia na osi czasu dla tej ładowarki",
+        "ko": "이 충전소의 타임라인 알림",
+        "ar": "إشعارات الجدول الزمني لهذه النقطة"
+      },
+      "hint": {
+        "en": "Choose which notifications you want in the app settings.",
+        "nl": "Welke meldingen je wilt, kies je in de app-instellingen.",
+        "de": "Welche Meldungen du möchtest, wählst du in den App-Einstellungen.",
+        "fr": "Choisissez les notifications souhaitées dans les réglages de l’app.",
+        "it": "Scegli quali notifiche ricevere nelle impostazioni dell’app.",
+        "sv": "Välj vilka aviseringar du vill ha i appens inställningar.",
+        "no": "Velg hvilke varsler du vil ha i appinnstillingene.",
+        "es": "Elige qué notificaciones quieres en los ajustes de la app.",
+        "da": "Vælg hvilke notifikationer du vil have i appens indstillinger.",
+        "ru": "Нужные уведомления выбираются в настройках приложения.",
+        "pl": "Rodzaje powiadomień wybierzesz w ustawieniach aplikacji.",
+        "ko": "원하는 알림은 앱 설정에서 선택하세요.",
+        "ar": "اختر الإشعارات التي تريدها من إعدادات التطبيق."
+      }
+    },
+    {
+      "type": "group",
+      "label": {
+        "en": "Charge point",
+        "nl": "Laadpaal",
+        "de": "Ladesäule",
+        "fr": "Borne",
+        "it": "Colonnina",
+        "sv": "Laddstolpe",
+        "no": "Ladestasjon",
+        "es": "Punto de carga",
+        "da": "Ladestander",
+        "ru": "Станция",
+        "pl": "Ładowarka",
+        "ko": "충전소",
+        "ar": "نقطة الشحن"
+      },
+      "children": [
+        {
+          "id": "address",
+          "type": "label",
+          "value": "-",
+          "label": {
+            "en": "Address",
+            "nl": "Adres",
+            "de": "Adresse",
+            "fr": "Adresse",
+            "it": "Indirizzo",
+            "sv": "Adress",
+            "no": "Adresse",
+            "es": "Dirección",
+            "da": "Adresse",
+            "ru": "Адрес",
+            "pl": "Adres",
+            "ko": "주소",
+            "ar": "العنوان"
+          }
+        },
+        {
+          "id": "operator",
+          "type": "label",
+          "value": "-",
+          "label": {
+            "en": "Operator",
+            "nl": "Aanbieder",
+            "de": "Betreiber",
+            "fr": "Opérateur",
+            "it": "Gestore",
+            "sv": "Operatör",
+            "no": "Operatør",
+            "es": "Operador",
+            "da": "Operatør",
+            "ru": "Оператор",
+            "pl": "Operator",
+            "ko": "운영사",
+            "ar": "المشغّل"
+          }
+        },
+        {
+          "id": "charger_id",
+          "type": "label",
+          "value": "-",
+          "label": {
+            "en": "NDW ID",
+            "nl": "NDW-id",
+            "de": "NDW-ID",
+            "fr": "ID NDW",
+            "it": "ID NDW",
+            "sv": "NDW-id",
+            "no": "NDW-id",
+            "es": "ID de NDW",
+            "da": "NDW-id",
+            "ru": "ID NDW",
+            "pl": "ID NDW",
+            "ko": "NDW ID",
+            "ar": "معرّف NDW"
+          }
+        }
+      ]
+    }
+  ]
+}

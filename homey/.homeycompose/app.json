@@ -1,0 +1,174 @@
+{
+  "id": "app.lrvdlinden.laadvrij",
+  "version": "0.0.1",
+  "compatibility": ">=12.3.0",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Laadvrij",
+    "nl": "Laadvrij",
+    "de": "Laadvrij",
+    "fr": "Laadvrij",
+    "it": "Laadvrij",
+    "sv": "Laadvrij",
+    "no": "Laadvrij",
+    "es": "Laadvrij",
+    "da": "Laadvrij",
+    "ru": "Laadvrij",
+    "pl": "Laadvrij",
+    "ko": "Laadvrij",
+    "ar": "Laadvrij"
+  },
+  "description": {
+    "en": "See if your public charge point is free",
+    "nl": "Zie of jouw openbare laadpaal vrij is",
+    "de": "Sieh, ob deine öffentliche Ladesäule frei ist",
+    "fr": "Voyez si votre borne publique est libre",
+    "it": "Scopri se la tua colonnina pubblica è libera",
+    "sv": "Se om din publika laddstolpe är ledig",
+    "no": "Se om den offentlige ladestasjonen din er ledig",
+    "es": "Mira si tu punto de carga público está libre",
+    "da": "Se om din offentlige ladestander er ledig",
+    "ru": "Узнайте, свободна ли ваша зарядная станция",
+    "pl": "Sprawdź, czy Twoja publiczna ładowarka jest wolna",
+    "ko": "공용 충전소가 비어 있는지 확인하세요",
+    "ar": "اعرف إن كانت نقطة الشحن العامة شاغرة"
+  },
+  "category": [
+    "energy"
+  ],
+  "tags": {
+    "en": [
+      "charge point",
+      "charging station",
+      "ev",
+      "electric car",
+      "availability",
+      "netherlands"
+    ],
+    "nl": [
+      "laadpaal",
+      "laadpalen",
+      "opladen",
+      "elektrische auto",
+      "laadpunt",
+      "bezet",
+      "vrij"
+    ],
+    "de": [
+      "Ladesäule",
+      "Ladestation",
+      "Elektroauto",
+      "laden",
+      "Verfügbarkeit",
+      "Niederlande"
+    ],
+    "fr": [
+      "borne de recharge",
+      "voiture électrique",
+      "recharge",
+      "disponibilité",
+      "Pays-Bas"
+    ],
+    "it": [
+      "colonnina",
+      "ricarica",
+      "auto elettrica",
+      "disponibilità",
+      "Paesi Bassi"
+    ],
+    "sv": [
+      "laddstolpe",
+      "laddstation",
+      "elbil",
+      "laddning",
+      "Nederländerna"
+    ],
+    "no": [
+      "ladestasjon",
+      "elbil",
+      "lading",
+      "ledig",
+      "Nederland"
+    ],
+    "es": [
+      "punto de carga",
+      "coche eléctrico",
+      "recarga",
+      "disponibilidad",
+      "Países Bajos"
+    ],
+    "da": [
+      "ladestander",
+      "elbil",
+      "opladning",
+      "ledig",
+      "Holland"
+    ],
+    "ru": [
+      "зарядная станция",
+      "электромобиль",
+      "зарядка",
+      "Нидерланды",
+      "доступность"
+    ],
+    "pl": [
+      "ładowarka",
+      "stacja ładowania",
+      "samochód elektryczny",
+      "ładowanie",
+      "Holandia"
+    ],
+    "ko": [
+      "충전소",
+      "전기차",
+      "충전",
+      "네덜란드",
+      "이용 가능"
+    ],
+    "ar": [
+      "نقطة شحن",
+      "سيارة كهربائية",
+      "شحن",
+      "هولندا",
+      "متاحة"
+    ]
+  },
+  "permissions": [
+    "homey:manager:geolocation"
+  ],
+  "brandColor": "#5B2CC9",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "Léon van der Linden",
+    "email": "homey@vdlinden.xyz"
+  },
+  "homepage": "https://lrvdlinden.app",
+  "support": "https://community.homey.app/t/app-pro-laadvrij/164258",
+  "bugs": {
+    "url": "https://community.homey.app/t/app-pro-laadvrij/164258"
+  },
+  "homeyCommunityTopicId": 164258,
+  "contributing": {
+    "donate": {
+      "paypal": {
+        "username": "lrvdlinden"
+      },
+      "bunq": {
+        "username": "lrvdlinden"
+      }
+    }
+  },
+  "api": {
+    "getInfo": {
+      "method": "GET",
+      "path": "/info"
+    }
+  }
+}

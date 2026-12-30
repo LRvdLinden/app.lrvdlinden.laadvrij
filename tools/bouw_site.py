@@ -232,7 +232,7 @@ pagina("privacy", "Privacy: zonder account of tracking | Laadvrij", "Laadvrij we
 <h2>Je rechten</h2><p>Wil je weten wat we van je toestel hebben, of wil je het laten wissen? Laat het weten via <a href="https://lrvdlinden.app/contact">lrvdlinden.app/contact</a>. Je kunt ook een klacht indienen bij de Autoriteit Persoonsgegevens.</p></div>''', extra=kruimel("Privacy", "privacy"), og="privacy", ogalt="Privacy bij Laadvrij: geen account, geen tracking.")
 
 pagina("404", "Pagina niet gevonden | Laadvrij", "Deze pagina bestaat niet.", '<div class="w tekst"><h1>Deze plek is leeg</h1><p>De pagina die je zoekt bestaat niet of is verhuisd.</p><p><a class="knop" href="/">Naar de homepage</a></p></div>', index=False)
-(W / "robots.txt").write_text(f"User-agent: *\nDisallow: /beheer/\nSitemap: {URL}/sitemap.xml\n")
+(W / "robots.txt").write_text(f"User-agent: *\nDisallow: /beheer/\nDisallow: /homey/\nSitemap: {URL}/sitemap.xml\n")
 (W / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{URL}/{p}</loc><lastmod>2026-12-30</lastmod></url>\n" for p in ("", "android/", "support/", "privacy/")) + "</urlset>\n")
 (W / "site.webmanifest").write_text(json.dumps({"name": "Laadvrij", "short_name": "Laadvrij", "start_url": "/", "display": "browser", "background_color": "#F6F4FB", "theme_color": "#5B2CC9", "lang": "nl",
   "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
