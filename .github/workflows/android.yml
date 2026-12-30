@@ -12,7 +12,7 @@ on:
       notes_nl:
         description: Wat is nieuw
         required: false
-        default: "Navigeer nu in Laadvrij zelf: met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto."
+        default: "Navigeer nu in Laadvrij zelf, met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto."
   push:
     branches: [main]
     paths: ["android/**", ".github/workflows/android.yml"]
@@ -105,7 +105,7 @@ jobs:
         env:
           NAAM: ${{ steps.v.outputs.name }}
           CODE: ${{ steps.v.outputs.code }}
-          NIEUW: ${{ inputs.notes_nl || 'Navigeer nu in Laadvrij zelf: met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto.' }}
+          NIEUW: ${{ inputs.notes_nl || 'Navigeer nu in Laadvrij zelf, met stem, rijstroken, live verkeer en laadstops onderweg die passen bij jouw auto en accu. Werkt ook met Android Auto.' }}
         run: |
           mkdir -p uit; cp -r website uit/web
           cp android/app/build/outputs/apk/release/app-release.apk uit/web/download/laadvrij.apk
