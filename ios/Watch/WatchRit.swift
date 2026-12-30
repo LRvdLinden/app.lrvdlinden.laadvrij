@@ -24,6 +24,7 @@ final class WatchRit: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var trilTaak: Task<Void, Never>?
     @ObservationIgnored private let gps = CLLocationManager()
     @ObservationIgnored private var aan = false
+    @ObservationIgnored private var gevraagd = false
     @ObservationIgnored private var fix: CLLocation?
     @ObservationIgnored private var klok: Task<Void, Never>?
 
@@ -82,7 +83,7 @@ final class WatchRit: NSObject, CLLocationManagerDelegate {
         }
         guard !aan, WKApplication.shared().applicationState == .active else { return }
         switch gps.authorizationStatus {
-        case .notDetermined: gps.requestWhenInUseAuthorization()
+        case .notDetermined: if !gevraagd { gevraagd = true; gps.requestWhenInUseAuthorization() }
         case .authorizedWhenInUse, .authorizedAlways:
             aan = true; fix = nil; gps.allowsBackgroundLocationUpdates = true; gps.startUpdatingLocation()
             klok = Task { [weak self] in while !Task.isCancelled { try? await Task.sleep(for: .seconds(10)); if !Task.isCancelled { await self?.waak() } } }
