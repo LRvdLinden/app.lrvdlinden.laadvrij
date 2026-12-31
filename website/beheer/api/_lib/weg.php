@@ -27,6 +27,7 @@ declare(strict_types=1);
  * andere vragen bewaren we niet, ook niet in een cache.
  */
 require_once __DIR__ . '/navi.php';
+require_once __DIR__ . '/landen.php';
 
 const LV_MELDING = ['flitser' => [90, 'Snelheidscontrole'], 'file' => [30, 'File'], 'ongeval' => [60, 'Ongeval'], 'pech' => [45, 'Stilstaand voertuig'],
     'obstakel' => [60, 'Voorwerp op de weg'], 'zicht' => [60, 'Slecht zicht'], 'glad' => [60, 'Gladde weg']];   // minuten geldig, tekst
@@ -174,8 +175,9 @@ function lvVerrijk(array $l): array {
     }
     return $l;
 }
-function lvVerkeerVoor2(array $landen, array $wegen): array {
+function lvVerkeerVoor2(array $landen, array $wegen, bool $v3 = false): array {
     [$l, $in] = lvVerkeerVoor($landen, $wegen);
+    if ($v3 && in_array('BE', $landen, true) && ($be = lvVerkeerBe()) !== null) { $l = array_merge($l, $be); $in[] = 'BE'; }
     if (in_array('NL', $landen, true)) $l = lvVerrijk(array_merge($l, lvVerkeerExtra()));
     return [$l, $in];
 }
@@ -277,7 +279,7 @@ function lvNavi2(array $b): array {
     if (!$ruw && $mijd && $st === 400) { $hard = false; $over = 0; $ruw = lvValhalla($vraag(false, $alt), $st, 12); }   // helemaal zonder lukt niet: dan zo min mogelijk
     if (!$ruw) throw new HttpError(502, 'Geen route gevonden');
     $lees = fn(array $r) => lvNaviLees($r, $via); $l = array_map($lees, $ruw); $vk = []; $in = [];
-    if ($auto) [$vk, $in] = lvVerkeerVoor2(array_values(array_unique(array_merge(...array_column($l, 'landen')))), array_values(array_unique(array_merge(...array_column($l, 'wegen')))));
+    if ($auto) [$vk, $in] = lvVerkeerVoor2(array_values(array_unique(array_merge(...array_column($l, 'landen')))), array_values(array_unique(array_merge(...array_column($l, 'wegen')))), lvV3($b));
     $met = function (array $r) use ($vk): array { $r['_s'] = new LvSpoor($r['_p']); $o = lvOpRoute($r['_s'], $vk); $r += $o; $r['_t'] = $r['s'] + $r['vertraging'] + (array_filter($o['verkeer'], fn($x) => $x['soort'] === 'dicht') ? 3600 : 0); return $r; };
     $orden = function (array $l): array { usort($l, fn($x, $y) => $x['_t'] <=> $y['_t']); return lvVerschillend($l); };
     $l = $orden(array_map($met, $l)); $om = []; if (microtime(true) - $t > 10) $over = 0;   // duurde het al lang, dan liever deze route dan geen antwoord
@@ -293,21 +295,22 @@ function lvNavi2(array $b): array {
         $r['kenmerk'] = $rustig ? 'rustig' : ($auto && !$r['snelweg'] && ($snelst || in_array('snelweg', $mijd, true)) ? 'zonder snelweg' : ($anders && $r['m'] === $kort && min(array_column($anders, 'm')) > $kort * 1.03 ? 'kortste' : ''));
         $nl = $auto && in_array('NL', $r['landen'], true); $r['lichten'] = $nl ? lvLichten($r['_s'], $r['_snel']) : []; if ($flits) $r['flits'] = $nl ? lvFlits($r['_s'], $r['_snel']) : [];
     } unset($r);
-    return ['routes' => array_map(fn($r) => array_filter($r, fn($k) => $k[0] !== '_', ARRAY_FILTER_USE_KEY), $l), 'verkeerIn' => $in];
+    $taal = lvTaal($b); return ['routes' => array_map(fn($r) => lvRouteIn(array_filter($r, fn($k) => $k[0] !== '_', ARRAY_FILTER_USE_KEY), $taal), $l), 'verkeerIn' => $in];
 }
 function lvNaviVerkeer2(array $b): array {
     $s = new LvSpoor(lvLijnInvoer($b)); $lijst = fn($x) => array_values(array_filter(is_array($x) ? $x : [], 'is_string')); $landen = $lijst($b['landen'] ?? []);
-    [$l, $in] = lvVerkeerVoor2($landen, array_slice($lijst($b['wegen'] ?? []), 0, 40));
-    return lvOpRoute($s, $l) + ['verkeerIn' => $in] + (($b['flits'] ?? false) === true ? ['flits' => in_array('NL', $landen, true) ? lvFlits($s) : []] : []);
+    [$l, $in] = lvVerkeerVoor2($landen, array_slice($lijst($b['wegen'] ?? []), 0, 40), lvV3($b));
+    $o = lvOpRoute($s, $l); $o['verkeer'] = lvVerkeerIn($o['verkeer'], lvTaal($b));
+    return $o + ['verkeerIn' => $in] + (($b['flits'] ?? false) === true ? ['flits' => in_array('NL', $landen, true) ? lvFlits($s) : []] : []);
 }
 /** Rijden zonder route: alles binnen de straal, het dichtstbijzijnde eerst. */
 function lvNaviRond(array $b): array {
     lvWegOpruimen(false); [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]); $r = max(1000, min(15000, (int)(is_numeric($b['straal'] ?? null) ? $b['straal'] : 10000)));
-    if (!lvInNl($la, $lo)) return ['inNl' => false, 'verkeer' => [], 'flits' => []];
+    $nl = lvInNl($la, $lo); $be = !$nl && lvV3($b) && $la > 50.6 && $la < 51.6 && $lo > 2.5 && $lo < 6 ? lvVerkeerBe() : null; if (!$nl && $be === null) return ['inNl' => false, 'verkeer' => [], 'flits' => []];
     $y = $r / 111_195; $x = $y / cos(deg2rad($la)); $k = [$la - $y, $la + $y, $lo - $x, $lo + $x]; $vk = $fl = [];
     $bij = function (float $a, float $o) use ($k, $la, $lo, $r): ?float { if (!lvInKader($k, $a, $o)) return null; $m = lvAfstand($la, $lo, $a, $o); return $m <= $r ? $m : null; };
-    $nl = lvVerkeerNl(); foreach (lvVerrijk(array_merge($nl, lvVerkeerExtra())) as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
-    if (($b['flits'] ?? false) === true && lvAan('flits')) {
+    $hier = $nl ? lvVerkeerNl() : $be; foreach ($nl ? lvVerrijk(array_merge($hier, lvVerkeerExtra())) : $be as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
+    if ($nl && ($b['flits'] ?? false) === true && lvAan('flits')) {
         foreach (lvVast('flits')['l'] ?? [] as $f) {
             $lijn = $f[6] ?? null; $q = array_filter(array_map(fn($p) => $bij($p[0], $p[1]), $lijn ?? [[$f[2], $f[3]]]), fn($m) => $m !== null); if (!$q) continue; $lang = 0;
             foreach ($lijn ?? [] as $i => $p) if ($i) $lang += lvAfstand(...$lijn[$i - 1], ...$p);
@@ -316,7 +319,7 @@ function lvNaviRond(array $b): array {
         foreach (lvMeldingen() as $m) if ($m['soort'] === 'flitser' && ($q = $bij($m['lat'], $m['lon'])) !== null) $fl[] = [$q, ['id' => $m['mid']] + $m];
     }
     $dicht = function (array $l): array { usort($l, fn($p, $q) => $p[0] <=> $q[0]); return array_slice(array_column($l, 1), 0, 150); };
-    return ['inNl' => true, 'verkeerIn' => $nl ? ['NL'] : [], 'verkeer' => $dicht($vk), 'flits' => $dicht($fl)];
+    return ['inNl' => $nl, 'verkeerIn' => $nl ? ($hier ? ['NL'] : []) : ['BE'], 'verkeer' => lvVerkeerIn($dicht($vk), lvTaal($b)), 'flits' => $dicht($fl)];
 }
 
 // ------------------------------------------------------------------ parkeren
@@ -366,7 +369,7 @@ function lvNaviLangs(array $b): array {
     // twintig plekken, verdeeld over de route: per stuk de plek die het dichtst bij de weg ligt
     usort($uit, fn($x, $y) => $x['m'] <=> $y['m']); $stuk = max(500, end($s->af) / 20); $vak = []; $kies = []; $rest = [];
     foreach ($uit as $x) { $v = (int)($x['op'] / $stuk); if (isset($vak[$v])) $rest[] = $x; else { $vak[$v] = true; $kies[] = $x; } }
-    $kies = array_slice(array_merge($kies, $rest), 0, 20); usort($kies, fn($x, $y) => $x['op'] <=> $y['op']); return ['plekken' => $kies];
+    $kies = array_slice(array_merge($kies, $rest), 0, 20); usort($kies, fn($x, $y) => $x['op'] <=> $y['op']); $taal = lvTaal($b); return ['plekken' => array_map(fn($x) => ['naam' => lvWoord($x['naam'], $taal)] + $x, $kies)];
 }
 /** Buiten Nederland uit OpenStreetMap via Overpass, met plekken op 100 meter afgerond. Geen cache: die zou de route bewaren. Null als het niet lukt. */
 function lvLangsBuiten(string $soort, array $p): ?array {

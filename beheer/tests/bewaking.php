@@ -17,7 +17,7 @@ db()->exec("DELETE FROM kv WHERE k <> 'schema'");
     $bron = fn(string $id) => array_values(array_filter(lvBronnen()['bronnen'], fn($x) => $x['id'] === $id))[0];
 
     // --- status per bron
-    ok(array_column(lvBronnen()['bronnen'], 'id') === ['cron', 'ndw-palen', 'ndw-verkeer', 'autobahn', 'routes', 'planner', 'overpass', 'parkeren', 'tarieven', 'apns', 'homey'] && $bron('routes')['status'] === 'onbekend' && $bron('cron')['status'] === 'goed', 'alle bronnen, ongebruikt is onbekend');
+    ok(array_column(lvBronnen()['bronnen'], 'id') === ['cron', 'ndw-palen', 'ndw-verkeer', 'autobahn', 'vlaanderen', 'routes', 'planner', 'overpass', 'parkeren', 'tarieven', 'apns', 'homey'] && $bron('routes')['status'] === 'onbekend' && $bron('cron')['status'] === 'goed', 'alle bronnen, ongebruikt is onbekend');
     lvMeet('routes', true, 800); $r = $bron('routes'); ok($r['status'] === 'goed' && $r['ms'] === 800 && $r['vandaag'] === ['goed' => 1, 'fout' => 0] && abs($r['goedAt'] - time()) < 3, 'bron goed, met tijd en teller');
     lvMeet('routes', true, 20000); ok($bron('routes')['status'] === 'traag' && $bron('routes')['ms'] === 13600, 'bron traag, één uitschieter telt deels mee'); for ($i = 0; $i < 6; $i++) { lvMeet('routes', true, 400); lvMeetSchrijf(); } ok($bron('routes')['status'] === 'goed', 'weer vlot');
     $weg503 = ['status' => 503, 'body' => '', 'error' => null]; lvMeetHttp('routes', $weg503, microtime(true)); lvMeetSchrijf(); lvMeetHttp('routes', $weg503, microtime(true));
