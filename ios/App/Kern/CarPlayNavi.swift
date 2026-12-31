@@ -40,7 +40,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
             sjabloon.leadingNavigationBarButtons = [knop("Stop") { $0.rit.stop() }]; sjabloon.trailingNavigationBarButtons = []; sjabloon.mapButtons = []
         } else {
             sjabloon.leadingNavigationBarButtons = [knop("Bestemming") { $0.toonBestemmingen() }, knop("Laadpalen") { $0.toonPalen() }]
-            sjabloon.trailingNavigationBarButtons = mee.aan ? [knop("Stop") { $0.mee.stop() }, melden] : [knop("Meerijden") { $0.mee.start() }]
+            sjabloon.trailingNavigationBarButtons = mee.aan ? [knop("Stop") { $0.mee.stop() }] : [knop("Meerijden") { $0.mee.start() }]
             sjabloon.mapButtons = mee.aan ? [meldknop] : []
         }
     }
