@@ -1,0 +1,68 @@
+Executable=/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app/Laadvrij
+[Dict]
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app/Laadvrij (architecture x86_64):
+Contents of (__TEXT,__entitlements) section
+0000000100003db4	3c 3f 78 6d 6c 20 76 65 72 73 69 6f 6e 3d 22 31 
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-2
+Simulator.app
+Input, Keyboard, missing value, Audio Input, Audio Output, Increase Volume, Decrease Volume, missing value, External Displays, missing value
+menu: External Displays
+Disabled, missing value, 640×480, 720×480, 1024×768, 1280×720 (720p), 1920×1080 (1080p), 3840×2160 (4K), missing value, CarPlay…
+keuze: CarPlay…
+app.lrvdlinden.laadvrij: 7646
+menu item CarPlay… of menu External Displays of menu item External Displays of menu I/O of menu bar item I/O of menu bar 1 of application process Simulator
+button Run of window TV Out Extended Setup of application process Simulator
+cp – CarPlay, cp – iOS 26.2, 391, 60, 362, 31, 454, 318, 299, 681
+Wrote screenshot to: /Users/runner/work/app.lrvdlinden.laadvrij/app.lrvdlinden.laadvrij/uit/start.png
+venster: cp – CarPlay
+app.lrvdlinden.laadvrij: 12737
+app niet geopend
+rijden: 12:52|Berichten|Laadvrij|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 16491
+app niet geopend
+leeg: 12:53|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+bestemming: 'Bestemming' niet gevonden
+0.066 0.087 12:53
+0.251 0.394 Berichten
+0.465 0.208 Il0.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.666 0.240 31
+0.664 0.400 Agenda
+0.510 0.823 33.608 m
+0.565 0.896 Houd rechts aan
+0.868 0.400 Instellingen
+zoeken: 12:53|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+toets D: 
+toets A: 
+toets M: 
+zoeken2: 12:54|Berichten|Hlo.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+app.lrvdlinden.laadvrij: 23278
+app niet geopend
+spraak: 12:55|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+spraak2: 12:55|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+spraak3: 12:55|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+spraak4: 12:55|Berichten|Il0.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+app.lrvdlinden.laadvrij: 27560
+app niet geopend
+spraaklijst: 12:56|Berichten|Hlo.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+app.lrvdlinden.laadvrij: 31677
+app niet geopend
+bestemming2: 'Bestemming' niet gevonden
+0.066 0.088 12:57
+0.251 0.394 Berichten
+0.466 0.206 Hlo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.666 0.240 31
+0.664 0.400 Agenda
+0.510 0.823 33.608 m
+0.565 0.896 Houd rechts aan
+0.868 0.400 Instellingen
+bestemming3: 12:57|Berichten|Hlo.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
+app.lrvdlinden.laadvrij: 35579
+app niet geopend
+geo: 12:58|Berichten|Hlo.|Huidige|Do|31|Agenda|33.608 m|Houd rechts aan|Instellingen|
