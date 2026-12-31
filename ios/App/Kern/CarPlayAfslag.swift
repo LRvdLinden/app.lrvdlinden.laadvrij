@@ -55,6 +55,7 @@ enum CarPlayAfslag {
         let g: Double = ["licht_rechts": 45, "rechts": 90, "scherp_rechts": 135, "licht_links": -45, "links": -90, "scherp_links": -135, "keer": -180][pijl] ?? 0
         return .init(value: g, unit: .degrees)
     }
+    @available(iOS 17.4, *)
     private static func soort(_ s: NaviStap) -> CPManeuverType {
         let rechts = s.pijl.contains("rechts"), links = s.pijl.contains("links")
         switch s.soort {
