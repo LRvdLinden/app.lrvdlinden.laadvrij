@@ -44,7 +44,7 @@ OOK ZONDER DE APP TE OPENEN
 • Je rit op je toegangsscherm en in de Dynamic Island
 • Knoppen voor het Bedieningspaneel, vanaf iOS 18
 • Siri: “Is mijn laadpaal vrij met Laadvrij” of “Navigeer naar huis met Laadvrij”
-• Laadpalen in de buurt op CarPlay. De route opent daar in Apple Kaarten
+• CarPlay: navigeer op het scherm van je auto en vind er vrije palen
 
 GOED OM TE WETEN
 • De status komt uit de open data van NDW. Hoe snel een wijziging binnenkomt, hangt af van de aanbieder

@@ -39,5 +39,5 @@ PURCHASES
 None. No ads.
 
 OTHER
-- CarPlay uses the EV charging entitlement: it lists charge points and opens the route in Apple Maps.
+- CarPlay uses the navigation entitlement (carplay-maps). The window draws only the map; guidance uses CPManeuver.
 - Settings has a link to the developer's website.

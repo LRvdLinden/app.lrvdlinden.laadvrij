@@ -46,7 +46,7 @@ WITHOUT OPENING THE APP
 • Your trip on the Lock Screen and in the Dynamic Island
 • Buttons for Control Center, from iOS 18
 • Siri and Shortcuts, in Dutch
-• Nearby chargers on CarPlay. The route opens there in Apple Maps
+• CarPlay: navigate and find free chargers on your car's screen
 
 GOOD TO KNOW
 • Status comes from the open data of NDW, the Dutch road traffic data portal. How quickly a change arrives depends on the operator

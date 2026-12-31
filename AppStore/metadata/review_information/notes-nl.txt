@@ -37,4 +37,4 @@ AANKOPEN
 Geen aankopen en geen reclame.
 
 OVERIG
-CarPlay gebruikt het recht voor laden: het toont laadpalen en opent de route in Apple Kaarten. In Instellingen staat een link naar de site van de ontwikkelaar.
+CarPlay gebruikt het navigatierecht (carplay-maps). In het venster staat alleen de kaart; afslagen gaan via CPManeuver. In Instellingen staat een link naar de site van de ontwikkelaar.
