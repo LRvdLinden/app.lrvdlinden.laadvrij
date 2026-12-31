@@ -32,22 +32,24 @@ for o in r.results ?? [] { let b = o.boundingBox; print(String(format: "%.3f %.3
 S
 swiftc -O "$RUNNER_TEMP/lees.swift" -o "$RUNNER_TEMP/lees" 2>&1 | grep error
 # tik op een punt (0..1 van het CarPlay-scherm); de titelbalk van het venster telt niet mee
-tik() { local X Y BR HO; read -r X Y BR HO <<< "$(menu "get {position, size} of window \"$W\"" | tr ',' ' ')"; menu "perform action \"AXRaise\" of window \"$W\"" > /dev/null
+tik() { local X Y BR HO; read -r X Y BR HO <<< "$(menu "get {position, size} of window \"$W\"" | tr ',' ' ')"; X=${X%,*}; Y=${Y%,*}; menu "perform action \"AXRaise\" of window \"$W\"" > /dev/null
+  cliclick "c:$((X+BR/2)),$((Y+14))"; sleep 0.4   # titelbalk: het venster actief maken
   cliclick "c:$(python3 -c "print(int($X+($BR-400)/2+400*$1))"),$(python3 -c "print(int($Y+$HO-18-240+240*$2))")"; }
 # doe NAAM TEKST [dy]: zoek de tekst op het scherm, tik erop en maak een foto
 doe() { foto _nu > /dev/null; local r; r=$("$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | grep -i -m1 -- "$2"); [ -z "$r" ] && { echo "$1: '$2' niet gevonden"; "$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | cut -c1-80 | head -20; return 1; }
   read -r x y _ <<< "$r"; tik "$x" "$(python3 -c "print($y+${3:-0})")"; sleep 6; foto "$1" > /dev/null; echo "$1: $("$RUNNER_TEMP/lees" "uit/$1.png" 2>/dev/null | cut -d' ' -f3- | tr '\n' '|')"; }
 zie() { foto "$1" > /dev/null; echo "$1: $("$RUNNER_TEMP/lees" "uit/$1.png" 2>/dev/null | cut -d' ' -f3- | tr '\n' '|')"; }
+open_app() { for _p in "0.066 0.42" "0.25 0.58" "0.066 0.42" "0.25 0.58"; do tik $_p; sleep 4; foto _nu > /dev/null; "$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | grep -q "Agenda" || return 0; done; echo "app niet geopend"; }
 dicht() { tik 0.066 0.885; sleep 3; xcrun simctl terminate "$ID" $B 2> /dev/null; xcrun simctl location "$ID" set 52.2138,5.9545; sleep 3; }   # eerst naar het beginscherm van CarPlay
-start() { dicht; xcrun simctl launch "$ID" $B -scherm "$1" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; tik 0.066 0.42; sleep "${2:-13}"; }
-tik 0.25 0.66; sleep 6
+start() { dicht; xcrun simctl launch "$ID" $B -scherm "$1" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; open_app; sleep "${2:-13}"; }
+tik 0.25 0.58; sleep 6
 start navi; zie navi; tik 0.6 0.3; sleep 1; zie balk; doe melden Melden; doe terug Terug
 tik 0.945 0.54; sleep 6; zie langs; doe tanken Tanken; sleep 4; zie tanken2
 start navirotonde; zie rotonde; start naviflits 3; zie flits; start navivol 3; zie vol
 start navikeuze; zie keuze; start naviklaar 5; zie klaar; start navimee 5; zie mee
 start vrij; zie leeg; doe bestemming Bestemming; doe terug2 Terug; doe laadpalen Laadpalen; sleep 5; zie laadpalen2
 xcrun simctl spawn "$ID" defaults write $B onboarding.done -bool YES
-dicht; tik 0.066 0.42; sleep 15; zie koud; doe koud-palen Laadpalen; sleep 6; zie koud-palen2; screencapture -x uit/mac.png
+dicht; open_app; sleep 15; zie koud; doe koud-palen Laadpalen; sleep 6; zie koud-palen2; screencapture -x uit/mac.png
 xcrun simctl spawn "$ID" log show --last 14m --style compact --predicate '(process == "Laadvrij" OR process == "CarPlayTemplateUIHost") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "unrecognized" OR eventMessage CONTAINS "Terminating app")' 2> /dev/null | grep -i -E "carplay|unrecognized|terminating" | grep -v "Connection in" | cut -c1-600 | tail -60 > uit/log.txt
 rm -f uit/_nu.png
 find ~/Library/Logs/DiagnosticReports \( -name "Laadvrij*" -o -name "CarPlayTemplate*" \) -exec sh -c 'head -c 14000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \;
