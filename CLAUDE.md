@@ -11,8 +11,9 @@
 - Geen geheimen in de repo of in een ZIP. Online zetten doet Léon zelf; geen GitHub Pages. Commits in het Nederlands.
 - Elke uitgave: Android `versionCode` (`android/version.properties`) en iOS-build (`ios/maak_project.py`) omhoog.
 - Navigatie: server `navi.php`, iOS `Kern/Navi.swift`+`Rit.swift`, Android `Navi.kt`+`Rit.kt` (zelfde regels, houd ze gelijk). Android Auto: `AutoDienst.kt`.
-  CarPlay-navigatie wacht op Apple, zie `ios/CARPLAY.md`. Voorbeeldritten: workflows *Schermen* en *Schermen Android*.
+  CarPlay: eigen navigatie met het navigatierecht (nooit samen met het laadrecht), zie `ios/CARPLAY.md`. Voorbeeldritten: workflows *Schermen* en *Schermen Android*.
 - Navigatie op de Watch: iPhone `Kern/Horloge.swift` stuurt, `Gedeeld/RitBericht.swift` heeft het bericht en de trilregels, `Watch/WatchRit.swift` + `RitSchermen.swift` tonen.
   Nooit coördinaten in het ritbericht. Geen Int voor tijden of nummers (oudere Watches: 32 bits).
-- Versies (Léon, 30-12-2026): alles is 1.0.0 build 7, op Apple én Android (versionCode 7). Afspraken voor deze uitgave: `docs/navigatie-build7.md`.
+- Versies (Léon, 30-12-2026): alles is 1.0.0 build 7, op Apple én Android (versionCode 7).
+  Uitzondering: Apple is sinds 31-12-2026 build 8, met CarPlay-navigatie; Android blijft 7. Afspraken voor deze uitgave: `docs/navigatie-build7.md`.
   Terugvaltakken voor Apple: `apple-1.0.0-navigatie` (build 6) en `apple-1.0.0` (build 5, zonder navigatie).
