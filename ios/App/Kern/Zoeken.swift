@@ -25,8 +25,11 @@ struct Vondst: Identifiable, Sendable { let plek: Plek; let adres: String; var i
     private static func uit(_ l: [MKMapItem]) -> [Vondst] {
         var gezien: Set<String> = []
         return l.compactMap { m in
-            let c = m.placemark.coordinate, naam = m.name ?? m.placemark.title ?? "Bestemming", straat = [m.placemark.thoroughfare, m.placemark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
-            let adres = [straat, m.placemark.locality ?? ""].filter { !$0.isEmpty && $0 != naam }.joined(separator: ", ")
+            let c = m.placemark.coordinate, plaats = m.placemark.locality ?? "", kort = m.name ?? m.placemark.title ?? "Bestemming"
+            // bij een adres hoort de plaats: er zijn veel Kerkstraten
+            let naam = m.pointOfInterestCategory == nil && !plaats.isEmpty && !kort.localizedCaseInsensitiveContains(plaats) ? "\(kort), \(plaats)" : kort
+            let straat = [m.placemark.thoroughfare, m.placemark.subThoroughfare].compactMap { $0 }.joined(separator: " ")
+            let adres = naam != kort || (straat.isEmpty && kort == plaats) ? "" : [straat, plaats].filter { !$0.isEmpty && $0 != kort }.joined(separator: ", ")
             return gezien.insert(naam + adres).inserted ? Vondst(plek: .adres(naam, c.latitude, c.longitude), adres: adres) : nil
         }
     }
