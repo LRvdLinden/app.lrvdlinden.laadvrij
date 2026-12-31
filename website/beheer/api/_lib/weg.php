@@ -121,7 +121,9 @@ function lvMelding(array $b): array {
     lvWegOpruimen(); if (!lvMeldenAan()) throw new HttpError(503, 'Melden staat even uit');
     $inst = lvWegToestel($b); $soort = is_string($b['soort'] ?? null) ? $b['soort'] : ''; [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]);
     if (!isset(LV_MELDING[$soort])) throw new HttpError(400, 'Ongeldige melding');
-    if (!lvInNl($la, $lo)) throw new HttpError(400, 'Melden kan alleen in Nederland');
+    // Routevrij (v: 3) meldt ook in België en Duitsland, maar daar nooit flitsers: ervoor waarschuwen is er verboden of ongewenst
+    if (!lvInNl($la, $lo) && !(lvV3($b) && lvMeldBuurland($la, $lo))) throw new HttpError(400, 'Melden kan alleen in Nederland');
+    if ($soort === 'flitser' && !lvInNl($la, $lo)) throw new HttpError(400, 'Een flitser melden kan alleen in Nederland');
     if ($soort === 'flitser' && !lvAan('flits')) throw new HttpError(503, 'Melden staat even uit');
     $ko = is_numeric($b['koers'] ?? null) ? ((int)$b['koers'] % 360 + 360) % 360 : null;
     return lvWegSlot(function () use ($inst, $soort, $la, $lo, $ko): array {
@@ -178,7 +180,7 @@ function lvVerrijk(array $l): array {
 function lvVerkeerVoor2(array $landen, array $wegen, bool $v3 = false): array {
     [$l, $in] = lvVerkeerVoor($landen, $wegen);
     if ($v3 && in_array('BE', $landen, true) && ($be = lvVerkeerBe()) !== null) { $l = array_merge($l, $be); $in[] = 'BE'; }
-    if (in_array('NL', $landen, true)) $l = lvVerrijk(array_merge($l, lvVerkeerExtra()));
+    if (in_array('NL', $landen, true)) $l = lvVerrijk(array_merge($l, lvVerkeerExtra())); elseif ($v3) $l = lvVerrijk($l);
     return [$l, $in];
 }
 /** Bruggen, slecht zicht en gladheid: soorten die oudere apps niet kennen. */
@@ -306,10 +308,10 @@ function lvNaviVerkeer2(array $b): array {
 /** Rijden zonder route: alles binnen de straal, het dichtstbijzijnde eerst. */
 function lvNaviRond(array $b): array {
     lvWegOpruimen(false); [$la, $lo] = lvNaviPunt([$b['lat'] ?? null, $b['lon'] ?? null]); $r = max(1000, min(15000, (int)(is_numeric($b['straal'] ?? null) ? $b['straal'] : 10000)));
-    $nl = lvInNl($la, $lo); $be = !$nl && lvV3($b) && $la > 50.6 && $la < 51.6 && $lo > 2.5 && $lo < 6 ? lvVerkeerBe() : null; if (!$nl && $be === null) return ['inNl' => false, 'verkeer' => [], 'flits' => []];
+    $nl = lvInNl($la, $lo); $be = !$nl && lvV3($b) && $la > 50.6 && $la < 51.6 && $lo > 2.5 && $lo < 6 ? lvVerkeerBe() : null; $buur = !$nl && lvV3($b) && lvMeldBuurland($la, $lo); if (!$nl && $be === null && !$buur) return ['inNl' => false, 'verkeer' => [], 'flits' => []];
     $y = $r / 111_195; $x = $y / cos(deg2rad($la)); $k = [$la - $y, $la + $y, $lo - $x, $lo + $x]; $vk = $fl = [];
     $bij = function (float $a, float $o) use ($k, $la, $lo, $r): ?float { if (!lvInKader($k, $a, $o)) return null; $m = lvAfstand($la, $lo, $a, $o); return $m <= $r ? $m : null; };
-    $hier = $nl ? lvVerkeerNl() : $be; foreach ($nl ? lvVerrijk(array_merge($hier, lvVerkeerExtra())) : $be as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
+    $hier = $nl ? lvVerkeerNl() : $be ?? []; foreach (lvVerrijk($nl ? array_merge($hier, lvVerkeerExtra()) : $hier) as $x) { $m = $bij($x['lat'], $x['lon']) ?? (isset($x['eind']) ? $bij(...$x['eind']) : null); if ($m !== null) $vk[] = [$m, $x]; }
     if ($nl && ($b['flits'] ?? false) === true && lvAan('flits')) {
         foreach (lvVast('flits')['l'] ?? [] as $f) {
             $lijn = $f[6] ?? null; $q = array_filter(array_map(fn($p) => $bij($p[0], $p[1]), $lijn ?? [[$f[2], $f[3]]]), fn($m) => $m !== null); if (!$q) continue; $lang = 0;
@@ -319,7 +321,7 @@ function lvNaviRond(array $b): array {
         foreach (lvMeldingen() as $m) if ($m['soort'] === 'flitser' && ($q = $bij($m['lat'], $m['lon'])) !== null) $fl[] = [$q, ['id' => $m['mid']] + $m];
     }
     $dicht = function (array $l): array { usort($l, fn($p, $q) => $p[0] <=> $q[0]); return array_slice(array_column($l, 1), 0, 150); };
-    return ['inNl' => $nl, 'verkeerIn' => $nl ? ($hier ? ['NL'] : []) : ['BE'], 'verkeer' => lvVerkeerIn($dicht($vk), lvTaal($b)), 'flits' => $dicht($fl)];
+    return ['inNl' => $nl, 'verkeerIn' => $nl ? ($hier ? ['NL'] : []) : ($be === null ? [] : ['BE']), 'verkeer' => lvVerkeerIn($dicht($vk), lvTaal($b)), 'flits' => $dicht($fl)];
 }
 
 // ------------------------------------------------------------------ parkeren

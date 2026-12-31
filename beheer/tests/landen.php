@@ -39,6 +39,15 @@ ok(lvStapIn($af(['type' => 'on ramp', 'modifier' => 'right']), 'en')['kop'] === 
 foreach (['turn', 'fork', 'merge', 'arrive', 'depart', 'on ramp', 'off ramp', 'roundabout', 'continue'] as $t) foreach (['left', 'sharp right', 'slight left', 'straight', 'uturn'] as $m) foreach (['de', 'fr', 'en'] as $taal) { $x = lvStapIn($af(['type' => $t, 'modifier' => $m]), $taal); ok($x['kop'] !== '' && !str_contains($x['kop'] . $x['zin'], '%') && !preg_match('/\b(Neem|Sla|Houd|Rijd|Ga|Je bent|Keer)\b/', $x['kop'] . ' ' . $x['zin']), "$t $m in $taal: {$x['zin']}"); }
 foreach (LV_MELDING as [, $w]) foreach (['de', 'fr', 'en'] as $t) ok(isset(LV_WOORD[$w]), "$w vertaald");
 ok(lvTaal(['v' => 2, 'taal' => 'de']) === 'nl' && lvTaal(['v' => 3, 'taal' => 'xx']) === 'nl' && lvWoord('Maximaal 70', 'de') === 'Höchstens 70', 'taalkeuze');
+// --- melden in België en Duitsland, alleen voor Routevrij en nooit een flitser
+$fout = function (callable $f): int { try { $f(); return 200; } catch (HttpError $e) { return $e->status; } }; $mt = fn(int $n) => sprintf('%08d-aaaa-4bbb-8ccc-1234567890ab', $n);
+$keulen = ['lat' => 50.9413, 'lon' => 6.9583]; $antw = ['lat' => 51.2194, 'lon' => 4.4025];
+ok($fout(fn() => lvMelding(['soort' => 'file', 'install' => $mt(1)] + $keulen)) === 400, 'zonder v3 alleen in Nederland');
+ok($fout(fn() => lvMelding(['v' => 3, 'soort' => 'flitser', 'install' => $mt(2)] + $keulen)) === 400 && $fout(fn() => lvMelding(['v' => 3, 'soort' => 'flitser', 'install' => $mt(3)] + $antw)) === 400, 'geen flitsers buiten Nederland');
+ok($fout(fn() => lvMelding(['v' => 3, 'soort' => 'pech', 'install' => $mt(4)] + $keulen)) === 200, 'pech in Duitsland');
+ok($fout(fn() => lvMelding(['v' => 3, 'soort' => 'pech', 'install' => $mt(5), 'lat' => 40.4, 'lon' => -3.7])) === 400, 'niet in Spanje');
+$r = lvNaviRond(['v' => 3, 'taal' => 'de'] + $keulen); ok($r['inNl'] === false && $r['verkeerIn'] === [] && $r['flits'] === [] && count(array_filter($r['verkeer'], fn($x) => $x['soort'] === 'pech' && !empty($x['gebruiker']))) === 1, 'Meerijden in Duitsland: meldingen van anderen');
+ok(lvNaviRond($keulen)['verkeer'] === [], 'Laadvrij blijft gelijk');
 // --- adressen buiten Nederland
 $gevraagd = ''; $photon = ['features' => [['geometry' => ['coordinates' => [6.958, 50.9413]], 'properties' => ['osm_key' => 'place', 'street' => 'Domkloster', 'housenumber' => '4', 'postcode' => '50667', 'city' => 'Köln', 'country' => 'Deutschland', 'countrycode' => 'DE']],
     ['geometry' => ['coordinates' => [4.35, 50.85]], 'properties' => ['osm_key' => 'place', 'name' => 'Brussel', 'city' => 'Brussel', 'country' => 'België', 'countrycode' => 'BE']], ['geometry' => ['coordinates' => [4.4, 51.2]], 'properties' => ['osm_key' => 'highway', 'name' => 'Meir', 'postcode' => '2000', 'city' => 'Antwerpen', 'country' => 'België', 'countrycode' => 'BE']], ['geometry' => [], 'properties' => []]]];

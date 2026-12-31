@@ -138,6 +138,9 @@ function lvRouteIn(array $r, string $taal): array {
     $r['stappen'] = array_map(fn($x) => lvStapIn($x, $taal), $r['stappen']); $r['verkeer'] = lvVerkeerIn($r['verkeer'] ?? [], $taal); return $r;   // 'kenmerk' blijft een vaste code
 }
 
+/** Ruim om België en Duitsland heen. Een melding net over een andere grens kan geen kwaad: alleen wie er rijdt, krijgt hem. */
+function lvMeldBuurland(float $la, float $lo): bool { return $la > 47.2 && $la < 55.1 && $lo > 2.5 && $lo < 15.1; }
+
 // ------------------------------------------------------------------ adressen buiten Nederland
 
 const LV_PHOTON = 'https://photon.komoot.io/api/';
