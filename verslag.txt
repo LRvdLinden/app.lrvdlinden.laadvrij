@@ -1,0 +1,86 @@
+Executable=/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app/Laadvrij
+[Dict]
+/Users/runner/work/_temp/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app/Laadvrij (architecture x86_64):
+Contents of (__TEXT,__entitlements) section
+0000000100003db4	3c 3f 78 6d 6c 20 76 65 72 73 69 6f 6e 3d 22 31 
+com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro com.apple.CoreSimulator.SimRuntime.iOS-26-5
+Simulator.app
+Input, Keyboard, missing value, Audio Input, Audio Output, Increase Volume, Decrease Volume, missing value, External Displays, missing value
+menu: External Displays
+Disabled, missing value, 640×480, 720×480, 1024×768, 1280×720 (720p), 1920×1080 (1080p), 3840×2160 (4K), missing value, CarPlay…
+keuze: CarPlay…
+app.lrvdlinden.laadvrij: 14791
+menu item CarPlay… of menu External Displays of menu item External Displays of menu I/O of menu bar item I/O of menu bar 1 of application process Simulator
+button Run of window TV Out Extended Setup of application process Simulator
+cp – CarPlay, cp – iOS 26.5, 391, 60, 362, 31, 454, 318, 299, 681
+Wrote screenshot to: /Users/runner/work/app.lrvdlinden.laadvrij/app.lrvdlinden.laadvrij/uit/start.png
+venster: cp – CarPlay
+391, 60, 454, 318
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+start: 0.067 0.088 07:57|0.251 0.394 Berichten|0.250 0.775 Laadvrij|0.468 0.206 llo.|0.454 0.398 Huidige|0.664 0.146 Do|0.664 0.240 31|0.664 0.400 Agenda|0.868 0.400 Instellingen|
+navi: 07:58|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+langs-melden: 'Melden' niet gevonden
+0.066 0.087 07:58
+0.251 0.394 Berichten
+0.250 0.775 Laadvrij
+0.464 0.206 llo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.664 0.240 31
+0.664 0.400 Agenda
+0.868 0.400 Instellingen
+terug1: 'Terug' niet gevonden
+0.066 0.087 07:59
+0.251 0.394 Berichten
+0.250 0.775 Laadvrij
+0.464 0.206 llo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.664 0.240 31
+0.664 0.400 Agenda
+0.868 0.400 Instellingen
+Wrote screenshot to: /Users/runner/work/app.lrvdlinden.laadvrij/app.lrvdlinden.laadvrij/uit/navi-later.png
+app.lrvdlinden.laadvrij: 21716
+navirotonde: 07:59|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 22851
+navirijstrook: 08:00|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 24087
+naviflits: 08:00|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 24944
+navivol: 08:01|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 25696
+navikeuze: 08:01|
+app.lrvdlinden.laadvrij: 27233
+naviklaar: 08:02|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+app.lrvdlinden.laadvrij: 28398
+leeg: 08:02|Berichten|Laadvrij|llo.|Huidige|Do|31|Agenda|Instellingen|
+bestemming: 'Bestemming' niet gevonden
+0.066 0.088 08:02
+0.251 0.394 Berichten
+0.251 0.773 Laadvrij
+0.464 0.206 llo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.664 0.240 31
+0.664 0.400 Agenda
+0.868 0.400 Instellingen
+terug2: 'Terug' niet gevonden
+0.066 0.088 08:02
+0.251 0.394 Berichten
+0.251 0.773 Laadvrij
+0.464 0.206 llo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.664 0.240 31
+0.664 0.400 Agenda
+0.868 0.400 Instellingen
+laadpalen: 'Laadpalen' niet gevonden
+0.066 0.088 08:02
+0.251 0.394 Berichten
+0.251 0.773 Laadvrij
+0.464 0.206 llo.
+0.454 0.398 Huidige
+0.664 0.146 Do
+0.664 0.240 31
+0.664 0.400 Agenda
+0.868 0.400 Instellingen
