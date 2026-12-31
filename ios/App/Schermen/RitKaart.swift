@@ -10,6 +10,8 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     /// Ruimte die panelen innemen, zodat de auto en de hele route zichtbaar blijven.
     var rand = UIEdgeInsets(top: 230, left: 40, bottom: 200, right: 40) { didSet { if rand != oldValue { overzichtGezet = false; werkBij() } } }
     var losGemaakt: ((Bool) -> Void)?
+    /// Het lage, brede scherm van de auto: jij hoger in beeld, en zonder route de kaart rond je plek.
+    var opAutoscherm = false { didSet { werkBij() } }
     private(set) var los = false { didSet { if los != oldValue { losGemaakt?(los) } } }
     private let rit = Rit.shared, auto = Punt(), autoBeeld = AutoBeeld()
     private var versie = -1, verkeerVersie = -1, bochtStap = -1, keuze = -1, overzichtGezet = false, actief = true
@@ -44,6 +46,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         if icoon != i.icoon { icoon = i.icoon; autoBeeld.icoon = i.icoon }
         if r.fase == .uit, Meerijden.shared.aan { rijMee(st); return }
         meeVersie = -1
+        if opAutoscherm, r.fase == .uit { rust(); return }
         if versie != r.versie || verkeerVersie != r.verkeerVersie || keuze != r.keuze || halten != h || stijl != st { halten = h; stijl = st; versie = r.versie; verkeerVersie = r.verkeerVersie; keuze = r.keuze; bochtStap = -1; overzichtGezet = false; teken() }
         if lichten != r.lichten { lichten = r.lichten; tekenLichten() }
         if r.fase == .rijden, bochtStap != r.stap { bochtStap = r.stap; tekenBocht() }
@@ -57,7 +60,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     }
     /// Kaart achter je aan, met je rijrichting of het noorden boven, schuin of plat.
     private func volg(_ p: CLLocationCoordinate2D, koers k: Double, ver: Double) {
-        let i = NaviInstellingen.shared, hoek = k * .pi / 180, voor = i.noordBoven ? 0 : ver * (i.schuin ? 0.24 : 0.16) / 111_195, afstand = i.schuin ? ver : ver * 1.5
+        let i = NaviInstellingen.shared, hoek = k * .pi / 180, voor = i.noordBoven ? 0 : ver * (i.schuin ? (opAutoscherm ? 0.13 : 0.24) : opAutoscherm ? 0.1 : 0.16) / 111_195, afstand = i.schuin ? ver : ver * 1.5
         let mid = CLLocationCoordinate2D(latitude: p.latitude + voor * cos(hoek), longitude: p.longitude + voor * sin(hoek) / cos(p.latitude * .pi / 180))
         UIView.animate(withDuration: 1, delay: 0, options: [.curveLinear, .beginFromCurrentState, .allowUserInteraction]) { [self] in
             auto.coordinate = p
@@ -67,6 +70,17 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
                 kaart.camera = MKMapCamera(lookingAtCenter: mid, fromDistance: afstand, pitch: i.schuin ? 62 : 0, heading: i.noordBoven ? 0 : k)
             }
         }
+    }
+    /// Autoscherm zonder route: de buurt waar je bent, of heel Nederland als we dat nog niet weten.
+    private func rust() {
+        if versie != -2 { versie = -2; stijl = ""; kaart.removeOverlays(kaart.overlays); kaart.removeAnnotations(kaart.annotations.filter { ($0 as? Punt)?.soort != "auto" }) }
+        overzichtGezet = false
+        guard let p = Staat.shared.locatie.plek?.coordinate ?? rit.plek else {
+            kaart.camera = MKMapCamera(lookingAtCenter: .init(latitude: 52.15, longitude: 5.4), fromDistance: 420_000, pitch: 0, heading: 0); return
+        }
+        if auto.title == nil { auto.title = "Jij"; kaart.addAnnotation(auto) }
+        auto.coordinate = p; autoBeeld.transform = .identity
+        kaart.camera = MKMapCamera(lookingAtCenter: p, fromDistance: 2200, pitch: 0, heading: 0)
     }
     /// Meerijden: geen route, wel alles wat er om je heen speelt.
     private func rijMee(_ st: String) {
