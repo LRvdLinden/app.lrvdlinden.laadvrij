@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private let regelaar: CPInterfaceController, venster: CPWindow, sjabloon = CPMapTemplate(), kaart = RitKaartView(), rit = Rit.shared
-    private var sessie: CPNavigationSession?, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = [], afslagen: CarPlayAfslag?, eerder: [CarPlayAfslag] = [], schatting = "", metStroken = false
+    private var sessie: CPNavigationSession?, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = [], afslagen: CarPlayAfslag?, eerder: [CarPlayAfslag] = [], schatting = "", metStroken = false, metDaarna = false
     private var fase = Rit.Fase.uit, knopstand = "", actief = true, pauze = false
     private let mee = Meerijden.shared, melder = Melder.shared
     /// De melding die nu in beeld staat, met een sleutel om hem te herkennen, en wat al gezien of weggetikt is.
@@ -29,27 +29,39 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private func knoppen() {
         func knop(_ t: String, _ f: @escaping @MainActor (CarPlayNavi) -> Void) -> CPBarButton { CPBarButton(title: t) { [weak self] _ in if let self { f(self) } } }
         func beeldknop(_ n: String, _ f: @escaping @MainActor (CarPlayNavi) -> Void) -> CPMapButton { let b = CPMapButton { [weak self] _ in if let self { f(self) } }; b.image = UIImage(systemName: n); return b }
-        let melden = knop("Melden") { $0.toonMelden() }
+        let melden = knop("Melden") { $0.toonMelden() }, meldknop = beeldknop("exclamationmark.bubble.fill") { $0.toonMelden() }
+        sjabloon.automaticallyHidesNavigationBar = rit.fase == .rijden      // zonder rit moeten Bestemming en Laadpalen blijven staan
         if rit.fase == .rijden {
             sjabloon.leadingNavigationBarButtons = [knop("Stop") { $0.rit.stop() }, rit.gepauzeerd ? knop("Hervat") { $0.rit.hervat() } : knop("Pauze") { $0.rit.pauzeer() }]
             sjabloon.trailingNavigationBarButtons = [melden]
             sjabloon.mapButtons = [beeldknop("magnifyingglass") { $0.toonLangs() }, beeldknop(rit.stil ? "speaker.slash.fill" : "speaker.wave.2.fill") { $0.rit.stil.toggle(); $0.knoppen() },
-                                   beeldknop("map") { $0.rit.overzicht.toggle(); if !$0.rit.overzicht { $0.kaart.terug() } }]
+                                   beeldknop("map") { $0.rit.overzicht.toggle(); if !$0.rit.overzicht { $0.kaart.terug() } }, meldknop]
         } else if rit.bezig {
             sjabloon.leadingNavigationBarButtons = [knop("Stop") { $0.rit.stop() }]; sjabloon.trailingNavigationBarButtons = []; sjabloon.mapButtons = []
         } else {
             sjabloon.leadingNavigationBarButtons = [knop("Bestemming") { $0.toonBestemmingen() }, knop("Laadpalen") { $0.toonPalen() }]
             sjabloon.trailingNavigationBarButtons = mee.aan ? [knop("Stop") { $0.mee.stop() }, melden] : [knop("Meerijden") { $0.mee.start() }]
-            sjabloon.mapButtons = []
+            sjabloon.mapButtons = mee.aan ? [meldknop] : []
         }
     }
 
     // MARK: Lijsten
 
     private func rij(_ naam: String, _ onder: String?, _ icoon: String, _ kies: @escaping @MainActor () async -> Void) -> CPListItem {
-        let i = CPListItem(text: naam, detailText: onder, image: UIImage(systemName: icoon))
+        let i = CPListItem(text: naam, detailText: onder, image: Self.tegel(icoon))
         i.handler = { _, klaar in Task { @MainActor in await kies(); klaar() } }       // zolang het loopt toont CarPlay een draaiend wieltje
         return i
+    }
+    /// Wit icoon op een paars vlak: leesbaar in licht, donker en als de rij gekozen is.
+    private static func tegel(_ naam: String) -> UIImage? {
+        let m = CPListItem.maximumImageSize.width, vlak = CGRect(x: 0, y: 0, width: m, height: m)
+        guard let i = UIImage(systemName: naam, withConfiguration: UIImage.SymbolConfiguration(pointSize: m * 0.46, weight: .semibold))?.withTintColor(.white, renderingMode: .alwaysOriginal) else { return nil }
+        let f = UIGraphicsImageRendererFormat(); f.scale = 3
+        return UIGraphicsImageRenderer(size: vlak.size, format: f).image { _ in
+            UIColor(Color(vast: 0x5B2CC9)).setFill(); UIBezierPath(roundedRect: vlak, cornerRadius: m * 0.26).fill()
+            let s = min(1, m * 0.66 / max(i.size.width, i.size.height)), w = i.size.width * s, h = i.size.height * s
+            i.draw(in: CGRect(x: (m - w) / 2, y: (m - h) / 2, width: w, height: h))
+        }
     }
     private func deel(_ l: [CPListItem], _ kop: String?) -> CPListSection? { l.isEmpty ? nil : CPListSection(items: l, header: kop, sectionIndexTitle: nil) }
     private func open(_ titel: String, _ delen: [CPListSection?], leeg: String) {
@@ -119,14 +131,15 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         }
         guard let alle = afslagen?.alle, alle.indices.contains(rit.stap) else { return }
         let banen = s.stroken != nil && rit.totStap < 2500       // net als op de iPhone: rijstroken pas als je er iets aan hebt
-        if stap != rit.stap || metStroken != banen {
-            stap = rit.stap; metStroken = banen
+        let snelDaarna = !banen && rit.totStap < 1000 && s.m < 500 && rit.daarna != nil      // twee handelingen kort na elkaar
+        if stap != rit.stap || metStroken != banen || metDaarna != snelDaarna {
+            stap = rit.stap; metStroken = banen; metDaarna = snelDaarna
             let m = alle[rit.stap]; m.symbolImage = beeld(StapPijl(stap: s, maat: 44)); manoeuvres = [m]; stroken = nil
             if banen, let l = s.stroken {
                 let x = CPManeuver(), b = beeld(StrokenBalk(stroken: l, hoogte: 18).frame(width: 120, height: 18)); x.instructionVariants = []; x.symbolSet = CPImageSet(lightContentImage: b, darkContentImage: b)
                 stroken = x; manoeuvres.append(x)
             }
-            for i in rit.stap + 1 ..< max(rit.stap + 1, min(rit.stap + 4, alle.count)) { alle[i].symbolImage = beeld(StapPijl(stap: route.stappen[i], maat: 18)); manoeuvres.append(alle[i]) }
+            if snelDaarna, let d = rit.daarna { let x = CPManeuver(); x.instructionVariants = ["Daarna: \(d.kop)", d.kop]; x.symbolImage = beeld(StapPijl(stap: d, maat: 18)); manoeuvres.append(x) }
             sessie.upcomingManeuvers = manoeuvres
         }
         if #available(iOS 17.4, *) { afslagen?.stand(sessie, stap: rit.stap, meters: rit.totStap, kmu: rit.snelheid) }
@@ -163,7 +176,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private func melding(_ t: String, parkeren: Bool = false) {
         guard regelaar.presentedTemplate == nil else { return }
         func klaar(_ titel: String, _ f: @escaping @MainActor () -> Void) -> CPAlertAction { CPAlertAction(title: titel, style: .default) { [weak self] _ in f(); self?.regelaar.dismissTemplate(animated: true) { _, _ in }; self?.rit.stop() } }
-        let knoppen = (parkeren ? [klaar("Onthoud waar ik sta") { Rit.shared.parkeer() }] : []) + [klaar("Oké") {}]
+        let knoppen = (parkeren ? [klaar("Onthoud plek") { Rit.shared.parkeer() }] : []) + [klaar("Oké") {}]
         regelaar.presentTemplate(CPAlertTemplate(titleVariants: [t], actions: knoppen), animated: true) { _, _ in }
     }
 

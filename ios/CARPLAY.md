@@ -1,7 +1,7 @@
 # CarPlay
 
 Apple heeft team EU3UY476T6 op 31-12-2026 het recht **CarPlay navigation app** (`com.apple.developer.carplay-maps`) gegeven. Het staat aan sinds
-1.0.0 build 8: `CARPLAY = "navigatie"` in `maak_project.py`. Het komt in plaats van het laadrecht (`carplay-charging`, toegekend op 30-12-2026):
+1.0.0 build 9 (build 8 had het al, met verstopte knoppen): `CARPLAY = "navigatie"` in `maak_project.py`. Het komt in plaats van het laadrecht (`carplay-charging`, toegekend op 30-12-2026):
 Apple staat geen twee soorten in één app toe. Terugval met het laadrecht: branch `apple-1.0.0-laadrecht` (build 7).
 
 - `App/Kern/CarPlayNavi.swift`: kaart, routes, lijsten en waarschuwingen. `App/Kern/CarPlayAfslag.swift`: de metadata voor de auto.

@@ -43,11 +43,11 @@ open_app() { for _p in "0.066 0.42" "0.25 0.58" "0.066 0.42" "0.25 0.58"; do tik
 dicht() { tik 0.066 0.885; sleep 3; xcrun simctl terminate "$ID" $B 2> /dev/null; xcrun simctl location "$ID" set 52.2138,5.9545; sleep 3; }   # eerst naar het beginscherm van CarPlay
 start() { dicht; xcrun simctl launch "$ID" $B -scherm "$1" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; open_app; sleep "${2:-13}"; }
 tik 0.25 0.58; sleep 6
-start navi; zie navi; tik 0.6 0.3; sleep 1; zie balk; doe melden Melden; doe terug Terug
-tik 0.945 0.54; sleep 6; zie langs; doe tanken Tanken; sleep 4; zie tanken2
+start navi; zie navi; tik 0.945 0.9; sleep 5; zie melden; tik 0.17 0.09; sleep 4
+tik 0.945 0.35; sleep 6; zie langs; doe tanken Eten; sleep 4; zie tanken2
 start navirotonde; zie rotonde; start naviflits 3; zie flits; start navivol 3; zie vol
 start navikeuze; zie keuze; start naviklaar 5; zie klaar; start navimee 5; zie mee
-start vrij; zie leeg; doe bestemming Bestemming; doe terug2 Terug; doe laadpalen Laadpalen; sleep 5; zie laadpalen2
+start vrij; zie leeg; doe bestemming Bestemming; tik 0.17 0.09; sleep 4; doe laadpalen Laadpalen; sleep 5; zie laadpalen2
 xcrun simctl spawn "$ID" defaults write $B onboarding.done -bool YES
 dicht; open_app; sleep 15; zie koud; doe koud-palen Laadpalen; sleep 6; zie koud-palen2; screencapture -x uit/mac.png
 xcrun simctl spawn "$ID" log show --last 14m --style compact --predicate '(process == "Laadvrij" OR process == "CarPlayTemplateUIHost") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "unrecognized" OR eventMessage CONTAINS "Terminating app")' 2> /dev/null | grep -i -E "carplay|unrecognized|terminating" | grep -v "Connection in" | cut -c1-600 | tail -60 > uit/log.txt
