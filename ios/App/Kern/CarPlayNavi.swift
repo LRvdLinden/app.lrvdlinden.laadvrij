@@ -8,7 +8,7 @@ import SwiftUI
 @MainActor
 final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private let regelaar: CPInterfaceController, venster: CPWindow, sjabloon = CPMapTemplate(), kaart = RitKaartView(), rit = Rit.shared
-    private var sessie: CPNavigationSession?, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = [], alle: [CPManeuver] = [], schatting = ""
+    private var sessie: CPNavigationSession?, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = [], afslagen: CarPlayAfslag?, eerder: [CarPlayAfslag] = [], schatting = ""
     private var fase = Rit.Fase.uit, knopstand = "", actief = true, pauze = false
     private let mee = Meerijden.shared, melder = Melder.shared
     /// De melding die nu in beeld staat, met een sleutel om hem te herkennen, en wat al gezien of weggetikt is.
@@ -113,10 +113,11 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         if sessie == nil { begin() }
         guard let sessie, let s = rit.huidig else { return }
         if versie != rit.versie {       // nieuwe rit of nieuwe route: alle afslagen in één keer doorgeven
-            versie = rit.versie; stap = -1; alle = CarPlayAfslag.alle(route)
-            if #available(iOS 17.4, *) { CarPlayAfslag.geef(alle, route, aan: sessie) }
+            versie = rit.versie; stap = -1
+            let a = CarPlayAfslag(route); if let afslagen { eerder.append(afslagen) }; afslagen = a      // de vorige blijven bestaan zolang de sessie ze kent
+            if #available(iOS 17.4, *) { a.geef(aan: sessie) }
         }
-        guard alle.indices.contains(rit.stap) else { return }
+        guard let alle = afslagen?.alle, alle.indices.contains(rit.stap) else { return }
         if stap != rit.stap {
             stap = rit.stap
             let m = alle[rit.stap]; m.symbolImage = beeld(StapPijl(stap: s, maat: 44)); manoeuvres = [m]; stroken = nil
@@ -124,7 +125,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
             for i in rit.stap + 1 ..< max(rit.stap + 1, min(rit.stap + 4, alle.count)) { alle[i].symbolImage = beeld(StapPijl(stap: route.stappen[i], maat: 18)); manoeuvres.append(alle[i]) }
             sessie.upcomingManeuvers = manoeuvres
         }
-        if #available(iOS 17.4, *) { CarPlayAfslag.stand(sessie, alle[rit.stap], route, stap: rit.stap, meters: rit.totStap, kmu: rit.snelheid) }
+        if #available(iOS 17.4, *) { afslagen?.stand(sessie, stap: rit.stap, meters: rit.totStap, kmu: rit.snelheid) }
         // alleen doorgeven wat zichtbaar verandert
         let naarAfslag = maat(rit.totStap), rest = maat(rit.restMeters), nieuw = "\(rit.versie).\(stap) \(naarAfslag) \(rest) \(rit.restSeconden / 60) \(rit.vertraagd)"
         guard nieuw != schatting, let m = manoeuvres.first else { return }; schatting = nieuw
@@ -154,7 +155,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         case .zoeken: break
         }
     }
-    private func begin() { guard sessie == nil, let t = reis() else { return }; stap = -1; versie = -1; schatting = ""; sessie = sjabloon.startNavigationSession(for: t) }
+    private func begin() { guard sessie == nil, let t = reis() else { return }; stap = -1; versie = -1; schatting = ""; eerder = []; sessie = sjabloon.startNavigationSession(for: t) }
     private func melding(_ t: String, parkeren: Bool = false) {
         guard regelaar.presentedTemplate == nil else { return }
         func klaar(_ titel: String, _ f: @escaping @MainActor () -> Void) -> CPAlertAction { CPAlertAction(title: titel, style: .default) { [weak self] _ in f(); self?.regelaar.dismissTemplate(animated: true) { _, _ in }; self?.rit.stop() } }

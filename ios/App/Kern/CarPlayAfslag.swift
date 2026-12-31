@@ -2,39 +2,48 @@ import CarPlay
 
 /// Wat de auto zelf over de route te weten krijgt: soort afslag, kruispunt, rijstroken, wegnaam en hoe dichtbij het is.
 /// Apple stelt dit verplicht voor navigatie-apps; de auto tekent er zijn eigen pijl mee achter het stuur. iOS 17.4 en nieuwer.
+/// `linkedLaneGuidance` houdt het object zelf niet vast. Wie dat niet elders bewaart, laat CarPlay crashen: daarom staan de banen hier.
 @MainActor
-enum CarPlayAfslag {
-    static func alle(_ r: NaviRoute) -> [CPManeuver] {
-        r.stappen.enumerated().map { i, s in
+final class CarPlayAfslag {
+    let alle: [CPManeuver]
+    private let route: NaviRoute, banen: [Int: NSObject]
+
+    init(_ r: NaviRoute) {
+        var b: [Int: NSObject] = [:]
+        route = r
+        alle = r.stappen.enumerated().map { i, s in
             let m = CPManeuver(); m.instructionVariants = s.sub.isEmpty ? [s.kop] : ["\(s.kop), \(s.sub)", s.kop]
             if i > 0 { let v = r.stappen[i - 1]; m.initialTravelEstimates = CPTravelEstimates(distanceRemaining: .init(value: Double(v.m), unit: .meters), timeRemaining: Double(v.s)) }
             if #available(iOS 17.4, *) {
-                m.maneuverType = soort(s); m.trafficSide = .right; m.junctionType = s.soort == "rotonde" ? .roundabout : .intersection
-                if !["vertrek", "aankomst", "stop", "laadstop"].contains(s.soort) { m.junctionExitAngle = hoek(s.pijl) }
-                if let w = weg(s) { m.roadFollowingManeuverVariants = [w] }
+                m.maneuverType = Self.soort(s); m.trafficSide = .right; m.junctionType = s.soort == "rotonde" ? .roundabout : .intersection
+                if !["vertrek", "aankomst", "stop", "laadstop"].contains(s.soort) { m.junctionExitAngle = Self.hoek(s.pijl) }
+                if let w = Self.weg(s) { m.roadFollowingManeuverVariants = [w] }
                 if let a = s.afrit, !a.isEmpty { m.highwayExitLabel = a }
-                if #available(iOS 18, *), let l = s.stroken { m.linkedLaneGuidance = banen(l) }
+                if #available(iOS 18, *), let l = s.stroken { let g = Self.banen(l); b[i] = g; m.linkedLaneGuidance = g }
             }
             return m
         }
+        banen = b
     }
     @available(iOS 17.4, *)
-    static func geef(_ l: [CPManeuver], _ r: NaviRoute, aan sessie: CPNavigationSession) {
-        let banen = zip(l, r.stappen).compactMap { m, s in heeftBanen(s) ? m.linkedLaneGuidance : nil }
-        if !banen.isEmpty { sessie.add(banen) }
-        if !l.isEmpty { sessie.add(l) }
+    private func baan(_ i: Int) -> CPLaneGuidance? { banen[i] as? CPLaneGuidance }
+    @available(iOS 17.4, *)
+    func geef(aan sessie: CPNavigationSession) {
+        let b = banen.keys.sorted().compactMap { baan($0) }
+        if !b.isEmpty { sessie.add(b) }
+        if !alle.isEmpty { sessie.add(alle) }
     }
     @available(iOS 17.4, *)
-    static func stand(_ sessie: CPNavigationSession, _ m: CPManeuver, _ r: NaviRoute, stap: Int, meters: Double, kmu: Double) {
+    func stand(_ sessie: CPNavigationSession, stap: Int, meters: Double, kmu: Double) {
+        guard route.stappen.indices.contains(stap) else { return }
         let ms = kmu / 3.6, nu: CPManeuverState = meters < max(40, ms * 5) ? .execute : meters < max(250, ms * 25) ? .prepare : meters < max(800, ms * 70) ? .initial : .continue
         if sessie.maneuverState != nu { sessie.maneuverState = nu }
-        let hier = stap > 0 ? weg(r.stappen[stap - 1]).map { [$0] } ?? [] : []
+        let hier = stap > 0 ? Self.weg(route.stappen[stap - 1]).map { [$0] } ?? [] : []
         if sessie.currentRoadNameVariants != hier { sessie.currentRoadNameVariants = hier }
-        let baan = heeftBanen(r.stappen[stap]) && meters < 2500 ? m.linkedLaneGuidance : nil
-        if sessie.currentLaneGuidance !== baan { sessie.currentLaneGuidance = baan }
+        let b = meters < 2500 ? baan(stap) : nil
+        if sessie.currentLaneGuidance !== b { sessie.currentLaneGuidance = b }
     }
 
-    private static func heeftBanen(_ s: NaviStap) -> Bool { if #available(iOS 18, *) { s.stroken != nil } else { false } }
     /// De weg waar je na deze stap op rijdt; een richting (plaatsnaam) is geen wegnaam.
     private static func weg(_ s: NaviStap) -> String? {
         if !s.weg.isEmpty { return s.weg }
