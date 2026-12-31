@@ -89,6 +89,9 @@ struct Hoofd: View {
         .task {
             try? await Task.sleep(for: .milliseconds(900))
             withAnimation(.easeOut(duration: 0.3)) { splash = false }
+            #if DEBUG
+            if let g = UserDefaults.standard.string(forKey: "geo").flatMap(URL.init(string:)) { staat.open(url: g) }
+            #endif
             if !demo, klaar, !Rit.shared.bezig, !Meerijden.shared.aan { onderbroken = Rit.bewaard }
         }
         .task(id: fase) {
