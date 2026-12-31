@@ -1,0 +1,32 @@
+# Start de app in de simulator met een CarPlay-scherm erbij en maakt beelden van dat scherm (artefact en branch "schermen-carplay").
+# Ondertekent alleen ad hoc, zodat het navigatierecht in de simulator meegaat. Publiceert niets.
+name: Schermen CarPlay
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: Soort Mac
+        default: macos-latest
+permissions:
+  contents: write
+jobs:
+  carplay:
+    runs-on: ${{ inputs.mac || 'macos-latest' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bouwen
+        working-directory: ios
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | grep -vi beta | sort -V | tail -1)"; xcodebuild -version
+          xcodebuild -project Laadvrij.xcodeproj -scheme Laadvrij -destination "generic/platform=iOS Simulator" -configuration Debug -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build > "$RUNNER_TEMP/b.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/b.log" | sort -u | head -30; exit 1; }
+      - name: CarPlay-scherm vastleggen
+        run: |
+          bash ios/tools/carplay_scherm.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app"
+      - name: Beelden bewaren
+        if: always()
+        run: |
+          cd uit; git init -q -b s; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "CarPlay-beelden uit de simulator"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:refs/heads/schermen-carplay

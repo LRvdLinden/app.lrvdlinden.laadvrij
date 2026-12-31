@@ -1,3 +1,4 @@
+import AudioToolbox
 import AVFoundation
 import CoreLocation
 import MapKit
@@ -663,7 +664,10 @@ final class Stem: NSObject {
         #endif
         guard !i.stil, waarschuwing || !i.alleenWaarschuwen else { return }
         let a = AVAudioSession.sharedInstance()
-        try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]); try? a.setActive(true)
+        try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+        if a.promptStyle == .none { return }                  // tijdens bellen of Siri in de auto vraagt iOS om stil te zijn
+        if a.promptStyle == .short { AudioServicesPlaySystemSound(1057); return }
+        try? a.setActive(true)
         let u = AVSpeechUtterance(string: t); u.voice = taal; u.volume = i.volume.sterkte; u.prefersAssistiveTechnologySettings = false
         // twee zinnen op hetzelfde moment komen na elkaar, anders valt een flitspaal of afslag weg
         if s.isSpeaking, Date.now.timeIntervalSince(sinds) > 1 { s.stopSpeaking(at: .word) }
