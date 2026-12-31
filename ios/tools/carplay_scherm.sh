@@ -38,15 +38,16 @@ tik() { local X Y BR HO; read -r X Y BR HO <<< "$(menu "get {position, size} of 
 doe() { foto _nu > /dev/null; local r; r=$("$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | grep -i -m1 -- "$2"); [ -z "$r" ] && { echo "$1: '$2' niet gevonden"; "$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | cut -c1-80 | head -20; return 1; }
   read -r x y _ <<< "$r"; tik "$x" "$(python3 -c "print($y+${3:-0})")"; sleep 6; foto "$1" > /dev/null; echo "$1: $("$RUNNER_TEMP/lees" "uit/$1.png" 2>/dev/null | cut -d' ' -f3- | tr '\n' '|')"; }
 zie() { foto "$1" > /dev/null; echo "$1: $("$RUNNER_TEMP/lees" "uit/$1.png" 2>/dev/null | cut -d' ' -f3- | tr '\n' '|')"; }
-start() { xcrun simctl terminate "$ID" $B 2> /dev/null; sleep 2; xcrun simctl launch "$ID" $B -scherm "$1" ${2:+-cpproef $2} -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; tik 0.066 0.42; sleep "${3:-13}"; }   # het icoon in de zijbalk; daarna is een waarschuwing weg
-menu "get {position, size} of window \"$W\""
+dicht() { tik 0.066 0.885; sleep 3; xcrun simctl terminate "$ID" $B 2> /dev/null; xcrun simctl location "$ID" set 52.2138,5.9545; sleep 3; }   # eerst naar het beginscherm van CarPlay
+start() { dicht; xcrun simctl launch "$ID" $B -scherm "$1" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; tik 0.066 0.42; sleep "${2:-13}"; }
 tik 0.25 0.66; sleep 6
-for n in 0 1 2; do start navirijstrook $n; zie "rijstrook$n"; done
-start navi; zie navi; tik 0.6 0.3; sleep 1; zie balk; doe melden Melden; zie melden2; doe terug Terug
+start navi; zie navi; tik 0.6 0.3; sleep 1; zie balk; doe melden Melden; doe terug Terug
 tik 0.945 0.54; sleep 6; zie langs; doe tanken Tanken; sleep 4; zie tanken2
-start navirotonde; zie rotonde; start naviflits "" 3; zie flits; start navivol "" 3; zie vol
-start navikeuze; zie keuze; start naviklaar "" 5; zie klaar; start navimee "" 5; zie mee
-start vrij; zie leeg; doe bestemming Bestemming; doe terug2 Terug; doe laadpalen Laadpalen; sleep 5; zie laadpalen2; screencapture -x uit/mac.png
+start navirotonde; zie rotonde; start naviflits 3; zie flits; start navivol 3; zie vol
+start navikeuze; zie keuze; start naviklaar 5; zie klaar; start navimee 5; zie mee
+start vrij; zie leeg; doe bestemming Bestemming; doe terug2 Terug; doe laadpalen Laadpalen; sleep 5; zie laadpalen2
+xcrun simctl spawn "$ID" defaults write $B onboarding.done -bool YES
+dicht; tik 0.066 0.42; sleep 15; zie koud; doe koud-palen Laadpalen; sleep 6; zie koud-palen2; screencapture -x uit/mac.png
 xcrun simctl spawn "$ID" log show --last 14m --style compact --predicate '(process == "Laadvrij" OR process == "CarPlayTemplateUIHost") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "unrecognized" OR eventMessage CONTAINS "Terminating app")' 2> /dev/null | grep -i -E "carplay|unrecognized|terminating" | grep -v "Connection in" | cut -c1-600 | tail -60 > uit/log.txt
 rm -f uit/_nu.png
 find ~/Library/Logs/DiagnosticReports \( -name "Laadvrij*" -o -name "CarPlayTemplate*" \) -exec sh -c 'head -c 14000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \;

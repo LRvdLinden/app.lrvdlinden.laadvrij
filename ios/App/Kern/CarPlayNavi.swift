@@ -14,10 +14,6 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     /// De melding die nu in beeld staat, met een sleutel om hem te herkennen, en wat al gezien of weggetikt is.
     private var alarm: (sleutel: String, beeld: CPNavigationAlert)?, gezien: Set<String> = []
 
-    #if DEBUG
-    private static let proef = UserDefaults.standard.integer(forKey: "cpproef")
-    #endif
-
     init(_ c: CPInterfaceController, _ w: CPWindow) {
         regelaar = c; venster = w; super.init()
         w.rootViewController = CarPlayKaart(kaart)
@@ -119,7 +115,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         if versie != rit.versie {       // nieuwe rit of nieuwe route: alle afslagen in één keer doorgeven
             versie = rit.versie; stap = -1
             let a = CarPlayAfslag(route); if let afslagen { eerder.append(afslagen) }; afslagen = a      // de vorige blijven bestaan zolang de sessie ze kent
-            if #available(iOS 17.4, *) { if metadata { a.geef(aan: sessie) } }
+            if #available(iOS 17.4, *) { a.geef(aan: sessie) }
         }
         guard let alle = afslagen?.alle, alle.indices.contains(rit.stap) else { return }
         let banen = s.stroken != nil && rit.totStap < 2500       // net als op de iPhone: rijstroken pas als je er iets aan hebt
@@ -129,26 +125,16 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
             if banen, let l = s.stroken {
                 let x = CPManeuver(), b = beeld(StrokenBalk(stroken: l, hoogte: 18).frame(width: 120, height: 18)); x.instructionVariants = []; x.symbolSet = CPImageSet(lightContentImage: b, darkContentImage: b)
                 stroken = x; manoeuvres.append(x)
-                #if DEBUG
-                if Self.proef == 1, #available(iOS 17.4, *) { sessie.add([x]) }
-                print("stroken", b.size)
-                #endif
             }
             for i in rit.stap + 1 ..< max(rit.stap + 1, min(rit.stap + 4, alle.count)) { alle[i].symbolImage = beeld(StapPijl(stap: route.stappen[i], maat: 18)); manoeuvres.append(alle[i]) }
             sessie.upcomingManeuvers = manoeuvres
         }
-        if metadata, #available(iOS 17.4, *) { afslagen?.stand(sessie, stap: rit.stap, meters: rit.totStap, kmu: rit.snelheid) }
+        if #available(iOS 17.4, *) { afslagen?.stand(sessie, stap: rit.stap, meters: rit.totStap, kmu: rit.snelheid) }
         // alleen doorgeven wat zichtbaar verandert
         let naarAfslag = maat(rit.totStap), rest = maat(rit.restMeters), nieuw = "\(rit.versie).\(stap) \(naarAfslag) \(rest) \(rit.restSeconden / 60) \(rit.vertraagd)"
         guard nieuw != schatting, let m = manoeuvres.first else { return }; schatting = nieuw
         sessie.updateEstimates(CPTravelEstimates(distanceRemaining: naarAfslag, timeRemaining: rit.snelheid > 5 ? rit.totStap / (rit.snelheid / 3.6) : 0), for: m)
         sjabloon.update(CPTravelEstimates(distanceRemaining: rest, timeRemaining: Double(rit.restSeconden)), for: sessie.trip, with: rit.vertraagd ? .orange : .green)
-    }
-    private var metadata: Bool {
-        #if DEBUG
-        if Self.proef == 2 { return false }
-        #endif
-        return true
     }
     private func maat(_ m: Double) -> Measurement<UnitLength> { m >= 950 ? .init(value: (m / 100).rounded() / 10, unit: .kilometers) : .init(value: (m / 10).rounded() * 10, unit: .meters) }
     private func beeld(_ v: some View) -> UIImage { let r = ImageRenderer(content: v); r.scale = 3; return r.uiImage ?? UIImage() }
@@ -241,7 +227,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     nonisolated func mapTemplate(_ t: CPMapTemplate, didDismiss a: CPNavigationAlert, dismissalContext c: CPNavigationAlert.DismissalContext) { Task { @MainActor in if let x = self.alarm, x.beeld === a { self.gezien.insert(x.sleutel); self.alarm = nil } } }
     nonisolated func mapTemplate(_ t: CPMapTemplate, shouldShowNotificationFor a: CPNavigationAlert) -> Bool { true }
     /// Geeft het soort afslag, de rijstroken en de wegnaam door aan de auto zelf (scherm achter het stuur, head-updisplay).
-    nonisolated func mapTemplateShouldProvideNavigationMetadata(_ t: CPMapTemplate) -> Bool { MainActor.assumeIsolated { metadata } }
+    nonisolated func mapTemplateShouldProvideNavigationMetadata(_ t: CPMapTemplate) -> Bool { true }
     nonisolated func mapTemplate(_ t: CPMapTemplate, displayStyleFor m: CPManeuver) -> CPManeuverDisplayStyle { MainActor.assumeIsolated { m === stroken ? .symbolOnly : [] } }
     nonisolated func mapTemplate(_ t: CPMapTemplate, shouldShowNotificationFor m: CPManeuver) -> Bool { true }
 }
