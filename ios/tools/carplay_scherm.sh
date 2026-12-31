@@ -34,7 +34,7 @@ swiftc -O "$RUNNER_TEMP/lees.swift" -o "$RUNNER_TEMP/lees" 2>&1 | grep error
 # tik op een punt (0..1 van het CarPlay-scherm); de titelbalk van het venster telt niet mee
 tik() { local X Y BR HO; read -r X Y BR HO <<< "$(menu "get {position, size} of window \"$W\"" | tr ',' ' ')"; X=${X%,*}; Y=${Y%,*}; menu "perform action \"AXRaise\" of window \"$W\"" > /dev/null
   cliclick "c:$((X+BR/2)),$((Y+14))"; sleep 0.4   # titelbalk: het venster actief maken
-  cliclick "c:$(python3 -c "print(int($X+($BR-400)/2+400*$1))"),$(python3 -c "print(int($Y+$HO-18-240+240*$2))")"; }
+  cliclick "c:$(python3 -c "print(int($X+($BR-400)/2+400*$1))"),$(python3 -c "print(int($Y+$HO-(18 if $BR>410 else 0)-240+240*$2))")"; }
 # doe NAAM TEKST [dy]: zoek de tekst op het scherm, tik erop en maak een foto
 doe() { foto _nu > /dev/null; local r; r=$("$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | grep -i -m1 -- "$2"); [ -z "$r" ] && { echo "$1: '$2' niet gevonden"; "$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | cut -c1-80 | head -20; return 1; }
   read -r x y _ <<< "$r"; tik "$x" "$(python3 -c "print($y+${3:-0})")"; sleep 6; foto "$1" > /dev/null; echo "$1: $("$RUNNER_TEMP/lees" "uit/$1.png" 2>/dev/null | cut -d' ' -f3- | tr '\n' '|')"; }
