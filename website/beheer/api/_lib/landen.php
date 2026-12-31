@@ -137,3 +137,30 @@ function lvRouteIn(array $r, string $taal): array {
     if ($taal === 'nl') return $r;
     $r['stappen'] = array_map(fn($x) => lvStapIn($x, $taal), $r['stappen']); $r['verkeer'] = lvVerkeerIn($r['verkeer'] ?? [], $taal); return $r;   // 'kenmerk' blijft een vaste code
 }
+
+// ------------------------------------------------------------------ adressen buiten Nederland
+
+const LV_PHOTON = 'https://photon.komoot.io/api/';
+const LV_ZOEK_DAG = 5000;
+/**
+ * POST /api/zoek {"q": "Domkloster 4, Köln", "taal": "de", "lat"?: 50.9, "lon"?: 6.9} → {"plekken": [{"naam","straat","nummer","plaats","land","lat","lon"}]}
+ * OpenStreetMap via Photon. Wij vragen het, zodat Photon het toestel niet ziet. De plek is al afgerond op zo'n tien kilometer en we bewaren geen zoekvraag.
+ */
+function lvZoek(array $b): array {
+    $q = lvStr($b['q'] ?? null, 200) ?? ''; if (mb_strlen($q) < 3) return ['plekken' => []];
+    $dag = 'zoekdag:' . lvDay(); if ((int)kvGet($dag) >= LV_ZOEK_DAG) throw new HttpError(503, 'Zoeken is vandaag te druk. Probeer het later opnieuw.');
+    lvKvTel($dag); $taal = in_array($b['taal'] ?? null, ['de', 'fr', 'en'], true) ? $b['taal'] : 'default';      // Photon kent geen Nederlands: dan de namen zoals ze daar zijn
+    $v = ['q' => $q, 'limit' => 10, 'lang' => $taal]; if (is_numeric($b['lat'] ?? null) && is_numeric($b['lon'] ?? null) && abs((float)$b['lat']) <= 85 && abs((float)$b['lon']) <= 180) $v += ['lat' => round((float)$b['lat'], 1), 'lon' => round((float)$b['lon'], 1), 'zoom' => 8];
+    $t = microtime(true); $r = lvHttp('GET', LV_PHOTON . '?' . http_build_query($v), [LV_UA], null, 8); $j = $r['status'] === 200 ? json_decode($r['body'], true)['features'] ?? null : null; lvMeetHttp('photon', $r, $t, is_array($j));
+    if (!is_array($j)) throw new HttpError(502, 'Zoeken lukt nu niet');
+    $uit = []; foreach ($j as $f) if ($x = lvLeesPhoton($f)) $uit[$x['naam']] ??= $x;
+    return ['plekken' => array_slice(array_values($uit), 0, 8)];
+}
+/** Naam zoals je hem op een envelop schrijft: "Museum, Domkloster 4, 50667 Köln, Deutschland". */
+function lvLeesPhoton(array $f): ?array {
+    $p = $f['properties'] ?? []; $c = $f['geometry']['coordinates'] ?? []; if (!is_numeric($c[0] ?? null) || !is_numeric($c[1] ?? null)) return null;
+    $s = fn(string $k) => lvStr($p[$k] ?? null, 80) ?? ''; $naam = $s('name'); $straat = $s('street'); $nr = $s('housenumber'); $stad = $s('city') ?: ($s('district') ?: $s('county'));
+    if ($straat === '' && in_array($p['osm_key'] ?? '', ['highway'], true)) { $straat = $naam; $naam = ''; } if ($naam === $stad || $naam === $straat) $naam = in_array($p['osm_key'] ?? '', ['place', 'boundary'], true) ? $naam : ''; if ($naam === $stad) $stad = '';
+    $heel = implode(', ', array_filter([$naam, trim("$straat $nr"), trim(($straat !== '' ? $s('postcode') . ' ' : '') . $stad), $s('country')], fn($x) => $x !== '')); if ($heel === '') return null;
+    return ['naam' => $heel, 'straat' => $straat, 'nummer' => $nr, 'plaats' => $stad ?: $naam, 'land' => strtoupper($s('countrycode')), 'lat' => round((float)$c[1], 6), 'lon' => round((float)$c[0], 6)];
+}

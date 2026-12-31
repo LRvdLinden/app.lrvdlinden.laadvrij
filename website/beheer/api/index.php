@@ -34,7 +34,7 @@ function lvBody(): array {
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $path = '/' . trim(explode('?', (string)($_SERVER['REQUEST_URI'] ?? '/'), 2)[0], '/');
 $path = preg_replace('#^.*?/api(?=/|$)#', '', $path) ?: '/'; // /beheer/api/x → /x
-$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/navi/laders', '/navi/rond', '/navi/melding', '/navi/melding/stem', '/navi/langs', '/parkeren', '/storing', '/storingen', '/mapkit'], true);
+$public = in_array($path, ['/track', '/ping', '/android/latest', '/apple/register', '/health', '/setup', '/ci/notify', '/ci/tick', '/palen/sync', '/palen/weg', '/tarieven', '/palen', '/drukte', '/paal', '/snelladers', '/route', '/navi', '/navi/verkeer', '/navi/laders', '/navi/rond', '/navi/melding', '/navi/melding/stem', '/navi/langs', '/zoek', '/parkeren', '/storing', '/storingen', '/mapkit'], true);
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
@@ -83,6 +83,7 @@ try {
         case $route === 'POST /navi/rond': $verkeer = true; lvRespond(200, lvNaviTel('rond', lvBody(), lvNaviRond(...))); break;
         case $route === 'POST /navi/melding': lvRespond(200, lvMelding(lvBody())); break;
         case $route === 'POST /navi/melding/stem': lvRespond(200, lvMeldingStem(lvBody())); break;
+        case $route === 'POST /zoek': lvRespond(200, lvZoek(lvBody())); break;
         case $route === 'POST /navi/langs': @set_time_limit(70); lvRespond(200, lvNaviTel('langs', lvBody(), lvNaviLangs(...))); break;
         case $route === 'POST /parkeren': lvRespond(200, lvNaviTel('parkeren', lvBody(), lvParkeren(...))); break;
         case $route === 'POST /storing': lvRespond(200, lvStoring(lvBody())); break;

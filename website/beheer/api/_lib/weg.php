@@ -393,7 +393,7 @@ function lvWegOpruimen(bool $altijd = true): void {
     db()->prepare('DELETE FROM wegmelders WHERE at < ?')->execute([lvNow() - LV_MELDING_BEWAAR]); db()->prepare('DELETE FROM wegblok WHERE tot <= ?')->execute([lvNow()]);
     db()->prepare("UPDATE wegblok SET code = '' WHERE code <> '' AND vast <> '' AND sinds < ?")->execute([lvNow() - LV_MELDING_BEWAAR]);   // de code van de dag is dan nergens meer voor nodig
     db()->prepare("DELETE FROM kv WHERE k LIKE 'melding%' AND (k NOT LIKE ? OR (k LIKE 'meldingtoestel:%' AND at < ?))")->execute(['%:' . lvDay() . ':%', lvNow() - 60]);
-    db()->prepare("DELETE FROM kv WHERE k LIKE 'parkeer:%' AND at < ?")->execute([lvNow() - 600]); db()->prepare("DELETE FROM kv WHERE k LIKE 'langsdag:%' AND k <> ?")->execute(['langsdag:' . lvDay()]);
+    db()->prepare("DELETE FROM kv WHERE k LIKE 'parkeer:%' AND at < ?")->execute([lvNow() - 600]); db()->prepare("DELETE FROM kv WHERE k LIKE 'langsdag:%' AND k <> ?")->execute(['langsdag:' . lvDay()]); db()->prepare("DELETE FROM kv WHERE k LIKE 'zoekdag:%' AND k <> ?")->execute(['zoekdag:' . lvDay()]);
     kvSet('weg_opruimen', '1');
 }
 function lvWegBeheer(): array {
