@@ -7,6 +7,9 @@ on:
       mac:
         description: Soort Mac
         default: macos-latest
+      ios:
+        description: iOS-versie van de simulator, bijvoorbeeld 26.2 (leeg = nieuwste)
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -23,10 +26,10 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= build > "$RUNNER_TEMP/b.log" 2>&1 || { grep -E "error:" "$RUNNER_TEMP/b.log" | sort -u | head -30; exit 1; }
       - name: CarPlay-scherm vastleggen
         run: |
-          bash ios/tools/carplay_scherm.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app"
+          IOS="${{ inputs.ios }}" bash ios/tools/carplay_scherm.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Laadvrij.app"
       - name: Beelden bewaren
         if: always()
         run: |
           cd uit; git init -q -b s; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "CarPlay-beelden uit de simulator"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:refs/heads/schermen-carplay
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" s:refs/heads/schermen-carplay${{ inputs.ios && format('-{0}', inputs.ios) }}

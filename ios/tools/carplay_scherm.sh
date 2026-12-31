@@ -2,7 +2,8 @@
 # Hulp voor de workflow Schermen CarPlay: opent het CarPlay-scherm van de simulator en legt het vast.
 APP="$1"; B=app.lrvdlinden.laadvrij; mkdir -p uit; L=uit/verslag.txt; exec > >(tee "$L") 2>&1
 codesign -d --entitlements - "$APP" | head -30; otool -s __TEXT __entitlements "$APP/Laadvrij" | head -3
-T=$(xcrun simctl list devicetypes | grep -E '^iPhone 1[67] Pro \(' | tail -1 | sed -E 's/.*\((com[^)]*)\).*/\1/'); R=$(xcrun simctl list runtimes | grep '^iOS ' | grep -v unavailable | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime[^ ]*')
+T=$(xcrun simctl list devicetypes | grep -E '^iPhone 16 Pro \(' | tail -1 | sed -E 's/.*\((com[^)]*)\).*/\1/'); xcrun simctl list runtimes | grep '^iOS '
+R=$(xcrun simctl list runtimes | grep "^iOS ${IOS:-}" | grep -v unavailable | tail -1 | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime[^ ]*')
 echo "$T $R"; ID=$(xcrun simctl create cp "$T" "$R"); xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
 xcrun simctl spawn "$ID" defaults write -g AppleLanguages -array nl; xcrun simctl spawn "$ID" defaults write -g AppleLocale nl_NL
 xcrun simctl install "$ID" "$APP"; xcrun simctl privacy "$ID" grant location $B; xcrun simctl location "$ID" set 52.2138,5.9545
@@ -42,7 +43,7 @@ if ! doe navi Laadvrij -0.1; then tik 0.9 0.5; sleep 4; foto pagina2; fi
 doe langs-melden Melden; doe terug1 Terug; sleep 8; foto navi-later
 for s in navirotonde navirijstrook naviflits navivol navikeuze naviklaar; do app $s; done
 xcrun simctl terminate "$ID" $B; sleep 2; xcrun simctl launch "$ID" $B -scherm vrij -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; doe leeg Laadvrij -0.1; doe bestemming Bestemming; doe terug2 Terug; doe laadpalen Laadpalen; screencapture -x uit/mac.png
-xcrun simctl spawn "$ID" log show --last 12m --style compact --predicate 'process == "Laadvrij" AND (messageType == error OR messageType == fault) AND subsystem CONTAINS[c] "carplay"' 2> /dev/null | tail -40 > uit/log.txt
+xcrun simctl spawn "$ID" log show --last 14m --style compact --predicate '(process == "Laadvrij" OR process == "CarPlayTemplateUIHost") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "unrecognized" OR eventMessage CONTAINS "Terminating app")' 2> /dev/null | grep -i -E "carplay|unrecognized|terminating" | grep -v "Connection in" | cut -c1-600 | tail -60 > uit/log.txt
 rm -f uit/_nu.png
 find ~/Library/Logs/DiagnosticReports \( -name "Laadvrij*" -o -name "CarPlayTemplate*" \) -exec sh -c 'head -c 14000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \;
 exit 0
