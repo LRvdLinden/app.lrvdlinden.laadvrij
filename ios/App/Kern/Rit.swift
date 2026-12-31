@@ -654,6 +654,8 @@ final class Stem: NSObject {
     static let shared = Stem()
     private let s = AVSpeechSynthesizer()
     private var sinds = Date.distantPast
+    /// De microfoon staat aan: dan zeggen we even niets.
+    var luistert = false
     private lazy var taal = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "nl-NL" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "nl-NL")
     override init() { super.init(); s.delegate = self }
     /// Een waarschuwing klinkt ook als je alleen waarschuwingen wilt horen.
@@ -662,7 +664,7 @@ final class Stem: NSObject {
         #if DEBUG
         if Demo.scherm != nil { return }
         #endif
-        guard !i.stil, waarschuwing || !i.alleenWaarschuwen else { return }
+        guard !luistert, !i.stil, waarschuwing || !i.alleenWaarschuwen else { return }
         let a = AVAudioSession.sharedInstance()
         try? a.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
         if a.promptStyle == .none { return }                  // tijdens bellen of Siri in de auto vraagt iOS om stil te zijn

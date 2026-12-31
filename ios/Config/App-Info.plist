@@ -16,6 +16,16 @@
 				<string>laadvrij</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>app.lrvdlinden.laadvrij.navigatie</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>geo-navigation</string>
+			</array>
+		</dict>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
@@ -23,6 +33,10 @@
 	<string>Met de camera scan je de QR-code of het nummer op een laadpaal. Het beeld blijft op je toestel.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Laadvrij gebruikt je locatie om laadpalen in de buurt te tonen en om te navigeren. Voor een route gaat je vertrekpunt naar onze server, die het niet bewaart. Meld je onderweg iets, dan bewaren we die plek 24 uur, zonder je naam.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>In de auto zeg je waar je heen wilt. De microfoon staat alleen aan terwijl je dat zegt.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Hiermee maken we van wat je zegt een adres. Dat gebeurt op je iPhone of via Apple. Wij krijgen geen geluid.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>

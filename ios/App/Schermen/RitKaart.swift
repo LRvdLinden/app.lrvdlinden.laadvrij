@@ -11,7 +11,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     var rand = UIEdgeInsets(top: 230, left: 40, bottom: 200, right: 40) { didSet { if rand != oldValue { overzichtGezet = false; werkBij() } } }
     var losGemaakt: ((Bool) -> Void)?
     /// Het lage, brede scherm van de auto: jij hoger in beeld, en zonder route de kaart rond je plek.
-    var opAutoscherm = false { didSet { werkBij() } }
+    var opAutoscherm = false { didSet { kaart.removeAnnotation(auto); auto.title = nil; werkBij() } }
     private(set) var los = false { didSet { if los != oldValue { losGemaakt?(los) } } }
     private let rit = Rit.shared, auto = Punt(), autoBeeld = AutoBeeld()
     private var versie = -1, verkeerVersie = -1, bochtStap = -1, keuze = -1, overzichtGezet = false, actief = true
@@ -80,7 +80,7 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
         }
         if auto.title == nil { auto.title = "Jij"; kaart.addAnnotation(auto) }
         auto.coordinate = p; autoBeeld.transform = .identity
-        kaart.camera = MKMapCamera(lookingAtCenter: p, fromDistance: 2200, pitch: 0, heading: 0)
+        kaart.camera = MKMapCamera(lookingAtCenter: p, fromDistance: 1500, pitch: 0, heading: 0)
     }
     /// Meerijden: geen route, wel alles wat er om je heen speelt.
     private func rijMee(_ st: String) {
@@ -164,11 +164,11 @@ final class RitKaartView: UIView, MKMapViewDelegate, UIGestureRecognizerDelegate
     }
     func mapView(_ v: MKMapView, viewFor a: MKAnnotation) -> MKAnnotationView? {
         guard let p = a as? Punt else { return nil }
-        if p.soort == "auto" { let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); x.frame = CGRect(x: 0, y: 0, width: 64, height: 64); autoBeeld.frame = x.bounds; x.addSubview(autoBeeld); x.displayPriority = .required; x.zPriority = .max; return x }
+        if p.soort == "auto" { let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); let maat: CGFloat = opAutoscherm ? 34 : 64; x.frame = CGRect(x: 0, y: 0, width: maat, height: maat); autoBeeld.transform = .identity; autoBeeld.frame = x.bounds; x.addSubview(autoBeeld); x.displayPriority = .required; x.zPriority = .max; return x }
         func eigen(_ i: UIImage, _ voor: MKFeatureDisplayPriority = .required) -> MKAnnotationView { let x = MKAnnotationView(annotation: a, reuseIdentifier: nil); x.image = i; x.displayPriority = voor; x.canShowCallout = true; return x }
         switch p.soort {
         case "finish":
-            let m = CGSize(width: 58, height: 62), x = eigen(RitTekening.beeld(m) { RitTekening.vlag($0) }); x.zPriority = .defaultSelected
+            let m = opAutoscherm ? CGSize(width: 38, height: 41) : CGSize(width: 58, height: 62), x = eigen(RitTekening.beeld(m) { RitTekening.vlag($0) }); x.zPriority = .defaultSelected
             x.centerOffset = CGPoint(x: m.width * 0.34, y: -m.height * 0.45); return x        // de voet van de stok staat op de bestemming
         case "stop": return eigen(RitTekening.stop(p.nummer))
         case "laadstop": return eigen(RitTekening.laadstop)

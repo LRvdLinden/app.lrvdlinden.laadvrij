@@ -39,6 +39,9 @@ final class CarPlayScene: UIResponder, CPTemplateApplicationSceneDelegate, CPPoi
             }
         }
     }
+    // Een route die iOS of Siri aan je standaard navigatie-app geeft terwijl CarPlay aan staat.
+    func scene(_ s: UIScene, willConnectTo sessie: UISceneSession, options o: UIScene.ConnectionOptions) { o.urlContexts.forEach { Staat.shared.open(url: $0.url) } }
+    func scene(_ s: UIScene, openURLContexts c: Set<UIOpenURLContext>) { c.forEach { Staat.shared.open(url: $0.url) } }
     // Alleen met het navigatierecht van Apple: dan krijgen we een eigen kaartvenster.
     private var navi: CarPlayNavi?
     func templateApplicationScene(_ s: CPTemplateApplicationScene, didConnect c: CPInterfaceController, to w: CPWindow) {

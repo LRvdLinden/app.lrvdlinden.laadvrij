@@ -6,11 +6,14 @@ import SwiftUI
 /// (com.apple.developer.carplay-maps, toegekend op 31-12-2026). In het venster staat alleen de kaart: panelen, knoppen en rijstroken gaan
 /// altijd via de sjablonen. Het soort afslag gaat als metadata mee voor het scherm achter het stuur (CarPlayAfslag.swift). Zie CARPLAY.md.
 @MainActor
-final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
+final class CarPlayNavi: NSObject, CPMapTemplateDelegate, CPSearchTemplateDelegate, CPInterfaceControllerDelegate, CPSessionConfigurationDelegate {
     private let regelaar: CPInterfaceController, venster: CPWindow, sjabloon = CPMapTemplate(), kaart = RitKaartView(), rit = Rit.shared
     private var sessie: CPNavigationSession?, stap = -1, versie = -1, stroken: CPManeuver?, klok: Task<Void, Never>?, manoeuvres: [CPManeuver] = [], afslagen: CarPlayAfslag?, eerder: [CarPlayAfslag] = [], schatting = "", metStroken = false, metDaarna = false
     private var fase = Rit.Fase.uit, knopstand = "", actief = true, pauze = false
     private let mee = Meerijden.shared, melder = Melder.shared
+    private var auto: CPSessionConfiguration?, luisteraar: Luisteraar?, stemblad: CPVoiceControlTemplate?, zoektaak: Task<Void, Never>?, vondsten: [Vondst] = []
+    /// Veel auto's zetten het toetsenbord uit zodra je rijdt. Dan is inspreken de weg.
+    private var magTypen: Bool { !(auto?.limitedUserInterfaces.contains(.keyboard) ?? false) }
     /// De melding die nu in beeld staat, met een sleutel om hem te herkennen, en wat al gezien of weggetikt is.
     private var alarm: (sleutel: String, beeld: CPNavigationAlert)?, gezien: Set<String> = []
 
@@ -18,12 +21,13 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         regelaar = c; venster = w; super.init()
         w.rootViewController = CarPlayKaart(kaart)
         sjabloon.mapDelegate = self; sjabloon.guidanceBackgroundColor = UIColor(Color(vast: 0x44209A)); sjabloon.automaticallyHidesNavigationBar = true; sjabloon.hidesButtonsWithNavigationBar = false
+        c.delegate = self; auto = CPSessionConfiguration(delegate: self)
         c.setRootTemplate(sjabloon, animated: false) { _, _ in }
         if rit.plek == nil { Staat.shared.locatie.start() }
         klok = Task { [weak self] in while !Task.isCancelled { self?.ververs(); try? await Task.sleep(for: .seconds(1)) } }
         knoppen()
     }
-    func weg() { klok?.cancel(); sessie?.cancelTrip(); actief = false; venster.rootViewController = nil }
+    func weg() { luisteraar?.stop(); zoektaak?.cancel(); klok?.cancel(); sessie?.cancelTrip(); actief = false; venster.rootViewController = nil }
 
     /// Hooguit twee knoppen links en twee rechts.
     private func knoppen() {
@@ -41,7 +45,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
         } else {
             sjabloon.leadingNavigationBarButtons = [knop("Bestemming") { $0.toonBestemmingen() }, knop("Laadpalen") { $0.toonPalen() }]
             sjabloon.trailingNavigationBarButtons = mee.aan ? [knop("Stop") { $0.mee.stop() }] : [knop("Meerijden") { $0.mee.start() }]
-            sjabloon.mapButtons = mee.aan ? [meldknop] : []
+            sjabloon.mapButtons = [beeldknop("magnifyingglass") { $0.toonZoeken() }, beeldknop("mic.fill") { $0.spreek() }] + (mee.aan ? [meldknop] : [])
         }
     }
 
@@ -71,14 +75,88 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
     private func terugNaarKaart() { regelaar.popToRootTemplate(animated: true) { _, _ in } }
     private func rijd(_ p: Plek) { terugNaarKaart(); rit.begin(p) }
 
+    // MARK: Zoeken en inspreken
+
+    /// Onderweg wordt het een tussenstop, anders de bestemming.
+    private func kies(_ p: Plek) { if rit.fase == .rijden { terugNaarKaart(); rit.voegStopToe(p) } else { rijd(p) } }
+    private func toonZoeken() {
+        guard magTypen else { spreek(); return }
+        let t = CPSearchTemplate(); t.delegate = self; vondsten = []
+        regelaar.pushTemplate(t, animated: true) { _, _ in }
+    }
+    private func vondstRij(_ v: Vondst) -> CPListItem {
+        let ver = Staat.shared.locatie.meters(v.plek.lat, v.plek.lon).map(afstand)
+        return rij(v.plek.naam, [ver, v.adres].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "), "mappin") { [weak self] in self?.kies(v.plek) }
+    }
+    private func toonVondsten(_ l: [Vondst], _ titel: String) { open(titel, [deel(l.prefix(min(12, CPListTemplate.maximumItemCount)).map(vondstRij), nil)], leeg: "Niets gevonden") }
+    private func bericht(_ t: String) {
+        guard regelaar.presentedTemplate == nil else { return }
+        regelaar.presentTemplate(CPAlertTemplate(titleVariants: [t], actions: [CPAlertAction(title: "Oké", style: .default) { [weak self] _ in self?.regelaar.dismissTemplate(animated: true) { _, _ in } }]), animated: true) { _, _ in }
+    }
+    private func spreek() {
+        guard regelaar.presentedTemplate == nil, luisteraar == nil else { return }
+        let l = Luisteraar(); luisteraar = l
+        Task {
+            guard await Luisteraar.toestemming() else { luisteraar = nil; bericht("Laadvrij mag de microfoon niet gebruiken"); return }
+            Stem.shared.stop(); Stem.shared.luistert = true
+            let b = beeld(MicBeeld()), t = CPVoiceControlTemplate(voiceControlStates: [CPVoiceControlState(identifier: "luister", titleVariants: ["Waar wil je heen?"], image: b, repeats: false), CPVoiceControlState(identifier: "zoek", titleVariants: ["Even zoeken"], image: b, repeats: false)])
+            stemblad = t; regelaar.presentTemplate(t, animated: true) { _, _ in }; t.activateVoiceControlState(withIdentifier: "luister")
+            let tekst = await l.hoor(); Stem.shared.luistert = false
+            let open = stemblad != nil                    // nil: de bestuurder sloot het scherm
+            if open, tekst != nil { t.activateVoiceControlState(withIdentifier: "zoek") }
+            let actie = open ? await verwerk(tekst) : nil
+            luisteraar = nil
+            guard stemblad != nil else { return }; stemblad = nil
+            regelaar.dismissTemplate(animated: true) { _, _ in Task { @MainActor in actie?() } }
+        }
+    }
+    private func verwerk(_ t: String?) async -> (@MainActor () -> Void)? {
+        guard let t else { return { [weak self] in self?.bericht("Ik heb je niet verstaan") } }
+        let z = Zoeken.schoon(t), k = z.lowercased(), p = Plaatsen.shared
+        if ["huis", "thuis", "mijn huis"].contains(k), let h = p.thuis { return { [weak self] in self?.kies(h) } }
+        if ["werk", "mijn werk", "het werk"].contains(k), let w = p.werk { return { [weak self] in self?.kies(w) } }
+        if k.contains("laadpaal") || k.contains("laadpalen") { return { [weak self] in self?.toonPalen() } }
+        if let f = p.favorieten.first(where: { $0.naam.lowercased() == k }) { return { [weak self] in self?.kies(f) } }
+        let l = await Zoeken.zoek(z)
+        if l.count == 1 { return { [weak self] in self?.kies(l[0].plek) } }
+        return { [weak self] in if l.isEmpty { self?.bericht("Niets gevonden voor \(z)") } else { self?.toonVondsten(l, z) } }
+    }
+    nonisolated func searchTemplate(_ t: CPSearchTemplate, updatedSearchText s: String, completionHandler: @escaping ([CPListItem]) -> Void) {
+        nonisolated(unsafe) let klaar = completionHandler
+        Task { @MainActor in
+            zoektaak?.cancel()
+            guard s.trimmingCharacters(in: .whitespaces).count > 2 else { vondsten = []; klaar([]); return }
+            zoektaak = Task {
+                try? await Task.sleep(for: .milliseconds(350)); if Task.isCancelled { klaar([]); return }
+                let l = await Zoeken.zoek(s); if Task.isCancelled { klaar([]); return }
+                vondsten = l; klaar(l.prefix(12).map { v in let i = vondstRij(v); i.userInfo = v.plek; return i })
+            }
+        }
+    }
+    nonisolated func searchTemplate(_ t: CPSearchTemplate, selectedResult i: CPListItem, completionHandler: @escaping () -> Void) {
+        nonisolated(unsafe) let klaar = completionHandler; let p = i.userInfo as? Plek
+        Task { @MainActor in if let p { kies(p) }; klaar() }
+    }
+    nonisolated func searchTemplateSearchButtonPressed(_ t: CPSearchTemplate) { Task { @MainActor in toonVondsten(vondsten, "Gevonden") } }
+    nonisolated func templateDidDisappear(_ t: CPTemplate, animated: Bool) { Task { @MainActor in if let s = stemblad, s === t { stemblad = nil; luisteraar?.stop() } } }
+    nonisolated func sessionConfiguration(_ s: CPSessionConfiguration, limitedUserInterfacesChanged l: CPLimitableUserInterface) {}
+
+    private func zoekRijen() -> [CPListItem] {
+        [rij("Zeg waar je heen wilt", nil, "mic.fill") { [weak self] in self?.spreek() }] + (magTypen ? [rij("Zoek een adres of plaats", nil, "magnifyingglass") { [weak self] in self?.toonZoeken() }] : [])
+    }
+    private func inDeBuurt() -> [CPListItem] {
+        let l: [(String, String, [MKPointOfInterestCategory])] = [("Tankstation", "fuelpump.fill", [.gasStation]), ("Parkeren", "parkingsign", [.parking]), ("Supermarkt", "cart.fill", [.foodMarket]), ("Eten", "fork.knife", [.restaurant])]
+        return l.map { n, i, s in rij(n, nil, i) { [weak self] in let v = await Zoeken.rond(s); self?.toonVondsten(v, n) } }
+    }
+
     private func toonBestemmingen() {
-        let p = Plaatsen.shared, max = CPListTemplate.maximumItemCount
+        let p = Plaatsen.shared, zoek = zoekRijen(), buurt = inDeBuurt(), max = CPListTemplate.maximumItemCount - zoek.count
         var vast: [CPListItem] = []
         if let t = p.thuis { vast.append(rij("Thuis", p.thuisAdres, "house.fill") { [weak self] in self?.rijd(t) }) }
         if let w = p.werk { vast.append(rij("Werk", p.werkAdres, "briefcase.fill") { [weak self] in self?.rijd(w) }) }
         func rijen(_ l: [Plek], _ icoon: String, _ n: Int) -> [CPListItem] { l.prefix(Swift.max(0, n)).map { x in rij(x.naam, nil, icoon) { [weak self] in self?.rijd(x) } } }
         let fav = rijen(p.favorieten, "star.fill", min(6, max - vast.count))
-        open("Bestemming", [deel(vast, nil), deel(fav, "Favorieten"), deel(rijen(p.recent.filter { !p.isFavoriet($0) }, "clock", max - vast.count - fav.count), "Recent")], leeg: "Nog geen bestemmingen")
+        open("Bestemming", [deel(zoek, nil), deel(vast, "Jouw plekken"), deel(fav, "Favorieten"), deel(rijen(p.recent.filter { !p.isFavoriet($0) }, "clock", min(6, max - vast.count - fav.count - buurt.count)), "Recent"), deel(buurt, "In de buurt")], leeg: "Nog geen bestemmingen")
     }
     private func toonPalen() {
         Task {
@@ -108,7 +186,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate {
                 self.open(s.naam, [self.deel(Array(rijen), nil)], leeg: l == nil ? "Zoeken lukt nu niet" : "Niets gevonden langs je route")
             }
         }
-        open("Langs de route", [deel(stop, nil), deel(soorten, nil)], leeg: "")
+        open("Langs de route", [deel(stop, nil), deel(zoekRijen(), nil), deel(soorten, nil)], leeg: "")
     }
 
     // MARK: Volgen
@@ -254,5 +332,12 @@ private final class CarPlayKaart: UIViewController {
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
         let s = view.safeAreaInsets; kaart.rand = UIEdgeInsets(top: s.top + 24, left: s.left + 24, bottom: s.bottom + 24, right: s.right + 24)
+    }
+}
+
+/// Het beeld bij "Waar wil je heen?".
+private struct MicBeeld: View {
+    var body: some View {
+        ZStack { Circle().fill(Color(vast: 0x5B2CC9)); Image(systemName: "mic.fill").font(.system(size: 60, weight: .semibold)).foregroundStyle(Color(vast: 0xCDF24E)) }.frame(width: 140, height: 140).padding(5)
     }
 }

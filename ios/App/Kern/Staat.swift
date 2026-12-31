@@ -261,6 +261,7 @@ final class Staat {
     }
     /// Links uit widgets, meldingen, Siri en het Bedieningspaneel.
     func open(url: URL) {
+        if GeoLink.open(url) { return }
         guard url.scheme == "laadvrij" else { return }
         switch url.host() {
         case "reis": tab = .reis

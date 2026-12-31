@@ -25,6 +25,13 @@ Simulator: I/O > External Displays > CarPlay. Kijk daarna in een echte auto, ook
 - Toegestane sjablonen: kaart, lijst, raster, waarschuwing, keuzevenster, tabbladen, spraak. Niet: informatie en laadpunten (POI). Hooguit 5 diep (nu 3).
 - De stem kijkt voor elke zin naar `promptStyle` en zwijgt als iOS dat vraagt.
 
+## Zoeken, inspreken en Siri (build 10)
+
+- `Kern/Spraak.swift` luistert één keer, alleen met `CPVoiceControlTemplate` in beeld (eis van Apple). Toestemming regel je vooraf bij Instellingen > Navigatie > In de auto.
+- `CPSearchTemplate` voor typen. Zet de auto het toetsenbord uit, dan opent het vergrootglas de microfoon.
+- Standaard navigatie-app (EU, iOS 18.4): recht `com.apple.developer.navigation-app` en `geo-navigation://`, afgehandeld in `Kern/Zoeken.swift` (`GeoLink`). Zelf aan te zetten bij de App ID, geen aanvraag nodig.
+- Testen zonder microfoon: start een Debug-build met `-cpspraak "Dam 1 Amsterdam"`.
+
 ## Afspraken
 
 - Nooit naar de iPhone verwijzen; alles moet op het autoscherm af te maken zijn.

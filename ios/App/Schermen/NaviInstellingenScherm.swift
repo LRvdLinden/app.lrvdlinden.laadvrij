@@ -19,6 +19,7 @@ struct NaviInstellingenScherm: View {
                 Toggle("Kaart in 3D", isOn: $i.schuin)
             }
             stem
+            InDeAuto()
             waarschuwingen
             Section {
                 Toggle("Flitspalen en trajectcontroles", isOn: Binding(get: { i.flits }, set: { aan in if aan, !gelezen { uitleg = true } else { i.flits = aan } }))
@@ -78,6 +79,21 @@ struct NaviInstellingenScherm: View {
     private func eigen(_ naam: String, _ icoon: String, _ adres: String, _ soort: Bestemming.Soort, bekend: Bool) -> some View {
         NavigationLink { AdresInvoer(werk: soort == .werk) } label: { Label { VStack(alignment: .leading, spacing: 2) { Text(naam); Text(bekend ? adres : "Vul je adres in").font(.subheadline).foregroundStyle(Theme.grijs).lineLimit(1) } } icon: { Image(systemName: icoon) } }
             .swipeActions { if bekend { Button("Wis", role: .destructive) { plaatsen.wis(werk: soort == .werk) } } }
+    }
+}
+
+/// Eén keer regelen op de iPhone, zodat het in de auto meteen werkt.
+private struct InDeAuto: View {
+    @State private var mag = Luisteraar.mag
+    @State private var gevraagd = Luisteraar.gevraagd
+    @Environment(\.openURL) private var open
+    var body: some View {
+        Section {
+            if mag { Label("Inspreken staat aan", systemImage: "checkmark.circle.fill") }
+            else if gevraagd { Button("Zet de microfoon en spraak aan") { if let u = URL(string: UIApplication.openSettingsURLString) { open(u) } } }
+            else { Button("Inspreken toestaan") { Task { _ = await Luisteraar.toestemming(); mag = Luisteraar.mag; gevraagd = Luisteraar.gevraagd } } }
+            if #available(iOS 18.3, *) { Button("Maak Laadvrij je standaard navigatie-app") { if let u = URL(string: UIApplication.openDefaultApplicationsSettingsURLString) { open(u) } } }
+        } header: { Text("In de auto") } footer: { Text("Met CarPlay zeg je waar je heen wilt. De microfoon staat alleen dan aan. Kies bij Standaardapps voor Navigatie, dan opent iOS routes in Laadvrij.") }
     }
 }
 
