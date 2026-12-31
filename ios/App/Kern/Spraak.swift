@@ -2,7 +2,7 @@ import AVFoundation
 import Speech
 
 /// Hoort één keer waar je heen wilt. De microfoon staat alleen aan zolang het scherm "Waar wil je heen?" open is.
-/// Spraak gaat waar het kan op het toestel zelf naar tekst, anders via Apple. Wij krijgen geen geluid.
+/// iOS kiest zelf of het toestel of Apple er tekst van maakt. Wij krijgen geen geluid.
 final class Luisteraar: @unchecked Sendable {
     private let motor = AVAudioEngine(), slot = NSLock()
     private var verzoek: SFSpeechAudioBufferRecognitionRequest?, taak: SFSpeechRecognitionTask?
@@ -48,7 +48,6 @@ final class Luisteraar: @unchecked Sendable {
         let a = AVAudioSession.sharedInstance()
         do { try a.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .allowBluetoothHFP, .defaultToSpeaker]); try a.setActive(true) } catch { return false }
         let v = SFSpeechAudioBufferRecognitionRequest(); v.shouldReportPartialResults = true; v.taskHint = .search; v.addsPunctuation = false
-        if h.supportsOnDeviceRecognition { v.requiresOnDeviceRecognition = true }
         verzoek = v
         let vorm = motor.inputNode.outputFormat(forBus: 0); guard vorm.sampleRate > 0, vorm.channelCount > 0 else { return false }
         motor.inputNode.installTap(onBus: 0, bufferSize: 1024, format: vorm) { b, _ in v.append(b) }

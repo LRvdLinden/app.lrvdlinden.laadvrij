@@ -43,13 +43,14 @@ open_app() { for _p in "0.066 0.42" "0.25 0.58" "0.066 0.42" "0.25 0.58"; do tik
 dicht() { tik 0.066 0.885; sleep 3; xcrun simctl terminate "$ID" $B 2> /dev/null; xcrun simctl location "$ID" set 52.2138,5.9545; sleep 3; }   # eerst naar het beginscherm van CarPlay
 start() { dicht; xcrun simctl launch "$ID" $B -scherm "$1" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; open_app; sleep "${2:-13}"; }
 tik 0.25 0.58; sleep 6
-start navi; zie navi; tik 0.945 0.9; sleep 5; zie melden; tik 0.17 0.09; sleep 4
-tik 0.945 0.35; sleep 6; zie langs; doe tanken Eten; sleep 4; zie tanken2
-start navirotonde; zie rotonde; start naviflits 3; zie flits; start navivol 3; zie vol
-start navikeuze; zie keuze; start naviklaar 5; zie klaar; start navimee 5; zie mee
-start vrij; zie leeg; doe bestemming Bestemming; tik 0.17 0.09; sleep 4; doe laadpalen Laadpalen; sleep 5; zie laadpalen2
-xcrun simctl spawn "$ID" defaults write $B onboarding.done -bool YES
-dicht; open_app; sleep 15; zie koud; doe koud-palen Laadpalen; sleep 6; zie koud-palen2; screencapture -x uit/mac.png
+xcrun simctl privacy "$ID" grant microphone $B
+start navirijstrook; zie rijden
+start vrij; zie leeg; doe bestemming Bestemming; tik 0.17 0.09; sleep 4
+tik 0.945 0.72; sleep 6; zie zoeken; for k in "D" "A" "M"; do foto _nu >/dev/null; r=$("$RUNNER_TEMP/lees" uit/_nu.png 2>/dev/null | awk -v k="$k" 'toupper($3)==k && $2>0.3 {print $1,$2; exit}'); echo "toets $k: $r"; [ -n "$r" ] && tik $r; sleep 1; done; sleep 5; zie zoeken2
+dicht; xcrun simctl launch "$ID" $B -scherm vrij -cpspraak "Navigeer naar Dam 1 Amsterdam" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; open_app; sleep 5; tik 0.945 0.9; sleep 4; zie spraak; sleep 5; zie spraak2; sleep 6; zie spraak3; sleep 6; zie spraak4
+dicht; xcrun simctl launch "$ID" $B -scherm vrij -cpspraak "Albert Heijn Apeldoorn" -AppleLanguages "(nl)" -AppleLocale nl_NL; sleep 9; open_app; sleep 5; tik 0.945 0.9; sleep 16; zie spraaklijst
+start vrij; doe bestemming2 Bestemming; tik 0.945 0.79; sleep 2; tik 0.945 0.79; sleep 2; zie bestemming3
+start vrij; xcrun simctl openurl "$ID" "geo-navigation:///directions?destination=Kerkstraat%2010%20Amersfoort"; sleep 14; zie geo; screencapture -x uit/mac.png
 xcrun simctl spawn "$ID" log show --last 14m --style compact --predicate '(process == "Laadvrij" OR process == "CarPlayTemplateUIHost") AND (messageType == error OR messageType == fault OR eventMessage CONTAINS "unrecognized" OR eventMessage CONTAINS "Terminating app")' 2> /dev/null | grep -i -E "carplay|unrecognized|terminating" | grep -v "Connection in" | cut -c1-600 | tail -60 > uit/log.txt
 rm -f uit/_nu.png
 find ~/Library/Logs/DiagnosticReports \( -name "Laadvrij*" -o -name "CarPlayTemplate*" \) -exec sh -c 'head -c 14000 "$1" > "uit/crash-$(basename "$1").txt"' _ {} \;

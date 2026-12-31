@@ -134,7 +134,7 @@ final class CarPlayNavi: NSObject, CPMapTemplateDelegate, CPSearchTemplateDelega
         }
     }
     nonisolated func searchTemplate(_ t: CPSearchTemplate, selectedResult i: CPListItem, completionHandler: @escaping () -> Void) {
-        nonisolated(unsafe) let klaar = completionHandler; let p = i.userInfo as? Plek
+        nonisolated(unsafe) let klaar = completionHandler; let p = MainActor.assumeIsolated { i.userInfo as? Plek }
         Task { @MainActor in if let p { kies(p) }; klaar() }
     }
     nonisolated func searchTemplateSearchButtonPressed(_ t: CPSearchTemplate) { Task { @MainActor in toonVondsten(vondsten, "Gevonden") } }
