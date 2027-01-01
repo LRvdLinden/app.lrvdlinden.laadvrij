@@ -103,7 +103,7 @@ class BeeldTest {
 
     // ---- navigatie
     private fun rit(naam: String, scherm: String, donker: Boolean = false, na: () -> Unit = {}) {
-        val a = r.activity.application as LaadvrijApp; DemoRit.zet(a, scherm)
+        val a = r.activity.application as LaadvrijApp; if (scherm.startsWith("bord")) DemoBorden.zet(a, scherm == "bordtijd") else DemoRit.zet(a, scherm)
         r.setContent { LaadvrijThema(if (donker) "dark" else "light") { RitScherm(a.staat, a.opslag.stand.value) { m, _, _, _ -> androidx.compose.foundation.layout.Box(m.background(androidx.compose.ui.graphics.Color(if (donker) 0xFF201838 else 0xFFDFE6D8))) } } }
         r.mainClock.autoAdvance = false; r.mainClock.advanceTimeBy(1200); na(); r.runOnUiThread { val v = r.activity.window.decorView; val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b)); File(System.getenv("LV_BEELD"), "$naam.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
     @Test fun navi1() = rit("n-keuze", "keuze")
@@ -155,4 +155,13 @@ class BeeldTest {
     @Test fun tekeningen() { val b = Bitmap.createBitmap(1700, 240, Bitmap.Config.ARGB_8888); val k = android.graphics.Canvas(b); k.drawColor(0xFFDFE6D8.toInt()); var x = 10f; (NaviKeuzes.ICONEN.map { RitBeeld.icoon(it.first, 220) } + RitBeeld.vlag(220) + RitBeeld.stop(2, 160) + RitBeeld.laadstop(160) + RitBeeld.licht(200)).forEach { k.drawBitmap(it, x, 10f, null); x += it.width + 15 }; File(System.getenv("LV_BEELD"), "b-tekeningen.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
     @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun navi9() = rit("n-liggend", "rijstrook")
     @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun naviKlein() = rit("n-klein", "laden")
+
+    // ---- borden en hectometerpalen
+    @Test fun bord1() = rit("h-bord", "bord"); @Test fun bord2() = rit("h-bordtijd", "bordtijd", true)
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h600dp-xhdpi", fontScale = 1.5f) fun bordKlein() = rit("h-bord-klein", "bord")
+    @Test @Config(sdk = [34], qualifiers = "w891dp-h411dp-land-xhdpi") fun bordLiggend() = rit("h-bord-liggend", "bord")
+    private fun waar(naam: String, donker: Boolean, p: Boolean) { val w = if (p) Punt(51.37414, 5.52009) to 329.0 else Punt(51.05, 3.72) to 10.0; Palen.lees(r.activity.resources.openRawResource(R.raw.palen)); los(naam, donker) { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier, androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(12f))) { WaarBenIk((r.activity.application as LaadvrijApp).staat, w) } } }
+    @Test fun waar1() = waar("h-waar", false, true); @Test fun waar2() = waar("h-waar-donker", true, true); @Test fun waar3() = waar("h-waar-buitenland", false, false)
+    @Test @Config(sdk = [34], qualifiers = "w320dp-h1500dp-xhdpi", fontScale = 1.5f) fun waarKlein() = waar("h-waar-klein", false, true)
+    @Test fun palen() { Palen.lees(r.activity.resources.openRawResource(R.raw.palen)); los("h-palen", false) { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier, androidx.compose.foundation.layout.Arrangement.spacedBy(androidx.compose.ui.unit.Dp(12f))) { Vlak { (Palen.zoek("A2 173,5") + Palen.zoek("N311 5")).forEach { PaalRegel(it) {} } } } } }
 }
