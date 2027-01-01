@@ -32,6 +32,7 @@ HOMEY_URL = "https://homey.app/a/app.lrvdlinden.laadvrij/test/"
 WINKELS = f'''<div class="winkels"><span class="winkel" role="img" aria-label="App Store: binnenkort"><img src="/assets/app-store-badge.svg" width="165" height="55" alt=""><span class="binnenkort-pil">Binnenkort</span></span>
 <a class="winkel" href="/android/" aria-label="Download voor Android (APK)" data-klik="android_click" data-pf="android"><svg width="164" height="55" viewBox="0 0 246 82" aria-hidden="true"><rect x="1" y="1" width="244" height="80" rx="11" fill="#080808" stroke="#b8b8b8" stroke-width="1.5"/><g transform="translate(10 7) scale(1.3)">{POP}</g><text x="85" y="31" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="14.5">Download voor</text><text x="85" y="62" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="600" letter-spacing="-0.6">Android</text></svg></a>
 <a class="winkel" href="{HOMEY_URL}" target="_blank" rel="noopener"><img src="/assets/homey/works-with-homey.png" width="139" height="55" alt="Works with Homey"></a></div>'''
+ROUTEVRIJ = '<a class="winkel" href="https://routevrij.lrvdlinden.app/" target="_blank" rel="noopener" aria-label="Navigeer met Routevrij"><svg width="164" height="55" viewBox="0 0 246 82" aria-hidden="true"><rect x="1" y="1" width="244" height="80" rx="11" fill="#080808" stroke="#b8b8b8" stroke-width="1.5"/><g transform="translate(14 13) scale(.109375)"><rect width="512" height="512" rx="116" fill="#5B2CC9"/><path d="M256 78L386 316Q394 336 372 330L256 291L140 330Q118 336 126 316Z" fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"/><g fill="#CDF24E"><circle cx="256" cy="356" r="27"/><circle cx="256" cy="414" r="19" opacity=".75"/><circle cx="256" cy="458" r="12" opacity=".5"/></g></g><text x="85" y="31" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="14.5">Navigeer met</text><text x="85" y="61" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="600" letter-spacing="-0.6">Routevrij</text></svg></a>'
 def tel(naam, alt, klas=""): return f'<div class="tel {klas}"><img src="/assets/app/{naam}.webp" width="600" height="1299" alt="{alt}"></div>'
 
 def kruimel(naam, pad):
@@ -75,7 +76,7 @@ def pagina(pad, titel, oms, inhoud, extra="", index=True, og="laadvrij", ogv=2, 
 <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
 <link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className="js"</script>
-<link rel="stylesheet" href="/assets/site.css?v=10"><link rel="stylesheet" href="/assets/consent.css?v=10">
+<link rel="stylesheet" href="/assets/site.css?v=11"><link rel="stylesheet" href="/assets/consent.css?v=11">
 <script src="/assets/site.js?v=11" defer></script><script src="/assets/consent.js?v=11" defer></script>
 {extra}
 </head>
@@ -194,7 +195,8 @@ NAVI = f"""<section id="navigatie" style="padding-top:0"><div class="w"><div cla
 <div class="rs-snel"><i class="rs-max">100</i><span><b class="rs-kmu">100</b>km/u</span></div></div>
 <button type="button" id="ritknop" aria-label="Animatie pauzeren"></button></div>
 <ul class="ritpunten"><li class="r" style="--i:0"><h3>Rijstroken en afslagen</h3><p>Je ziet en hoort op tijd welke strook je nodig hebt, ook bij een rood kruis boven de weg.</p></li><li class="r" style="--i:1"><h3>Live verkeer</h3><p>Files, ongevallen, wegwerk en open bruggen in Nederland, files en wegwerk ook in Duitsland. Scheelt een andere weg minstens 3 minuten, dan rijden we om.</p></li><li class="r" style="--i:2"><h3>Laadstops onderweg</h3><p>Vul in hoe vol je accu is. Met het verbruik van jouw auto weet Laadvrij of je het haalt en waar je bijlaadt.</p></li><li class="r" style="--i:3"><h3>Ook over de grens</h3><p>Navigeer naar elk adres. Snelladers langs de weg staan erin voor Nederland en twintig andere landen in Europa.</p></li></ul>
-{RITVAKKEN}</div></section>"""
+{RITVAKKEN}</div></section>
+<section id="routevrij" style="padding-top:0"><div class="w"><div class="rvrij r"><div><h2>Geen elektrische auto?</h2><p>Neem dan Routevrij. Dezelfde navigatie met rijstroken en live verkeer, maar zonder laadpalen. Gratis en zonder tracking.</p></div>{ROUTEVRIJ}</div></div></section>"""
 
 REIS = f"""<section id="reis" style="padding-top:0"><div class="w"><div class="reis r"><div class="rt"><h2>Op reis weet je waar je stopt</h2><p>De routeplanner rekent met jouw auto. Je ziet vooraf bij welke snelladers je stopt, hoelang je daar staat en hoe vol je accu dan is.</p>
 <ul class="lijst"><li class="vink">Kies je auto en hoe vol de accu is bij vertrek</li><li class="vink">Vergelijk tot drie routes op reistijd en laadtijd</li><li class="vink">Zie bij elke stop of er nu plek is</li><li class="vink">Start de route met alle stops in de app zelf</li></ul>
@@ -256,6 +258,7 @@ index = f'''
 <section id="vragen" style="padding-top:0"><div class="w" style="max-width:860px"><div class="kop r"><h2>Veelgestelde vragen</h2></div>{"".join(f'<details class="r"{f' id="{i[0]}"' if i else ""}><summary>{v}</summary><p>{a}</p></details>' for v, a, *i in VRAGEN)}</div></section>
 
 <section id="download" style="padding-top:0"><div class="w"><div class="slot r"><h2>Loop niet meer voor niets</h2><p>Laadvrij is gratis voor iPhone, iPad, Apple Watch, Android en Homey Pro.</p>{WINKELS}
+<div class="rvregel"><p>Geen elektrische auto? Navigeer met Routevrij.</p>{ROUTEVRIJ}</div>
 <svg viewBox="130 60 250 452" aria-hidden="true"><path d="M156 512V152a48 48 0 0 1 48-48h104a48 48 0 0 1 48 48v360z" fill="#5B2CC9"/><rect x="196" y="150" width="120" height="26" rx="13" fill="#CDF24E"/><circle cx="256" cy="278" r="62" fill="#1C1533"/><circle cx="256" cy="278" r="30" fill="#CDF24E"/></svg></div></div></section>
 '''
 ld = {"@context": "https://schema.org", "@graph": [
@@ -264,7 +267,7 @@ ld = {"@context": "https://schema.org", "@graph": [
   "description": "Een melding zodra er een plek vrijkomt bij jouw openbare laadpaal, met navigatie ernaartoe.", "featureList": ["Melding zodra je laadpaal vrij is", "Laadpalen met prijs op de kaart", "Navigatie met rijstroken en live verkeer", "Laadstops die bij je auto passen", "Drie routes en tussenstops"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Léon van der Linden", "url": "https://lrvdlinden.app"}},
  {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}} for v, a, *_ in VRAGEN]}]}
 pagina("", "Laadvrij: laden en navigatie | Zie of je laadpaal vrij is", "Krijg een melding zodra je laadpaal vrij is en navigeer erheen met live verkeer en laadstops. Gratis app voor iPhone, iPad, Apple Watch en Android.", index,
-       f'<script src="/assets/navi.js?v=10" defer></script><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
+       f'<script src="/assets/navi.js?v=11" defer></script><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')
 
 ANDROID_RIT = [
  ("M6 16.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M18 2.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5M6 16V9a3 3 0 0 1 3-3h6M18 8v7a3 3 0 0 1-3 3H9", "Routes en tussenstops", "Kies uit drie routes. Vermijd snelwegen, tol of veerponten en zet tussenstops in je eigen volgorde."),

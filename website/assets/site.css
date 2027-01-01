@@ -278,3 +278,7 @@ footer button{font:inherit;color:var(--grijs);background:none;border:0;padding:0
 details{scroll-margin-top:40px}
 @media(max-width:350px){.stops{font-size:12px;gap:4px}.stops s{min-width:4px}}
 @media(min-width:700px) and (max-width:940px){.ritbento .vak:not(.vol){grid-column:span 3}.ritbento .t{padding:22px 22px 26px}.rkeus em{padding:6px 9px}}
+/* advies voor wie niet elektrisch rijdt: onze navigatie-app zonder laadpalen */
+.rvrij{display:flex;flex-wrap:wrap;gap:24px 48px;align-items:center;justify-content:space-between;background:#fff;border-radius:34px;padding:38px 44px}.rvrij h2{font-size:clamp(28px,3.2vw,38px);line-height:1.08}.rvrij p{margin:12px 0 0;max-width:52ch}
+.slot .rvregel{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:28px}.slot .rvregel p{margin:0;font-size:17px}
+@media(max-width:940px){.rvrij{padding:30px 26px;border-radius:30px}}
