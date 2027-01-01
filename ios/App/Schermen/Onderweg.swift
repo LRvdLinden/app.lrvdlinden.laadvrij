@@ -18,6 +18,7 @@ struct RitMenu: View {
                         Button { rit.parkeer(); dicht() } label: { tegel("Onthoud waar ik sta", "car.fill") }
                     }
                     if rit.geparkeerd { Button { dicht(); rit.loopNaarDoel() } label: { tegel("Loop naar je bestemming", "figure.walk") } }
+                    NavigationLink { WaarBenIk(los: false) } label: { tegel("Waar ben ik?", "signpost.right.fill") }
                     NavigationLink { NaviInstellingenScherm() } label: { tegel("Instellingen", "gearshape.fill") }
                 }.buttonStyle(.plain).padding(16)
             }

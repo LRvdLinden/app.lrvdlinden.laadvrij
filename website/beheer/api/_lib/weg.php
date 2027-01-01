@@ -18,6 +18,7 @@ declare(strict_types=1);
  *   POST /api/navi               met vermijd, modus, rustig, flits en tussenstops: zie docs/navigatie-build7.md
  *   POST /api/navi/verkeer       ook bruggen, meldingen van gebruikers en flitsers op het stuk dat nog komt
  *   POST /api/navi/rond          verkeer en flitsers in de buurt, voor rijden zonder route
+ *   "borden": true             bij navi, verkeer en rond: ook de tekstborden van nu, zie bord.php
  *   POST /api/navi/melding       {"soort","lat","lon","koers"?,"install"}; /melding/stem {"mid","ja","install"}
  *   POST /api/navi/langs         {"lijn","soort"}: koffie, toilet, supermarkt, eten of snellader langs de route
  *   POST /api/parkeren           {"lat","lon","straal"}: garages met, als het bekend is, de vrije plekken van nu
@@ -28,6 +29,7 @@ declare(strict_types=1);
  */
 require_once __DIR__ . '/navi.php';
 require_once __DIR__ . '/landen.php';
+require_once __DIR__ . '/bord.php';
 
 const LV_MELDING = ['flitser' => [90, 'Snelheidscontrole'], 'file' => [30, 'File'], 'ongeval' => [60, 'Ongeval'], 'pech' => [45, 'Stilstaand voertuig'],
     'obstakel' => [60, 'Voorwerp op de weg'], 'zicht' => [60, 'Slecht zicht'], 'glad' => [60, 'Gladde weg']];   // minuten geldig, tekst
@@ -296,6 +298,7 @@ function lvNavi2(array $b): array {
         $anders = array_filter($l, fn($x) => $x['m'] !== $r['m']);
         $r['kenmerk'] = $rustig ? 'rustig' : ($auto && !$r['snelweg'] && ($snelst || in_array('snelweg', $mijd, true)) ? 'zonder snelweg' : ($anders && $r['m'] === $kort && min(array_column($anders, 'm')) > $kort * 1.03 ? 'kortste' : ''));
         $nl = $auto && in_array('NL', $r['landen'], true); $r['lichten'] = $nl ? lvLichten($r['_s'], $r['_snel']) : []; if ($flits) $r['flits'] = $nl ? lvFlits($r['_s'], $r['_snel']) : [];
+        if ($auto && lvWilBorden($b)) $r['borden'] = $nl ? lvBordenIn(lvBordenOp($r['_s'], lvBorden()), lvTaal($b)) : [];
     } unset($r);
     $taal = lvTaal($b); return ['routes' => array_map(fn($r) => lvRouteIn(array_filter($r, fn($k) => $k[0] !== '_', ARRAY_FILTER_USE_KEY), $taal), $l), 'verkeerIn' => $in];
 }
@@ -303,7 +306,7 @@ function lvNaviVerkeer2(array $b): array {
     $s = new LvSpoor(lvLijnInvoer($b)); $lijst = fn($x) => array_values(array_filter(is_array($x) ? $x : [], 'is_string')); $landen = $lijst($b['landen'] ?? []);
     [$l, $in] = lvVerkeerVoor2($landen, array_slice($lijst($b['wegen'] ?? []), 0, 40), lvV3($b));
     $o = lvOpRoute($s, $l); $o['verkeer'] = lvVerkeerIn($o['verkeer'], lvTaal($b));
-    return $o + ['verkeerIn' => $in] + (($b['flits'] ?? false) === true ? ['flits' => in_array('NL', $landen, true) ? lvFlits($s) : []] : []);
+    return $o + ['verkeerIn' => $in] + (($b['flits'] ?? false) === true ? ['flits' => in_array('NL', $landen, true) ? lvFlits($s) : []] : []) + (lvWilBorden($b) ? ['borden' => in_array('NL', $landen, true) ? lvBordenIn(lvBordenOp($s, lvBorden()), lvTaal($b)) : []] : []);
 }
 /** Rijden zonder route: alles binnen de straal, het dichtstbijzijnde eerst. */
 function lvNaviRond(array $b): array {
@@ -321,7 +324,8 @@ function lvNaviRond(array $b): array {
         foreach (lvMeldingen() as $m) if ($m['soort'] === 'flitser' && ($q = $bij($m['lat'], $m['lon'])) !== null) $fl[] = [$q, ['id' => $m['mid']] + $m];
     }
     $dicht = function (array $l): array { usort($l, fn($p, $q) => $p[0] <=> $q[0]); return array_slice(array_column($l, 1), 0, 150); };
-    return ['inNl' => $nl, 'verkeerIn' => $nl ? ($hier ? ['NL'] : []) : ($be === null ? [] : ['BE']), 'verkeer' => lvVerkeerIn($dicht($vk), lvTaal($b)), 'flits' => $dicht($fl)];
+    return ['inNl' => $nl, 'verkeerIn' => $nl ? ($hier ? ['NL'] : []) : ($be === null ? [] : ['BE']), 'verkeer' => lvVerkeerIn($dicht($vk), lvTaal($b)), 'flits' => $dicht($fl)]
+        + (lvWilBorden($b) ? ['borden' => $nl ? lvBordenIn(array_slice($dicht(array_values(array_filter(array_map(fn($x) => ($m = $bij($x['lat'], $x['lon'])) === null ? null : [$m, $x], lvBorden())))), 0, 12), lvTaal($b)) : []] : []);
 }
 
 // ------------------------------------------------------------------ parkeren

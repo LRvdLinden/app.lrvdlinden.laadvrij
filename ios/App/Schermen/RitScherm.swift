@@ -13,7 +13,7 @@ struct RitScherm: View {
     @State private var hoogte: CGFloat = 800
     @State private var bewaren = false
     @State private var naam = ""
-    enum Blad: Identifiable { case auto, menu, melden, stops, vertrek, voorkeuren, garages; var id: Self { self } }
+    enum Blad: Identifiable { case auto, menu, waar, melden, stops, vertrek, voorkeuren, garages; var id: Self { self } }
     @State private var boven: CGFloat = 200
     @State private var onder: CGFloat = 200
     @State private var keuzehoogte: CGFloat = 300
@@ -34,7 +34,7 @@ struct RitScherm: View {
         }
         .meet { hoogte = $0 }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .animation(.spring(duration: 0.4), value: Melder.shared.vraag).animation(.spring(duration: 0.4), value: rit.gepauzeerd).animation(.spring(duration: 0.4), value: rit.flits?.id).animation(.spring(duration: 0.4), value: rit.traject?.id)
+        .animation(.spring(duration: 0.4), value: Melder.shared.vraag).animation(.spring(duration: 0.4), value: rit.gepauzeerd).animation(.spring(duration: 0.4), value: rit.flits?.id).animation(.spring(duration: 0.4), value: rit.tekstbord?.id).animation(.spring(duration: 0.4), value: rit.traject?.id)
         .sensoryFeedback(.warning, trigger: rit.flits?.id).sensoryFeedback(.success, trigger: rit.fase) { _, n in n == .er }
         .animation(.spring(duration: 0.4), value: rit.fase).animation(.spring(duration: 0.4), value: rit.voorstel?.id).animation(.easeInOut(duration: 0.25), value: rit.stap)
         .sensoryFeedback(.selection, trigger: rit.stap).sensoryFeedback(.warning, trigger: rit.voorstel?.id)
@@ -57,6 +57,7 @@ struct RitScherm: View {
     @ViewBuilder private func venster(_ b: Blad) -> some View {
         switch b {
         case .auto: NavigationStack { AutoKeuze(sluitbaar: true) }
+        case .waar: WaarBenIk().presentationDetents([.large]).presentationCornerRadius(32)
         case .menu: RitMenu().presentationDetents([.medium, .large]).presentationCornerRadius(32)
         case .melden: MeldScherm().presentationDetents([.large]).presentationCornerRadius(32)
         case .stops: Stops()
@@ -101,6 +102,7 @@ struct RitScherm: View {
             }
             if let t = rit.traject { TrajectBalk(t: t, snelheid: rit.snelheid) }
             else if let f = rit.flits { FlitsKaart(soort: f.soort, limiet: f.limiet, over: Double(f.op) - rit.op) }
+            if let b = rit.tekstbord, rit.flits == nil, kruis == nil { BordKaart(bord: b, over: Double(b.op) - rit.op, mijn: rit.route?.rij(b, spoor: rit.spoor)).transition(.move(edge: .top).combined(with: .opacity)) }
             HStack(spacing: 8) {
                 if let d = rit.daarna, rit.totStap < 600, d.m >= 0, let h = rit.huidig, h.m < 400, d.soort != "aankomst" { hap { Text("Daarna").foregroundStyle(Theme.grijs); StapPijl(stap: d, maat: 24, kleur: Theme.tekst, accent: Theme.accent); Text(d.kop).lineLimit(1) } }
                 if let x = rit.straks, kruis == nil, rit.flits == nil || rit.traject != nil { hap { Image("verkeer_" + x.soort).resizable().frame(width: 30, height: 30); Text(Double(x.op) > rit.op ? "\(NaviTekst.melding(x)), over \(NaviTekst.afstand(Double(x.op) - rit.op))" : NaviTekst.melding(x)).lineLimit(2) } }
@@ -115,7 +117,10 @@ struct RitScherm: View {
     private func hap(@ViewBuilder _ v: () -> some View) -> some View { HStack(spacing: 8, content: v).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.tekst).padding(.horizontal, 12).padding(.vertical, 8).background(Theme.vlak, in: Capsule()).shadow(color: .black.opacity(0.12), radius: 8, y: 3) }
     private var rijknoppen: some View {
         HStack(alignment: .bottom) {
-            Snelheid(kmu: rit.snelheid, limiet: rit.limiet)
+            VStack(alignment: .leading, spacing: 8) {
+                if NaviInstellingen.shared.palen, let p = rit.hecto { PaalKnop(paal: p) { blad = .waar } }
+                Snelheid(kmu: rit.snelheid, limiet: rit.limiet)
+            }
             Spacer()
             VStack(spacing: 12) {
                 RondeKnop(icoon: rit.stil ? "speaker.slash.fill" : "speaker.wave.2.fill", uitleg: rit.stil ? "Stem aan" : "Stem uit") { rit.stil.toggle() }

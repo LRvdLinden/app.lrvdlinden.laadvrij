@@ -166,7 +166,7 @@ if ($forward) {
 }
 if ($verkeer) {   // er rijdt iemand: het verkeer alvast verversen voor de volgende vraag
     lvKlaar();
-    ignore_user_abort(true); @set_time_limit(90); lvVerkeerVers();
+    ignore_user_abort(true); @set_time_limit(90); lvVerkeerVers(); if (!empty($GLOBALS["LV_BORDEN_GEVRAAGD"])) lvBordenVers();
 }
 if ($gids || ($public && $method === 'GET')) {   // de gids de eerste keer vullen; en bijspringen als de cronjob stilstaat
     $oud = lvNow() - max(kvAt('drukte'), kvAt('drukte_poging')) > 35 * 60;

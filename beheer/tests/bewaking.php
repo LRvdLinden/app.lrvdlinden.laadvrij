@@ -17,7 +17,7 @@ db()->exec("DELETE FROM kv WHERE k <> 'schema'");
     $bron = fn(string $id) => array_values(array_filter(lvBronnen()['bronnen'], fn($x) => $x['id'] === $id))[0];
 
     // --- status per bron
-    ok(array_column(lvBronnen()['bronnen'], 'id') === ['cron', 'ndw-palen', 'ndw-verkeer', 'autobahn', 'vlaanderen', 'routes', 'planner', 'overpass', 'photon', 'parkeren', 'tarieven', 'apns', 'homey'] && $bron('routes')['status'] === 'onbekend' && $bron('cron')['status'] === 'goed', 'alle bronnen, ongebruikt is onbekend');
+    ok(array_column(lvBronnen()['bronnen'], 'id') === ['cron', 'ndw-palen', 'ndw-verkeer', 'borden', 'autobahn', 'vlaanderen', 'routes', 'planner', 'overpass', 'photon', 'parkeren', 'tarieven', 'apns', 'homey'] && $bron('routes')['status'] === 'onbekend' && $bron('cron')['status'] === 'goed', 'alle bronnen, ongebruikt is onbekend');
     lvMeet('routes', true, 800); $r = $bron('routes'); ok($r['status'] === 'goed' && $r['ms'] === 800 && $r['vandaag'] === ['goed' => 1, 'fout' => 0] && abs($r['goedAt'] - time()) < 3, 'bron goed, met tijd en teller');
     lvMeet('routes', true, 20000); ok($bron('routes')['status'] === 'traag' && $bron('routes')['ms'] === 13600, 'bron traag, één uitschieter telt deels mee'); for ($i = 0; $i < 6; $i++) { lvMeet('routes', true, 400); lvMeetSchrijf(); } ok($bron('routes')['status'] === 'goed', 'weer vlot');
     $weg503 = ['status' => 503, 'body' => '', 'error' => null]; lvMeetHttp('routes', $weg503, microtime(true)); lvMeetSchrijf(); lvMeetHttp('routes', $weg503, microtime(true));
@@ -73,7 +73,7 @@ db()->exec("DELETE FROM kv WHERE k <> 'schema'");
     ok(count(array_unique(array_column(lvNaviBeheer(365)['dagen'], 'dag'))) === 365, 'elke dag één keer, ook met zomertijd');
 
     // --- schakelaars
-    $aan = fn(string $id, bool $x) => array_column(lvSchakel(['id' => $id, 'aan' => $x])['schakelaars'], 'aan', 'id')[$id]; ok(array_column(lvSchakelaars()['schakelaars'], 'aan') === [true, true, true, true, true], 'alles staat standaard aan'); throwsStatus(fn() => lvSchakel(['id' => 'omrijden', 'aan' => false]), 400, 'omrijden kan niet vanaf de server');
+    $aan = fn(string $id, bool $x) => array_column(lvSchakel(['id' => $id, 'aan' => $x])['schakelaars'], 'aan', 'id')[$id]; ok(array_column(lvSchakelaars()['schakelaars'], 'aan') === [true, true, true, true, true, true], 'alles staat standaard aan'); throwsStatus(fn() => lvSchakel(['id' => 'omrijden', 'aan' => false]), 400, 'omrijden kan niet vanaf de server');
     $fp = array_values(array_filter(lvVast('flits')['l'], fn($f) => $f[1] === 'flitspaal' && $f[4] === null && !$f[5]))[0] ?? array_values(array_filter(lvVast('flits')['l'], fn($f) => $f[1] !== 'traject'))[0]; $lijn = [[$fp[2] - .004, $fp[3]], [$fp[2] + .004, $fp[3]]]; if (($fp[4] ?? 0) > 90 && $fp[4] < 270) $lijn = array_reverse($lijn);
     lvGidsZet('verkeer', lvJson(['files' => [], 'beeld' => [['id' => 'p', 'soort' => 'pech', 'tekst' => 'Pechgeval', 'lat' => $fp[2], 'lon' => $fp[3]], ['id' => 'g', 'soort' => 'glad', 'tekst' => 'Gladde weg', 'lat' => $fp[2], 'lon' => $fp[3]]]]));
     $vraag = fn() => lvNaviVerkeer(['v' => 2, 'lijn' => lvLijnIn($lijn), 'landen' => ['NL'], 'flits' => true]); $rond = fn() => lvNaviRond(['lat' => $fp[2], 'lon' => $fp[3], 'flits' => true]); $voor = $rond();

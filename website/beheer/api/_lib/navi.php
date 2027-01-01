@@ -105,11 +105,12 @@ final class LvSpoor {
 
 // ------------------------------------------------------------------ hectometerpalen (NWB Wegen, Rijkswaterstaat)
 
-/** 'A1|Re' → [hm => [lat, lon]], alleen de wegen die nodig zijn. */
+/** 'A1|Re' → [hm => [lat, lon]], alleen de wegen die nodig zijn. Het bestand komt uit tools/palen_nl.py. */
 function lvHecto(string $weg): array {
     static $regels = null, $uit = [];
     if ($regels === null) { $regels = []; foreach (explode("\n", (string)gzdecode((string)file_get_contents(__DIR__ . '/hecto.txt.gz'))) as $r) { $i = strpos($r, ' '); if ($i) $regels[substr($r, 0, $i)] = substr($r, $i + 1); } }
     if (isset($uit[$weg])) return $uit[$weg];
+    if (!isset($regels[$weg]) && str_contains($weg, '|')) return $uit[$weg] = lvHecto(explode('|', $weg)[0]);   // N-weg met één rijbaan: palen zonder zijde
     $l = []; $h = $a = $b = 0;
     foreach (isset($regels[$weg]) ? explode(' ', $regels[$weg]) : [] as $s) { [$x, $y, $z] = explode(',', $s); $h += (int)$x; $a += (int)$y; $b += (int)$z; $l[$h] = [$a / 1e5, $b / 1e5]; }
     return $uit[$weg] = $l;
