@@ -99,16 +99,16 @@ object Net {
     /** Vraag aan de navigatieserver, versie 2. Een oudere server kent de velden niet en slaat ze over. */
     fun naviVraag(van: Punt, naar: Punt, koers: Int?, via: List<Via>, modus: String, k: NaviKeuzes, ook: Set<String>, install: String, oud: Boolean = false): JSONObject = JSONObject().put("v", 2).put("van", plek(van)).put("naar", plek(naar)).apply { if (koers != null) put("koers", koers) }
         .put("via", JSONArray(via.take(MAX_VIA).map { x -> plek(Punt(x.lat, x.lon)).let { p -> if (oud) p else JSONObject().put("p", p).put("soort", if (x.laad != null) "laad" else "stop").put("naam", x.naam.take(80)) } }))
-        .put("vermijd", JSONArray((k.vermijd + ook).distinct())).put("modus", modus).put("rustig", k.rustig).put("flits", k.flits && modus == "auto").put("install", install)
+        .put("vermijd", JSONArray((k.vermijd + ook).distinct())).put("modus", modus).put("rustig", k.rustig).put("flits", k.flits && modus == "auto").put("borden", k.borden != "uit" && modus == "auto").put("install", install)
     suspend fun navi(van: Punt, naar: Punt, koers: Int?, via: List<Via>, modus: String, k: NaviKeuzes, ook: Set<String>, install: String): NaviAntwoord = withContext(Dispatchers.IO) {
         fun haal(oud: Boolean) = leesNavi(vraag("$API/navi", naviVraag(van, naar, koers, via, modus, k, ook, install, oud).toString(), 40_000))
         // een oudere server wil tussenstops als kale coördinaten
         (try { haal(false) } catch (e: ServerFout) { if (via.isEmpty() || e.code != 400) throw e; haal(true) }).also { if (it.routes.isEmpty()) throw IOException("leeg") }
     }
-    suspend fun naviVerkeer(lijn: List<Punt>, wegen: List<String>, landen: List<String>, bij: Int, flits: Boolean, install: String): NaviStand = withContext(Dispatchers.IO) {
-        leesStand(vraag("$API/navi/verkeer", JSONObject().put("v", 2).put("lijn", vercijfer(lijn)).put("wegen", JSONArray(wegen)).put("landen", JSONArray(landen)).put("flits", flits).put("install", install).toString(), 30_000), bij)
+    suspend fun naviVerkeer(lijn: List<Punt>, wegen: List<String>, landen: List<String>, bij: Int, flits: Boolean, borden: Boolean, install: String): NaviStand = withContext(Dispatchers.IO) {
+        leesStand(vraag("$API/navi/verkeer", JSONObject().put("v", 2).put("lijn", vercijfer(lijn)).put("wegen", JSONArray(wegen)).put("landen", JSONArray(landen)).put("flits", flits).put("borden", borden).put("install", install).toString(), 30_000), bij)
     }
-    suspend fun rond(p: Punt, koers: Int?, flits: Boolean, install: String): Rondom = withContext(Dispatchers.IO) { leesRond(vraag("$API/navi/rond", JSONObject().put("v", 2).put("lat", p.lat).put("lon", p.lon).put("straal", 15_000).put("flits", flits).put("install", install).apply { if (koers != null) put("koers", koers) }.toString(), 20_000)) }
+    suspend fun rond(p: Punt, koers: Int?, flits: Boolean, borden: Boolean, install: String): Rondom = withContext(Dispatchers.IO) { leesRond(vraag("$API/navi/rond", JSONObject().put("v", 2).put("lat", p.lat).put("lon", p.lon).put("straal", 15_000).put("flits", flits).put("borden", borden).put("install", install).apply { if (koers != null) put("koers", koers) }.toString(), 20_000)) }
     /** Geeft het nummer van de melding terug. Alleen soort, plek en richting gaan mee. */
     suspend fun melding(soort: String, p: Punt, koers: Int?, install: String): String = withContext(Dispatchers.IO) { JSONObject(vraag("$API/navi/melding", JSONObject().put("soort", soort).put("lat", p.lat).put("lon", p.lon).put("install", install).apply { if (koers != null) put("koers", koers) }.toString())).optString("mid") }
     suspend fun stem(mid: String, ja: Boolean, install: String) { withContext(Dispatchers.IO) { vraag("$API/navi/melding/stem", JSONObject().put("mid", mid).put("ja", ja).put("install", install).toString()) } }

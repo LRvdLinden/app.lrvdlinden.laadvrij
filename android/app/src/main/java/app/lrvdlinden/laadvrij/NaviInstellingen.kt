@@ -71,6 +71,14 @@ const val FLITS_UITLEG = "Werkt alleen in Nederland. In Duitsland, Frankrijk en 
             Schakel("Snelheid te hoog", "Kleurt rood als je meer dan 5 km/u te hard rijdt", k.teHard) { zet(k.copy(teHard = it)) }
             Schakel("Flitspalen en trajectcontroles", "Alleen in Nederland", k.flits) { if (it) uitleg = true else zet(k.copy(flits = false)) }
         }
+        Groot("Borden en palen", maat = 22)
+        Klein("Tekstborden boven de weg")
+        Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) { BORDKEUZES.forEach { b -> Pil(bordKeuze(b), k.borden == b, Modifier.fillMaxWidth()) { zet(k.copy(borden = b)) } } }
+        Vlak {
+            Schakel("Borden voorlezen", "Alleen waarschuwingen", k.bordStem, k.borden != "uit") { zet(k.copy(bordStem = it)) }
+            Schakel("Hectometerpaal tonen", "Alleen in Nederland", k.palen) { zet(k.copy(palen = it)) }
+        }
+        Klein("Belangrijk is een afgesloten weg, een omleiding of werk. Reistijden zie je bij Alle borden. Werkt alleen in Nederland.")
         Groot("Meldingen van anderen", maat = 22)
         Vlak {
             Schakel("Meldingen van anderen tonen", "Wat andere gebruikers van Laadvrij onderweg melden", k.anderen) { zet(k.copy(anderen = it)) }
