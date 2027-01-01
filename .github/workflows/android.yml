@@ -105,7 +105,7 @@ jobs:
         env:
           NAAM: ${{ steps.v.outputs.name }}
           CODE: ${{ steps.v.outputs.code }}
-          NIEUW: ${{ inputs.notes_nl || 'Nieuw: de tekstborden boven de snelweg in beeld, het hectometerpaaltje waar je langs rijdt en het scherm Waar ben ik? voor pech of nood. Zoek ook op een paal, zoals A2 173,5. Werkt in Nederland.' }}
+          NIEUW: "${{ inputs.notes_nl || 'Nieuw: de tekstborden boven de snelweg in beeld, het hectometerpaaltje waar je langs rijdt en het scherm Waar ben ik? voor pech of nood. Zoek ook op een paal, zoals A2 173,5. Werkt in Nederland.' }}"
         run: |
           mkdir -p uit; cp -r website uit/web
           cp android/app/build/outputs/apk/release/app-release.apk uit/web/download/laadvrij.apk
