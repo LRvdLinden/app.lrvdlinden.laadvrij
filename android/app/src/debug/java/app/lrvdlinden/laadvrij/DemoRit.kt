@@ -40,7 +40,7 @@ object DemoRit {
 
 /** adb shell am start -n app.lrvdlinden.laadvrij/.DemoRitActivity --es scherm navi --ez donker true */
 class DemoRitActivity : ComponentActivity() {
-    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); val app = application as LaadvrijApp; DemoRit.zet(app, intent.getStringExtra("scherm") ?: "navi")
+    override fun onCreate(b: Bundle?) { super.onCreate(b); enableEdgeToEdge(); val app = application as LaadvrijApp; val sc = intent.getStringExtra("scherm") ?: "navi"; if (sc.startsWith("bord") || sc == "waar") DemoBorden.zet(app, sc == "bordtijd") else DemoRit.zet(app, sc); if (sc == "waar") app.staat.rit.waar = true
         if (intent.getBooleanExtra("auto", false)) { val v = android.view.SurfaceView(this); val k = KaartOpVlak(this, app.staat.rit, lifecycleScope); v.holder.addCallback(object : android.view.SurfaceHolder.Callback { override fun surfaceCreated(h: android.view.SurfaceHolder) {}; override fun surfaceDestroyed(h: android.view.SurfaceHolder) = k.dicht(); override fun surfaceChanged(h: android.view.SurfaceHolder, f: Int, w: Int, ho: Int) = k.open(h.surface, w, ho, 240, false) }); setContentView(v); return }
         if (intent.getBooleanExtra("dienst", false)) androidx.core.content.ContextCompat.startForegroundService(this, android.content.Intent(this, RitService::class.java))
         if (intent.getBooleanExtra("thuis", false)) { val t = Treffer("Marktplein", "1", "Apeldoorn", "Marktplein 1, 7311LG Apeldoorn", 52.21575578, 5.96394117)
