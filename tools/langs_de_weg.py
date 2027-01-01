@@ -99,7 +99,7 @@ with concurrent.futures.ThreadPoolExecutor(6) as ex:
         if not (50.6 < la < 53.7 and 3.2 < lo < 7.4): continue
         sp = i.get("specifications") or [{}]; cap = int((sp[0] or {}).get("capacity") or 0); naam = re.sub(r"^[A-Z][A-Z ']{3,}-(?=\w)", "", x["name"].split(" (")[0]).strip()
         if any(meter((g[2], g[3]), (la, lo)) < 40 and (g[1] == naam or bool(g[5])) for g in gar): continue
-        gar.append([x["identifier"], naam[:1].upper() + naam[1:], round(la, 5), round(lo, 5), cap, 1 if "dynamicDataUrl" in x else 0])
+        gar.append([x["identifier"], naam[:1].upper() + naam[1:], round(la, 5), round(lo, 5), cap, 1 if "dynamicDataUrl" in x and not x.get("limitedAccess") else 0])   # beperkte toegang: de RDW geeft dan 401
 print("garages", len(kies), len(gar), sum(g[5] for g in gar)); schrijf("garages_nl.json.gz", gar)
 
 # ---- koffie, toilet, supermarkt en eten: per regel 'soort lat lon naam', van zuid naar noord
