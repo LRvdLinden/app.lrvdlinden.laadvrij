@@ -25,8 +25,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/core.php';
 
 /** id => [naam, traag vanaf (ms)] */
-const LV_BRONNEN = ['cron' => ['Controle van de palen', 45000], 'ndw-palen' => ['NDW laadpalen', 3000], 'ndw-verkeer' => ['NDW verkeer', 12000], 'autobahn' => ['Autobahn-verkeer (Duitsland)', 4000],
-    'routes' => ['Routes (Valhalla)', 6000], 'planner' => ['Routeplanner Android (OSRM)', 5000], 'overpass' => ['Zoeken in het buitenland (Overpass)', 9000], 'parkeren' => ['Parkeergarages (RDW)', 2500],
+const LV_BRONNEN = ['cron' => ['Controle van de palen', 45000], 'ndw-palen' => ['NDW laadpalen', 3000], 'ndw-verkeer' => ['NDW verkeer', 12000], 'autobahn' => ['Autobahn-verkeer (Duitsland)', 4000], 'vlaanderen' => ['Verkeerscentrum (Vlaanderen)', 4000],
+    'routes' => ['Routes (Valhalla)', 6000], 'planner' => ['Routeplanner Android (OSRM)', 5000], 'overpass' => ['Zoeken in het buitenland (Overpass)', 9000], 'photon' => ['Adressen buitenland (Photon)', 3000], 'parkeren' => ['Parkeergarages (RDW)', 2500],
     'tarieven' => ['Tarieven (NDW)', 60000], 'apns' => ['Meldingen via Apple', 2000], 'homey' => ['Homey-app', 2000]];
 const LV_BRON_FOUTEN = 3;               // zoveel fouten op rij is een storing
 const LV_WACHT_NA = 600;                // seconden storing voor we iets sturen

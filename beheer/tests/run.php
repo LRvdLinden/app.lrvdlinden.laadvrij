@@ -559,6 +559,7 @@ $GLOBALS['LV_HTTP_MOCK'] = $oudeMock;
 
 // --- het uitgebreide beheer, in een eigen proces met een eigen database
 passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/bewaking.php'), $mis); if ($mis) $fail++;
+passthru(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/landen.php'), $mis); if ($mis) $fail++;
 
 echo $fail ? "$fail van $n tests mislukt\n" : "Alle $n tests geslaagd\n";
 exit($fail ? 1 : 0);
