@@ -104,6 +104,7 @@ function lvNaviTel(string $wat, array $b, callable $f): mixed {
         throw $e;
     }
     lvTel($wat);
+    if ($wat === 'routes' && lvV3($b)) lvTel('rv:routes');   // Routevrij (v: 3) apart, alleen het aantal per dag
     if ($wat === 'routes') { lvTel(in_array($b['modus'] ?? null, ['fiets', 'lopen'], true) && lvV2($b) ? $b['modus'] : 'auto'); lvTel('ms_som', (int)round((microtime(true) - $t) * 1000)); }
     return $r;
 }

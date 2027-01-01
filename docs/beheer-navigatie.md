@@ -47,6 +47,7 @@ Tijden zijn seconden sinds 1970 (0 = nooit), dagen `JJJJ-MM-DD` in Nederlandse t
  "melders": [{"melder": "a1b2c3", "aantal": 7, "nee": 5, "gewist": 2, "geblokkeerd": false}],
  "geblokkeerd": [{"id": "", "sinds": 0, "tot": 0}]}
 ```
+- `routevrij`: `[{"dag", "routes"}]`, zelfde dagen: alleen de routes van de app Routevrij (`v: 3`), voor routevrij.lrvdlinden.app/beheer. Zit ook in `dagen`.
 - `dagen`: 1 tot 365, oudste eerst, elke dag staat erin. `routes` = vragen met een antwoord (`auto` + `fiets` + `lopen`), `ms` = hoe lang de app gemiddeld op een route wachtte,
   `fouten` = vragen die misgingen, ook zoeken langs de route. **`herberekend` is vervallen**: dat verzoek ziet er hetzelfde uit als een eerste route.
 - `melders`: van de laatste 24 uur, de opvallendste eerst. `nee` = zo vaak zeiden anderen dat het niet klopt, `gewist` = weggestemd of gewist door het beheer.

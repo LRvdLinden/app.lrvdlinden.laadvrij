@@ -49,14 +49,14 @@ function lvWegWis(string $mid): void {
 }
 
 function lvNaviBeheer(int $dagen = 30): array {
-    lvWegOpruimen(); lvMeetSchrijf(); $dagen = max(1, min(365, $dagen)); $nu = lvNow(); $van = lvDaysAgo($dagen - 1); $per = []; $ms = []; $fout = [];
+    lvWegOpruimen(); lvMeetSchrijf(); $dagen = max(1, min(365, $dagen)); $nu = lvNow(); $van = lvDaysAgo($dagen - 1); $per = []; $ms = []; $fout = []; $rv = [];
     $midden = (new DateTimeImmutable('today 12:00', new DateTimeZone('Europe/Amsterdam')));                       // vanaf het middaguur: zo telt een dag met zomertijd ook één keer
     for ($i = $dagen - 1; $i >= 0; $i--) { $d = $midden->modify("-$i day")->format('Y-m-d'); $per[$d] = ['dag' => $d] + array_fill_keys(['routes', 'auto', 'fiets', 'lopen', 'fouten', 'ms', 'meldingen', 'stemmen', 'parkeren', 'langs', 'rond'], 0); }
     $dag = lvDay($nu); $week = $midden->modify('-6 day')->format('Y-m-d');
     foreach (lvAll('SELECT dag, soort, n FROM navi_dag WHERE dag >= ?', [min($van, $week)]) as $r) {
         $d = $r['dag']; $s = $r['soort']; $n = (int)$r['n'];
         if (str_starts_with($s, 'fout:')) { if (isset($per[$d])) $per[$d]['fouten'] += $n; if ($d >= $week) { $k = substr($s, 5); $fout[$k] ??= ['soort' => $k, 'vandaag' => 0, 'week' => 0]; $fout[$k]['week'] += $n; if ($d === $dag) $fout[$k]['vandaag'] += $n; } }
-        elseif (isset($per[$d])) { if ($s === 'ms_som') $ms[$d] = $n; elseif (in_array($s, LV_NAVI_TEL, true)) $per[$d][$s] = $n; }
+        elseif (isset($per[$d])) { if ($s === 'rv:routes') $rv[$d] = $n; elseif ($s === 'ms_som') $ms[$d] = $n; elseif (in_array($s, LV_NAVI_TEL, true)) $per[$d][$s] = $n; }
     }
     foreach ($ms as $d => $x) if ($per[$d]['routes']) $per[$d]['ms'] = (int)round($x / $per[$d]['routes']);
     usort($fout, fn($a, $b) => $b['week'] <=> $a['week']);
@@ -68,7 +68,7 @@ function lvNaviBeheer(int $dagen = 30): array {
         $melders[$c]['aantal']++; $melders[$c]['nee'] += (int)($r['af'] ?? $r['nee']); if ((int)$r['gewist'] || (int)$r['weg'] && (int)$r['af'] >= (int)$r['bij'] + 2) $melders[$c]['gewist']++;
     }
     usort($melders, fn($a, $b) => $b['nee'] + 2 * $b['gewist'] <=> $a['nee'] + 2 * $a['gewist'] ?: $b['aantal'] <=> $a['aantal']);
-    return ['dagen' => array_values($per), 'fouten' => $fout,
+    return ['dagen' => array_values($per), 'routevrij' => array_map(fn($d) => ['dag' => $d, 'routes' => $rv[$d] ?? 0], array_keys($per)), 'fouten' => $fout,
         'meldingen' => array_map(fn($r) => ['mid' => $r['mid'], 'soort' => $r['soort'], 'lat' => (float)$r['lat'], 'lon' => (float)$r['lon'], 'at' => (int)$r['at'], 'bij' => (int)$r['bij'], 'af' => (int)$r['af'], 'actief' => !(int)$r['weg'] && (int)$r['tot'] > $nu, 'melder' => (string)$r['code'], 'geblokkeerd' => isset($dicht[$r['code'] ?? ''])], $rij),
         'melders' => array_slice($melders, 0, 100), 'geblokkeerd' => array_map(fn($r) => ['id' => $r['id'], 'melder' => $r['code'], 'sinds' => (int)$r['sinds'], 'tot' => (int)$r['tot']], $blok)];
 }

@@ -57,4 +57,9 @@ ok($r[1]['naam'] === 'Brussel, België' && $r[1]['plaats'] === 'Brussel' && $r[2
 ok(str_contains($gevraagd, 'lat=52.2&lon=6&') && str_contains($gevraagd, 'lang=de') && !str_contains($gevraagd, '52.21'), 'je plek gaat alleen afgerond mee'); lvZoek(['q' => 'Brussel', 'taal' => 'nl']); ok(str_contains($gevraagd, 'lang=default') && !str_contains($gevraagd, 'lat='), 'Nederlands: namen zoals ze daar zijn');
 ok(lvZoek(['q' => 'ab']) === ['plekken' => []] && !lvAll("SELECT k FROM kv WHERE v LIKE '%Domkloster%'"), 'te kort om te zoeken, en de vraag wordt niet bewaard');
 $stand = 429; try { lvZoek(['q' => 'Brussel']); ok(false, 'storing'); } catch (HttpError $e) { ok($e->status === 502, 'storing bij Photon geeft een nette fout'); }
+// --- beheer van Routevrij: alleen het aantal routes per dag, apart van Laadvrij
+$eerder = end(lvNaviBeheer(7)['routevrij']) ?: ['routes' => 0]; $ok1 = fn($b) => ['routes' => []];
+lvNaviTel('routes', ['v' => 2], $ok1); lvNaviTel('routes', ['v' => 3], $ok1); lvNaviTel('routes', ['v' => 3, 'modus' => 'fiets'], $ok1); lvNaviTel('rond', ['v' => 3], $ok1);
+$b = lvNaviBeheer(7); $d = end($b['routevrij']); $alle = end($b['dagen']);
+ok(count($b['routevrij']) === 7 && array_keys($d) === ['dag', 'routes'] && $d['routes'] === $eerder['routes'] + 2, 'routes van Routevrij apart geteld'); ok($alle['routes'] >= $d['routes'] + 1 && !isset($alle['rv:routes']), 'de totalen voor Laadvrij blijven gelijk');
 echo $fail ? "$fail van $n tests mislukt (landen)\n" : "Alle $n tests geslaagd (landen)\n"; exit($fail ? 1 : 0);
